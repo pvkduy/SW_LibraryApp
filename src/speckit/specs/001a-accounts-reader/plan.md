@@ -16,7 +16,7 @@ Deliver a production-ready, spec-faithful, and design-accurate authentication an
 ## Technical Context
 
 - **Language/Version**: TypeScript / JavaScript (ES2022+), React 19
-- **Frontend Stack**: React 19, Vite, React Router 6+ (with data router and route guards, to be added), TanStack Query (to be added), and custom SVG/CSS icons
+- **Frontend Stack**: React 19, Vite, lightweight manual router (React Router and TanStack Query are out of scope per `PA5-Scope-Cuts.md`), `supabase-js` hooks, and custom SVG/CSS icons
 - **Backend Stack**: Supabase Edge Functions (Deno + TypeScript) at `src/supabase/functions/register-student/`
 - **Database/Storage**: Supabase Postgres with Row Level Security (RLS) on `public.profiles`, triggers on `auth.users` for email confirmation
 - **Shared Package**: `@shelfhelp/shared` (`src/shared/`) for domain validation and reason codes
@@ -78,7 +78,7 @@ src/
         │       └── routes/
         │           └── AuthRouteGuards.jsx     # Protects routes based on user role and profiles.status
         └── app/
-            └── App.jsx                         # React Router integration
+            └── App.jsx                         # Lightweight router integration
 ```
 
 ## Screen-to-Figma Mapping

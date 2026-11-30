@@ -79,7 +79,7 @@ Event-driven notifications fire on status changes.
 
 ## Assumptions
 
-- Email via `EmailProvider` abstraction (POL-11).
+- Email dispatch via `email_outbox` + `job-email-outbox` (direct `fetch` via thin provider helper; Mailpit locally; full `EmailProvider` adapter suite is out of scope) (POL-11).
 - In-app notifications retained 90 days (POL-11).
 
 ## Test Scenarios

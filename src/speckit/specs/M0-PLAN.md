@@ -248,7 +248,7 @@ Two boxes remain, both requiring a push and repo-owner settings — not further 
 - Any FR from M1–M11 (no auth screens, catalog, cart, loans)
 - Implementation-native UI components and styling (M1, when first screens exist)
 - i18n string extraction (M1)
-- Sentry / monitoring (NFR-13, M11 hardening)
+- Error monitoring: React error boundary + toast + Supabase platform logs (Sentry is out of scope per `PA5-Scope-Cuts.md`)
 - Hosted Supabase projects for staging/prod (D4, M1)
 - Multi-browser Playwright (NT-06, M11)
-- Unit-test runner (Vitest) — no `domain` logic exists yet to cover
+- Unit-test runner: Vitest and MSW are out of scope (use pgTAP + Playwright, and `node:test` if pure unit tests are needed)

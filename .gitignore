@@ -30,3 +30,5 @@ src/e2e/blob-report/
 src/e2e/.cache/
 
 .pi
+docs/management/PA4/architecture/requirements.md
+docs/management/PA4/deployment/requirements.md

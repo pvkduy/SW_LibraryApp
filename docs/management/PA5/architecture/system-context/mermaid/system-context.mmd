@@ -1,0 +1,32 @@
+%%{init: {"c4": {"c4ShapeMargin": 70, "diagramMarginX": 40, "diagramMarginY": 20}}}%%
+C4Context
+    title System Context — ShelfHelp Smart Library Management System
+    UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")
+
+    Person(student, "Student (Reader)", "Searches, borrows, reserves and pays for library material.")
+    System(shelfhelp, "ShelfHelp", "Reader and admin web applications plus the library logic and configuration deployed on the Supabase platform.")
+    Person(librarian, "Librarian (Admin)", "Runs catalog, circulation, money, acquisitions and reporting.")
+
+    System_Ext(supabase, "Supabase Platform", "Auth, PostgreSQL, Storage, Realtime and Edge Functions; scheduled jobs via pg_cron and pg_net.")
+    System_Ext(payment, "Payment Provider (simulator)", "Local simulated payment and refund endpoint.")
+    System_Ext(ai, "AI Provider", "Embedding and LLM APIs for grounded research recommendations.")
+
+    System_Ext(email, "Email Delivery Provider", "SMTP relay or transactional email service for verification, reset and notification email.")
+    System_Ext(isbn, "Bibliographic Metadata Services", "Google Books and Open Library ISBN metadata.")
+
+    Rel(student, shelfhelp, "Uses Reader Mode", "HTTPS")
+    Rel(librarian, shelfhelp, "Uses Admin Mode", "HTTPS")
+    Rel(shelfhelp, supabase, "Stores data, auth, functions", "HTTPS")
+    Rel(shelfhelp, email, "Notification email", "SMTP/HTTPS")
+    Rel(supabase, email, "Verification/Reset email", "SMTP")
+    Rel(shelfhelp, payment, "Payments, refunds", "HTTPS")
+    Rel(shelfhelp, ai, "Embeddings, answers", "HTTPS")
+    Rel(shelfhelp, isbn, "ISBN metadata lookup", "HTTPS")
+
+    UpdateRelStyle(student, shelfhelp, $offsetX="-50", $offsetY="-40")
+    UpdateRelStyle(shelfhelp, payment, $offsetX="10")
+    UpdateRelStyle(librarian, shelfhelp, $offsetX="-30", $offsetY="-34")
+    UpdateRelStyle(shelfhelp, supabase, $offsetX="-90", $offsetY="-10")
+    UpdateRelStyle(shelfhelp, email, $offsetX="-40", $offsetY="130")
+    UpdateRelStyle(supabase, email, $offsetX="-135")
+    UpdateRelStyle(shelfhelp, isbn, $offsetX="10", $offsetY="150")

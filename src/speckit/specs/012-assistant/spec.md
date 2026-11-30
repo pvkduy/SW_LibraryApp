@@ -48,6 +48,9 @@ Books are embedded for semantic retrieval.
 
 1. **Given** a book without a description, **Then** it still has an embedding (from title/author/category/tags).
 2. **Given** an edit changing only shelf location, **Then** no embedding call is made.
+3. **Given** an edit changing title or description, **Then** `save-book` recomputes the embedding inline (no background queue).
+
+> **PA5 simplification:** there is no `embed-queue` cron worker. Books are embedded via a one-time backfill script (run once for all books where `embedding is null`) plus inline update inside `save-book` when `embedding_hash` changes. The `job-embed-queue` Edge Function is not built.
 
 ### User Story 4 - Retrieval with filters (Priority: P1)
 
@@ -100,12 +103,12 @@ Rate limits, no personal data, prompt-injection resistance, and graceful fallbac
 ### Functional Requirements
 
 - **FR-AI-01** `[PA1 §4]` **Chat interface.** Message box (max 1,000 chars), starter prompts, conversation list with delete, New chat, typing indicator, readable errors, rate-limit messages with next-allowed time. Conversation container is an ARIA live region.
-- **FR-AI-02** `[PA1 §4]` **Embedding pipeline.** On book create/relevant change, build embedding text from title/authors/description/TOC/category/field/keywords (fallback to title/author/category/tags), embed, and store vector with a content hash (no re-embed of unchanged). Backfill job covers all books.
-- **FR-AI-03** `[PA1 §4]` **Retrieval with filters.** For each message: (a) rewrite conversation into a standalone query + extract filters; (b) embed query; (c) vector search top 10 with filters; (d) discard below `chat.min_similarity`.
-- **FR-AI-04** `[PA1 §4]` **Grounded generation.** LLM receives only retrieved books + conversation and returns structured JSON (ranked recommendations, one-sentence reason, level, reading order, follow-ups, `not_in_catalog` flag). Server drops any book id not retrieved, builds availability/shelf from DB, rejects malformed (one retry then fallback).
-- **FR-AI-05** `[PA1 §4]` **Recommendation actions.** Each recommended book shows cover, title, one-sentence reason, level tag, live availability, shelf location, detail link, and the right action (Add to cart / Reserve / Notify me, same rules as R-09). Reply includes reading order and follow-up chips. No match → explain + offer suggestion (prefilled reason).
+- **FR-AI-02** `[PA1 §4]` **Embedding pipeline.** On book create/relevant change, build embedding text from title/authors/description/TOC/category/field/keywords (fallback to title/author/category/tags), embed inline in `save-book` when `embedding_hash` changes, and store vector with a content hash (no re-embed of unchanged). A one-time backfill script covers existing books where `embedding is null`. No `embed-queue` cron worker or `job-embed-queue` Edge Function.
+- **FR-AI-03** `[PA1 §4]` **Retrieval with filters.** For each message: (a) rewrite conversation into a standalone query + extract filters; (b) embed query via direct `fetch` in `_shared/ai.ts`; (c) vector search top 10–15 via `rpc_match_books` with filters; (d) discard below `chat.min_similarity`.
+- **FR-AI-04** `[PA1 §4]` **Grounded generation.** LLM receives only retrieved books + conversation and returns structured JSON (ranked recommendations, one-sentence reason, level, reading order, follow-ups, `not_in_catalog` flag). Server drops any book id not retrieved, builds availability/shelf from DB, rejects malformed (one retry then fallback). LLM and embedding called via direct `fetch` in `_shared/ai.ts` (no `Embedder`/`LlmClient` adapter interfaces).
+- **FR-AI-05** `[PA1 §4]` **Recommendation actions.** Each recommended book shows cover, title, one-sentence reason, level tag, live availability, shelf location, detail link, and the right action (Add to cart / Reserve / Notify me, same rules as R-09). Reply includes reading order and follow-up chips. No match → explain + offer suggestion (prefilled reason). Keep conversation state in React state for the active session; skip `chats` / `chat_messages` persistence unless needed.
 - **FR-AI-06** `[PA1 §4]` **Guardrails and limits.** Enforce rate limits (POL-15), send no personal data to providers, instruct model to ignore embedded instructions, refuse off-topic briefly, log token usage/latency without logging message text beyond the 30-day store.
-- **FR-AI-07** `[+]` **Graceful degradation.** LLM failure → show retrieved books as plain ranked list with "AI explanations unavailable". Embedding failure → keyword search results.
+- **FR-AI-07** `[+]` **Graceful degradation.** LLM failure → show retrieved books as plain ranked list with "AI explanations unavailable". Embedding failure → keyword search results via `rpc_search_books` fallback.
 
 ### Key Entities
 

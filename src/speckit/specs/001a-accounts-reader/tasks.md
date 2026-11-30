@@ -91,7 +91,7 @@ description: "Task list for 001a-accounts-reader implementation"
   - Integrate Edge Function `register-student` via `src/frontend/src/lib/api.js`.
   - Provide helper methods: `login`, `register`, `verifyOtp`, `sendPasswordReset`, `updatePassword`, `logout`.
   - Refresh and synchronize `profiles` row on session state changes.
-- [x] **T015** Update `src/frontend/src/app/App.jsx` with React Router routes:
+- [x] **T015** Update `src/frontend/src/app/App.jsx` with route guards and lightweight router routes:
   - Public routes: `/login`, `/register`, `/forgot-password`, `/reset-password`, `/verify-email`.
   - Role & status guard: Redirect unverified users (`status === 'pending_verification'`) to `/verify-email`, `student` to `/`, `admin` to `/admin`.
   - Show logout button and user profile on home screen `/`.

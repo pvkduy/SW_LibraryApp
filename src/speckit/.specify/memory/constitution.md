@@ -57,12 +57,29 @@ Removed sections: none. Principles unchanged.
 Governance: amended under the documented amendment procedure (rationale + version
 reasoning + dependent guidance updated). Deviations from the fixed stack MUST still be
 recorded per Principle VIII in `docs/DECISIONS.md`.
+
+---
+
+Sync Impact Report (v1.1.0 → v1.2.0)
+Version change: 1.1.0 → 1.2.0 (MINOR)
+Reason: PA5 scope cuts and simplifications (`docs/analysis-and-design/PA5-Scope-Cuts.md`).
+
+Sections changed:
+  - Principle VI (Server-Writes-Only): scoped idempotency keys to checkout/payment
+    mutations (`checkout-cart`, payments); Postgres RPCs provide the transaction boundary.
+  - Principle VII (Configuration Over Hardcoding): `settings` / `settings_history` table
+    and feature flags cut; policy defaults live in `@shelfhelp/shared` and env vars.
+  - "Stack & Architectural Constraints" → Frontend & Testing: cut React Router, TanStack
+    Query, Vitest, MSW, Sentry, and Cloudflare Turnstile. Kept current lightweight router,
+    `supabase-js` hooks, pgTAP, Playwright, React error boundary + Supabase logs, and
+    Supabase Auth rate limits.
+  - "Development Workflow & Quality Gates": aligned testing/settings gate with PA5 cuts.
 -->
 
 # ShelfHelp Constitution
 
-> **Status: RATIFIED v1.0.0.** Grounded in the authoritative SRS
-> `specs/SHELFHELP_FULLSPEC.md` (v1.2) and the split specs under `specs/`. Where this
+> **Status: RATIFIED v1.2.0.** Grounded in the authoritative SRS
+> `specs/SHELFHELP_FULLSPEC.md` (v1.5) and the split specs under `specs/`. Where this
 > document and the spec disagree, the spec's Section 3 (Decisions) and Section 4
 > (Policies) win, and this constitution MUST be amended.
 
@@ -156,8 +173,9 @@ The browser reads; the server writes.
 
 - Protected tables MUST have no INSERT, UPDATE, or DELETE policy for client roles. Only Edge
   Functions, using the service role, write to them (SRS 10.1).
-- Every mutating Edge Function MUST run as a single Postgres transaction, MUST accept an
-  idempotency key, and MUST follow the fixed lock order and retry rules (SRS 10.7, FR-SYS-02).
+- Every mutating Edge Function MUST run as a single Postgres transaction and follow the
+  fixed lock order and retry rules (SRS 10.7, FR-SYS-02). `checkout-cart` and payment
+  mutations MUST accept an idempotency key; full all-mutation idempotency is out of scope.
 - Denormalized counters MUST be maintained by triggers in the same transaction as the change, and
   verified by nightly reconciliation (FR-INV-09).
 - Business rules MUST live in pure, environment-agnostic modules that Edge Functions, the web app,
@@ -166,17 +184,19 @@ The browser reads; the server writes.
 **Rationale**: A single write path is what makes the audit, idempotency, and concurrency guarantees
 possible. Two writers mean two sets of invariants that will drift.
 
-### VII. Configuration Over Hardcoding
+### VII. Centralized Policy Defaults Over Scattered Literals
 
-Every configurable number MUST live in the `settings` table (key `library`, SRS §4.17).
+Every policy number and threshold MUST live in `@shelfhelp/shared` defaults or environment
+variables (SRS §4.17; the runtime `settings` / `settings_history` database tables and
+feature flags are out of scope).
 
-- Limits, fees, durations, thresholds, and plan prices MUST NOT be hardcoded (SRS agent rule 2).
-- Every settings change MUST be recorded in immutable history with actor, old, and new value.
-- Membership purchases MUST store a privilege snapshot so later settings changes never
-  retroactively alter an existing membership (POL-03).
+- Limits, fees, durations, thresholds, and plan prices MUST NOT be duplicated across UI and
+  function files; import the shared defaults from `@shelfhelp/shared`.
+- Membership purchases MUST store a privilege snapshot so any future default change never
+  retroactively alters an existing membership (POL-03).
 
-**Rationale**: Library policy will change. Hardcoded values turn a policy change into a code change
-and make historic amounts unexplainable.
+**Rationale**: Centralizing policy defaults in `@shelfhelp/shared` keeps frontend previews
+and server enforcement consistent without maintaining a runtime settings table or admin UI.
 
 ### VIII. Spec Fidelity and Recorded Deviations
 
@@ -200,12 +220,12 @@ MUST be recorded per Principle VIII.
 
 - **Language**: TypeScript (strict) everywhere, plus SQL for the database. Database types are
   generated with `supabase gen types`.
-- **Frontend**: React 18+ with Vite; React Router (data router) with role/status guards; TanStack
-  Query over `supabase-js`; custom React controls with shared domain validation (`@shelfhelp/shared`);
-  hand-written CSS and native HTML components; Recharts for dashboard charts; `react-easy-crop` +
-  canvas for the avatar crop. React Router, TanStack Query, Recharts, and `react-easy-crop` are
-  adopted when the feature that needs them is built (see SRS §10.2). Reader and admin are separate
-  lazy-loaded chunks.
+- **Frontend**: React 18+ with Vite; current lightweight manual router with role/status guards
+  (`React Router` and `TanStack Query` are out of scope); `supabase-js` with custom hooks;
+  custom React controls with shared domain validation (`@shelfhelp/shared`); hand-written CSS
+  and native HTML components; Recharts for dashboard charts; `react-easy-crop` + canvas for
+  the avatar crop (adopted when the feature that needs them is built; see SRS §10.2). Reader
+  and admin are separate route trees (route-level lazy loading is a PA5 target).
 - **Backend**: Supabase Edge Functions (Deno, TypeScript), one folder per function, thin handlers.
 - **Database**: Supabase Postgres — tables, constraints, triggers, RLS on every table, `pg_cron`,
   `pg_net`, `pgvector`, `pg_trgm`, `unaccent`. Migrations only through `supabase/migrations/*.sql`.
@@ -228,9 +248,11 @@ MUST be recorded per Principle VIII.
 - A change is complete only when: (1) the FR's acceptance criterion passes as an automated test;
   (2) its test scenario passes; (3) loading, empty, error, and cancel states exist; (4) strings are
   in the locale file; (5) accessibility passes; (6) audit entries and notifications exist where the
-  spec requires them; (7) no setting is hardcoded; (8) the spec-matrix check passes.
-- CI MUST run lint, typecheck, unit, pgTAP, integration against the local Supabase stack,
-  Playwright, and the spec-matrix check. The spec-matrix check is a required job.
+  spec requires them; (7) policy values come from `@shelfhelp/shared` defaults; (8) the spec-matrix
+  check passes.
+- CI MUST run lint, typecheck, pgTAP, Edge Function smoke/integration tests against the local
+  Supabase stack, Playwright, and the spec-matrix check (Vitest and MSW are out of scope; use
+  `node:test` for pure shared functions if needed). The spec-matrix check is a required job.
 - API/contract changes MUST update the endpoint documentation and the error contract (SRS §12.5) so
   the web app and Edge Functions agree.
 - Reviewers MUST verify Principle II (access control), Principle III (audit), and Principle VI
@@ -259,4 +281,4 @@ ratification and is binding on all subsequent work.
 MUST be stated explicitly and justified in the change itself, and recorded per Principle VIII.
 Complexity and departures from the fixed stack MUST be justified against the value delivered.
 
-**Version**: 1.1.0 | **Ratified**: 2025-10-25 | **Last Amended**: 2026-11-27
+**Version**: 1.2.0 | **Ratified**: 2025-10-25 | **Last Amended**: 2026-11-30

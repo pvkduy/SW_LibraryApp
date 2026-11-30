@@ -1,8 +1,8 @@
 # ShelfHelp — Shared Core Specification
 
-**Source**: Derived faithfully from `specs/SHELFHELP_FULLSPEC.md` (SRS v1.4, build-ready draft, Supabase platform, reduced scope).
+**Source**: Derived faithfully from `specs/SHELFHELP_FULLSPEC.md` (SRS v1.5, Supabase platform, PA5 scope cuts applied).
 
-**Version**: 1.4 | **Date**: 2026-11-27
+**Version**: 1.5 | **Date**: 2026-11-30
 
 **Status**: Reference (shared context for all feature specs)
 
@@ -49,10 +49,12 @@ and reminders, suggestions and acquisition batches, inventory and circulation,
 condition tracking and write-off, receipts, analytics, and the RAG chatbot.
 
 ### 1.4 Out of scope
-Real payment gateway (an adapter is built, only the simulator is implemented),
+Real payment gateway (only a local simulator is implemented),
 procurement and purchasing, integration with the university student information
 system, native mobile apps, e-books, inter-library loans, multiple branches, offline
-mode, accounting export beyond CSV/PDF/Excel.
+mode, accounting export beyond CSV/PDF/Excel, Sentry, Cloudflare Turnstile,
+Vitest/MSW, `embed-queue`, `copy_events`, custom `job_runs`, TanStack Query, React Router,
+`settings` table/feature flags, full `_shared/adapters/`, and full all-mutation idempotency gateway.
 
 ### 1.5 Glossary
 | Term | Meaning |
@@ -198,13 +200,13 @@ but the default is built so work is not blocked.
 | DEC-55 | `pg_cron` schedules run in UTC, but all policies are in Vietnam local time (UTC+7, no DST). | Jobs scheduled in UTC with local time in a comment (00:05 local = 17:05 UTC; 08:00 local = 01:00 UTC). Date logic inside jobs uses `Asia/Ho_Chi_Minh`. Jobs process everything due. | No |
 | DEC-56 | Vietnamese text is typed with and without diacritics, and users mix both. | Two-tier matching (POL-17): every accent variant is a match, but results that match the typed accents exactly rank first. | No |
 | DEC-57 | PA4 requires listing and remotely revoking a user's signed-in devices, but Supabase does not expose `auth.sessions` through PostgREST and the browser must never hold the service-role key. | Add server-side `list-sessions`, `revoke-session`, and `revoke-other-sessions` Edge Functions that derive the caller from the verified JWT and use the service role against the Auth admin API. They return only the caller's own sessions, never tokens, and never accept a `user_id` or session owner from the request body. The current session is ended only through normal sign-out (FR-AUTH-03), never through remote revocation. | No |
-| DEC-58 | PA4 adds a failed-sign-in lockout and a "Keep me signed in" option, but the thresholds and what is persisted were unspecified. | Default policy: five consecutive failed attempts for the same identifier (email or Student ID) within 15 minutes locks the identifier for 10 minutes, enforced server-side, with a per-IP/device rate limit alongside and HTTP 429 + `Retry-After` on every blocked attempt. A successful sign-in or password reset clears the counter. "Keep me signed in" persists only the Supabase refresh token (`localStorage` when checked, `sessionStorage` when not); the password is never stored. Thresholds are `settings` values. | Yes |
+| DEC-58 | PA4 adds a failed-sign-in lockout and a "Keep me signed in" option, but the thresholds and what is persisted were unspecified. | Default policy: five consecutive failed attempts for the same identifier (email or Student ID) within 15 minutes locks the identifier for 10 minutes, enforced server-side, with a per-IP/device rate limit alongside and HTTP 429 + `Retry-After` on every blocked attempt. A successful sign-in or password reset clears the counter. "Keep me signed in" persists only the Supabase refresh token (`localStorage` when checked, `sessionStorage` when not); the password is never stored. Thresholds live in `@shelfhelp/shared` defaults. | Yes |
 
 ---
 
 ## 4. Policies
 
-All values below are defaults stored in the `settings` table, key `library`.
+All values below are defaults stored in `@shelfhelp/shared` defaults and environment variables (`settings` table cut).
 `[CONFIRM]` items are in Section 3.
 
 ### 4.1 Time, money, language (POL-01)
@@ -260,7 +262,7 @@ All values below are defaults stored in the `settings` table, key `library`.
 - Payment methods: `online` (simulated gateway) and `counter` (staff records it).
 - Every payment pays the full amount of each charge, fee, or membership. Partial payments are out of scope.
 - One Receipt per paid item or charge. A single Payment covering three charges creates three Receipts that share the `payment_id`.
-- The gateway is behind a `PaymentProvider` interface so a real provider can replace the simulator.
+- The local payment simulator is invoked via a thin shared provider helper (full `PaymentProvider` adapter suite is out of scope).
 
 ### 4.6 Renewal (POL-06)
 Renewal is allowed only if: item is `borrowed` (not `overdue`), account `active`, no debt hold, renewals used is below renewals allowed by **current** entitlements, and no waiting reservation exists for that Book. New due date = old due date + loan days of the current entitlement. Premium loans for non-members need a new fee payment first (DEC-06, DEC-52).
@@ -330,7 +332,7 @@ See the AI Assistant feature spec (`specs/0NN-assistant/spec.md`).
 - Borrowing history is visible only to the student and to staff with a task need. Staff opening a student detail page is audit-logged.
 - Aggregated dashboards contain no personal data.
 
-### 4.17 Settings defaults (`settings` table, key `library`)
+### 4.17 Policy defaults (`@shelfhelp/shared` defaults and env vars; `settings` table cut)
 | Key | Default |
 |---|---|
 | `timezone` | `Asia/Ho_Chi_Minh` |
@@ -370,8 +372,8 @@ See the AI Assistant feature spec (`specs/0NN-assistant/spec.md`).
 ### 4.18 Search matching and ranking (POL-17)
 See the Catalog & Search feature spec (`specs/002-catalog-search/spec.md`) for the full matching and ranking rules.
 
-### 4.19 Settings timing (POL-18)
-A function reads settings once at the start of its transaction (one `settings.version`); a scheduled job reads them once at the start of each run. A change applies to actions that start after it commits; values already written onto a record never change.
+### 4.19 Policy timing (POL-18)
+Policy defaults live in `@shelfhelp/shared` and environment variables (`settings` / `settings_history` tables are cut). Values already written onto a record never change.
 
 | Stored on the record at creation (never changed afterwards) | Read live by later actions |
 |---|---|
@@ -503,15 +505,15 @@ Precedence applies only when an action is blocked for more than one reason; it c
 | NFR-03 | Server latency | p95 ≤ 2 s for checkout, handover, return, payment completion, renewal; p95 ≤ 8 s for assistant reply; active-session list p95 ≤ 1 s for up to 20 sessions, single-session revocation p95 ≤ 800 ms, and "Sign Out All Other Sessions" ≤ 2 s for up to 20 sessions. |
 | NFR-04 | Read efficiency | No unbounded Realtime subscriptions or unpaginated queries. Lists paginated. Dashboard RPCs ≤ 1 s p95 at NFR-05 scale. Home ≤ 12 API requests on load. |
 | NFR-05 | Scale baseline | 20,000 students, 100,000 copies, 500 concurrent users, 50 checkouts/min at semester start. |
-| NFR-06 | Security | Deny-by-default RLS; CAPTCHA on register/login/reset (Turnstile to be added); shared domain validation + role/status auth in every Edge Function; no service-role key or DB URL in client; CSP; signed URL TTLs; rate limits on register, resend, chat, payments; dependency scanning; OWASP ASVS Level 2. |
+| NFR-06 | Security | Deny-by-default RLS; Supabase Auth rate limits and generic login errors (Cloudflare Turnstile is out of scope); shared domain validation + role/status auth in every Edge Function; no service-role key or DB URL in client; CSP; signed URL TTLs; rate limits on register, resend, chat, payments; dependency scanning; OWASP ASVS Level 2. |
 | NFR-07 | Privacy | POL-16. No PII in logs or provider prompts. Staff access to student detail is audit-logged. |
 | NFR-08 | Accessibility | WCAG 2.2 AA. Full keyboard, visible focus, 4.5:1 contrast, labels, `aria-live`, 44 px touch targets, reduced motion, camera always has non-camera alternative. |
 | NFR-09 | Reliability | Idempotent mutations/jobs, retries with backoff, 99.5% availability, daily backups + PITR, RPO 24 h, RTO 4 h, alerts on job failure and error rate. |
 | NFR-10 | Data integrity | Invariants checked by tests and nightly reconciliation (see SRS). |
 | NFR-11 | Compatibility | Last two Chrome, Edge, Firefox, Safari; iOS Safari 16+; layouts 360 px to 1920 px. |
 | NFR-12 | Internationalization | English-only UI with locale file; locale-aware dates/numbers; diacritic-aware search; Vietnamese-capable PDF font. |
-| NFR-13 | Observability | Sentry on web and functions, structured logs with correlation id, `job_runs` visible to admins, alerts on failures. |
-| NFR-14 | Maintainability and testing | TS strict, ESLint/Prettier, ≥ 80% line coverage on `domain`/`packages/shared`, pgTAP for constraints/triggers/RLS, local-stack integration tests, Playwright. |
+| NFR-13 | Observability | React error boundary + toast notifications and Supabase platform logs (Sentry is out of scope); `cron.job_run_details` for scheduled job history (custom `job_runs` table is out of scope). |
+| NFR-14 | Maintainability and testing | TS strict in shared package, ESLint/oxlint, pgTAP for constraints/triggers/RLS, local-stack integration tests, Playwright, and `node:test` for pure helpers if needed (Vitest and MSW are out of scope). |
 | NFR-15 | Cost control | Spend alerts; monthly cap on LLM/embedding spend with automatic fallback; embeddings recomputed only on content-hash change. |
 | NFR-16 | Testability | Injectable clock (`Clock`/`app_now()`), deterministic ID/receipt generators in tests, seed dataset. |
 
@@ -555,7 +557,7 @@ attempt), and EC-39 (active-session inventory unavailable).
 
 | Milestone | Scope (FR groups) | Exit criteria |
 |---|---|---|
-| M0 Foundations | Repo, CI, Supabase projects, local stack, migration pipeline, shared package, settings loader, clock, i18n, design system, error contract, seed, spec-matrix | CI green; hello-world Edge Function; pgTAP RLS test; Playwright smoke test |
+| M0 Foundations | Repo, CI, Supabase projects, local stack, migration pipeline, shared package, shared defaults loader, clock, i18n, design system, error contract, seed, spec-matrix | CI green; hello-world Edge Function; pgTAP RLS test; Playwright smoke test |
 | M1 Accounts | FR-AUTH-01..05, FR-AUTH-11, FR-PROF-01..03, FR-SYS-05, FR-GLOB-02 | TS-01..06, TS-41, TS-42, TS-60, TS-67 |
 | M2 Catalog and search | FR-INV-01..04, 07, 09, FR-SRCH-01..05, 07, 08, FR-HOME-01 | TS-08..12, TS-47..49 |
 | M3 Membership and money | FR-MEM-01..03, 05, 10, FR-CART-06, FR-RCPT-01, 06, FR-SYS-03 | TS-33, TS-58 |
