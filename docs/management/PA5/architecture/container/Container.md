@@ -1,5 +1,5 @@
 # ShelfHelp: Smart Library Management System
-# PA4 Software Architecture — C4 Level 2 (Container Diagram)
+# PA5 Software Architecture — C4 Level 2 (Container Diagram)
 
 **Version:** 1.4 (PA5 scope cuts applied)
 
@@ -27,7 +27,7 @@
 - [4. Container catalogue](#4-container-catalogue)
 - [5. Runtime interactions](#5-runtime-interactions)
 - [6. Deployment and environments](#6-deployment-and-environments)
-- [7. Traceability to PA1–PA4](#7-traceability-to-pa1pa4)
+- [7. Traceability to PA1–PA5](#7-traceability-to-pa1pa5)
 - [8. Quality and failure characteristics](#8-quality-and-failure-characteristics)
 - [9. Implementation status](#9-implementation-status)
 - [10. Scope and assumptions](#10-scope-and-assumptions)
@@ -381,7 +381,7 @@ Schema changes move only through migrations applied by CI. The SPA release is a 
 
 ---
 
-## 7. Traceability to PA1–PA4
+## 7. Traceability to PA1–PA5
 
 **Performed by:** Nguyễn Anh Khôi | **Reviewed by:** Nguyễn Minh Phú | **Edited by:** Nguyễn Anh Khôi
 
@@ -431,7 +431,7 @@ This section is the single place where implementation status is recorded, so the
 | :--- | :--- | :--- |
 | **Web Application** | Catalog, cart, checkout, loans, reservations, fines, admin circulation and queues, admin catalog and inventory, admin ledger | Assistant, suggestion and acquisition screens, student-account controls, dashboard KPIs and report exports, route-level code-splitting. TanStack Query and React Router are out of scope. |
 | **ShelfHelp API** | Command handlers for the implemented families, auth guard, HTTP/CORS helpers, direct RPC execution, direct ISBN lookup | Cron job handlers (excluding `embed-queue`), thin `_shared/ai.ts` helper, session-management commands, receipt reversal, membership purchase, `chat-send`, inline embedding sync in `save-book`. Full `_shared/adapters/` suite and custom `job_runs` tracker are out of scope. |
-| **PostgreSQL Database** | Profiles, catalog, copies, loans, reservations, charges, payments, receipts, write-off slips, inventory history; RLS, constraints, triggers, mutation RPCs restricted to `service_role`; text search | `audit_logs`, `memberships`, `email_outbox`, `suggestions`, `batches`; HNSW-backed vector retrieval (`rpc_match_books`). `copy_events`, `job_runs`, and `settings` are out of scope (`cron.job_run_details` and `inventory_transactions` cover job/copy history; `chats` persistence is optional). |
+| **PostgreSQL Database** | Profiles, catalog, copies, loans, reservations, charges, payments, receipts, write-off slips, inventory history; RLS, constraints, triggers, mutation RPCs restricted to `service_role`; text search | `audit_logs`, `memberships`, `email_outbox`, `suggestions`, `batches`, `chats`, `chat_messages`; HNSW-backed vector retrieval (`rpc_match_books`). `copy_events`, `job_runs`, and `settings` are out of scope (`cron.job_run_details` and `inventory_transactions` cover job/copy history). |
 | **Supabase Auth** | Registration, OTP verification, sign-in/out, password reset, JWT with `app_metadata.role`, session records | Server-enforced sign-in lockout, selectable session persistence, session listing and revocation endpoints |
 | **Supabase Storage** | Bucket configuration for covers, avatars, evidence and imports; direct upload and download | Scheduled import cleanup; avatar ownership policies |
 | **Supabase Realtime** | Publication and subscription for book-detail `copies` changes | Notification and loan-item subscriptions |

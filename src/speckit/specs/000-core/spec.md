@@ -128,10 +128,9 @@ reports any account whose claim and `profiles.role` differ (EC-36).
 | View dashboard, export reports | No | Yes |
 | Send "Remind all" | No | Yes |
 | Set student Inactive, restore from Restricted, waive charge | No | Yes |
-| Edit settings and membership tier policies | No | Yes |
 
 Because there is one staff role, every admin can do every action above, including
-money reversals and settings. The two-role design is archived in Section 20 of the SRS.
+money reversals. The two-role design and runtime policy settings screen are archived in Section 20 of the SRS.
 
 ---
 
@@ -146,8 +145,8 @@ but the default is built so work is not blocked.
 | DEC-01 | PA1 uses "librarian" and "administrator" for staff, and some actions sound privileged. | One staff role, `admin`, covers both. The two-role design is archived. | No |
 | DEC-02 | No way to create staff accounts is described. | Admin accounts are created by hand with a script or the Supabase dashboard. No self-registration for staff, no in-app staff management. | Yes |
 | DEC-03 | PA1 mentions a whole-degree plan that ends on the expected graduation date. | Removed: no whole-degree plan and no graduation date field. An admin sets the account Inactive when a student leaves. | No |
-| DEC-04 | Plans are "for an academic year" but the plan model is not defined. | The membership model is fixed to two tiers: Standard (unpaid) rank and one yearly Premium (Academic Year, 365 days). Admins edit the policies of these two tiers but cannot create new plans or deactivate either. | No |
-| DEC-05 | Cart lets the student "choose the loan duration" but loan period is fixed per tier. | Student chooses from allowed durations: non-member {7}, member {7, 14} days (settings). Non-member Premium fee is per 7 days. | Yes |
+| DEC-04 | Plans are "for an academic year" but the plan model is not defined. | The membership model is fixed to two tiers: Standard (unpaid) rank and one yearly Premium (Academic Year, 365 days), with default policies defined in `@shelfhelp/shared` (runtime settings screen is cut in §20.12). | No |
+| DEC-05 | Cart lets the student "choose the loan duration" but loan period is fixed per tier. | Student chooses from allowed durations: non-member {7}, member {7, 14} days (`@shelfhelp/shared` defaults). Non-member Premium fee is per 7 days. | Yes |
 | DEC-06 | Fee on renewal of a Premium book by a non-member is not stated. | Renewal costs another per-book fee, paid before the due date is extended. | Yes |
 | DEC-07 | Copy status list has no state for a copy held for pickup. | Added copy status `held`. | No |
 | DEC-08 | My Loans statuses mix request and loan states and omit Lost and reservation states. | Loan Item has 9 statuses including `lost`. Reservations have their own 5 statuses. | No |
@@ -225,14 +224,14 @@ All values below are defaults stored in `@shelfhelp/shared` defaults and environ
 
 ### 4.3 Membership and entitlements (POL-03)
 - Plans are prepaid, one-time, non-transferable, renewed manually.
-- Defaults: the membership model is fixed to two tiers — the Standard (unpaid) rank and one yearly Premium (Academic Year, 365 days from start). Admins edit the policies of these two tiers but cannot create or deactivate tiers. No plan tied to a graduation date.
+- Defaults: the membership model is fixed to two tiers — the Standard (unpaid) rank and one yearly Premium (Academic Year, 365 days from start) defined in `@shelfhelp/shared` defaults. No plan tied to a graduation date.
 - Start date is the purchase time, or the day after the current end date when renewing early. Early renewal allowed only within 30 days before expiry, or after expiry.
-- Each purchase stores a **snapshot**: plan name, price paid, start, end, and the privileges (max items, loan day options, renewals, can reserve). Later settings changes apply only to new purchases.
+- Each purchase stores a **snapshot**: plan name, price paid, start, end, and the privileges (max items, loan day options, renewals, can reserve). Later policy default changes apply only to new purchases.
 - Membership status is computed from dates: `upcoming`, `active`, `expired`, plus `terminated` (admin refund or account inactivation).
 - Online purchases are non-refundable. An admin can refund as an exception, which creates a reversal receipt and terminates the membership.
 - A reminder email goes out 7 days before expiry, plus an in-app notice.
 
-**Entitlement resolution (FR-MEM-05):** find the membership with start at or before now and end at or after now, not terminated; if found use its snapshot privileges; else use non-member settings.
+**Entitlement resolution (FR-MEM-05):** find the membership with start at or before now and end at or after now, not terminated; if found use its snapshot privileges; else use non-member defaults from `@shelfhelp/shared`.
 
 | | Standard (unpaid) rank | Yearly Premium (default snapshot) |
 |---|---|---|
@@ -341,7 +340,7 @@ See the AI Assistant feature spec (`specs/0NN-assistant/spec.md`).
 | `unverified_account_ttl_days` | 7 |
 | `nonmember.max_items` / `loan_days_options` / `renewals` / `can_reserve` | 3 / [7] / 1 / false |
 | `premium_fee_per_7_days` | 5000 |
-| `plans[]` | Fixed two tiers: Standard (unpaid; entitlements below) and Yearly Premium (365 days, 150000 VND, member privileges 7 / [7,14] / 2 / true). Admins edit the policies, not the set of tiers. |
+| `plans[]` | Fixed two tiers: Standard (unpaid; entitlements below) and Yearly Premium (365 days, 150000 VND, member privileges 7 / [7,14] / 2 / true) in `@shelfhelp/shared` defaults. |
 | `plan_renewal_window_days` | 30 |
 | `membership_reminder_days` | 7 |
 | `fine_per_day` | 2000 |
@@ -383,10 +382,10 @@ Policy defaults live in `@shelfhelp/shared` and environment variables (`settings
 | Fine Charge `rate` and days; damage and loss Charge amounts | `fine_per_day` (for days accrued after the change) |
 | `reservation_ban_until`; notifications already created | Strike window and threshold (new strikes); chat rate limits |
 
-`lost_threshold_days` is read at each nightly run; lowering it can convert many existing overdue loans in one night, so the settings screen shows a preview count. Renewals use current entitlements (DEC-53).
+`lost_threshold_days` is read at each nightly run from `@shelfhelp/shared` policy defaults (the runtime settings screen is cut in §20.12). Renewals use current entitlements (DEC-53).
 
 ### 4.20 Authentication lockout and session policy (POL-19)
-- **Failed-attempt lockout.** Default: 5 consecutive failures for the same account identifier (email or Student ID) within 15 minutes locks the identifier for 10 minutes. Thresholds are settings (`auth.max_failed_attempts`, `auth.failure_window_min`, `auth.lockout_min`). The lockout key covers both forms of the same account; reloading, clearing browser storage, or switching forms does not bypass it. A per-IP/device rate limit runs alongside. A blocked attempt returns 429 with a generic message and `Retry-After`, even when the password is correct, and never reveals whether the identifier exists. A successful sign-in or password reset clears the counter; recovery is never blocked.
+- **Failed-attempt lockout.** Default: 5 consecutive failures for the same account identifier (email or Student ID) within 15 minutes locks the identifier for 10 minutes. Thresholds live in `@shelfhelp/shared` defaults (`auth.max_failed_attempts`, `auth.failure_window_min`, `auth.lockout_min`). The lockout key covers both forms of the same account; reloading, clearing browser storage, or switching forms does not bypass it. A per-IP/device rate limit runs alongside. A blocked attempt returns 429 with a generic message and `Retry-After`, even when the password is correct, and never reveals whether the identifier exists. A successful sign-in or password reset clears the counter; recovery is never blocked.
 - **Session persistence.** "Keep me signed in" persists only the Auth refresh token: `localStorage` when checked, `sessionStorage` when unchecked; the access token stays in memory. The password is never stored in storage, state, cookies, or logs. Sign-in uses a real `<form>` with `autocomplete="username"` / `current-password`; the app never reads or writes the browser credential store.
 - **Active-session inventory.** The list comes from the Auth service's session records (`auth.sessions`: session ID, creation time, last update, IP address, user agent). The current session is identified by the session ID in the caller's JWT, never by guessing from the user agent. "Last active" is eventually consistent and shown as a relative time. Session metadata is shown only to its owner; tokens, hashes, and service-role keys are never returned. Missing device or location metadata shows "Unknown device" or "Unknown location".
 - **Revocation.** Revoking invalidates the session's refresh token; the short-lived access token may remain valid until expiry, so sensitive functions re-verify account status and session validity. Revocation is idempotent (already revoked/expired = success), never revokes the current session in the "all other" action, and is audit-logged with actor, session identifier (or hash), timestamp, and outcome. The current session ends only through normal sign-out (FR-AUTH-03).
@@ -400,7 +399,7 @@ Policy defaults live in `@shelfhelp/shared` and environment variables (`settings
 User, Membership, MembershipPlan, Book, Copy, Review, LoanRequest, LoanItem,
 Reservation, WishlistEntry, Charge, Payment, Receipt, Notification, Suggestion,
 SuggestionGroup, Batch, BatchLine, InventoryTransaction, WriteOffSlip,
-AuditLog, ChatConversation, Settings, StatsDaily. (Attributes in Section 12 of the SRS.)
+AuditLog, ChatConversation. (Attributes in Section 12 of the SRS; `Settings` and `StatsDaily` are cut per Section 20.)
 
 ### 5.2 Loan Item states
 | From | Event | To | Actor | Side effects |
@@ -559,7 +558,7 @@ attempt), and EC-39 (active-session inventory unavailable).
 |---|---|---|
 | M0 Foundations | Repo, CI, Supabase projects, local stack, migration pipeline, shared package, shared defaults loader, clock, i18n, design system, error contract, seed, spec-matrix | CI green; hello-world Edge Function; pgTAP RLS test; Playwright smoke test |
 | M1 Accounts | FR-AUTH-01..05, FR-AUTH-11, FR-PROF-01..03, FR-SYS-05, FR-GLOB-02 | TS-01..06, TS-41, TS-42, TS-60, TS-67 |
-| M2 Catalog and search | FR-INV-01..04, 07, 09, FR-SRCH-01..05, 07, 08, FR-HOME-01 | TS-08..12, TS-47..49 |
+| M2 Catalog and search | FR-INV-01..04, 07, 09, FR-SRCH-01..05, 07, 08 | TS-08..12, TS-47..49 |
 | M3 Membership and money | FR-MEM-01..03, 05, 10, FR-CART-06, FR-RCPT-01, 06, FR-SYS-03 | TS-33, TS-58 |
 | M4 Borrowing and circulation | FR-CART-01..05, 07, 08, FR-CIRC-01..03, 07, FR-COND-01, FR-LOAN-01..03, FR-SYS-02 | TS-14..24, TS-63 |
 | M5 Charges, lost, restriction | FR-CIRC-04, 05, FR-LOAN-04..10, FR-AUTH-07, 08, FR-MEM-04, 07, 08, FR-NOTIF-01..03, 05, FR-GLOB-01, FR-SYS-01 | TS-25..32, TS-35, TS-36, TS-61, TS-64, TS-65 |

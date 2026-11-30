@@ -209,17 +209,17 @@ All values below are defaults stored in `@shelfhelp/shared` defaults and environ
 - **Persistent session (POL-19).** "Keep me signed in" persists only the Supabase refresh token in `localStorage`; when unchecked, the refresh token stays in `sessionStorage` and ends with the tab. The password is never stored. The account menu and Profile screen link to **Active Sessions** (R-23, FR-AUTH-11) for reviewing and remotely revoking other devices.
 
 ### 4.3 Membership and entitlements (POL-03)
-- The membership model is fixed to exactly two tiers: the **Standard (unpaid) rank** (the default, no purchase) and one **yearly Premium membership** (Academic Year, 365 days from the start date). Admins may edit the policies of these two tiers (entitlements and, for Premium, price and duration) but may not create additional plans or deactivate either tier.
+- The membership model is fixed to exactly two tiers: the **Standard (unpaid) rank** (the default, no purchase) and one **yearly Premium membership** (Academic Year, 365 days from the start date) defined in `@shelfhelp/shared` defaults.
 - The Premium plan is prepaid, one-time, non-transferable, renewed manually. There is no plan tied to a graduation date.
 - Start date is the purchase time, or the day after the current end date when renewing early. Early renewal is allowed only within 30 days before expiry, or after expiry.
-- Each purchase stores a **snapshot**: plan name, price paid, start, end, and the privileges (max items, loan day options, renewals, can reserve). Later settings changes apply only to new purchases.
+- Each purchase stores a **snapshot**: plan name, price paid, start, end, and the privileges (max items, loan day options, renewals, can reserve). Later policy default changes apply only to new purchases.
 - Membership status is computed from dates: `upcoming`, `active`, `expired`, plus `terminated` (admin refund or account inactivation).
 - Online purchases are non-refundable. An admin can refund as an exception, which creates a reversal receipt and terminates the membership.
 - A reminder email goes out 7 days before expiry, plus an in-app notice.
 - **Entitlement resolution** (single function used everywhere, FR-MEM-05):
   1. Find the membership with start at or before now and end at or after now, not terminated.
   2. If found, use its snapshot privileges.
-  3. Else use non-member settings.
+  3. Else use non-member defaults from `@shelfhelp/shared`.
 
 | | Standard (unpaid) rank | Yearly Premium (default snapshot) |
 |---|---|---|
@@ -344,10 +344,10 @@ Rating 1 to 5 required, text optional up to 1,000 characters. One review per stu
 
 ### 4.15 AI assistant (POL-15)
 - Available to `active` and `restricted` students (restricted cannot add to cart).
-- Limits: 1,000 characters per message, 20 messages per hour and 100 per day per student.
+- Limits: 1,000 characters per message, 20 messages per hour and 100 per day per student (enforced globally across all conversations of that student).
 - Only books returned by retrieval may be recommended. Output is validated: any book ID not in the retrieved set is dropped. Availability and shelf location come from the database, never from the model.
 - No student identity or borrowing data is sent to the embedding or language model provider. Only the query text, conversation turns, and book metadata are sent.
-- Conversation state is kept in React state for the active session (persisting `chats` / `chat_messages` is optional / skipped unless needed).
+- Conversations are persisted in `chats` and `chat_messages` (30-day TTL) and accessible via a simple chat history menu supporting **New chat**, length-limited **Rename**, and **Delete**.
 - Replies use the language of the student's latest message.
 
 ### 4.16 Data retention and privacy (POL-16) `[CONFIRM]`
@@ -405,7 +405,7 @@ Policy defaults live in `@shelfhelp/shared` and environment variables (the `sett
 | `reservation_ban_until`; notifications already created | Strike window and threshold (for new strikes); chat rate limits |
 
 Two cases need care:
-- **`lost_threshold_days`** is read at each nightly run, so lowering it can convert many existing overdue loans to `lost` in one night. Before saving, the settings screen shows "N loans would convert at the next run".
+- **`lost_threshold_days`** is read at each nightly run from `@shelfhelp/shared` policy defaults (the runtime settings screen is cut in §20.12).
 - **Renewals** use the current entitlements at the moment of renewal (DEC-53). Member privileges come from the membership snapshot.
 
 
@@ -419,9 +419,9 @@ Two cases need care:
 - **Reuse.** Suggestion grouping and the "already in the library" check (FR-SUGG-01, FR-SUGG-03) use the accent-insensitive comparison.
 
 ### 4.20 Authentication lockout and session policy (POL-19)
-- **Failed-attempt lockout.** Default: after **5 consecutive failed sign-in attempts** for the same account identifier (email or Student ID) within **15 minutes**, the identifier is locked for **10 minutes**. The thresholds are `settings` values (`auth.max_failed_attempts`, `auth.failure_window_min`, `auth.lockout_min`), not client constants.
+- **Failed-attempt lockout.** Default: after **5 consecutive failed sign-in attempts** for the same account identifier (email or Student ID) within **15 minutes**, the identifier is locked for **10 minutes**. The thresholds live in `@shelfhelp/shared` defaults (`auth.max_failed_attempts`, `auth.failure_window_min`, `auth.lockout_min`), not client constants.
 - The lockout key covers both the email address and the Student ID of the same account. The policy applies whether the user signs in with either form. Reloading the page, clearing browser storage, or switching forms does not bypass it.
-- A per-IP or per-device rate limit runs alongside the per-identifier lockout to slow password spraying across many accounts. A CAPTCHA challenge may be shown before the lockout threshold.
+- A per-IP or per-device rate limit runs alongside the per-identifier lockout to slow password spraying across many accounts. Supabase Auth's built-in rate limiting and 429 responses serve as the bot-protection layer (Cloudflare Turnstile is out of scope).
 - A blocked attempt returns HTTP 429 with a generic message and a `Retry-After` value, even when the supplied password is correct. The response must not reveal whether the email/Student ID exists or whether the password was correct. The sign-in button stays disabled until the countdown ends.
 - A successful sign-in or a successful password reset (`UC-03`) clears the failed-attempt counter for that identifier. The lockout must never block the password-recovery flow.
 - **Session persistence.** "Keep me signed in" persists only the Auth service's refresh token: with the Supabase client, `persistSession: true`, `autoRefreshToken: true`, and `storage: window.localStorage` when checked, or `storage: window.sessionStorage` when unchecked. The access token stays in memory and refreshes automatically. The application never stores the password in `localStorage`, `sessionStorage`, IndexedDB, cookies, application state, or logs.
@@ -561,27 +561,22 @@ Conventions for every screen: loading uses skeletons (never a blank page), faile
 ### R-04 Forgot and reset password `/forgot-password`, `/reset-password`
 - **FR-AUTH-04** `[PA1 §3.1]` **Password reset by emailed link.** The system SHALL accept an email, always answer "If an account exists, we sent a link", and send the Supabase Auth reset link. The reset page SHALL validate the recovery session, enforce the password policy, and on success redirect to login. A successful reset SHALL clear the failed-attempt counter for the identifier (POL-19) and SHOULD revoke all other sessions (FR-AUTH-11) while keeping the current recovery session. Expired or used links show "Link expired" with a button to request a new one. The lockout SHALL never block the password-recovery flow. *AC:* Given an unknown email, then the same confirmation text appears. Given an expired link, then the reset form is not shown. Given a weak new password, then submit is blocked with rule hints. Given a locked identifier, then the reset link still works and a successful reset clears the lockout.
 
-### R-05 Home `/`
-**Story:** As a student, I want one place that shows what needs my attention and what is new.
+### R-05 / R-06 Catalog & Discovery `/` (and `/search`)
+**Story:** As a student, I want one unified catalog landing screen where I can browse popular titles, search by what I know about a book, and narrow or sort the results.
 
-- **FR-HOME-01** `[+]` **Home dashboard.** The system SHALL show: status banners (6.2), up to 4 "Ready for pickup" cards with countdown, up to 4 "Due soon or overdue" cards, membership badge with expiry, New arrivals row, Top books row, a search bar with scan button, and an entry to the assistant. Each section loads independently. *AC:* Given a student with 2 pickups ready, then 2 cards show with countdowns. Given the Top books query fails, then other sections still render and that section shows a retry link.
-
-**Empty states:** no loans shows "Find your next book" with search focus.
-
-### R-06 Search and results `/search`
-**Story:** As a student, I want to find a book by what I know about it, and narrow the results.
+> **PA5 scope note:** The separate student Home dashboard (`FR-HOME-01` — pickup/due-soon summary cards and membership badge) and standalone `/browse/new`, `/browse/top` pages (`R-08`) are cut and merged into the unified Catalog / Discover view (`R-05`/`R-06`, see §20.17). Global status banners remain in the reader shell (`FR-GLOB-01`).
 
 - **FR-SRCH-01** `[PA1 §3.3]` **Keyword search.** The system SHALL search title, author, ISBN (10 or 13 digits, hyphens ignored), and keywords with the matching and ranking rules of POL-17: case-insensitive, every accent variant is a match, results matching the typed accents exactly rank first, with typo tolerance, debounced 250 ms, and the query kept in the URL. An exact ISBN match ranks first. *AC:* Given books A "Hóa học", B "Họa tiết", C "Hoa văn": query `hóa` returns A first, then B and C; query `hoa` returns C first, then A and B; query `họa` returns B first, then A and C. Given query `hoá` (other tone placement), then A still ranks first. Given `HÓA` or decomposed (NFD) input, then the results equal those for `hóa`. Given "nguyen", then a book by "Nguyễn" appears, behind a book by literal "Nguyen" if one exists. Given a 13-digit ISBN with hyphens, then that book is first. Given a one-letter typo in a title word, then the book still appears.
 - **FR-SRCH-02** `[PA1 §3.3]` **Filters.** The system SHALL filter by category, field (options depend on category), publication year range, language, and collection type (Standard or Premium), plus "Available now" `[+]`. Active filters appear as removable chips with a Clear all. *AC:* Given category Computer Science and collection Premium, then every result matches both. Given a category change, then an invalid field selection is cleared.
 - **FR-SRCH-03** `[PA1 §3.3]` **Sorting.** The system SHALL sort by relevance (default with a query), recency (date added to catalog, newest first), rating (average, ties by count), and popularity (loans in the last 90 days). Results are paginated, 20 per page. *AC:* Given sort by rating, then average rating is non-increasing down the list. Given page 2, then no result from page 1 repeats.
+- **FR-SRCH-04** `[PA1 §3.3]` **Curated catalog carousel.** On the Catalog / Discover view (when no search query or category filter is active), the system SHALL display the **"Popular This Week"** horizontal carousel (ordered by popularity score and recency) above the main "All Titles" grid, with cover, title, authors, collection badge, availability, and rating, loading independently from the main search grid (recency and popularity browsing are also available via the "Sort by: Newest" and "Sort by: Popular" controls in `FR-SRCH-03`). *AC:* Given the Catalog / Discover view with no active query or category filter, then the "Popular This Week" carousel renders above "All Titles" ordered by popularity score. Given a search query or category filter is active, then the carousel hides so search results take focus.
 
 Result card: cover, title, authors, Premium badge, live availability chip, rating. **States:** loading skeletons; empty result shows "No books match", chips to remove filters, a link to the assistant, and a link to submit a suggestion; a failed search request shows a "Search is temporarily limited" notice with Retry, and an exact-ISBN lookup by direct table query still works.
 
-### R-07 Barcode scanner (modal on R-05, R-06)
+### R-07 Barcode scanner (modal on R-05/R-06)
 - **FR-SRCH-07** `[PA1 §3.3]` **ISBN barcode scan.** The system SHALL open the phone camera on tap (permission requested only then), decode EAN-13 ISBN barcodes (978 or 979 prefix) and validate the checksum, then open that book's detail page. Unknown ISBN shows "Not in the catalog" with a button to the suggestion form prefilled with the ISBN. If permission is denied, no camera exists, or the context is not HTTPS, the modal switches to a manual ISBN field. The camera stream SHALL stop on close or navigation. *AC:* Given a known ISBN, then its detail page opens within 2 s of a clear read. Given permission denied, then manual entry is shown and works. Given modal closed, then the camera indicator turns off.
 
-### R-08 Browse `/browse/new`, `/browse/top`
-- **FR-SRCH-04** `[PA1 §3.3]` **Browse views.** The system SHALL show New arrivals (books whose first copy was received in the last 90 days, newest first) and Top books (by popularity score) as a paginated grid (24 per page) with cover, title, authors, collection badge, availability, rating. Filters from FR-SRCH-02 MAY apply. *AC:* Given a book received yesterday, then it appears first in New arrivals. Given no new books in 90 days, then the empty state "Nothing new yet" shows with a link to Top books.
+### R-08 *(Merged into R-05/R-06 Catalog & Discovery — see §20.17)*
 
 ### R-09 Book detail `/books/:bookId`
 **Story:** As a student, I want full details and the right action for this book.
@@ -626,8 +621,8 @@ Tabs: Reservations (position, status, deadline countdown) and Wishlist (list, re
 - **FR-PROF-03** `[PA1 §3.2]` **Avatar upload or capture with crop.** The system SHALL accept an image file (JPEG, PNG, WebP up to 5 MB) or a camera capture, let the student crop to a square with zoom and pan, produce a 512x512 JPEG of at most 300 KB (EXIF orientation honored), upload to the `avatars` bucket at `{uid}/avatar.jpg` (the Storage policy checks the owner), and allow removal (falls back to initials). Cancel at any step discards everything. A failed upload keeps the old avatar. *AC:* Given a 4 MB PNG, then the stored file is at most 300 KB and square. Given cancel after crop, then the old avatar remains. Given an upload network failure, then an error with Retry shows and the old avatar remains.
 
 ### R-16 Membership `/membership`
-- **FR-MEM-01** `[PA1 §3.2]` **View plans.** The system SHALL show the two fixed tiers — the Standard (unpaid) rank and the yearly Premium membership — with price, duration in days, and the privileges table (4.3), and a comparison against non-member rules. *AC:* Given a settings price change, then the page shows the new price for new purchases.
-- **FR-MEM-02** `[PA1 §3.2]` **Buy or renew a plan.** The system SHALL show price, start, and end preview, then run the Edge Function `purchase-membership` through the simulated payment. Success creates the membership with its snapshot and a receipt, and notifies the student. Failure creates nothing. Purchase is blocked when Restricted or outside the renewal window. Double submit is safe. *AC:* Given a successful purchase, then membership `start`, `end`, `price_paid`, plan name, and privileges are stored and a receipt exists. Given a later settings price change, then the existing membership shows the original price paid. Given an active membership with 100 days left, then renewal is blocked with the earliest renewal date.
+- **FR-MEM-01** `[PA1 §3.2]` **View plans.** The system SHALL show the two fixed tiers — the Standard (unpaid) rank and the yearly Premium membership — with price, duration in days, and the privileges table (4.3) from `@shelfhelp/shared` policy defaults, and a comparison against non-member rules. *AC:* Given the plans page, then it shows the Standard and Yearly Premium tiers with their configured price, duration, and privileges side by side.
+- **FR-MEM-02** `[PA1 §3.2]` **Buy or renew a plan.** The system SHALL show price, start, and end preview, then run the Edge Function `purchase-membership` through the simulated payment. Success creates the membership with its snapshot and a receipt, and notifies the student. Failure creates nothing. Purchase is blocked when Restricted or outside the renewal window. Double submit is safe. *AC:* Given a successful purchase, then membership `start`, `end`, `price_paid`, plan name, and privileges are stored as an immutable snapshot and a receipt exists. Given a later policy default change, then the existing membership keeps the original snapshot price and privileges. Given an active membership with 100 days left, then renewal is blocked with the earliest renewal date.
 - **FR-MEM-03** `[PA1 §3.2]` **Membership status.** The system SHALL show status (Active, Upcoming, Expired), expiry date, days left, exact privileges from the snapshot, and purchase history with receipt links. *AC:* Given a membership ended yesterday, then status is Expired and non-member rules are displayed.
 
 ### R-17 Fines and payments `/charges`
@@ -647,8 +642,8 @@ Tabs: Reservations (position, status, deadline countdown) and Wishlist (list, re
 ### R-20 AI assistant `/assistant`
 **Story:** As a student starting a thesis, I want to describe my topic in plain words and get books the library holds, with a reading order.
 
-- **FR-AI-01** `[PA1 §4]` **Chat interface.** The system SHALL provide a chat drawer/page with a message box (max 1,000 chars), starter prompts, New chat, a typing indicator while waiting, readable error messages, and rate-limit messages with the time of the next allowed message. Conversation state lives in React state for the active session (persisting `chats`/`chat_messages` is optional). The conversation container SHALL be an ARIA live region. *AC:* Given a 1,001-character message, then send is blocked with a counter. Given the 21st message in an hour, then a rate-limit message with a reset time shows and nothing is sent.
-- **FR-AI-05** `[PA1 §4]` **Recommendation actions.** Each recommended book SHALL show cover, title, one-sentence reason, level tag (beginner, intermediate, advanced), live availability, shelf location, a link to its detail page, and the right action (Add to cart, Reserve, or Notify me, with the same rules as R-09). The reply SHALL include a suggested reading order and follow-up question chips. When nothing relevant is retrieved, the assistant says so and offers "Suggest this book to the library", opening R-19 with the reason prefilled from the conversation. *AC:* Given a recommended book that is unavailable to a non-member, then Notify me is shown. Given a query with no match above the threshold, then no book cards appear and the suggestion offer does.
+- **FR-AI-01** `[PA1 §4]` **Chat interface.** The system SHALL provide a chat drawer/page with a message box (max 1,000 chars), starter prompts, a simple chat history menu (conversation list supporting **New chat**, length-limited **Rename**, and **Delete**), a typing indicator while waiting, readable error messages, and global rate-limit messages with the time of the next allowed message. Conversations persist in `chats` and `chat_messages`. The conversation container SHALL be an ARIA live region. *AC:* Given a 1,001-character message, then send is blocked with a counter. Given the 21st message in an hour across all conversations, then a rate-limit message with a reset time shows and nothing is sent.
+- **FR-AI-05** `[PA1 §4]` **Recommendation actions.** Each recommended book SHALL show cover, title, one-sentence reason, level tag (beginner, intermediate, advanced), live availability, shelf location, a link to its detail page, and the right action (Add to cart, Reserve, or Notify me, with the same rules as R-09). The reply SHALL include a suggested reading order. When nothing relevant is retrieved, the assistant says so and offers "Suggest this book to the library", opening R-19 with the reason prefilled from the conversation. *AC:* Given a recommended book that is unavailable to a non-member, then Notify me is shown. Given a query with no match above the threshold, then no book cards appear and the suggestion offer does.
 
 ### R-21 Rate and review (dialog from R-12 and notification)
 - **FR-LOAN-04** `[PA1 §3.5]` **Rating and review.** After a loan is `returned`, the system SHALL invite the student to give 1 to 5 stars and an optional review (up to 1,000 characters). One review per student per book, editable from the book page. Skipping is allowed. Ratings update the book's average and the popularity and recommendation inputs. *AC:* Given a returned loan, then the rating dialog is offered once. Given a student who never returned the book, then the rating control is not shown. Given an edited rating, then the average is recomputed.
@@ -971,7 +966,7 @@ All tables use `uuid` primary keys unless noted, `timestamptz` timestamps, integ
 | `receipts` | number (unique), uid, amount (signed), method, type, ref_type, ref_id, payment_id, reverses_receipt_id (unique when set), reason_code, manual, created_by_type, created_by_id, created_at | Edge Functions (insert only) |
 | `notifications` | uid, type, title, body, link, read, dedupe_key (unique with uid), created_at, expires_at | Edge Functions; the student may update `read` through a column-level grant |
 | `email_outbox` | to, template, payload, status, attempts, next_attempt_at, dedupe_key | Edge Functions |
-| `chats`, `chat_messages` | *(optional; React session state is sufficient per PA5-Scope-Cuts)* uid, role, text, book_ids[], created_at, expires_at | Edge Functions; the student may delete own chats |
+| `chats`, `chat_messages` | `chats`: id, uid, title (length-limited), created_at, expires_at; `chat_messages`: id, chat_id, uid, role, text, book_ids[], created_at | Edge Functions; the student may rename or delete own chats |
 | `suggestions`, `suggestion_groups` | requester, title, author, isbn_norm, link, reason, status, group_id; group: canonical fields, demand, status, book_id | Edge Functions |
 | `batches`, `batch_lines`, `batch_activity` | name, status, expected_fulfillment_at; line: title (book or draft metadata), qty_expected, status (`pending`/`received`), staging location, discrepancy note, received_by, received_at; activity: who marked which title received | Edge Functions |
 | `inventory_transactions` | at, actor, book_id, copy_id, delta, type, reason, ref_type, ref_id | Edge Functions (insert only) |
@@ -1145,10 +1140,10 @@ Each FR carries its own acceptance criterion (Sections 7 to 9). The scenarios be
 | TS-04 | Authorization negatives | FR-AUTH-05, FR-GLOB-02 | Student opening `/admin` sees 403. Student calling an admin Edge Function gets 403 `FORBIDDEN_ROLE`. pgTAP RLS tests: student cannot read another student's loans, cannot write receipts or loan items. |
 | TS-05 | Seeded admin account | FR-AUTH-05 | The creation script makes an admin whose Auth role claim and `profiles.role` are both `admin`; login lands on `/admin`; `is_admin()` is true; a student account gets 403 on the same pages. |
 | TS-06 | Deactivated admin refused | FR-AUTH-05 | An admin set to `inactive` (and banned) with a still-valid token is refused by every admin Edge Function with `ACCOUNT_NOT_ACTIVE` and cannot sign in again. The nightly check reports a claim that differs from `profiles.role`. |
-| TS-07 | Home dashboard resilience and banners | FR-HOME-01, FR-GLOB-01 | Sections load independently; a failing section shows retry only for itself. Debt, restricted, reservation ban, expiring-membership banners show correct data. |
+| TS-07 | Status banners and catalog section resilience | FR-GLOB-01, FR-SRCH-04 | Curated catalog sections load independently of the main grid. Debt, restricted, reservation ban, expiring-membership banners show correct data in the reader shell. |
 | TS-08 | Search | FR-SRCH-01, FR-SRCH-08 | Seed books A "Hóa học", B "Họa tiết", C "Hoa văn". Query `hóa` returns A first, then B and C. Query `hoa` returns C first, then A and B. Query `họa` returns B first, then A and C. Query `hoá` (other tone placement), `HÓA`, and NFD input behave like `hóa`. Author "Nguyễn" is found by `nguyen` and ranks behind a literal "Nguyen"; `dang` finds "Đặng" behind a literal "Dang". A multi-word query ranks books with more accent-exact terms higher. Typo tolerance works; a hyphenated ISBN ranks first. Other sorts return the same set as relevance sort. A new book is searchable immediately after save; a draft book is not. The browser and database normalization functions agree on the shared test table. |
 | TS-09 | Filters, sorting, pagination | FR-SRCH-02, FR-SRCH-03 | Combined filters return only matching books. Each sort order is monotonic. Pages do not repeat items. Empty result shows the three next actions. |
-| TS-10 | Browse | FR-SRCH-04 | New arrivals and Top books order and pagination. Empty state when none. |
+| TS-10 | Curated catalog carousel | FR-SRCH-04 | "Popular This Week" horizontal carousel on the Catalog / Discover page orders items by popularity score and recency, loads independently of the main grid, and hides cleanly when a search query or category filter is active. |
 | TS-11 | Barcode scan | FR-SRCH-07 | Known ISBN opens detail; unknown opens suggestion with ISBN prefilled; camera denied switches to manual entry; camera stops on close. |
 | TS-12 | Book detail live state and blocked reasons | FR-SRCH-05, FR-INV-09 | Availability updates live when another session borrows the last copy. Student at the limit sees the reason. Draft book returns 404. |
 | TS-13 | Wishlist notification | FR-SRCH-06, FR-NOTIF-05 | Wishlist an unavailable book; on return with no queue one in-app and one email notification exist; job rerun adds none; with a queue none are sent. 51st entry blocked. |
@@ -1238,7 +1233,7 @@ Generated by `scripts/spec-matrix` from this file. CI fails if an FR has no scen
 | §3.9 | FR-RCPT-02, FR-RCPT-03, FR-RCPT-04, FR-RCPT-05, FR-RCPT-01 |
 | §3.10 | FR-ANLY-01, FR-ANLY-02, FR-ANLY-03, FR-ANLY-04, FR-RCPT-06 |
 | §4 | FR-AI-01, FR-AI-05, FR-AI-02, FR-AI-03, FR-AI-04, FR-AI-06 |
-| Added by this spec | FR-HOME-01, FR-CART-08, FR-LOAN-10, FR-GLOB-01, FR-GLOB-02, FR-RES-05, FR-SET-03, FR-SET-01, FR-AI-07, FR-AUTH-11, FR-SYS-01, FR-SYS-02, FR-SYS-03, FR-SYS-05 |
+| Added by this spec | FR-CART-08, FR-LOAN-10, FR-GLOB-01, FR-GLOB-02, FR-RES-05, FR-SET-03, FR-SET-01, FR-AI-07, FR-AUTH-11, FR-SYS-01, FR-SYS-02, FR-SYS-03, FR-SYS-05 |
 
 ### 17.2 Requirement to screen to test
 | FR | Requirement | Source | Screen | Test scenarios |
@@ -1248,12 +1243,11 @@ Generated by `scripts/spec-matrix` from this file. CI fails if an FR has no scen
 | FR-AUTH-03 | Login and logout | §3.1 | R-03 | TS-02 |
 | FR-AUTH-04 | Password reset by emailed link | §3.1 | R-04 | TS-03 |
 | FR-AUTH-11 | Manage active sessions | Added (PA4) | R-23 | TS-67 |
-| FR-HOME-01 | Home dashboard | Added | R-05 | TS-07 |
-| FR-SRCH-01 | Keyword search | §3.3 | R-06 | TS-08 |
-| FR-SRCH-02 | Filters | §3.3 | R-06 | TS-09 |
-| FR-SRCH-03 | Sorting | §3.3 | R-06 | TS-09 |
+| FR-SRCH-01 | Keyword search | §3.3 | R-05, R-06 | TS-08 |
+| FR-SRCH-02 | Filters | §3.3 | R-05, R-06 | TS-09 |
+| FR-SRCH-03 | Sorting | §3.3 | R-05, R-06 | TS-09 |
 | FR-SRCH-07 | ISBN barcode scan | §3.3 | R-07, R-05, R-06 | TS-11 |
-| FR-SRCH-04 | Browse views | §3.3 | R-08 | TS-10 |
+| FR-SRCH-04 | Curated catalog carousel ("Popular This Week") | §3.3 | R-05, R-06 | TS-07, TS-10 |
 | FR-SRCH-05 | Book detail | §3.3 | R-09 | TS-12 |
 | FR-SRCH-06 | Wishlist | §3.3 | R-09 | TS-13 |
 | FR-CART-01 | Add to cart | §3.4 | R-10 | TS-14 |
@@ -1362,10 +1356,10 @@ Generated by `scripts/spec-matrix` from this file. CI fails if an FR has no scen
 | TS-04 | Authorization negatives | FR-AUTH-05, FR-GLOB-02 |
 | TS-05 | Seeded admin account | FR-AUTH-05 |
 | TS-06 | Deactivated admin refused | FR-AUTH-05 |
-| TS-07 | Home dashboard resilience and banners | FR-GLOB-01, FR-HOME-01 |
+| TS-07 | Status banners and catalog section resilience | FR-GLOB-01, FR-SRCH-04 |
 | TS-08 | Search | FR-SRCH-01, FR-SRCH-08 |
 | TS-09 | Filters, sorting, pagination | FR-SRCH-02, FR-SRCH-03 |
-| TS-10 | Browse | FR-SRCH-04 |
+| TS-10 | Curated catalog carousel | FR-SRCH-04 |
 | TS-11 | Barcode scan | FR-SRCH-07 |
 | TS-12 | Book detail live state and blocked reasons | FR-INV-09, FR-SRCH-05 |
 | TS-13 | Wishlist notification | FR-NOTIF-05, FR-SRCH-06 |
@@ -1482,7 +1476,7 @@ Each question below is owned by the product owner. Status is tracked in `docs/DE
 |---|---|---|
 | M0 Foundations | Repo, CI, Supabase projects (dev, staging, prod) and local stack, migration pipeline, shared package, shared defaults loader, clock, i18n, design system, error contract, seed script, spec-matrix script | CI green with a hello-world Edge Function, a pgTAP RLS test, and a Playwright smoke test |
 | M1 Accounts | FR-AUTH-01 to 05, FR-AUTH-11, FR-PROF-01 to 03, FR-SYS-05, FR-GLOB-02 | TS-01 to 06, TS-41, TS-42, TS-60, TS-67 |
-| M2 Catalog and search | FR-INV-01 to 04, 07, 09, FR-SRCH-01 to 05, 07, 08, FR-HOME-01 (without loans) | TS-08 to 12, TS-47 to 49 |
+| M2 Catalog and search | FR-INV-01 to 04, 07, 09, FR-SRCH-01 to 05, 07, 08 | TS-08 to 12, TS-47 to 49 |
 | M3 Membership and money | FR-MEM-01 to 03, 05, 09, FR-CART-06, FR-RCPT-01, 06, FR-SET-01, FR-SYS-03 | TS-33, TS-34, TS-58 |
 | M4 Borrowing and circulation | FR-CART-01 to 05, 07, 08, FR-CIRC-01 to 03, 07, FR-COND-01, FR-LOAN-01 to 03, FR-SYS-02 | TS-14 to 24, TS-63 |
 | M5 Charges, lost, restriction | FR-CIRC-04, 05, FR-LOAN-04 to 10, FR-AUTH-07, 08, FR-MEM-04, 07, 08, FR-NOTIF-01 to 03, 05, FR-GLOB-01, FR-SYS-01 | TS-25 to 32, TS-35, TS-36, TS-61, TS-64, TS-65 |
@@ -1585,3 +1579,8 @@ These features were specified and then deliberately cut to fit a 10-week, 5-spri
 - **Original behavior:** batch lines tracked a third-party provider, an estimated unit price, partial/over receipt quantities, and force-through-ISBN metadata for procurement.
 - **Today (v1.3):** none of that is modeled. A batch is a hand-created named entry (editable name + expected fulfillment date) where titles are added directly from student suggestions with a set quantity, and lines are marked received/delivered one at a time (a checklist). No provider, price, or partial shipment fields exist.
 - **To restore:** re-add provider/price fields, partial/over receipt logic, and the procurement export path to `batches`/`batch_lines`.
+
+### 20.17 Separate student Home dashboard and standalone Browse views (was FR-HOME-01, screen R-05, and screen R-08)
+- **Original behavior:** Reader Mode opened on a dedicated Home dashboard (`R-05`, `FR-HOME-01`) showing status banners, up to 4 "Ready for pickup" cards with countdowns, up to 4 "Due soon or overdue" cards, a membership badge with expiry, a New arrivals row, and a Top books row, while `R-06` (`/search`) was a separate search page and `R-08` (`/browse/new`, `/browse/top`) provided standalone 24-per-page browse grids.
+- **Today (PA5):** the separate student Home dashboard and standalone `/browse/*` routes are cut and merged into a single Catalog / Discover landing view (`R-05`/`R-06` at `/`). The Catalog view displays the greeting, search bar with ISBN barcode scanner and filters, category pills, the **"Popular This Week"** horizontal carousel (`FR-SRCH-04`), the paginated "All Titles" grid with Popular/Rating/Newest sorting (`FR-SRCH-01`..`03`), and the floating AI assistant trigger. Global status banners (`FR-GLOB-01`) remain in the reader layout header, while pickup countdowns and due/overdue cards live in `My Loans` (`R-12`).
+- **To restore:** re-add screen `R-05` as a separate dashboard route with pickup/due-soon summary cards and membership badge (`FR-HOME-01`), and restore standalone `/browse/new` and `/browse/top` routes (`R-08`).

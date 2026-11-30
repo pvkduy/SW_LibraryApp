@@ -24,6 +24,7 @@
 | **`settings` table + feature flags** | Settings screen is already cut; defaults live in shared code. | Keep `@shelfhelp/shared` defaults and environment variables. |
 | **Full all-mutation idempotency gateway** | Huge surface area; only checkout/payment actually need replay safety in the demo. | Keep the existing `checkout-cart` idempotency key; explain that Postgres RPCs provide the transaction boundary. |
 | **Full `_shared/adapters/` suite** | Five interfaces is architecture theatre for this scope. | Keep at most one thin `providers.ts` module, or use direct calls. |
+| **Separate student home dashboard (`FR-HOME-01` / `R-05`) & dedicated `/browse/new`, `/browse/top` grids (`R-08`)** | A standalone dashboard with pickup/due-soon cards and membership badge duplicates `My Loans` and `Profile`, and dedicated 24-per-page browse routes duplicate the main catalog. | Merge into the unified Catalog / Discover page (`/`, `R-05`/`R-06`), where the existing **"Popular This Week"** horizontal carousel (`FR-SRCH-04`) and the sortable/filterable **"All Titles"** grid already cover curated and recency/popularity browsing; global status banners remain in the reader shell (`FR-GLOB-01`). |
 
 ---
 
@@ -63,9 +64,9 @@
 4. **One `chat-send` Edge Function + direct API helper:**
    - Call the embedding & LLM APIs via direct `fetch` in a small `_shared/ai.ts` helper (no `Embedder` / `LlmClient` adapter interfaces).
    - Flow: embed user prompt → call `rpc_match_books` (fallback to `rpc_search_books` if needed) → one grounded LLM call using only the returned books (`id`, `title`, `authors`, `description`, `available_copies`, `rating_avg`) → return reply + clickable book IDs.
-5. **Simple Chat UI:**
-   - One reader chat drawer/page wired to `chat-send`, rendering clickable book cards that link to `BookDetailPage`.
-   - Keep conversation state in React state for the active session (skip `chats` / `chat_messages` persistence unless needed).
+5. **Simple Chat UI with Persistent Conversation History (`chats` + `chat_messages`):**
+   - One reader chat drawer/page wired to `chat-send`, with a simple chat history menu (`New chat`, length-limited `Rename`, and `Delete`), starter prompts, typing indicator, plain text queries and responses, and clickable book cards/links that open `BookDetailPage` (follow-up chips removed).
+   - Rate limit (`20/hour`, `100/day`) is enforced globally per student (`uid`) across all conversations.
 
 ---
 

@@ -1,5 +1,5 @@
 # ShelfHelp: Smart Library Management System
-# PA4 Software Architecture — Technology Stack and System Context (C4 Level 1)
+# PA5 Software Architecture — Technology Stack and System Context (C4 Level 1)
 
 **Version:** 1.4 (PA5 scope cuts applied)
 
@@ -51,9 +51,9 @@ The view documents the software architecture of the whole project, covering ever
 | :--- | :--- | :--- |
 | R1 | `SHELFHELP_FULLSPEC.md` | Authoritative requirements specification |
 | R2 | `DECISIONS.md` | Recorded architectural decisions |
-| R3 | `Vision-Document.md` | Stakeholders, quality targets, and feature catalogue (`FEAT-01`–`FEAT-26`, v2.1) |
+| R3 | `Vision-Document.md` | Stakeholders, quality targets, and feature catalogue (`FEAT-01`–`FEAT-26`, v2.2) |
 | R4 | `Use-Case-Diagrams.md` | Actors and the 32 active use cases (`UC-01` to `UC-32`) |
-| R5 | `UC02.md`, `UC32.md` | Revised `UC-02` and new `UC-32` in PA4; unchanged `UC-01`, `UC-03`–`UC-31` in PA3 |
+| R5 | `use-case-specifications/UC01.md`–`UC32.md` | PA5 use-case specifications (`UC-01` to `UC-32`) |
 | R6 | `project-plan` | Phase plan and Build 2 scope |
 
 ---
@@ -90,7 +90,7 @@ The system provides the following capabilities in two modes over one shared back
 | **Shared domain logic** | Entitlements, gating, fines, reservation promotion, and loss handling live in `src/shared` and are reused by functions, the browser, and tests. |
 | **Defence in depth** | RLS filters rows, Edge Functions check role and account status, and database constraints and triggers enforce invariants. |
 
-### 2.4 Delivery across PA1–PA4
+### 2.4 Delivery across PA1–PA5
 
 | Phase | Added in this phase | Architectural elements exercised |
 | :--- | :--- | :--- |
@@ -98,7 +98,7 @@ The system provides the following capabilities in two modes over one shared back
 | **PA2** | Vision document, Spec Kit setup, requirement IDs | Feature catalogue, quality attributes, traceability |
 | **PA3** | 31 use cases, UI prototypes, first FR (authentication) | React auth screens, `register-student` function, `profiles`/`books`/`copies` schema, RLS, auth triggers |
 | **PA4** | Architecture baseline, circulation and reader loan/fine slice, `UC-02` and `UC-32` specifications | `handover-items`, `return-loan`, `record-counter-payment`, `cancel-reservation`, `checkout-cart`, `complete-simulated-payment`, catalog/import/write-off/inventory handlers, circulation/queue tables and RPCs, reader loan/fine/reservation flows, and admin circulation/queues/ledger screens; `public.notifications` and `public.reservation_strike_events` are created in `0013`, together with the `UC-02` and `UC-32` specifications |
-| **PA5** | Final release | Remaining catalog and acquisition workflows, receipt operations, analytics, automated reminders, simplified AI assistant (HNSW + `rpc_match_books` + `chat-send` with one-time backfill + inline `save-book` embedding sync), `UC-02` failed-sign-in lockout and persistent-session hardening, `UC-32` active-session endpoints (`list-sessions`, `revoke-session`, `revoke-other-sessions`), and scheduled `pg_cron` jobs; also the remaining tables (`memberships`, `email_outbox`, `suggestions`, `batches`, and `audit_logs`). `copy_events`, `job_runs`, `settings`, `embed-queue`, TanStack Query, React Router, Vitest/MSW, Sentry, Cloudflare Turnstile, and the full `_shared/adapters/` suite are out of scope. |
+| **PA5** | Final release | Remaining catalog and acquisition workflows, receipt operations, analytics, automated reminders, simplified AI assistant (HNSW + `rpc_match_books` + `chat-send` with one-time backfill + inline `save-book` embedding sync + persistent `chats`/`chat_messages`), `UC-02` failed-sign-in lockout and persistent-session hardening, `UC-32` active-session endpoints (`list-sessions`, `revoke-session`, `revoke-other-sessions`), and scheduled `pg_cron` jobs; also the remaining tables (`memberships`, `email_outbox`, `suggestions`, `batches`, `chats`, `chat_messages`, and `audit_logs`). `copy_events`, `job_runs`, `settings`, `embed-queue`, TanStack Query, React Router, Vitest/MSW, Sentry, Cloudflare Turnstile, and the full `_shared/adapters/` suite are out of scope. |
 
 In the PA4 circulation test slice, loan requests and items for handover testing are provided via deterministic database seeds (`src/supabase/seed.sql`) and direct staff counter operations. §5 records which elements of this view are implemented.
 

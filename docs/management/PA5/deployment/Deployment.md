@@ -1,5 +1,5 @@
 # ShelfHelp: Smart Library Management System
-# PA4 Software Architecture — Deployment View (C4 Deployment)
+# PA5 Software Architecture — Deployment View (C4 Deployment)
 
 **Version:** 1.4 (PA5 scope cuts applied)
 

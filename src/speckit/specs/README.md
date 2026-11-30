@@ -42,7 +42,7 @@ specs/
   000-core/                     shared reference (not a single side)
   001a-accounts-reader/         register, verify, login, profile, avatar, active sessions
   001b-accounts-admin/          set Inactive, restore Restricted, own active sessions
-  002-catalog-search/           home, search, browse, detail, scan, wishlist
+  002-catalog-search/           catalog discover, search, detail, scan, wishlist
   003a-membership-reader/       view plans, buy/renew, status, expiry
   003b-membership-admin/        refund/terminate, counter register/renew
   004-cart-checkout/            cart, checkout, payment, cancel, pickup code
@@ -71,7 +71,6 @@ specs/
 | FR-PROF-* | 001a-accounts-reader | — | — |
 | FR-GLOB-* | 001a-accounts-reader | — | — |
 | FR-SRCH-* | 002-catalog-search | — | (08 System) |
-| FR-HOME-01 | 002-catalog-search | — | — |
 | FR-MEM-* | 003a-membership-reader (01..05, 08) | 003b-membership-admin (07, 10) | (04, 05, 08 System) |
 | FR-CART-* | 004-cart-checkout | — | — |
 | FR-LOAN-* | 005a-loans-reader | — | (07..09 System) |

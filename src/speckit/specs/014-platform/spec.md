@@ -90,7 +90,7 @@ Uploads and downloads obey role/owner/size/type policies.
 ## Success Criteria
 
 - **SC-001**: Every job is idempotent and catches up missed work (FR-SYS-01, TS-65). Job run history is visible via `cron.job_run_details`.
-- **SC-002**: Every mutating Edge Function is retry-safe via idempotency key (FR-SYS-02).
+- **SC-002**: Checkout and payment mutations (`checkout-cart`, `purchase-membership`, `pay-reader-charges`) are retry-safe via idempotency keys, and all mutating Edge Functions run inside single-transaction PostgreSQL RPCs (FR-SYS-02).
 - **SC-003**: All listed sensitive actions are audit-logged immutably (FR-SYS-03, TS-58).
 - **SC-004**: File policies deny cross-user and oversized uploads (FR-SYS-05, TS-42).
 

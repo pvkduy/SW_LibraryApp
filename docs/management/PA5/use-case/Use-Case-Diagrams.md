@@ -144,7 +144,7 @@ note for UC07 "`Condition: the student scans an ISBN barcode instead of searchin
 Extension point: barcode scan (UC-06).`"
 ```
 
-![Diagram 2 — Discovery and selection](../../PA3/use-case-diagrams/mermaid/02-discovery-selection.png)
+![Diagram 2 — Discovery and selection](mermaid/02-discovery-selection.png)
 
 | Use case | Primary actor | Relationship |
 | :--- | :--- | :--- |
@@ -207,7 +207,7 @@ note for UC13 "`Condition: the student settles the replacement fee instead of re
 Extension point: replacement fee payment (UC-18).`"
 ```
 
-![Diagram 3 — Checkout, payment, and loans](../../PA3/use-case-diagrams/mermaid/03-checkout-payment-loans.png)
+![Diagram 3 — Checkout, payment, and loans](mermaid/03-checkout-payment-loans.png)
 
 | Use case | Primary actor | Relationship |
 | :--- | :--- | :--- |
@@ -261,7 +261,7 @@ Librarian -- UC30
 UC30 -- Auth
 ```
 
-![Diagram 4 — Desk circulation and inventory](../../PA3/use-case-diagrams/mermaid/04-desk-circulation.png)
+![Diagram 4 — Desk circulation and inventory](mermaid/04-desk-circulation.png)
 
 | Use case | Primary actor | Supporting actor |
 | :--- | :--- | :--- |
@@ -309,7 +309,7 @@ UC25 -- Auth
 UC31 -- Auth
 ```
 
-![Diagram 5 — Acquisitions, analytics, and administration](../../PA3/use-case-diagrams/mermaid/05-acquisitions-admin.png)
+![Diagram 5 — Acquisitions, analytics, and administration](mermaid/05-acquisitions-admin.png)
 
 | Use case | Primary actor | Supporting actor |
 | :--- | :--- | :--- |
@@ -337,9 +337,7 @@ sessions.
 
 ## 8. References
 
-- `docs/analysis-and-design/Use-Case-Catalog.md` — use-case IDs, names, actors, and candidate extend relationships.
-- `docs/management/PA3/vision-document/Vision-Document.md` — feature scope.
-- `docs/management/PA3/use-case-specifications/UC*.md` — unchanged use-case specifications.
-- `docs/management/PA4/use-case/UC02.md` and `UC32.md` — the revised and new use-case specifications.
-- `mermaid/01-account-membership.mmd` and `.png` — updated Diagram 1 source and render.
-- `../../PA3/use-case-diagrams/mermaid/*` — unchanged Diagrams 2–5 sources and renders.
+- `docs/management/PA5/vision-document/Vision-Document.md` — feature scope (v2.2).
+- `docs/management/PA5/use-case/use-case-specifications/UC01.md` to `UC32.md` — PA5 use-case specifications.
+- `docs/management/PA5/Changes.md` — PA5 use-case change log.
+- `mermaid/01-account-membership.mmd` to `05-acquisitions-admin.mmd` (and `.png`) — Diagram 1–5 sources and renders.

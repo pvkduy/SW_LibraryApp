@@ -27,7 +27,7 @@ This document records all changes made in the **PA5 use-case directory** relativ
 ## 1. UC-02 — Sign in and sign out (v1.3)
 
 **Section:** §3.5 Failed-Attempt Throttling and Lockout  
-**Change:** The sentence "the system should also consider a CAPTCHA challenge before the lockout threshold" has been updated to reflect that **Cloudflare Turnstile is out of scope**. Supabase Auth's built-in rate limiting and 429 responses serve as the bot-protection layer alongside the per-identifier lockout.
+**Change:** The sentence "the system should also consider a CAPTCHA challenge before the lockout threshold" has been updated to reflect that **Cloudflare Turnstile is out of scope**. Supabase Auth's built-in rate limiting and 429 responses serve as the bot-protection layer alongside the per-identifier lockout. (Minor rewording in §2.1 step 8 also clarifies the student landing screen as the Catalog / Discover view.)
 
 > **Scope cut referenced:** Cloudflare Turnstile → Supabase Auth rate limits + 429 handling.
 
@@ -64,14 +64,14 @@ This document records all changes made in the **PA5 use-case directory** relativ
 
 ## 5. UC-17 — Get research recommendations (v1.1)
 
-**Sections affected:** §2.1 step 8, §2.2.4, §5.1  
+**Sections affected:** §1.1, §2.1 steps 2–9, §2.2.2, §2.2.4, §5.1  
 **Changes:**
 
-- **§2.1 step 8:** Persistence of conversation exchange to `ai_conversations` and `ai_messages` tables has been replaced with session-state management. Chat history is maintained for the duration of the browser session; persistent storage of conversation threads is optional and not required for the core flow.
-- **§2.2.4 Managing Chat Sessions:** The "Delete" action now clears the in-session conversation memory buffer (instead of removing rows from PostgreSQL). An optional note is added for implementations that enable persistent chat storage.
-- **§5.1 Postconditions:** Reworded from "conversation thread and messages persisted in PostgreSQL" to "session conversation context is updated with the new exchange."
+- **§1.1 & §2.1:** Standardized persistent storage table names from `ai_conversations` / `ai_messages` to `chats` / `chat_messages` (matching `SHELFHELP_FULLSPEC.md` §12.1) and removed generated follow-up prompt chips below assistant replies.
+- **§2.2.2:** Clarified that the rate limit (`20/hour`, `100/day`) applies globally per student (`uid`) across all conversations.
+- **§2.2.4 Managing Chat History:** Added length-limited **Rename** alongside **New Chat** and **Delete** in the chat history menu.
 
-> **Scope cut referenced:** `chats`/`chat_messages` persistence → React session state.
+> **Spec reference:** `FR-AI-01`..`07`, `POL-15` in FULLSPEC §4.15 & §7 R-20.
 
 ---
 
@@ -105,10 +105,8 @@ This document records all changes made in the **PA5 use-case directory** relativ
 
 ---
 
-## Files NOT Changed
+## 9. Terminology Alignment (Catalog / Discover View Rewording)
 
-The following use-case files were reviewed and determined to require no edits (no scope-cut-impacted language found):
-
-UC-01, UC-03, UC-04, UC-06, UC-07, UC-08, UC-09, UC-12, UC-13, UC-14, UC-15, UC-16, UC-18, UC-20, UC-21, UC-22, UC-23, UC-24, UC-25, UC-26, UC-27, UC-28, UC-29, UC-30, UC-31, UC-32
+Minor screen-name phrasing in **UC-01** (§2.1 step 9), **UC-02** (§2.1 step 8), **UC-06** (§1.1, §2.1, §2.2.4), **UC-07** (§2.1, §2.2.4), **UC-11** (§2.1.2 step 1), and **UC-17** (§2.1 step 1) was reworded so that generic references to a reader "Home dashboard" or separate `/search` and `/browse` screens consistently refer to the **Catalog / Discover view (`/`)**.
 
 > **Note:** Idempotency references in UC text that describe business logic (e.g., "prevent double payment"), `audit_logs` table references, and `inventory_transactions` immutability references are **not** scope-cut items and remain valid.

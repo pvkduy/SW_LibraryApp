@@ -1,6 +1,6 @@
 # Feature Specification: Catalog & Search
 
-**Source**: `specs/SHELFHELP_FULLSPEC.md` — Reader screens R-05..R-09; FR-SRCH-01..08; FR-HOME-01.
+**Source**: `specs/SHELFHELP_FULLSPEC.md` — Reader screens R-05..R-09 (unified Catalog & Discovery at `/`, barcode scan modal, book detail); FR-SRCH-01..08. *(Note: the separate student Home dashboard `FR-HOME-01` and standalone `/browse/new`, `/browse/top` pages `R-08` are cut in PA5 and merged into the Catalog / Discover view via `FR-SRCH-04` curated rows; see SRS §20.17).*
 
 **Created**: 2026-10-23
 
@@ -10,18 +10,19 @@
 
 ## User Scenarios & Testing
 
-### User Story 1 - Home dashboard (Priority: P1)
+### User Story 1 - Curated catalog carousel: Popular This Week (Priority: P1)
 
-A student opens one place showing what needs attention and what is new.
+A student opens the Catalog / Discover landing view (`/`) and sees the curated "Popular This Week" horizontal carousel alongside the search bar and main catalog grid.
 
-**Why this priority**: The landing view anchors the reader experience.
+**Why this priority**: The Catalog landing view anchors the reader discovery experience without duplicating `My Loans` or `Profile` on a separate student dashboard.
 
-**Independent Test**: Render home with mixed data and a failing section (TS-07).
+**Independent Test**: Render Catalog / Discover with the "Popular This Week" carousel and verify independent section loading (TS-07, TS-10).
 
-**Acceptance Scenarios** (R-05):
+**Acceptance Scenarios** (R-05/R-06, FR-SRCH-04):
 
-1. **Given** a student with 2 pickups ready, **Then** 2 cards show with countdowns.
-2. **Given** the Top books query fails, **Then** other sections still render and that section shows a retry link.
+1. **Given** the Catalog / Discover view with no active query or category filter, **Then** the "Popular This Week" carousel renders above the "All Titles" grid ordered by popularity score and recency.
+2. **Given** the "Popular This Week" query fails or returns empty, **Then** the rest of the catalog still renders normally.
+3. **Given** the student enters a search query or selects a specific category pill, **Then** the carousel hides so the filtered search results take focus.
 
 ### User Story 2 - Search (Priority: P1)
 
@@ -87,18 +88,16 @@ A student sees full details and the correct action for a book.
 - Empty result → "No books match", chips to remove filters, links to assistant and suggestion form.
 - Failed search → "Search is temporarily limited" notice with Retry; exact-ISBN lookup still works.
 - Draft book → 404 to students (RLS excludes it).
-- No new books in 90 days → "Nothing new yet" with link to Top books.
 - ISBN with checksum error → rejected by scanner validation.
 
 ## Requirements
 
 ### Functional Requirements
 
-- **FR-HOME-01** `[+]` **Home dashboard.** SHALL show: status banners, up to 4 Ready-for-pickup cards with countdown, up to 4 Due-soon/overdue cards, membership badge with expiry, New arrivals row, Top books row, search bar with scan button, assistant entry. Each section loads independently.
 - **FR-SRCH-01** `[PA1 §3.3]` **Keyword search.** Search title, author, ISBN (10 or 13 digits, hyphens ignored), and keywords per POL-17: case-insensitive, every accent variant matches, accent-exact ranks first, typo tolerance, debounced 250 ms, query in URL, exact ISBN first.
 - **FR-SRCH-02** `[PA1 §3.3]` **Filters.** Filter by category, field (depends on category), publication year range, language, collection type, plus "Available now" `[+]`. Active filters appear as removable chips with Clear all.
 - **FR-SRCH-03** `[PA1 §3.3]` **Sorting.** Sort by relevance (default with query), recency, rating (ties by count), popularity (loans in 90 days). Paginated, 20 per page.
-- **FR-SRCH-04** `[PA1 §3.3]` **Browse views.** New arrivals (first copy received in 90 days, newest first) and Top books (by popularity) as a paginated grid (24 per page).
+- **FR-SRCH-04** `[PA1 §3.3]` **Curated catalog carousel.** Display the "Popular This Week" horizontal carousel (by popularity score and recency) directly on the Catalog / Discover view above the main All Titles grid when no search query or category filter is active, loading independently (recency and popularity browsing are also served by the "Sort by: Newest" and "Sort by: Popular" controls in `FR-SRCH-03`). *(Separate student home dashboard `FR-HOME-01` and standalone 24-per-page `/browse/new`, `/browse/top` pages are cut and merged here; see SRS §20.17).*
 - **FR-SRCH-05** `[PA1 §3.3]` **Book detail.** Show cover, title, authors, ISBN, publisher, year, language, category/field, description, TOC, collection badge with non-member fee, live availability, shelf location, rating average/distribution, paginated reviews. Show exactly the allowed action (Add to cart, Reserve, Notify me) or a plain-language reason when blocked. Availability updates in real time. Draft books return 404.
 - **FR-SRCH-06** `[PA1 §3.3]` **Wishlist.** Toggle "Notify me when available" on an unavailable book (max 50), list entries, notify per POL-07 when available with no queue.
 - **FR-SRCH-07** `[PA1 §3.3]` **ISBN barcode scan.** Open camera (permission only on tap), decode EAN-13 ISBN (978/979 prefix), validate checksum, open detail. Unknown ISBN shows "Not in the catalog" with suggestion form prefilled. Permission denied / no camera / not HTTPS → manual ISBN field. Camera stops on close/navigation.
