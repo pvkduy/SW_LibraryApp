@@ -257,7 +257,7 @@ test('TS-56 & TS-57: char limit, grounded recommendations, fallback, no-match su
   await expect(sendBtn).toBeEnabled()
   await sendBtn.click()
 
-  await expect(page.getByText('The Design of Everyday Things')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'The Design of Everyday Things' })).toBeVisible()
   await expect(page.getByText('Available (2 of 3 copies)')).toBeVisible()
   await expect(page.getByText('Shelf: Floor 2 • Shelf DS-01')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Add to Cart' })).toBeVisible()

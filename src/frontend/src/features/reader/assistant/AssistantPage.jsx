@@ -80,6 +80,7 @@ export function AssistantPage({
 
   const messagesEndRef = useRef(null)
   const inputRef = useRef(null)
+  const loadedInitialChatRef = useRef(false)
 
   const cartBookIdSet = useMemo(() => new Set(cartItems.map((c) => c.book_id)), [cartItems])
   const wishlistIdSet = useMemo(() => new Set(wishlistIds), [wishlistIds])
@@ -180,6 +181,8 @@ export function AssistantPage({
   )
 
   useEffect(() => {
+    if (loadedInitialChatRef.current) return
+    loadedInitialChatRef.current = true
     if (initialChatId) {
       loadMessagesForChat(initialChatId)
     }
