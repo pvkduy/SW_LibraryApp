@@ -64,7 +64,7 @@ The view documents the software architecture of the whole project, covering ever
 
 ### 2.1 Architectural style
 
-ShelfHelp is a React single-page application backed by the managed **Supabase platform**. The browser reads data through PostgREST under Row Level Security (RLS); core business writes run in server-side Supabase Edge Functions that execute single-transaction PostgreSQL RPCs. Direct client writes via PostgREST are restricted to personal user data under strict RLS: personal `cart_items` (own rows), `notifications` (`read_at` on own rows), and `profiles` contact fields (enforced via column-level grants and triggers to prevent clients from updating protected columns like `role` or `status`). There is no custom long-running backend server. Scheduled work (overdue fines, reminders, expiry, email delivery, cleanup, and reconciliation) runs through `pg_cron` and Edge Functions.
+ShelfHelp is a React single-page application backed by the managed **Supabase platform**. The browser reads data through PostgREST under Row Level Security (RLS); core business writes run in server-side Supabase Edge Functions that execute single-transaction PostgreSQL RPCs. Direct client writes via PostgREST are restricted to personal user data under strict RLS: personal `cart_items` (own rows), `notifications` (`read_at` on own rows), own `chats` (title rename via column-level grant and deletion), and `profiles` contact fields (enforced via column-level grants and triggers to prevent clients from updating protected columns like `role` or `status`). There is no custom long-running backend server. Scheduled work (overdue fines, reminders, expiry, email delivery, cleanup, and reconciliation) runs through `pg_cron` and Edge Functions.
 
 The team owns the application code, database schema, Edge Functions, and policies, but does not operate the Supabase infrastructure. The platform is therefore modelled as an external dependency at C4 Level 1 (see §4), and its managed services are shown explicitly in the Level 2 view. This style keeps the deployable simple for a five-person team while still providing transactional integrity, server-side authorization, and a single source of truth for data.
 
@@ -182,8 +182,8 @@ The local configuration defines these bucket settings; evidence and certain staf
 | :--- | :--- | :--- |
 | SMTP / transactional email provider (Resend, Brevo, or SendGrid) | Delivery of verification, reset, and notification email | Retries through the outbox; the in-app notification remains |
 | Payment provider (simulator) | Membership, Premium fee, fine, damage, and loss payments; refunds | Local deterministic payment simulator (thin provider helper) |
-| Embedding API | Vectors for books and queries (English/Vietnamese) | Assistant falls back to keyword retrieval |
-| LLM API (for example Claude) | Query rewrite and grounded answer | Assistant shows the retrieved book list without synthesis |
+| Embedding API (Google Gemini API) | Vectors for books and queries (English/Vietnamese, 1536-dim) | Assistant falls back to keyword retrieval (`rpc_search_books`) |
+| LLM API (Google Gemini API) | Intent classification, query rewrite, and grounded answer | Assistant shows the retrieved book list without synthesis |
 | Google Books, Open Library | ISBN metadata during cataloguing and import | Manual entry fallback |
 ### 3.8 Hosting, CI/CD, and testing
 
@@ -307,7 +307,7 @@ This section is the single place where implementation status is recorded, so the
 | **Identity and sessions** | Registration and OTP verification, sign-in/out, password reset, JWT with `app_metadata.role`, session records | Server-enforced sign-in lockout, selectable session persistence, `list-sessions`/`revoke-session`/`revoke-other-sessions` |
 | **Catalog and circulation** | Books, copies, search, import, write-off, inventory history, handover, return, renewal, counter payment | Report exports (CSV/Excel/PDF) and dashboard KPI cards |
 | **Reservations and fines** | Reservation queues and cancellation, reader charges and payment, reviews | Automated strike expiry and reminder schedules |
-| **Acquisitions and assistant** | — | Suggestions, batches, shipment receipt, `chat-send` and HNSW vector retrieval (`rpc_match_books` + one-time backfill + inline `save-book` sync) |
+| **Acquisitions and assistant** | AI Assistant (`chat-send`, `_shared/ai.ts`, `chats`, `chat_messages`, `chat_usage_log`, HNSW `rpc_match_books`, inline `save-book` embedding sync, backfill script, Reader `/assistant`) | Suggestions, batches, shipment receipt |
 | **Scheduled work** | `pg_cron` and `pg_net` extensions enabled | `pg_cron` schedules and job handlers for fines, expiry, reminders, email outbox, cleanup, and reconciliation (`embed-queue` cut) |
 | **External integrations** | ISBN lookup against Google Books and Open Library; local simulated payment | Notification email outbox, direct AI provider integration via `_shared/ai.ts` helper. A full `_shared/adapters/` suite is out of scope. |
 | **Audit, testing, and operations** | PostgreSQL logs, inventory history (`inventory_transactions`), pgTAP (`src/supabase/tests/`), Playwright E2E (`src/e2e/`) | `audit_logs`; Supabase `cron.job_run_details` for job history (custom `job_runs` and `copy_events` are out of scope); Vitest, MSW, Sentry, and Cloudflare Turnstile are out of scope. |

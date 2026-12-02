@@ -23,6 +23,7 @@ import { CataloguePage } from '../features/reader/catalog/CataloguePage.jsx'
 import { ScanIsbnPage } from '../features/reader/catalog/ScanIsbnPage.jsx'
 import { BookDetailPage } from '../features/reader/catalog/BookDetailPage.jsx'
 import { CheckoutFlowPage } from '../features/reader/catalog/CheckoutFlowPage.jsx'
+import { AssistantPage } from '../features/reader/assistant/AssistantPage.jsx'
 
 const VALID_ADMIN_PAGES = ['dashboard', 'circulation', 'books', 'acquisitions', 'queues', 'people', 'money', 'reports']
 
@@ -44,22 +45,119 @@ function getInitialRoute() {
   return 'login'
 }
 
+function getInitialReaderScreen() {
+  if (typeof window === 'undefined') return 'main'
+  const pathname = window.location.pathname
+  if (pathname === '/assistant' || pathname.startsWith('/assistant/')) return 'assistant'
+  if (pathname === '/suggestions' || pathname.startsWith('/suggestions/')) return 'suggestions'
+  return 'main'
+}
+
 function ReaderWorkspace({ user, profile, onRequestLogout }) {
   const { cartCount, wishlistIds, activeLoansCount, maxItems } = useCart()
   const [readerTab, setReaderTab] = useState('books')
-  const [readerScreen, setReaderScreen] = useState('main') // 'main' | 'scan' | 'book-detail' | 'checkout'
+  const [readerScreen, setReaderScreen] = useState(getInitialReaderScreen) // 'main' | 'scan' | 'book-detail' | 'checkout' | 'assistant' | 'suggestions'
+  const [bookReturnScreen, setBookReturnScreen] = useState('main')
   const [selectedBookId, setSelectedBookId] = useState(null)
+  const [assistantChatId, setAssistantChatId] = useState(null)
+  const [assistantInitialPrompt, setAssistantInitialPrompt] = useState('')
+  const [suggestionPrefill, setSuggestionPrefill] = useState({ title: '', reason: '' })
 
-  const openBook = (bookId) => {
+  const openBook = (bookId, returnTo = 'main') => {
     setSelectedBookId(bookId)
+    setBookReturnScreen(returnTo)
     setReaderScreen('book-detail')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const openAssistant = (prefillPrompt = '') => {
+    if (prefillPrompt) setAssistantInitialPrompt(prefillPrompt)
+    setReaderScreen('assistant')
+    if (typeof window !== 'undefined' && window.location.pathname !== '/assistant') {
+      window.history.pushState({}, '', '/assistant')
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const openSuggestions = (prefill = { title: '', reason: '' }) => {
+    setSuggestionPrefill({
+      title: prefill?.title || '',
+      reason: prefill?.reason || '',
+    })
+    setReaderScreen('suggestions')
+    if (typeof window !== 'undefined' && window.location.pathname !== '/suggestions') {
+      window.history.pushState({}, '', '/suggestions')
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   const openMainTab = (tab) => {
     setReaderTab(tab)
     setReaderScreen('main')
+    if (typeof window !== 'undefined' && (window.location.pathname === '/assistant' || window.location.pathname === '/suggestions')) {
+      window.history.pushState({}, '', '/')
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  if (readerScreen === 'assistant') {
+    return (
+      <AssistantPage
+        user={user}
+        profile={profile}
+        initialChatId={assistantChatId}
+        onActiveChatChange={setAssistantChatId}
+        initialPrompt={assistantInitialPrompt}
+        onConsumeInitialPrompt={() => setAssistantInitialPrompt('')}
+        onBack={() => openMainTab('books')}
+        onOpenBook={(bookId) => openBook(bookId, 'assistant')}
+        onOpenCart={() => setReaderScreen('checkout')}
+        onSuggestBook={(prefill) => openSuggestions(prefill)}
+      />
+    )
+  }
+
+  if (readerScreen === 'suggestions') {
+    return (
+      <div className="sh-app-shell">
+        <div className="sh-container sh-container-narrow" style={{ paddingTop: '28px' }}>
+          <div className="sh-card">
+            <h2 style={{ margin: '0 0 8px', fontSize: '20px', color: '#241e19' }}>Suggest a Book to the Library</h2>
+            <p style={{ margin: '0 0 16px', fontSize: '13.5px', color: '#6b6056', lineHeight: 1.5 }}>
+              The full Book Suggestions workflow (UC-16) will be connected here. Your research context from ShelfHelp AI has been prefilled below:
+            </p>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '18px' }}>
+              <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '13px', fontWeight: 600 }}>
+                Book Title / Topic
+                <input
+                  type="text"
+                  value={suggestionPrefill.title}
+                  onChange={(e) => setSuggestionPrefill((p) => ({ ...p, title: e.target.value }))}
+                  style={{ padding: '10px 12px', borderRadius: '10px', border: '1px solid #d6cac0', fontSize: '14px' }}
+                />
+              </label>
+              <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '13px', fontWeight: 600 }}>
+                Reason
+                <textarea
+                  rows={3}
+                  value={suggestionPrefill.reason}
+                  onChange={(e) => setSuggestionPrefill((p) => ({ ...p, reason: e.target.value }))}
+                  style={{ padding: '10px 12px', borderRadius: '10px', border: '1px solid #d6cac0', fontSize: '14px', fontFamily: 'inherit' }}
+                />
+              </label>
+            </div>
+            <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+              <button type="button" className="sh-btn-primary" onClick={() => openAssistant('')}>
+                Back to ShelfHelp AI
+              </button>
+              <button type="button" className="sh-btn-outline" onClick={() => openMainTab('books')}>
+                Back to Catalog
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    )
   }
 
   if (readerScreen === 'scan') {
@@ -76,7 +174,7 @@ function ReaderWorkspace({ user, profile, onRequestLogout }) {
       <BookDetailPage
         bookId={selectedBookId}
         profile={profile}
-        onBack={() => setReaderScreen('main')}
+        onBack={() => setReaderScreen(bookReturnScreen)}
         onOpenCart={() => setReaderScreen('checkout')}
         onNavigateLoans={() => openMainTab('loans')}
         onNavigateFines={() => openMainTab('fines')}
@@ -112,6 +210,7 @@ function ReaderWorkspace({ user, profile, onRequestLogout }) {
           mode="discover"
           onOpenBook={openBook}
           onOpenScan={() => setReaderScreen('scan')}
+          onOpenAssistant={openAssistant}
         />
       )}
 

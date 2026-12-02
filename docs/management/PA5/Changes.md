@@ -62,14 +62,13 @@ This document records all changes made in the **PA5 use-case directory** relativ
 
 ---
 
-## 5. UC-17 — Get research recommendations (v1.1)
+## 5. UC-17 — Get research recommendations (v1.1 → v1.2)
 
-**Sections affected:** §1.1, §2.1 steps 2–9, §2.2.2, §2.2.4, §5.1  
+**Sections affected:** §1.1, §1.2, §2.1 steps 2–9, §2.2.2, §2.2.4, §3.1, §5.1  
 **Changes:**
 
-- **§1.1 & §2.1:** Standardized persistent storage table names from `ai_conversations` / `ai_messages` to `chats` / `chat_messages` (matching `SHELFHELP_FULLSPEC.md` §12.1) and removed generated follow-up prompt chips below assistant replies.
-- **§2.2.2:** Clarified that the rate limit (`20/hour`, `100/day`) applies globally per student (`uid`) across all conversations.
-- **§2.2.4 Managing Chat History:** Added length-limited **Rename** alongside **New Chat** and **Delete** in the chat history menu.
+- **v1.1 (30/Nov/2026):** Standardized persistent storage table names from `ai_conversations` / `ai_messages` to `chats` / `chat_messages`, removed generated follow-up prompt chips, clarified global per-student rate limiting (`20/hour`, `100/day`), and added length-limited **Rename** (up to 80 chars) alongside **New Chat** and **Delete**.
+- **v1.2 (03/Dec/2026):** Locked Google Gemini API as supporting AI provider, removed starter prompt chips and book `level` badges (no concrete `level` column in `books`), added `chat_usage_log` (service-role only, storing token counts and latency without message text) so chat deletion cannot reset rate limits, and documented gentle study-nudge vs. refusal behavior.
 
 > **Spec reference:** `FR-AI-01`..`07`, `POL-15` in FULLSPEC §4.15 & §7 R-20.
 
