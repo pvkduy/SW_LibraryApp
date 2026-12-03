@@ -26,6 +26,10 @@ import {
 import { DEFAULT_SETTINGS } from '../../../shared/src/settings-defaults/index.ts'
 import {
   filterGroundedRecommendations,
+  normalizeAssistantCategoryFilter,
+  normalizeAssistantLanguageFilter,
+  replaceBookIdsWithTitles,
+  sanitizeReadingOrder,
   validateChatMessage,
 } from '../../../shared/src/domain/assistant.ts'
 
@@ -161,8 +165,8 @@ Deno.serve(async (req: Request) => {
     totalCompletionTokens += rewritten.completionTokens
     intent = rewritten.intent
     filterAvailableOnly = rewritten.available_only
-    filterLanguage = rewritten.language
-    filterCategory = rewritten.category
+    filterLanguage = normalizeAssistantLanguageFilter(rewritten.language)
+    filterCategory = normalizeAssistantCategoryFilter(rewritten.category)
 
     if (rewritten.standalone_query) {
       standaloneQuery = rewritten.standalone_query
@@ -191,7 +195,7 @@ Deno.serve(async (req: Request) => {
     console.warn('[chat-send] rewrite step failed, falling back to raw query + heuristic filters:', err)
     const heuristic = extractHeuristicFilters(userMessageText)
     filterAvailableOnly = heuristic.available_only
-    filterLanguage = heuristic.language
+    filterLanguage = normalizeAssistantLanguageFilter(heuristic.language)
   }
 
   let assistantText = ''
@@ -219,8 +223,9 @@ Deno.serve(async (req: Request) => {
 
     try {
       const { vector } = await embedText(standaloneQuery, 'RETRIEVAL_QUERY')
+      const queryEmbedding = toPgVectorLiteral(vector)
       const { data: matched, error: matchErr } = await auth.supabaseAdmin.rpc('rpc_match_books', {
-        p_query_embedding: toPgVectorLiteral(vector),
+        p_query_embedding: queryEmbedding,
         p_limit: top_k,
         p_min_similarity: min_similarity,
         p_available_only: filterAvailableOnly,
@@ -230,6 +235,21 @@ Deno.serve(async (req: Request) => {
 
       if (matchErr) throw matchErr
       candidates = Array.isArray(matched) ? (matched as MatchedBookRow[]) : []
+
+      // If a strict category filter yielded zero hits, broaden to full semantic search
+      if (candidates.length === 0 && filterCategory) {
+        const { data: broadened, error: broadenErr } = await auth.supabaseAdmin.rpc('rpc_match_books', {
+          p_query_embedding: queryEmbedding,
+          p_limit: top_k,
+          p_min_similarity: min_similarity,
+          p_available_only: filterAvailableOnly,
+          p_category: null,
+          p_language: filterLanguage,
+        })
+        if (!broadenErr && Array.isArray(broadened)) {
+          candidates = broadened as MatchedBookRow[]
+        }
+      }
     } catch (embedErr) {
       console.warn('[chat-send] embedding/vector search failed, falling back to rpc_search_books:', embedErr)
       degradedMode = 'keyword_fallback'
@@ -247,6 +267,21 @@ Deno.serve(async (req: Request) => {
 
       if (!kwErr && Array.isArray(kwRows)) {
         candidates = (kwRows as MatchedBookRow[]).map((row) => ({ ...row, similarity: null }))
+      }
+
+      if (candidates.length === 0 && filterCategory) {
+        const { data: kwBroad, error: kwBroadErr } = await auth.supabaseAdmin.rpc('rpc_search_books', {
+          p_query: standaloneQuery,
+          p_category: null,
+          p_language: filterLanguage,
+          p_available_only: filterAvailableOnly,
+          p_sort: 'relevance',
+          p_limit: top_k,
+          p_offset: 0,
+        })
+        if (!kwBroadErr && Array.isArray(kwBroad)) {
+          candidates = (kwBroad as MatchedBookRow[]).map((row) => ({ ...row, similarity: null }))
+        }
       }
     }
 
@@ -375,6 +410,17 @@ Deno.serve(async (req: Request) => {
     hydratedBooks = orderedLive
     finalBookIds = orderedLive.map((b) => String(b.id))
     finalRecommendations = finalRecommendations.filter((r) => byId.has(r.book_id))
+
+    // Defense-in-depth: ensure no raw book UUIDs leak into reader-facing text
+    const titleById = new Map<string, string>(
+      orderedLive.map((b) => [String(b.id), String(b.title ?? '').trim()]),
+    )
+    assistantText = replaceBookIdsWithTitles(assistantText, titleById)
+    readingOrder = sanitizeReadingOrder(readingOrder, titleById, vi)
+    finalRecommendations = finalRecommendations.map((r) => ({
+      ...r,
+      reason: replaceBookIdsWithTitles(r.reason, titleById),
+    }))
 
     const onLoanIdSet = new Set(
       ((activeLoans ?? []) as Array<{ book_id: string }>).map((row) => String(row.book_id)),

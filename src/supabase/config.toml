@@ -21,6 +21,10 @@ major_version = 15
 [db.pooler]
 enabled = false
 
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql", "./seed_embeddings.sql"]
+
 [studio]
 enabled = true
 port = 54323

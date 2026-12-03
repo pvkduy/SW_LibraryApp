@@ -16,6 +16,7 @@
  * Usage:
  *   npm run backfill:embeddings
  */
+import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -54,8 +55,25 @@ function loadLocalEnvFiles() {
 
 loadLocalEnvFiles()
 
+function resolveLocalServiceRoleKey() {
+  const fromEnv = (process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SERVICE_ROLE_KEY || '').trim()
+  if (fromEnv) return fromEnv
+  try {
+    const isWin = process.platform === 'win32'
+    const out = execFileSync(
+      isWin ? 'cmd.exe' : 'supabase',
+      isWin ? ['/d', '/s', '/c', 'supabase', 'status', '--workdir', 'src', '-o', 'env'] : ['status', '--workdir', 'src', '-o', 'env'],
+      { cwd: repoRoot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] },
+    )
+    const match = out.match(/^SERVICE_ROLE_KEY=["']?([^"'\r\n]+)["']?$/m)
+    return match ? match[1].trim() : ''
+  } catch {
+    return ''
+  }
+}
+
 const SUPABASE_URL = (process.env.SUPABASE_URL || process.env.API_URL || 'http://127.0.0.1:54321').replace(/\/$/, '')
-const SERVICE_ROLE_KEY = (process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SERVICE_ROLE_KEY || '').trim()
+const SERVICE_ROLE_KEY = resolveLocalServiceRoleKey()
 const GEMINI_API_KEY = (process.env.GEMINI_API_KEY || '').trim()
 const EMBEDDING_MODEL = (process.env.GEMINI_EMBEDDING_MODEL || 'gemini-embedding-001').trim()
 const FORCE = process.env.BACKFILL_FORCE === '1'

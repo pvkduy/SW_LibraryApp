@@ -169,6 +169,148 @@ export function filterGroundedRecommendations(
   return result
 }
 
+export const CATALOG_CATEGORIES = [
+  'Computer Science',
+  'Science',
+  'Natural Sciences',
+  'Non-Fiction',
+  'Fiction',
+  'Arts',
+] as const
+
+const CATEGORY_ALIASES: Record<string, (typeof CATALOG_CATEGORIES)[number]> = {
+  'computer science': 'Computer Science',
+  cs: 'Computer Science',
+  computing: 'Computer Science',
+  'khoa học máy tính': 'Computer Science',
+  science: 'Science',
+  sciences: 'Science',
+  'khoa học': 'Science',
+  'natural science': 'Natural Sciences',
+  'natural sciences': 'Natural Sciences',
+  'khoa học tự nhiên': 'Natural Sciences',
+  'non-fiction': 'Non-Fiction',
+  nonfiction: 'Non-Fiction',
+  'non fiction': 'Non-Fiction',
+  'phi hư cấu': 'Non-Fiction',
+  fiction: 'Fiction',
+  novel: 'Fiction',
+  novels: 'Fiction',
+  'tiểu thuyết': 'Fiction',
+  'hư cấu': 'Fiction',
+  art: 'Arts',
+  arts: 'Arts',
+  'nghệ thuật': 'Arts',
+  'mỹ thuật': 'Arts',
+}
+
+/**
+ * Normalizes an extracted language filter (`en`, `vi`, `English`, `Vietnamese`, etc.)
+ * to the canonical values stored in `public.books.language` (`English` | `Vietnamese`).
+ */
+export function normalizeAssistantLanguageFilter(
+  raw: string | null | undefined,
+): 'English' | 'Vietnamese' | null {
+  const value = typeof raw === 'string' ? raw.trim().toLowerCase() : ''
+  if (!value) return null
+  if (value === 'en' || value === 'eng' || value === 'english' || value === 'tiếng anh') {
+    return 'English'
+  }
+  if (value === 'vi' || value === 'vn' || value === 'vie' || value === 'vietnamese' || value === 'tiếng việt') {
+    return 'Vietnamese'
+  }
+  return null
+}
+
+/**
+ * Normalizes an extracted category filter to one of the canonical top-level catalog
+ * categories, or returns `null` so subtopics rely on semantic retrieval rather than
+ * being wiped out by an exact-match SQL filter.
+ */
+export function normalizeAssistantCategoryFilter(raw: string | null | undefined): string | null {
+  const value = typeof raw === 'string' ? raw.trim().toLowerCase().replace(/\s+/g, ' ') : ''
+  if (!value) return null
+  return CATEGORY_ALIASES[value] ?? null
+}
+
+const UUID_REGEX = /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi
+
+/**
+ * Replaces any raw book UUIDs leaked into LLM prose with their quoted book title.
+ */
+export function replaceBookIdsWithTitles(
+  text: string,
+  titleById: ReadonlyMap<string, string>,
+): string {
+  const trimmed = (text ?? '').trim()
+  if (!trimmed || titleById.size === 0) return trimmed
+
+  const lowerMap = new Map<string, string>()
+  for (const [id, title] of titleById) {
+    if (title.trim()) lowerMap.set(id.toLowerCase(), title.trim())
+  }
+
+  return trimmed.replace(UUID_REGEX, (match) => {
+    const title = lowerMap.get(match.toLowerCase())
+    return title ? `"${title}"` : match
+  })
+}
+
+/**
+ * Ensures `reading_order` is always human-readable book titles, never raw UUIDs.
+ * - If the model output a bare list of UUIDs (e.g. `id1, id2, id3`), converts it
+ *   into a clean `"Title A" → "Title B"` progression note.
+ * - If prose contains known UUIDs, replaces them with quoted titles.
+ * - Drops the note if unresolved raw UUIDs would still be exposed to the reader.
+ */
+export function sanitizeReadingOrder(
+  rawReadingOrder: string,
+  titleById: ReadonlyMap<string, string>,
+  isVietnamese = false,
+): string {
+  const trimmed = (rawReadingOrder ?? '').trim()
+  if (!trimmed) return ''
+
+  const lowerMap = new Map<string, string>()
+  for (const [id, title] of titleById) {
+    if (title.trim()) lowerMap.set(id.toLowerCase(), title.trim())
+  }
+
+  const uuidMatches = trimmed.match(UUID_REGEX) ?? []
+  if (uuidMatches.length === 0) {
+    return trimmed
+  }
+
+  // Check whether the string is essentially just a bare list of UUIDs + delimiters/numbering
+  const remainder = trimmed
+    .replace(UUID_REGEX, '')
+    .replace(/[\s,.;:|/\\()[\]{}<>→\-–—>0-9]+/g, '')
+    .trim()
+
+  if (remainder.length === 0) {
+    const titles: string[] = []
+    const seen = new Set<string>()
+    for (const id of uuidMatches) {
+      const title = lowerMap.get(id.toLowerCase())
+      if (title && !seen.has(title)) {
+        seen.add(title)
+        titles.push(title)
+      }
+    }
+    if (titles.length < 2) return ''
+    const chain = titles.map((t) => `"${t}"`).join(' → ')
+    return isVietnamese ? `Nên đọc theo thứ tự: ${chain}.` : `Suggested order: ${chain}.`
+  }
+
+  const replaced = replaceBookIdsWithTitles(trimmed, titleById)
+  // If any unknown/hallucinated UUID still remains, omit rather than exposing raw IDs
+  if (UUID_REGEX.test(replaced)) {
+    UUID_REGEX.lastIndex = 0
+    return ''
+  }
+  return replaced
+}
+
 /**
  * Resolves the primary book card action in `/assistant` (Option A, mirroring BookDetailPage / R-09).
  */
