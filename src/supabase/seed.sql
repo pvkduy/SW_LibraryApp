@@ -249,7 +249,7 @@ select
   'cart',
   'ready_for_pickup',
   14,
-  '2026-12-03 23:59:59+07'::timestamptz,
+  now() + interval '48 hours',
   now(), now()
 from public.books b
 join public.copies c on c.book_id = b.id and c.barcode = '9780132350884-01'
@@ -257,7 +257,7 @@ where b.isbn13 = '9780132350884'
 on conflict (id) do nothing;
 
 update public.copies
-set status = 'held', held_for_type = 'loan_item', held_until = '2026-12-03 23:59:59+07'::timestamptz
+set status = 'held', held_for_type = 'loan_item', held_until = now() + interval '48 hours'
 where barcode = '9780132350884-01';
 
 -- Item 2: Borrowed (Hóa học đại cương - on loan)
@@ -274,8 +274,8 @@ select
   true,
   14,
   now() - interval '3 days',
-  (now() + interval '11 days')::date + time '23:59:59',
-  (now() + interval '11 days')::date + time '23:59:59',
+  ((((now() at time zone 'Asia/Ho_Chi_Minh')::date + 11) + time '23:59:59') at time zone 'Asia/Ho_Chi_Minh'),
+  ((((now() at time zone 'Asia/Ho_Chi_Minh')::date + 11) + time '23:59:59') at time zone 'Asia/Ho_Chi_Minh'),
   'good',
   now() - interval '3 days', now()
 from public.books b
@@ -287,7 +287,7 @@ update public.copies
 set status = 'borrowed'
 where barcode = '9786040000001-01';
 
--- Item 3: Overdue 3 days (Họa tiết dân tộc - overdue)
+-- Item 3: Overdue 3 days (Họa tiết dân tộc - overdue, exact 3 local VN calendar days past due)
 insert into public.loan_items (
   id, uid, book_id, copy_id, source, status, duration_days, handover_at, due_at, due_date, condition_out, created_at, updated_at
 )
@@ -300,8 +300,8 @@ select
   'overdue',
   14,
   now() - interval '17 days',
-  (now() - interval '3 days')::date + time '23:59:59',
-  (now() - interval '3 days')::date + time '23:59:59',
+  ((((now() at time zone 'Asia/Ho_Chi_Minh')::date - 3) + time '23:59:59') at time zone 'Asia/Ho_Chi_Minh'),
+  ((((now() at time zone 'Asia/Ho_Chi_Minh')::date - 3) + time '23:59:59') at time zone 'Asia/Ho_Chi_Minh'),
   'good',
   now() - interval '17 days', now()
 from public.books b

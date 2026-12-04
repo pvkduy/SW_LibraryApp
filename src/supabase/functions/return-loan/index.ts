@@ -35,6 +35,10 @@ Deno.serve(async (req: Request) => {
   const damageTier = Number(body.damage_tier ?? body.damageTier ?? 0)
   const settleNow = Boolean(body.settle_now ?? body.settleNow ?? false)
   const amountCollected = Number(body.amount_collected ?? body.amountCollected ?? 0)
+  const rawPaymentMethod = typeof (body.payment_method ?? body.paymentMethod) === 'string'
+    ? (body.payment_method ?? body.paymentMethod).trim().toLowerCase()
+    : 'cash'
+  const paymentMethod = rawPaymentMethod || 'cash'
   const nextCopyStatus = typeof (body.next_copy_status ?? body.nextCopyStatus) === 'string'
     ? (body.next_copy_status ?? body.nextCopyStatus).trim() || null
     : null
@@ -50,11 +54,17 @@ Deno.serve(async (req: Request) => {
   if (!['good', 'fair', 'poor', 'damaged'].includes(conditionIn)) {
     return fail('VALIDATION_FAILED', 'Incoming condition must be good, fair, poor, or damaged')
   }
+  if (!['cash', 'transfer', 'card', 'counter'].includes(paymentMethod)) {
+    return fail('VALIDATION_FAILED', 'Counter payment method must be cash, transfer (QR), card, or counter')
+  }
   if (nextCopyStatus !== null && !['available', 'damaged', 'under_repair'].includes(nextCopyStatus)) {
     return fail('VALIDATION_FAILED', 'Destination copy status must be available, damaged, or under_repair')
   }
   if (customDamageAmount !== null && (!Number.isFinite(customDamageAmount) || customDamageAmount < 0)) {
     return fail('VALIDATION_FAILED', 'Custom damage amount must be a non-negative number')
+  }
+  if (customDamageAmount !== null && customDamageAmount > 0 && (!conditionInNotes || !String(conditionInNotes).trim())) {
+    return fail('VALIDATION_FAILED', 'Custom damage fee requires a mandatory explanatory condition note')
   }
 
   // 1. Verify copy and active (or lost) loan item
@@ -65,7 +75,7 @@ Deno.serve(async (req: Request) => {
     .single()
 
   if (copyErr || !copy) {
-    return fail('NOT_FOUND', `Copy with barcode "${barcode}" not found`)
+    return fail('NOT_FOUND', `Copy "${barcode}" was not found in the library catalog. No active borrowed loan found.`)
   }
 
   const allowedStatuses = allowLostRecovery ? ['borrowed', 'overdue', 'lost'] : ['borrowed', 'overdue']
@@ -79,7 +89,7 @@ Deno.serve(async (req: Request) => {
     .maybeSingle()
 
   if (itemErr || !loanItem) {
-    return fail('NOT_AVAILABLE', `Copy "${barcode}" is currently marked as ${copy.status}. No active borrowed loan found.`)
+    return fail('NOT_AVAILABLE', `Copy "${barcode}" is currently marked as ${copy.status}. No active borrowed loan found for this copy.`)
   }
 
   const mediaPrefix = `return/${loanItem.id}/`
@@ -96,7 +106,7 @@ Deno.serve(async (req: Request) => {
   }
 
   // 2. Execute atomic Return transaction in PostgreSQL
-  const { data: result, error: rpcErr } = await supabaseAdmin.rpc('rpc_process_return_with_evidence_for_admin', {
+  const { data: result, error: rpcErr } = await supabaseAdmin.rpc('rpc_process_return_for_admin', {
     p_admin_id: auth.user.id,
     p_copy_barcode: barcode,
     p_condition_in: conditionIn,
@@ -108,6 +118,7 @@ Deno.serve(async (req: Request) => {
     p_next_copy_status: nextCopyStatus,
     p_custom_damage_amount: customDamageAmount !== null ? Math.trunc(customDamageAmount) : null,
     p_allow_lost_recovery: allowLostRecovery,
+    p_payment_method: paymentMethod,
   })
 
   if (rpcErr || (result && !result.success)) {
@@ -118,11 +129,18 @@ Deno.serve(async (req: Request) => {
     return fail(reason, rpcErr?.message || result?.error || 'Failed to process return')
   }
 
+  let completionMessage = `Return completed successfully. Copy ${barcode} restored to available collection.`
+  if (result?.lost_recovery) {
+    completionMessage = `Lost book recovered (Path A). Copy ${barcode} status: ${result?.copy_status || 'available'}.`
+  } else if (result?.promoted_pickup_code) {
+    completionMessage = `Return completed successfully. Copy ${barcode} held for next waiting reservation (Pickup code: ${result.promoted_pickup_code}, 48h window).`
+  } else if (result?.copy_status && result.copy_status !== 'available') {
+    completionMessage = `Return completed successfully. Copy ${barcode} routed to ${result.copy_status}.`
+  }
+
   return json({
     success: true,
     data: result,
-    message: result?.lost_recovery
-      ? 'Lost book recovered and return processed (Path A).'
-      : 'Book return processed successfully.',
+    message: completionMessage,
   })
 })

@@ -37,6 +37,28 @@ function getLocalCalendarDayDiff(fromDate, toDate) {
   return Math.round((end.getTime() - start.getTime()) / 86400000)
 }
 
+function playErrorChime() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext
+    if (!AudioCtx) return
+    const ctx = new AudioCtx()
+    const osc = ctx.createOscillator()
+    const gain = ctx.createGain()
+    osc.type = 'sine'
+    osc.frequency.setValueAtTime(340, ctx.currentTime)
+    osc.frequency.exponentialRampToValueAtTime(220, ctx.currentTime + 0.16)
+    gain.gain.setValueAtTime(0.08, ctx.currentTime)
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18)
+    osc.connect(gain)
+    gain.connect(ctx.destination)
+    osc.start()
+    osc.stop(ctx.currentTime + 0.19)
+    osc.onended = () => ctx.close().catch(() => {})
+  } catch {
+    // Non-blocking in headless or autoplay-restricted browsers
+  }
+}
+
 function renderStatusBadge(status) {
   const map = {
     awaiting_payment: { cls: 'admin-badge-ready', label: 'Awaiting Payment' },
@@ -53,9 +75,11 @@ function renderStatusBadge(status) {
   return <span className={`admin-badge ${entry.cls}`}>{entry.label}</span>
 }
 
-export function CirculationPage({ profile }) {
+export function CirculationPage({ profile, onOpenBooksHistory }) {
   const [mainTab, setMainTab] = useState('handover-return') // 'handover-return' | 'counter-payments'
   const [drawerMode, setDrawerMode] = useState('handover') // 'handover' | 'return'
+  const [returnWorkstationOpen, setReturnWorkstationOpen] = useState(false)
+  const [returnErrorBarcode, setReturnErrorBarcode] = useState('')
   const [filterPill, setFilterPill] = useState('all')
   const [paymentFilter, setPaymentFilter] = useState('all')
   const [sortAscending, setSortAscending] = useState(true)
@@ -96,7 +120,14 @@ export function CirculationPage({ profile }) {
   const [returnMedia, setReturnMedia] = useState([])
   const [returnMediaError, setReturnMediaError] = useState('')
   const [returnSettleNow, setReturnSettleNow] = useState(false)
+  const [returnPaymentMethod, setReturnPaymentMethod] = useState('cash') // 'cash' | 'transfer'
   const [returnAmountCollected, setReturnAmountCollected] = useState('')
+
+  // Audited Condition Correction state (UC-21 §3.1 / FR-COND-01)
+  const [showCorrectCondition, setShowCorrectCondition] = useState(false)
+  const [correctConditionValue, setCorrectConditionValue] = useState('good')
+  const [correctConditionReason, setCorrectConditionReason] = useState('')
+  const [correctConditionError, setCorrectConditionError] = useState('')
 
   // Mark as Lost modal (FR-CIRC-05)
   const [showLostModal, setShowLostModal] = useState(false)
@@ -303,9 +334,11 @@ export function CirculationPage({ profile }) {
 
   const replacementPrice = Number(selectedItem?.books?.replacement_price || 0)
   const rawFine = returnOverdueDays * DAILY_FINE_RATE
+  const fineCapped = replacementPrice > 0 && rawFine > replacementPrice
   const cappedFine = replacementPrice > 0 ? Math.min(rawFine, replacementPrice) : rawFine
   const incrementalFine = Math.max(0, cappedFine - existingPaidFine - existingUnpaidFine)
   const returnFineSubtotal = existingUnpaidFine + incrementalFine
+  const isCompletedReturnItem = selectedItem?.status === 'returned'
 
   const conditionDegraded = Boolean(
     selectedItem?.condition_out &&
@@ -356,7 +389,24 @@ export function CirculationPage({ profile }) {
     setReturnNextStatus(baseline === 'damaged' ? 'damaged' : 'available')
     setReturnConditionNotes('')
     setReturnSettleNow(false)
+    setReturnPaymentMethod('cash')
     setReturnAmountCollected('')
+    setShowCorrectCondition(false)
+    setCorrectConditionReason('')
+    setCorrectConditionError('')
+  }
+
+  const openQuickReturnWorkstation = () => {
+    setMainTab('handover-return')
+    setSelectedItem(null)
+    clearHandoverMedia()
+    clearReturnMedia()
+    resetReturnForm(null)
+    setReturnBarcode('')
+    setReturnErrorBarcode('')
+    setActionFeedback(null)
+    setDrawerMode('return')
+    setReturnWorkstationOpen(true)
   }
 
   const selectLoanItem = (item) => {
@@ -367,11 +417,14 @@ export function CirculationPage({ profile }) {
       resetReturnForm(item)
     }
     setSelectedItem(item)
-    if (['borrowed', 'overdue', 'lost'].includes(item.status)) {
+    setReturnErrorBarcode('')
+    if (['borrowed', 'overdue', 'lost', 'returned'].includes(item.status)) {
       setDrawerMode('return')
-      setReturnBarcode(item.copies?.barcode || '')
+      setReturnWorkstationOpen(true)
+      setReturnBarcode(item.status === 'returned' ? '' : (item.copies?.barcode || ''))
     } else {
       setDrawerMode('handover')
+      setReturnWorkstationOpen(false)
       setReturnBarcode('')
     }
   }
@@ -637,7 +690,7 @@ export function CirculationPage({ profile }) {
       setActionFeedback({ type: 'error', message: 'Select the matching loan record before uploading evidence.' })
       return
     }
-    if (returnSettleNow && totalReturnDueNow > 0 && Number(returnAmountCollected || 0) < totalReturnDueNow) {
+    if (returnSettleNow && returnPaymentMethod === 'cash' && totalReturnDueNow > 0 && Number(returnAmountCollected || 0) < totalReturnDueNow) {
       setActionFeedback({
         type: 'error',
         message: `Collected amount (${Number(returnAmountCollected || 0).toLocaleString('vi-VN')}đ) cannot be less than total charges due (${totalReturnDueNow.toLocaleString('vi-VN')}đ).`,
@@ -647,6 +700,7 @@ export function CirculationPage({ profile }) {
 
     setActionLoading(true)
     setActionFeedback(null)
+    setReturnErrorBarcode('')
     const uploadedPaths = []
 
     try {
@@ -674,12 +728,15 @@ export function CirculationPage({ profile }) {
         condition_in_notes: returnConditionNotes.trim() || null,
         condition_in_media: uploadedPaths,
         settle_now: returnSettleNow && totalReturnDueNow > 0,
-        amount_collected: returnSettleNow && totalReturnDueNow > 0 ? Number(returnAmountCollected || 0) : 0,
+        payment_method: returnSettleNow && totalReturnDueNow > 0 ? returnPaymentMethod : 'cash',
+        amount_collected: returnSettleNow && totalReturnDueNow > 0
+          ? (returnPaymentMethod === 'transfer' ? totalReturnDueNow : Number(returnAmountCollected || 0))
+          : 0,
         allow_lost_recovery: isLostRecoveryItem,
       })
 
       const data = res.data
-      let msg = res.message || `Return processed successfully. Copy status: ${data?.copy_status}.`
+      let msg = res.message || `Return completed successfully. Copy ${targetBarcode} status: ${data?.copy_status || 'available'}.`
       if (data?.lost_recovery && data?.waived_loss_fee > 0) {
         msg += ` Waived loss fee: ${Number(data.waived_loss_fee).toLocaleString('vi-VN')}đ.`
       }
@@ -690,7 +747,8 @@ export function CirculationPage({ profile }) {
         const receipts = Array.isArray(data.receipt_numbers) && data.receipt_numbers.length
           ? data.receipt_numbers.join(', ')
           : data.receipt_number
-        msg += ` Total charge: ${Number(data.total_fee).toLocaleString('vi-VN')}đ (${data.settled ? `Collected at counter · Receipt: ${receipts}${data.change > 0 ? ` · Change: ${Number(data.change).toLocaleString('vi-VN')}đ` : ''}` : 'Deferred to student account (debt hold applied)'}).`
+        const methodLabel = data.payment_method === 'transfer' ? 'QR / Transfer' : 'Cash'
+        msg += ` Total charge: ${Number(data.total_fee).toLocaleString('vi-VN')}đ (${data.settled ? `Collected via ${methodLabel} · Receipt: ${receipts}${data.change > 0 ? ` · Change: ${Number(data.change).toLocaleString('vi-VN')}đ` : ''}` : 'Deferred to student account (debt hold applied)'}).`
       }
       setActionFeedback({ type: 'success', message: msg })
       setReturnBarcode('')
@@ -701,7 +759,45 @@ export function CirculationPage({ profile }) {
       if (uploadedPaths.length) {
         await supabase.storage.from('evidence').remove(uploadedPaths)
       }
+      playErrorChime()
+      setReturnErrorBarcode(targetBarcode)
       setActionFeedback({ type: 'error', message: err.message })
+    } finally {
+      setActionLoading(false)
+    }
+  }
+
+  // Handle Audited Condition Correction (UC-21 §3.1 / FR-COND-01)
+  const handleCorrectReturnCondition = async () => {
+    if (!selectedItem || selectedItem.status !== 'returned') return
+    if (!correctConditionReason.trim()) {
+      setCorrectConditionError('Enter a mandatory reason for this audited condition correction.')
+      return
+    }
+    if (correctConditionValue === (selectedItem.condition_in || 'good')) {
+      setCorrectConditionError('Select a different condition from the currently recorded value.')
+      return
+    }
+
+    setActionLoading(true)
+    setCorrectConditionError('')
+    setActionFeedback(null)
+
+    try {
+      const res = await api.invoke('correct-return-condition', {
+        loan_item_id: selectedItem.id,
+        condition_in: correctConditionValue,
+        reason: correctConditionReason.trim(),
+      })
+      setActionFeedback({
+        type: 'success',
+        message: res.message || `Return condition updated to ${correctConditionValue} (audit logged).`,
+      })
+      setShowCorrectCondition(false)
+      setCorrectConditionReason('')
+      await loadData()
+    } catch (err) {
+      setCorrectConditionError(err.message)
     } finally {
       setActionLoading(false)
     }
@@ -783,7 +879,7 @@ export function CirculationPage({ profile }) {
     (returnCondition === 'damaged' && returnMedia.length === 0) ||
     (requiresDamageDecision && returnDamageMode === 'tier' && returnDamageTier === null) ||
     (requiresDamageDecision && returnDamageMode === 'custom' && (!returnConditionNotes.trim() || returnCustomDamage === '')) ||
-    (returnSettleNow && totalReturnDueNow > 0 && Number(returnAmountCollected || 0) < totalReturnDueNow)
+    (returnSettleNow && returnPaymentMethod === 'cash' && totalReturnDueNow > 0 && Number(returnAmountCollected || 0) < totalReturnDueNow)
   )
 
   return (
@@ -914,12 +1010,41 @@ export function CirculationPage({ profile }) {
             alignItems: 'center',
             justifyContent: 'space-between',
             gap: '12px',
+            flexWrap: 'wrap',
           }}
         >
-          <span>{loadError || actionFeedback?.message}</span>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', flex: 1 }}>
+            <span>{loadError || actionFeedback?.message}</span>
+            {actionFeedback?.type === 'error' && returnErrorBarcode && (
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                {typeof onOpenBooksHistory === 'function' && (
+                  <button
+                    type="button"
+                    className="admin-btn-outline"
+                    style={{ fontSize: '12px', padding: '4px 10px', background: '#ffffff' }}
+                    onClick={() => onOpenBooksHistory()}
+                  >
+                    View Copy Inventory History (UC-26)
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="admin-btn-outline"
+                  style={{ fontSize: '12px', padding: '4px 10px', background: '#ffffff' }}
+                  onClick={() => {
+                    setMainTab('handover-return')
+                    setFilterPill('all')
+                    updateBarcodeSearch(returnErrorBarcode)
+                  }}
+                >
+                  Check Circulation Log for {returnErrorBarcode}
+                </button>
+              </div>
+            )}
+          </div>
           <button
             type="button"
-            onClick={() => { setLoadError(null); setActionFeedback(null) }}
+            onClick={() => { setLoadError(null); setActionFeedback(null); setReturnErrorBarcode('') }}
             style={{ border: 'none', background: 'transparent', cursor: 'pointer', fontWeight: 700, color: 'inherit' }}
           >
             ✕
@@ -954,20 +1079,31 @@ export function CirculationPage({ profile }) {
               ))}
             </div>
 
-            {checkedHandoverIds.size > 0 && (
+            <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
               <button
                 type="button"
                 className="admin-btn-primary"
-                disabled={actionLoading}
-                onClick={handleBatchHandover}
+                onClick={openQuickReturnWorkstation}
               >
-                <IconCheck size={14} />
-                {actionLoading ? 'Processing...' : `Hand Over Selected Items (${checkedHandoverIds.size})`}
+                <IconReturn size={14} />
+                Return Book (Scan Barcode)
               </button>
-            )}
+
+              {checkedHandoverIds.size > 0 && (
+                <button
+                  type="button"
+                  className="admin-btn-primary"
+                  disabled={actionLoading}
+                  onClick={handleBatchHandover}
+                >
+                  <IconCheck size={14} />
+                  {actionLoading ? 'Processing...' : `Hand Over Selected Items (${checkedHandoverIds.size})`}
+                </button>
+              )}
+            </div>
           </div>
 
-          <div className={`admin-work-layout ${selectedItem ? '' : 'admin-work-layout-single'}`}>
+          <div className={`admin-work-layout ${(selectedItem || returnWorkstationOpen) ? '' : 'admin-work-layout-single'}`}>
             {/* Left: Table */}
             <div className="admin-table-container">
               <div className="admin-table-toolbar admin-circulation-table-toolbar">
@@ -1162,12 +1298,13 @@ export function CirculationPage({ profile }) {
             </div>
 
             {/* Right: Inspection Side Drawer */}
-            {selectedItem && (
+            {(selectedItem || returnWorkstationOpen) && (
               <div className="admin-drawer">
                 <div className="admin-drawer-tabs">
                   <button
                     type="button"
                     className={`admin-drawer-tab-btn ${drawerMode === 'handover' ? 'active' : ''}`}
+                    disabled={!selectedItem}
                     onClick={() => setDrawerMode('handover')}
                   >
                     <IconCheck size={13} /> Handover
@@ -1177,10 +1314,11 @@ export function CirculationPage({ profile }) {
                     className={`admin-drawer-tab-btn ${drawerMode === 'return' ? 'active' : ''}`}
                     onClick={() => {
                       setDrawerMode('return')
+                      setReturnWorkstationOpen(true)
                       setReturnBarcode(
                         ['borrowed', 'overdue', 'lost'].includes(selectedItem?.status)
                           ? selectedItem.copies?.barcode || ''
-                          : ''
+                          : returnBarcode
                       )
                     }}
                   >
@@ -1191,7 +1329,7 @@ export function CirculationPage({ profile }) {
                 {/* ----------------------------------------------------------- */}
                 {/* DRAWER VIEW A: HANDOVER (UC-20)                             */}
                 {/* ----------------------------------------------------------- */}
-                {drawerMode === 'handover' && (
+                {drawerMode === 'handover' && selectedItem && (
                   <>
                     <div className="admin-patron-heading">
                       <div style={{ fontSize: '18px', fontWeight: 700, color: '#241e19' }}>
@@ -1482,7 +1620,175 @@ export function CirculationPage({ profile }) {
                 {/* ----------------------------------------------------------- */}
                 {/* DRAWER VIEW B: RETURN & LOST FLOW (UC-21 / FR-CIRC-05)      */}
                 {/* ----------------------------------------------------------- */}
-                {drawerMode === 'return' && (
+                {drawerMode === 'return' && isCompletedReturnItem && (
+                  <>
+                    <div className="admin-return-title">
+                      <div className="admin-return-title-icon"><IconCheck size={16} /></div>
+                      <div>
+                        <div style={{ fontSize: '16px', fontWeight: 700, color: '#241e19' }}>
+                          Completed Return Record
+                        </div>
+                        <div style={{ fontSize: '11px', color: '#72685e' }}>
+                          Loan ref: {selectedItem.id.slice(0, 10)} · Returned{' '}
+                          {selectedItem.returned_at ? new Date(selectedItem.returned_at).toLocaleString('vi-VN') : '—'}
+                        </div>
+                      </div>
+                      <span className="admin-badge admin-badge-gray">Returned</span>
+                    </div>
+
+                    <div className="admin-drawer-box">
+                      <div className="admin-drawer-box-title">Patron &amp; Copy Summary</div>
+                      <div className="admin-context-grid">
+                        <div>
+                          <span>Patron</span>
+                          <strong>{selectedItem.profiles?.full_name || 'Student'}</strong>
+                          <small>{selectedItem.profiles?.student_id || 'No student ID'}</small>
+                        </div>
+                        <div>
+                          <span>Item Barcode</span>
+                          <strong>{selectedItem.copies?.barcode || 'N/A'}</strong>
+                          <small>{selectedItem.books?.title || 'Book title'}</small>
+                        </div>
+                      </div>
+                      <div className="admin-context-dates">
+                        <span>Copy Status Now: <strong>{selectedItem.copies?.status || '—'}</strong></span>
+                        <span>Value: {replacementPrice.toLocaleString('vi-VN')}đ</span>
+                      </div>
+                    </div>
+
+                    <div className="admin-drawer-box">
+                      <div className="admin-drawer-box-title">Recorded Condition &amp; Evidence</div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', marginBottom: '6px' }}>
+                        <span style={{ color: '#72685e' }}>Condition Out → In:</span>
+                        <strong>
+                          {(selectedItem.condition_out || 'good').toUpperCase()} → {(selectedItem.condition_in || 'good').toUpperCase()}
+                        </strong>
+                      </div>
+                      <div style={{ fontSize: '12px', color: '#52473f', marginBottom: '8px', whiteSpace: 'pre-line' }}>
+                        <span style={{ color: '#72685e' }}>Condition In Notes: </span>
+                        <strong>{selectedItem.condition_in_notes || 'No notes recorded'}</strong>
+                      </div>
+                      {Array.isArray(selectedItem.condition_in_media) && selectedItem.condition_in_media.length > 0 ? (
+                        <div>
+                          <div style={{ fontSize: '11px', color: '#72685e', marginBottom: '4px' }}>
+                            Return Evidence Photos ({selectedItem.condition_in_media.length})
+                          </div>
+                          <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                            {selectedItem.condition_in_media.map((path) => (
+                              <EvidenceThumb key={path} path={path} size={56} alt="Recorded return condition evidence" />
+                            ))}
+                          </div>
+                        </div>
+                      ) : (
+                        <div style={{ fontSize: '11px', color: '#9d9388' }}>No return evidence photos attached.</div>
+                      )}
+
+                      {/* UC-21 §3.1 / FR-COND-01 Audited Condition Correction */}
+                      <div style={{ marginTop: '10px', paddingTop: '8px', borderTop: '1px solid #ede6db' }}>
+                        {!showCorrectCondition ? (
+                          <button
+                            type="button"
+                            className="admin-btn-outline"
+                            style={{ width: '100%', justifyContent: 'center', fontSize: '12px' }}
+                            onClick={() => {
+                              setCorrectConditionValue(selectedItem.condition_in || 'good')
+                              setCorrectConditionReason('')
+                              setCorrectConditionError('')
+                              setShowCorrectCondition(true)
+                            }}
+                          >
+                            Correct Recorded Condition (FR-COND-01)
+                          </button>
+                        ) : (
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                            <div style={{ fontSize: '11px', color: '#92400e', background: '#fef3c7', padding: '6px 8px', borderRadius: '6px' }}>
+                              Audited correction (logged to <code>audit_logs</code>). Loan remains <strong>Returned</strong> and existing charges are not auto-modified.
+                            </div>
+                            <label className="admin-damage-tier-control">
+                              <span>Corrected condition</span>
+                              <select
+                                value={correctConditionValue}
+                                onChange={(e) => setCorrectConditionValue(e.target.value)}
+                              >
+                                <option value="good">Good</option>
+                                <option value="fair">Fair</option>
+                                <option value="poor">Poor</option>
+                                <option value="damaged">Damaged</option>
+                              </select>
+                            </label>
+                            <label className="admin-condition-label" htmlFor="correct-condition-reason">
+                              Mandatory correction reason *
+                            </label>
+                            <textarea
+                              id="correct-condition-reason"
+                              rows="2"
+                              className="admin-return-condition-notes"
+                              placeholder="Explain why the recorded return condition is being corrected..."
+                              value={correctConditionReason}
+                              onChange={(e) => setCorrectConditionReason(e.target.value)}
+                            />
+                            {correctConditionError && (
+                              <div style={{ fontSize: '11px', color: '#dc2626', fontWeight: 600 }}>
+                                {correctConditionError}
+                              </div>
+                            )}
+                            <div style={{ display: 'flex', gap: '6px' }}>
+                              <button
+                                type="button"
+                                className="admin-btn-outline"
+                                style={{ flex: 1, justifyContent: 'center', fontSize: '12px' }}
+                                disabled={actionLoading}
+                                onClick={() => setShowCorrectCondition(false)}
+                              >
+                                Cancel
+                              </button>
+                              <button
+                                type="button"
+                                className="admin-btn-primary"
+                                style={{ flex: 1, justifyContent: 'center', fontSize: '12px' }}
+                                disabled={actionLoading}
+                                onClick={handleCorrectReturnCondition}
+                              >
+                                {actionLoading ? 'Saving...' : 'Save Audit Correction'}
+                              </button>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="admin-drawer-box">
+                      <div className="admin-drawer-box-title">Associated Charges ({selectedItemCharges.length})</div>
+                      {selectedItemCharges.length === 0 ? (
+                        <div style={{ fontSize: '12px', color: '#166534', fontWeight: 600 }}>
+                          0đ — Returned cleanly with no charges.
+                        </div>
+                      ) : (
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                          {selectedItemCharges.map((chg) => (
+                            <div key={chg.id} className="admin-fee-summary-row">
+                              <span style={{ textTransform: 'capitalize' }}>
+                                {chg.type.replaceAll('_', ' ')} ({chg.status})
+                              </span>
+                              <strong>{Number(chg.amount).toLocaleString('vi-VN')}đ</strong>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    <button
+                      type="button"
+                      className="admin-btn-outline"
+                      style={{ width: '100%', justifyContent: 'center' }}
+                      onClick={openQuickReturnWorkstation}
+                    >
+                      <IconReturn size={14} /> Process Another Return
+                    </button>
+                  </>
+                )}
+
+                {drawerMode === 'return' && !isCompletedReturnItem && (
                   <>
                     <div className="admin-return-title">
                       <div className="admin-return-title-icon"><IconReturn size={16} /></div>
@@ -1491,7 +1797,7 @@ export function CirculationPage({ profile }) {
                           {isLostRecoveryItem ? 'Recover Lost Book (Path A)' : 'Process Book Return'}
                         </div>
                         <div style={{ fontSize: '11px', color: '#72685e' }}>
-                          Loan ref: {selectedItem?.id?.slice(0, 10) || 'Scan barcode'}
+                          Loan ref: {selectedItem?.id?.slice(0, 10) || 'Scan or enter copy barcode'}
                         </div>
                       </div>
                       {selectedItem?.status === 'overdue' && (
@@ -1520,13 +1826,24 @@ export function CirculationPage({ profile }) {
                         <div>
                           <span>Item Barcode</span>
                           <strong>{selectedItem?.copies?.barcode || returnBarcode || 'Not scanned'}</strong>
-                          <small>{selectedItem?.books?.title || 'Book title'}</small>
+                          <small>
+                            {selectedItem?.books?.title || 'Book title'}
+                            {selectedItem?.books?.authors?.length ? ` · ${selectedItem.books.authors.join(', ')}` : ''}
+                          </small>
                         </div>
                       </div>
                       <div className="admin-context-dates">
                         <span>Borrowed: {selectedItem?.handover_at ? new Date(selectedItem.handover_at).toLocaleDateString('vi-VN') : '—'}</span>
                         <span>Due: {effectiveDue ? new Date(effectiveDue).toLocaleDateString('vi-VN') : '—'}</span>
                       </div>
+                      {selectedItem && (
+                        <div className="admin-context-dates" style={{ marginTop: '4px' }}>
+                          <span>Replacement Value: <strong>{replacementPrice.toLocaleString('vi-VN')}đ</strong></span>
+                          <span style={{ color: returnOverdueDays > 0 ? '#dc2626' : '#166534', fontWeight: 600 }}>
+                            {returnOverdueDays > 0 ? `${returnOverdueDays} day(s) overdue` : '0 days — On time'}
+                          </span>
+                        </div>
+                      )}
                     </div>
 
                     {returnOverdueDays > 0 && (
@@ -1538,8 +1855,14 @@ export function CirculationPage({ profile }) {
                             <span>
                               {DAILY_FINE_RATE.toLocaleString('vi-VN')}đ/day
                               {replacementPrice > 0 ? ` · Cap ${replacementPrice.toLocaleString('vi-VN')}đ` : ''}
-                              {existingPaidFine > 0 ? ` · Paid ${existingPaidFine.toLocaleString('vi-VN')}đ` : ''}
+                              {existingPaidFine > 0 ? ` · Already paid ${existingPaidFine.toLocaleString('vi-VN')}đ` : ''}
+                              {existingUnpaidFine > 0 ? ` · Accrued unpaid ${existingUnpaidFine.toLocaleString('vi-VN')}đ (deduplicated)` : ''}
                             </span>
+                            {fineCapped && (
+                              <span style={{ display: 'block', color: '#92400e', fontWeight: 600, marginTop: '2px' }}>
+                                Fine capped at replacement price ({rawFine.toLocaleString('vi-VN')}đ → {cappedFine.toLocaleString('vi-VN')}đ)
+                              </span>
+                            )}
                           </div>
                           <strong>{returnFineSubtotal.toLocaleString('vi-VN')}đ</strong>
                         </div>
@@ -1569,20 +1892,42 @@ export function CirculationPage({ profile }) {
                         onChange={(e) => {
                           const value = e.target.value
                           setReturnBarcode(value)
+                          setReturnErrorBarcode('')
                           const needle = value.trim().toLowerCase()
-                          if (!needle) return
+                          if (!needle) {
+                            setSelectedItem(null)
+                            resetReturnForm(null)
+                            return
+                          }
                           const matchedActive = loanItems.find(
                             (item) =>
                               ['borrowed', 'overdue', 'lost'].includes(item.status) &&
                               item.copies?.barcode?.toLowerCase() === needle,
                           )
-                          if (matchedActive) selectLoanItem(matchedActive)
+                          if (matchedActive) {
+                            selectLoanItem(matchedActive)
+                          } else if (selectedItem && selectedItem.copies?.barcode?.toLowerCase() !== needle) {
+                            clearReturnMedia()
+                            setSelectedItem(null)
+                            resetReturnForm(null)
+                          }
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' && !returnSubmitDisabled) {
+                            e.preventDefault()
+                            handleConfirmReturn()
+                          }
                         }}
                         className="admin-return-barcode"
                       />
-                      {selectedItem && !['borrowed', 'overdue', 'lost'].includes(selectedItem.status) && !returnBarcode.trim() && (
+                      {!selectedItem && returnBarcode.trim() && (
                         <div className="admin-inline-hint">
-                          Select an on-loan, overdue, or lost record, or scan a barcode.
+                          No active loan matched locally for <code>{returnBarcode.trim()}</code>. Click Confirm to verify against the server.
+                        </div>
+                      )}
+                      {!selectedItem && !returnBarcode.trim() && (
+                        <div className="admin-inline-hint">
+                          Select an on-loan, overdue, or lost record, or scan/type a copy barcode.
                         </div>
                       )}
                     </div>
@@ -1692,6 +2037,11 @@ export function CirculationPage({ profile }) {
                                 onChange={(e) => setReturnCustomDamage(e.target.value.replace(/\D/g, ''))}
                                 style={{ padding: '6px 8px', borderRadius: '6px', border: '1px solid #dcd3c5' }}
                               />
+                              {replacementPrice > 0 && Number(returnCustomDamage || 0) > replacementPrice && (
+                                <span style={{ fontSize: '11px', color: '#92400e', fontWeight: 600 }}>
+                                  Will be capped at replacement price ({replacementPrice.toLocaleString('vi-VN')}đ).
+                                </span>
+                              )}
                             </label>
                           )}
                         </div>
@@ -1806,42 +2156,92 @@ export function CirculationPage({ profile }) {
                               style={{ flex: 1, justifyContent: 'center', fontSize: '11px' }}
                               onClick={() => {
                                 setReturnSettleNow(true)
-                                if (!returnAmountCollected) setReturnAmountCollected(String(totalReturnDueNow))
+                                if (Number(returnAmountCollected || 0) < totalReturnDueNow) {
+                                  setReturnAmountCollected(String(totalReturnDueNow))
+                                }
                               }}
                             >
                               Pay Now at Counter
                             </button>
                           </div>
 
-                          {returnSettleNow && (
-                            <div style={{ marginTop: '4px' }}>
-                              <label className="admin-condition-label" htmlFor="return-amount-collected">
-                                Amount Collected at Counter (VND)
-                              </label>
-                              <input
-                                id="return-amount-collected"
-                                type="text"
-                                inputMode="numeric"
-                                value={returnAmountCollected}
-                                onChange={(e) => setReturnAmountCollected(e.target.value.replace(/\D/g, ''))}
-                                placeholder={String(totalReturnDueNow)}
-                                style={{
-                                  width: '100%',
-                                  padding: '6px 8px',
-                                  borderRadius: '6px',
-                                  border: '1px solid #dcd3c5',
-                                  fontWeight: 600,
-                                  boxSizing: 'border-box',
-                                }}
-                              />
-                              {Number(returnAmountCollected || 0) >= totalReturnDueNow ? (
-                                <div style={{ marginTop: '4px', fontSize: '12px', color: '#166534', fontWeight: 600 }}>
-                                  Change: {(Number(returnAmountCollected || 0) - totalReturnDueNow).toLocaleString('vi-VN')}đ
+                          {!returnSettleNow ? (
+                            <div style={{ padding: '7px 9px', borderRadius: '6px', background: '#fff7ed', color: '#9a3412', fontSize: '11px' }}>
+                              Deferring closes the loan as <strong>Returned</strong> and applies a <strong>Debt Hold</strong> until the student settles {totalReturnDueNow.toLocaleString('vi-VN')}đ.
+                            </div>
+                          ) : (
+                            <div style={{ marginTop: '4px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                              <div>
+                                <div className="admin-condition-label" style={{ marginBottom: '4px' }}>
+                                  Counter Payment Method (UC-21 §2.2.5)
+                                </div>
+                                <div style={{ display: 'flex', gap: '6px' }}>
+                                  <button
+                                    type="button"
+                                    className={`admin-pill-btn ${returnPaymentMethod === 'cash' ? 'active' : ''}`}
+                                    style={{ flex: 1, justifyContent: 'center', fontSize: '11px', padding: '4px 8px' }}
+                                    onClick={() => setReturnPaymentMethod('cash')}
+                                  >
+                                    Cash
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className={`admin-pill-btn ${returnPaymentMethod === 'transfer' ? 'active' : ''}`}
+                                    style={{ flex: 1, justifyContent: 'center', fontSize: '11px', padding: '4px 8px' }}
+                                    onClick={() => {
+                                      setReturnPaymentMethod('transfer')
+                                      setReturnAmountCollected(String(totalReturnDueNow))
+                                    }}
+                                  >
+                                    QR / Bank Transfer
+                                  </button>
+                                </div>
+                              </div>
+
+                              {returnPaymentMethod === 'transfer' ? (
+                                <div style={{ padding: '7px 9px', borderRadius: '6px', background: '#ecfdf5', color: '#166534', fontSize: '12px', fontWeight: 600 }}>
+                                  QR / Bank Transfer exact settlement: {totalReturnDueNow.toLocaleString('vi-VN')}đ (confirm after verifying student transfer).
                                 </div>
                               ) : (
-                                <div style={{ marginTop: '4px', fontSize: '11px', color: '#dc2626', fontWeight: 600 }}>
-                                  Enter at least {totalReturnDueNow.toLocaleString('vi-VN')}đ to settle now.
-                                </div>
+                                <>
+                                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                    <label className="admin-condition-label" htmlFor="return-amount-collected">
+                                      Cash Tendered at Counter (VND)
+                                    </label>
+                                    <button
+                                      type="button"
+                                      style={{ border: 'none', background: 'transparent', color: '#6e472a', fontSize: '11px', fontWeight: 600, cursor: 'pointer', padding: 0 }}
+                                      onClick={() => setReturnAmountCollected(String(totalReturnDueNow))}
+                                    >
+                                      Use exact ({totalReturnDueNow.toLocaleString('vi-VN')}đ)
+                                    </button>
+                                  </div>
+                                  <input
+                                    id="return-amount-collected"
+                                    type="text"
+                                    inputMode="numeric"
+                                    value={returnAmountCollected}
+                                    onChange={(e) => setReturnAmountCollected(e.target.value.replace(/\D/g, ''))}
+                                    placeholder={String(totalReturnDueNow)}
+                                    style={{
+                                      width: '100%',
+                                      padding: '6px 8px',
+                                      borderRadius: '6px',
+                                      border: '1px solid #dcd3c5',
+                                      fontWeight: 600,
+                                      boxSizing: 'border-box',
+                                    }}
+                                  />
+                                  {Number(returnAmountCollected || 0) >= totalReturnDueNow ? (
+                                    <div style={{ fontSize: '12px', color: '#166534', fontWeight: 600 }}>
+                                      Change: {(Number(returnAmountCollected || 0) - totalReturnDueNow).toLocaleString('vi-VN')}đ
+                                    </div>
+                                  ) : (
+                                    <div style={{ fontSize: '11px', color: '#dc2626', fontWeight: 600 }}>
+                                      Enter at least {totalReturnDueNow.toLocaleString('vi-VN')}đ to settle now.
+                                    </div>
+                                  )}
+                                </>
                               )}
                             </div>
                           )}

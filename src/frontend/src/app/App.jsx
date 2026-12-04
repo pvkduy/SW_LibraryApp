@@ -209,6 +209,7 @@ function App() {
   const [registeredEmail, setRegisteredEmail] = useState('')
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false)
   const [adminPage, setAdminPage] = useState(getInitialAdminPage)
+  const [booksInitialTab, setBooksInitialTab] = useState('catalog')
 
   const navigate = (route, params = {}) => {
     if (params.email) setRegisteredEmail(params.email)
@@ -216,7 +217,10 @@ function App() {
     window.history.pushState({}, '', `/${route}`)
   }
 
-  const navigateAdmin = (page) => {
+  const navigateAdmin = (page, options = {}) => {
+    if (page === 'books') {
+      setBooksInitialTab(options.tab || 'catalog')
+    }
     setAdminPage(page)
     if (typeof window !== 'undefined') {
       window.history.pushState({}, '', `/admin/${page}`)
@@ -303,8 +307,13 @@ function App() {
             profile={profile}
             onLogout={() => setShowLogoutConfirm(true)}
           >
-            {adminPage === 'circulation' && <CirculationPage profile={profile} />}
-            {adminPage === 'books' && <BooksPage />}
+            {adminPage === 'circulation' && (
+              <CirculationPage
+                profile={profile}
+                onOpenBooksHistory={() => navigateAdmin('books', { tab: 'history' })}
+              />
+            )}
+            {adminPage === 'books' && <BooksPage key={booksInitialTab} initialTab={booksInitialTab} />}
             {adminPage === 'queues' && <QueuesPage />}
             {adminPage === 'money' && <FinancialLedgerPage />}
             {!['books', 'circulation', 'queues', 'money'].includes(adminPage) && (

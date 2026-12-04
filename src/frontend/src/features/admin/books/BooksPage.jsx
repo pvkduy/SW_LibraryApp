@@ -8,8 +8,8 @@ import { HistoryTab } from './HistoryTab'
 import { WriteoffsTab } from './WriteoffsTab'
 import { TabIcon } from './booksComponents'
 
-export function BooksPage() {
-  const [activeTab, setActiveTab] = useState('catalog') // 'catalog' | 'copies' | 'import' | 'history' | 'writeoffs'
+export function BooksPage({ initialTab = 'catalog' }) {
+  const [activeTab, setActiveTab] = useState(initialTab) // 'catalog' | 'copies' | 'import' | 'history' | 'writeoffs'
   const [focusBookId, setFocusBookId] = useState(null)
   const [focusCatalogBookId, setFocusCatalogBookId] = useState(null)
   const [focusSlipId, setFocusSlipId] = useState(null)
