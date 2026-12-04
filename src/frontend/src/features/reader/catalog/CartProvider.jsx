@@ -3,6 +3,7 @@ import { supabase } from '../../../lib/supabase'
 import { api } from '../../../lib/api'
 import { CartContext } from './useCart'
 import { NONMEMBER_MAX_ITEMS } from './cartHelpers'
+import { useEntitlements } from '../membership/useEntitlements'
 
 const LOCAL_CART_KEY = 'shelfhelp_local_cart_v1'
 const LOCAL_WISHLIST_KEY = 'shelfhelp_local_wishlist_v1'
@@ -32,6 +33,8 @@ export function CartProvider({ user, children }) {
   const [dbBacked, setDbBacked] = useState(true)
 
   const uid = user?.id ?? null
+  const { entitlements } = useEntitlements(uid)
+  const maxItems = Number(entitlements.max_items || NONMEMBER_MAX_ITEMS)
 
   const refreshCartState = useCallback(async () => {
     if (!uid) {
@@ -42,23 +45,15 @@ export function CartProvider({ user, children }) {
       return
     }
 
-    // 1. Load active loan items + ready_for_pickup reservations (UC-09 §2.1.1, DEC-22)
-    const [{ data: loanData }, { data: readyResData }] = await Promise.all([
-      supabase
-        .from('loan_items')
-        .select('id, book_id, status')
-        .eq('uid', uid)
-        .in('status', ['awaiting_payment', 'payment_failed', 'ready_for_pickup', 'borrowed', 'overdue']),
-      supabase
-        .from('reservations')
-        .select('id, book_id')
-        .eq('uid', uid)
-        .eq('status', 'ready_for_pickup'),
-    ])
+    // Profile and My Loans share this exact quota definition.
+    const { data: loanData } = await supabase
+      .from('loan_items')
+      .select('id, book_id, status')
+      .eq('uid', uid)
+      .in('status', ['awaiting_payment', 'payment_failed', 'ready_for_pickup', 'borrowed', 'overdue'])
 
     const loanCount = loanData?.length ?? 0
-    const resCount = readyResData?.length ?? 0
-    setActiveLoansCount(loanCount + resCount)
+    setActiveLoansCount(loanCount)
     setActiveLoanBookIds((loanData || []).map((l) => l.book_id))
 
     // 2. Load persistent cart_items from Supabase
@@ -127,10 +122,10 @@ export function CartProvider({ user, children }) {
       }
 
       const alreadyInCart = cartItems.some((c) => c.book_id === book.id)
-      if (!alreadyInCart && activeLoansCount + cartItems.length >= NONMEMBER_MAX_ITEMS) {
+      if (!alreadyInCart && activeLoansCount + cartItems.length >= maxItems) {
         return {
           ok: false,
-          error: `You have reached your limit of ${NONMEMBER_MAX_ITEMS} active items.`,
+          error: `You have reached your limit of ${maxItems} active items.`,
         }
       }
 
@@ -167,7 +162,7 @@ export function CartProvider({ user, children }) {
       writeLocal(`${LOCAL_CART_KEY}_${uid}`, next)
       return { ok: true }
     },
-    [uid, activeLoanBookIds, activeLoansCount, cartItems, dbBacked, refreshCartState],
+    [uid, activeLoanBookIds, activeLoansCount, cartItems, dbBacked, maxItems, refreshCartState],
   )
 
   const updateDuration = useCallback(
@@ -244,7 +239,10 @@ export function CartProvider({ user, children }) {
         wishlistIds,
         activeLoansCount,
         activeLoanBookIds,
-        maxItems: NONMEMBER_MAX_ITEMS,
+        maxItems,
+        renewalsPerLoan: Number(entitlements.renewals_per_loan || 1),
+        loanDayOptions: entitlements.loan_days_options || [7],
+        canReserve: Boolean(entitlements.can_reserve),
         addToCart,
         updateDuration,
         removeFromCart,

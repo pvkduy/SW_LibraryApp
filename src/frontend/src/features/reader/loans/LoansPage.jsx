@@ -29,14 +29,19 @@ function getDaysRemaining(dueDate, now) {
   return Math.ceil((due.getTime() - today.getTime()) / 86400000)
 }
 
-export function LoansPage({ maxItems = 5, onProfileRefresh, profile }) {
+export function LoansPage({ maxItems = 3, renewalsPerLoan = 1, renewalDays = 7, onProfileRefresh, profile, initialTab = 'active', finesInitialTab = 'unpaid', onTabChange, onFinesTabChange }) {
   const [loans, setLoans] = useState([])
   const [loading, setLoading] = useState(true)
-  const [activeTab, setActiveTab] = useState('active')
+  const [activeTab, setActiveTab] = useState(initialTab)
   const [reviewLoan, setReviewLoan] = useState(null)
   const [message, setMessage] = useState(null)
   const [renewingId, setRenewingId] = useState(null)
   const [now] = useState(() => new Date())
+
+  const selectTab = (tab) => {
+    setActiveTab(tab)
+    onTabChange?.(tab)
+  }
 
   const loadLoans = async () => {
     setLoading(true)
@@ -165,7 +170,7 @@ export function LoansPage({ maxItems = 5, onProfileRefresh, profile }) {
           role="tab"
           aria-selected={activeTab === 'active'}
           className={activeTab === 'active' ? 'active' : ''}
-          onClick={() => setActiveTab('active')}
+          onClick={() => selectTab('active')}
         >
           Active Loans <span>{activeLoans.length}</span>
         </button>
@@ -174,7 +179,7 @@ export function LoansPage({ maxItems = 5, onProfileRefresh, profile }) {
           role="tab"
           aria-selected={activeTab === 'history'}
           className={activeTab === 'history' ? 'active' : ''}
-          onClick={() => setActiveTab('history')}
+          onClick={() => selectTab('history')}
         >
           History <span>{historyLoans.length}</span>
         </button>
@@ -183,14 +188,14 @@ export function LoansPage({ maxItems = 5, onProfileRefresh, profile }) {
           role="tab"
           aria-selected={activeTab === 'fines'}
           className={activeTab === 'fines' ? 'active' : ''}
-          onClick={() => setActiveTab('fines')}
+          onClick={() => selectTab('fines')}
         >
           Fines
         </button>
       </div>
 
       {activeTab === 'fines' ? (
-        <FinesPage embedded profile={profile} onProfileRefresh={onProfileRefresh} />
+        <FinesPage embedded profile={profile} onProfileRefresh={onProfileRefresh} initialTab={finesInitialTab} onTabChange={onFinesTabChange} />
       ) : loading ? (
         <p className="my-loans-empty">Loading your loans…</p>
       ) : activeTab === 'active' ? (
@@ -226,7 +231,7 @@ export function LoansPage({ maxItems = 5, onProfileRefresh, profile }) {
                 const daysRemaining = getDaysRemaining(loan.due_date, now)
                 const isOverdue = loan.status === 'overdue' || (daysRemaining !== null && daysRemaining < 0)
                 const renewCount = loan.renew_count || 0
-                const canRenew = renewCount < 2 && !isOverdue && loan.status === 'borrowed'
+                const canRenew = renewCount < renewalsPerLoan && !isOverdue && loan.status === 'borrowed'
                 const totalDays = loan.handover_at && loan.due_date
                   ? Math.max(1, Math.ceil((new Date(loan.due_date) - new Date(loan.handover_at)) / 86400000))
                   : 14
@@ -266,13 +271,29 @@ export function LoansPage({ maxItems = 5, onProfileRefresh, profile }) {
                       <div className="my-loan-card-footer">
                         {['borrowed', 'overdue'].includes(loan.status) && (
                           <>
-                            <span>Renewals: {renewCount}/2</span>
+                            <span>
+                              Renewals: {renewCount}/{renewalsPerLoan}
+                              {renewalsPerLoan === 1 && renewCount >= 1 && (
+                                <small className="my-loan-upgrade-hint">Upgrade to Premium for one additional renewal.</small>
+                              )}
+                            </span>
                             <button
                               type="button"
                               disabled={!canRenew || renewingId === loan.id}
                               onClick={() => handleRenew(loan.id)}
                             >
-                              {renewingId === loan.id ? 'Renewing…' : 'Renew loan'}
+                              {renewingId === loan.id ? (
+                                'Renewing…'
+                              ) : (
+                                <>
+                                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                    <path d="M20 7v5h-5" />
+                                    <path d="M4 17v-5h5" />
+                                    <path d="M6 8a7 7 0 0 1 11-2l3 6M18 16a7 7 0 0 1-11 2l-3-6" />
+                                  </svg>
+                                  Renew Loan (+{renewalDays} days)
+                                </>
+                              )}
                             </button>
                           </>
                         )}

@@ -81,9 +81,9 @@ declare
   v_copy            record;
   v_copy_found      boolean;
   v_active_loans    integer;
-  v_ready_res       integer;
   v_active_count    integer;
-  v_max_items       integer := 3;
+  v_max_items       integer;
+  v_entitlements    jsonb;
   v_req_count       integer;
   v_line_fee        integer;
   v_total_fee       integer := 0;
@@ -145,18 +145,32 @@ begin
     );
   end if;
 
-  -- Count currently active items + ready_for_pickup reservations (DEC-22, UC-09/10)
+  select jsonb_build_object(
+    'max_items', coalesce(m.max_items, 3),
+    'loan_days_options', coalesce(to_jsonb(m.loan_day_options), '[7]'::jsonb),
+    'renewals_per_loan', coalesce(m.renewals_per_loan, 1),
+    'can_reserve', coalesce(m.can_reserve, false)
+  )
+  into v_entitlements
+  from public.memberships m
+  where m.uid = v_uid
+    and m.terminated_at is null
+    and m.start_date <= app_now()
+    and m.end_date >= app_now()
+  order by m.end_date desc
+  limit 1;
+  if v_entitlements is null then
+    v_entitlements := '{"max_items":3,"loan_days_options":[7],"renewals_per_loan":1,"can_reserve":false}'::jsonb;
+  end if;
+  v_max_items := (v_entitlements ->> 'max_items')::integer;
+
+  -- Match the quota displayed by Profile and My Loans.
   select count(*) into v_active_loans
   from public.loan_items
   where uid = v_uid
     and status in ('awaiting_payment', 'payment_failed', 'ready_for_pickup', 'borrowed', 'overdue');
 
-  select count(*) into v_ready_res
-  from public.reservations
-  where uid = v_uid
-    and status = 'ready_for_pickup';
-
-  v_active_count := v_active_loans + v_ready_res;
+  v_active_count := v_active_loans;
   v_req_count := jsonb_array_length(p_items);
   if v_active_count + v_req_count > v_max_items then
     return jsonb_build_object(
@@ -171,8 +185,12 @@ begin
   loop
     v_book_id := (v_item_in ->> 'book_id')::uuid;
     v_pref_copy_id := nullif(v_item_in ->> 'preferred_copy_id', '')::uuid;
-    -- Non-member default duration is 7 days (UC-09 §3.2)
-    v_duration := 7;
+    select max(value::integer)
+    into v_duration
+    from jsonb_array_elements_text(v_entitlements -> 'loan_days_options') value;
+    if v_duration is null then
+      v_duration := 7;
+    end if;
 
     select * into v_book from public.books where id = v_book_id and status = 'active';
     if not found then
@@ -221,9 +239,10 @@ begin
       continue;
     end if;
 
-    -- Calculate fee (POL-05: 5,000 VND per 7 days for non-member Premium)
+    -- Premium members receive Premium-collection borrowing for free.
     v_line_fee := case
-      when v_book.collection = 'premium' then ceil(v_duration::numeric / 7.0)::integer * 5000
+      when v_book.collection = 'premium' and not coalesce((v_entitlements ->> 'can_reserve')::boolean, false)
+        then ceil(v_duration::numeric / 7.0)::integer * 5000
       else 0
     end;
     v_total_fee := v_total_fee + v_line_fee;

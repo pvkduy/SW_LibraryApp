@@ -23,6 +23,7 @@ import { CataloguePage } from '../features/reader/catalog/CataloguePage.jsx'
 import { ScanIsbnPage } from '../features/reader/catalog/ScanIsbnPage.jsx'
 import { BookDetailPage } from '../features/reader/catalog/BookDetailPage.jsx'
 import { CheckoutFlowPage } from '../features/reader/catalog/CheckoutFlowPage.jsx'
+import { ProfilePage } from '../features/reader/profile/ProfilePage.jsx'
 
 const VALID_ADMIN_PAGES = ['dashboard', 'circulation', 'books', 'acquisitions', 'queues', 'people', 'money', 'reports']
 
@@ -44,11 +45,27 @@ function getInitialRoute() {
   return 'login'
 }
 
-function ReaderWorkspace({ user, profile, onRequestLogout }) {
-  const { cartCount, wishlistIds, activeLoansCount, maxItems } = useCart()
+function ReaderWorkspace({ user, profile, onRequestLogout, onRefreshProfile }) {
+  const { cartCount, wishlistIds, maxItems, renewalsPerLoan, loanDayOptions } = useCart()
   const [readerTab, setReaderTab] = useState('books')
   const [readerScreen, setReaderScreen] = useState('main') // 'main' | 'scan' | 'book-detail' | 'checkout'
   const [selectedBookId, setSelectedBookId] = useState(null)
+  const [cartReturnTab, setCartReturnTab] = useState('books')
+  const [cartReturnScreen, setCartReturnScreen] = useState('main')
+  const [loansInitialTab, setLoansInitialTab] = useState('active')
+  const [finesInitialTab, setFinesInitialTab] = useState('unpaid')
+
+  const openCart = () => {
+    setCartReturnTab(readerTab)
+    setCartReturnScreen(readerScreen)
+    setReaderScreen('checkout')
+  }
+
+  const closeCart = () => {
+    setReaderTab(cartReturnTab)
+    setReaderScreen(cartReturnScreen)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
 
   const openBook = (bookId) => {
     setSelectedBookId(bookId)
@@ -57,6 +74,10 @@ function ReaderWorkspace({ user, profile, onRequestLogout }) {
   }
 
   const openMainTab = (tab) => {
+    if (tab !== 'loans') {
+      setLoansInitialTab('active')
+      setFinesInitialTab('unpaid')
+    }
     setReaderTab(tab)
     setReaderScreen('main')
     window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -77,9 +98,12 @@ function ReaderWorkspace({ user, profile, onRequestLogout }) {
         bookId={selectedBookId}
         profile={profile}
         onBack={() => setReaderScreen('main')}
-        onOpenCart={() => setReaderScreen('checkout')}
+        onOpenCart={openCart}
         onNavigateLoans={() => openMainTab('loans')}
-        onNavigateFines={() => openMainTab('fines')}
+        onNavigateFines={() => {
+          setLoansInitialTab('fines')
+          openMainTab('loans')
+        }}
         onNavigateWishlist={() => openMainTab('wishlist')}
       />
     )
@@ -90,9 +114,12 @@ function ReaderWorkspace({ user, profile, onRequestLogout }) {
       <CheckoutFlowPage
         profile={profile}
         user={user}
-        onBackToCatalog={() => openMainTab('books')}
+        onBackToCatalog={closeCart}
         onGoToLoans={() => openMainTab('loans')}
-        onGoToFines={() => openMainTab('fines')}
+        onGoToFines={() => {
+          setLoansInitialTab('fines')
+          openMainTab('loans')
+        }}
       />
     )
   }
@@ -104,7 +131,8 @@ function ReaderWorkspace({ user, profile, onRequestLogout }) {
       profile={profile}
       cartCount={cartCount}
       wishlistCount={wishlistIds.length}
-      onOpenCart={() => setReaderScreen('checkout')}
+      onOpenCart={openCart}
+      onLogout={onRequestLogout}
     >
       {readerTab === 'books' && (
         <CataloguePage
@@ -127,16 +155,23 @@ function ReaderWorkspace({ user, profile, onRequestLogout }) {
       {readerTab === 'loans' && (
         <div className="sh-container my-loans-container">
           <LoansPage
+            key={loansInitialTab}
             maxItems={maxItems}
+            renewalsPerLoan={renewalsPerLoan}
+            renewalDays={Math.max(...(loanDayOptions || [7]))}
+            initialTab={loansInitialTab}
+            finesInitialTab={finesInitialTab}
+            onTabChange={setLoansInitialTab}
+            onFinesTabChange={setFinesInitialTab}
             profile={profile}
-            onProfileRefresh={() => window.location.reload()}
+            onProfileRefresh={onRefreshProfile}
           />
         </div>
       )}
 
       {readerTab === 'fines' && (
         <div className="sh-container">
-          <FinesPage profile={profile} onProfileRefresh={() => window.location.reload()} />
+          <FinesPage profile={profile} onProfileRefresh={onRefreshProfile} />
         </div>
       )}
 
@@ -147,64 +182,19 @@ function ReaderWorkspace({ user, profile, onRequestLogout }) {
       )}
 
       {readerTab === 'profile' && (
-        <div className="sh-container sh-container-narrow">
-          <div className="sh-card">
-            <h2 style={{ margin: '0 0 14px', fontSize: '19px', color: '#241e19' }}>Patron Profile</h2>
-            <div className="sh-pub-grid" style={{ marginBottom: '16px' }}>
-              <div className="sh-pub-item">
-                <small>Full Name</small>
-                <strong>{profile?.full_name || 'Student Reader'}</strong>
-              </div>
-              <div className="sh-pub-item">
-                <small>Student ID</small>
-                <strong>{profile?.student_id || 'N/A'}</strong>
-              </div>
-              <div className="sh-pub-item">
-                <small>Email</small>
-                <strong>{profile?.email || user?.email}</strong>
-              </div>
-              <div className="sh-pub-item">
-                <small>Faculty</small>
-                <strong>{profile?.faculty || 'VNUHCM-US'}</strong>
-              </div>
-              <div className="sh-pub-item">
-                <small>Borrowing Quota</small>
-                <strong>
-                  {activeLoansCount} / {maxItems} Active Items
-                </strong>
-              </div>
-              <div className="sh-pub-item">
-                <small>Outstanding Debt</small>
-                <strong style={{ color: (profile?.debt_outstanding || 0) > 0 ? '#c5221f' : '#2e6930' }}>
-                  {(profile?.debt_outstanding || 0).toLocaleString('vi-VN')}₫
-                </strong>
-              </div>
-            </div>
-            <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-              <button type="button" className="sh-btn-outline" style={{ flex: 1 }} onClick={() => openMainTab('reservations')}>
-                Reservations
-              </button>
-              <button type="button" className="sh-btn-outline" style={{ flex: 1 }} onClick={() => openMainTab('fines')}>
-                Payment History &amp; Fines
-              </button>
-              <button
-                type="button"
-                className="sh-btn-primary"
-                style={{ width: '100%', background: '#c85a3e' }}
-                onClick={onRequestLogout}
-              >
-                Sign Out
-              </button>
-            </div>
-          </div>
-        </div>
+        <ProfilePage
+          user={user}
+          profile={profile}
+          onRefreshProfile={onRefreshProfile}
+          onLogout={onRequestLogout}
+        />
       )}
     </ReaderLayout>
   )
 }
 
 function App() {
-  const { user, profile, loading, logout } = useAuth()
+  const { user, profile, loading, logout, refreshProfile } = useAuth()
   const [currentRoute, setCurrentRoute] = useState(getInitialRoute)
   const [registeredEmail, setRegisteredEmail] = useState('')
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false)
@@ -348,6 +338,7 @@ function App() {
           user={user}
           profile={profile}
           onRequestLogout={() => setShowLogoutConfirm(true)}
+          onRefreshProfile={refreshProfile}
         />
 
         {showLogoutConfirm && (

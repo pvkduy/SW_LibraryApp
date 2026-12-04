@@ -76,3 +76,27 @@ export async function requireAdmin(req: Request) {
 
   return auth
 }
+
+/**
+ * Reads the session claim only after the request JWT has been verified by
+ * authenticate(). It is not an authorization decision by itself.
+ */
+export function verifiedJwtSessionId(req: Request): string | null {
+  const token = req.headers.get('Authorization')?.replace(/^Bearer\s+/i, '')
+  if (!token) return null
+
+  const parts = token.split('.')
+  if (parts.length !== 3) return null
+
+  try {
+    const payloadPart = parts[1]!.replace(/-/g, '+').replace(/_/g, '/')
+    const padded = payloadPart.padEnd(Math.ceil(payloadPart.length / 4) * 4, '=')
+    const payload = JSON.parse(atob(padded)) as { session_id?: unknown }
+    return typeof payload.session_id === 'string' &&
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(payload.session_id)
+      ? payload.session_id
+      : null
+  } catch {
+    return null
+  }
+}

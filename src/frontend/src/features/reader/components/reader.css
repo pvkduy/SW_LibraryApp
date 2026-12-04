@@ -27,6 +27,7 @@
   align-items: center;
   gap: 10px;
   cursor: pointer;
+  line-height: 1;
 }
 
 .reader-brand-logo {
@@ -575,10 +576,21 @@
   font-size: 10px;
 }
 
+.my-loan-upgrade-hint {
+  display: block;
+  max-width: 290px;
+  margin-top: 4px;
+  color: #9a6826;
+  font-size: 9px;
+  line-height: 1.35;
+}
+
 .my-loan-card-footer button,
 .my-loans-fines-pay {
   min-height: 30px;
-  padding: 0 10px;
+  width: 34px;
+  height: 34px;
+  padding: 0;
   border: 1px solid #6e472a;
   border-radius: 6px;
   background: #6e472a;
@@ -587,6 +599,15 @@
   font-size: 10px;
   font-weight: 700;
   cursor: pointer;
+}
+
+.my-loan-card-footer button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 154px;
+  white-space: nowrap;
 }
 
 .my-loan-card-footer button:disabled,
@@ -683,20 +704,37 @@
 }
 
 .my-loans-page .reader-tabs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
-  gap: 4px;
+  gap: 0;
   margin: 12px 0;
-  overflow-x: auto;
+  overflow: hidden;
 }
 
 .my-loans-page .reader-tab-btn {
+  width: 100%;
   padding: 9px 10px;
   white-space: nowrap;
   font-size: 12px;
+  text-align: center;
+}
+
+.my-loans-page .reader-tabs .my-loans-fines-pay {
+  display: none;
 }
 
 .my-loans-page .reader-card {
   padding: 12px;
+}
+
+body:has(.my-loans-page) {
+  scrollbar-width: none;
+}
+
+body:has(.my-loans-page)::-webkit-scrollbar {
+  width: 0;
+  height: 0;
 }
 
 .my-loans-fines-pay {
@@ -973,12 +1011,17 @@
 }
 
 .receipt-return-button {
+  display: inline-flex;
+  width: 34px;
+  height: 34px;
   min-height: 31px;
-  padding: 0 11px;
-  border: 1px solid #d8c8b7;
-  border-radius: 7px;
+  padding: 0;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 8px;
   margin-bottom: 8px;
-  background: #fff;
+  background: transparent;
   color: #6e472a;
   font: inherit;
   font-size: 12px;
@@ -989,7 +1032,8 @@
 .receipt-history-list {
   display: grid;
   gap: 13px;
-  width: min(100%, 560px);
+  width: 100%;
+  max-width: none;
   box-sizing: border-box;
   padding: 0 0 20px;
   margin: 0 auto;
@@ -999,8 +1043,8 @@
   display: grid;
   gap: 10px;
   width: 100%;
-  min-height: 73px;
-  padding: 14px 13px 12px;
+  min-height: 92px;
+  padding: 18px 20px 16px;
   border: 1px solid #ebe3d7;
   border-radius: 12px;
   background: #f8f5f0;

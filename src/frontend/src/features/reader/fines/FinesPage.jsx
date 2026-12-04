@@ -10,9 +10,8 @@ const RECEIPT_LABELS = {
   damage: 'Damage fee payment',
   damage_fee: 'Damage fee payment',
   loss: 'Lost item payment',
-  borrow_fee: 'Borrowing fee',
-  membership: 'Membership payment',
 }
+const FINE_RECEIPT_TYPES = new Set(['fine', 'overdue_fine', 'damage', 'damage_fee', 'loss', 'loss_fee'])
 
 function formatReceiptDate(value, includeTime = false) {
   if (!value) return '—'
@@ -49,14 +48,14 @@ function chargeTitle(charge) {
   return titles[charge.type] || 'Library charge'
 }
 
-export function FinesPage({ onProfileRefresh, embedded = false, profile }) {
+export function FinesPage({ onProfileRefresh, embedded = false, profile, initialTab = 'unpaid', onTabChange }) {
   const [charges, setCharges] = useState([])
   const [receipts, setReceipts] = useState([])
   const [loading, setLoading] = useState(true)
   const [selectedChargeIds, setSelectedChargeIds] = useState([])
   const [selectedReceipt, setSelectedReceipt] = useState(null)
   const [showCheckout, setShowCheckout] = useState(false)
-  const [activeTab, setActiveTab] = useState('unpaid') // unpaid | history
+  const [activeTab, setActiveTab] = useState(initialTab) // unpaid | history
   const [message, setMessage] = useState(null)
 
   const loadData = async () => {
@@ -81,7 +80,7 @@ export function FinesPage({ onProfileRefresh, embedded = false, profile }) {
         .eq('uid', user.id)
         .order('created_at', { ascending: false })
 
-      setReceipts(rcData || [])
+      setReceipts((rcData || []).filter((receipt) => FINE_RECEIPT_TYPES.has(receipt.type)))
     } catch (err) {
       console.error('Error loading fines:', err)
     } finally {
@@ -92,6 +91,11 @@ export function FinesPage({ onProfileRefresh, embedded = false, profile }) {
   useEffect(() => {
     loadData()
   }, [])
+
+  const selectTab = (tab) => {
+    setActiveTab(tab)
+    onTabChange?.(tab)
+  }
 
   const unpaidCharges = charges.filter((c) => c.status === 'unpaid')
   const totalUnpaid = unpaidCharges.reduce((sum, c) => sum + (Number(c.amount) || 0), 0)
@@ -121,7 +125,8 @@ export function FinesPage({ onProfileRefresh, embedded = false, profile }) {
     setMessage({ type: 'success', text: 'Payment completed successfully.' })
     setSelectedChargeIds([])
     await loadData()
-    if (onProfileRefresh) onProfileRefresh()
+    if (onProfileRefresh) await onProfileRefresh()
+    selectTab('history')
   }
 
   const selectedChargesToPay = unpaidCharges.filter((c) => selectedChargeIds.includes(c.id))
@@ -182,7 +187,7 @@ export function FinesPage({ onProfileRefresh, embedded = false, profile }) {
           type="button"
           className={`reader-tab-btn ${activeTab === 'unpaid' ? 'active' : ''}`}
           onClick={() => {
-            setActiveTab('unpaid')
+            selectTab('unpaid')
             setSelectedReceipt(null)
           }}
         >
@@ -191,9 +196,9 @@ export function FinesPage({ onProfileRefresh, embedded = false, profile }) {
         <button
           type="button"
           className={`reader-tab-btn ${activeTab === 'history' ? 'active' : ''}`}
-          onClick={() => setActiveTab('history')}
+          onClick={() => selectTab('history')}
         >
-          Payment History ({receipts.length})
+          Paid ({receipts.length})
         </button>
         {embedded && activeTab === 'unpaid' && unpaidCharges.length > 0 && (
           <button
@@ -216,8 +221,12 @@ export function FinesPage({ onProfileRefresh, embedded = false, profile }) {
               type="button"
               className="receipt-return-button"
               onClick={() => setSelectedReceipt(null)}
+              aria-label="Back to paid fines"
             >
-              Return
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M19 12H5" />
+                <path d="m11 18-6-6 6-6" />
+              </svg>
             </button>
             <div className="receipt-details">
               <p className="receipt-eyebrow">RECEIPT DETAILS</p>

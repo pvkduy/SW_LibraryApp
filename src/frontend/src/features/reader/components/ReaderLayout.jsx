@@ -17,6 +17,7 @@ export function ReaderLayout({
   cartCount = 0,
   wishlistCount = 0,
   onOpenCart,
+  onLogout,
   children,
 }) {
   const debt = profile?.debt_outstanding || 0
@@ -41,46 +42,27 @@ export function ReaderLayout({
         </div>
       )}
 
-      {debt > 0 && (
-        <div
-          style={{
-            backgroundColor: '#ffebee',
-            color: '#c62828',
-            padding: '9px 18px',
-            textAlign: 'center',
-            fontSize: '12.5px',
-            fontWeight: 600,
-            borderBottom: '1px solid #ffcdd2',
-          }}
-        >
-          ⚠️ Outstanding fees ({debt.toLocaleString('vi-VN')}₫). Please settle in{' '}
-          <button
-            type="button"
-            onClick={() => onSelectTab('fines')}
-            style={{
-              background: 'none',
-              border: 'none',
-              padding: 0,
-              color: '#8f1d1d',
-              fontWeight: 800,
-              textDecoration: 'underline',
-              cursor: 'pointer',
-            }}
-          >
-            Fines
-          </button>
-          .
-        </div>
-      )}
-
       {/* Figma Brown Top Bar (#6E472A): Centered ShelfHelp logo + Right Bell & Cart icons */}
       <header className="sh-topbar">
         <div className="sh-topbar-inner">
-          <div className="sh-topbar-left" />
+          <div className="sh-topbar-left">
+            {activeTab === 'profile' && (
+              <button
+                type="button"
+                className="sh-icon-btn sh-icon-btn-ghost"
+                title="Borrowing Cart"
+                aria-label="Open borrowing cart"
+                onClick={onOpenCart}
+              >
+                <CartIcon size={22} />
+                {cartCount > 0 && <span className="sh-cart-badge">{cartCount}</span>}
+              </button>
+            )}
+          </div>
 
           <div className="sh-topbar-center" onClick={() => onSelectTab(activeTab === 'loans' ? 'loans' : 'books')}>
-            {activeTab !== 'loans' && <ShelfBookLogo size={24} />}
-            <span>{activeTab === 'loans' ? 'My Loans' : 'ShelfHelp'}</span>
+            {activeTab !== 'loans' && activeTab !== 'profile' && <ShelfBookLogo size={24} />}
+            <span>{activeTab === 'loans' ? 'My Loans' : activeTab === 'profile' ? 'Profile' : 'ShelfHelp'}</span>
           </div>
 
           <div className="sh-topbar-right">
@@ -94,16 +76,31 @@ export function ReaderLayout({
               <BellIcon size={22} />
             </button>
 
-            <button
-              type="button"
-              className="sh-icon-btn sh-icon-btn-ghost"
-              title="Borrowing Cart"
-              aria-label="Open borrowing cart"
-              onClick={onOpenCart}
-            >
-              <CartIcon size={22} />
-              {cartCount > 0 && <span className="sh-cart-badge">{cartCount}</span>}
-            </button>
+            {activeTab !== 'profile' && (
+              <button
+                type="button"
+                className="sh-icon-btn sh-icon-btn-ghost"
+                title="Borrowing Cart"
+                aria-label="Open borrowing cart"
+                onClick={onOpenCart}
+              >
+                <CartIcon size={22} />
+                {cartCount > 0 && <span className="sh-cart-badge">{cartCount}</span>}
+              </button>
+            )}
+            {activeTab === 'profile' && (
+              <button
+                type="button"
+                className="sh-icon-btn sh-icon-btn-ghost"
+                title="Sign Out"
+                aria-label="Sign Out"
+                onClick={onLogout}
+              >
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M10 17l5-5-5-5M15 12H3M14 3h7v18h-7" />
+                </svg>
+              </button>
+            )}
           </div>
         </div>
       </header>

@@ -125,7 +125,7 @@ Mở `src/frontend/.env.local` và điền **đúng 3 dòng** sau (đây là key
 máy mọi người — không phải secret, không cần xin ai):
 
 ```dotenv
-VITE_SUPABASE_URL=http://127.0.0.1:54321
+VITE_SUPABASE_URL=http://127.0.0.1:55321
 VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH
 VITE_PAYMENT_SIMULATOR_CONTROLS=true
 ```
@@ -136,7 +136,7 @@ VITE_PAYMENT_SIMULATOR_CONTROLS=true
 `supabase start` tạo ra local stack với **cặp key cố định do Supabase CLI sinh sẵn** — không phải
 ngẫu nhiên theo project. Vì vậy mọi máy đều có cùng `PUBLISHABLE_KEY` như trên.
 
-Key này chỉ dùng được với `http://127.0.0.1:54321` (localhost của chính bạn). Nó **không** truy cập
+Key này chỉ dùng được với `http://127.0.0.1:55321` (localhost của chính bạn). Nó **không** truy cập
 được project cloud nào, nên để trong README là an toàn.
 
 ⚠️ **Đừng** dán key lấy từ Supabase Dashboard vào đây. Key đó thuộc project **cloud** của bạn, không
@@ -203,17 +203,17 @@ Nếu hai lệnh trên ra kết quả đúng, database đã sẵn sàng.
 
 | Dịch vụ | URL |
 | --- | --- |
-| API (REST / Auth / Functions) | http://127.0.0.1:54321 |
-| Postgres | `postgresql://postgres:postgres@127.0.0.1:54322/postgres` |
-| Studio (xem bảng, sửa dữ liệu) | http://localhost:54323 |
-| Mailpit (xem email test) | http://localhost:54324 |
+| API (REST / Auth / Functions) | http://127.0.0.1:55321 |
+| Postgres | `postgresql://postgres:postgres@127.0.0.1:55322/postgres` |
+| Studio (xem bảng, sửa dữ liệu) | http://localhost:55323 |
+| Mailpit (xem email test) | http://localhost:55324 |
 
 > **Tài khoản dùng thử có sẵn (sau khi chạy `npm run db:reset`):**
 > - 🎓 **Sinh viên:** `student@shelfhelp.edu.vn` (hoặc MSSV: `24125000`) | Mật khẩu: `Password123!`
 > - 📘 **Thủ thư (Admin):** `admin@shelfhelp.edu.vn` | Mật khẩu: `Password123!`
 > *(Trên giao diện Đăng nhập có khung gợi ý tài khoản nhóm, bấm vào email để tự điền nhanh).*
 >
-> **Nếu tự đăng ký tài khoản mới:** Mở **Inbucket** (http://localhost:54324) để lấy link kích hoạt hoặc mã OTP.
+> **Nếu tự đăng ký tài khoản mới:** Mở **Inbucket** (http://localhost:55324) để lấy link kích hoạt hoặc mã OTP.
 
 ---
 

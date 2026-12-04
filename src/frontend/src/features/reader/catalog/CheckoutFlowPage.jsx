@@ -23,6 +23,8 @@ export function CheckoutFlowPage({ profile, user, onBackToCatalog, onGoToLoans, 
     cartItems,
     activeLoansCount,
     maxItems,
+    loanDayOptions,
+    canReserve,
     updateDuration,
     removeFromCart,
     refreshCartState,
@@ -62,8 +64,11 @@ export function CheckoutFlowPage({ profile, user, onBackToCatalog, onGoToLoans, 
     return () => window.clearInterval(id)
   }, [step, receiptData])
 
-  const isMember = false // Non-member default unless active membership plan exists
-  const allowedDurations = useMemo(() => (isMember ? ALLOWED_DURATIONS : [7]), [isMember])
+  const isMember = Boolean(canReserve)
+  const allowedDurations = useMemo(
+    () => loanDayOptions?.filter((days) => ALLOWED_DURATIONS.includes(days)) || [7],
+    [loanDayOptions],
+  )
   const debtOutstanding = profile?.debt_outstanding || 0
   const isAccountBlocked = profile?.status === 'restricted' || profile?.status === 'inactive' || debtOutstanding > 0
 

@@ -1,5 +1,8 @@
 -- Seed data for local development (SRS §10.6).
 
+-- Membership demonstration data is appended near the end, after all account
+-- fixtures, so a normal reset presents the active Premium state requested by UC-05.
+
 -- -----------------------------------------------------------------------------
 -- Seed accounts for team development
 -- 1. Student account: student@shelfhelp.edu.vn / Password123!
@@ -1955,3 +1958,6 @@ end $$;
 -- =============================================================================
 -- END GENERATED BOOK SEED (SCRUM-81)
 -- =============================================================================
+
+-- Reader accounts intentionally begin as Standard. Memberships are created only
+-- through the purchase flow so reset and purchase-history scenarios stay clean.

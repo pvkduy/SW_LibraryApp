@@ -42,15 +42,17 @@ export function LoginPage({ onNavigate }) {
     } catch (err) {
       console.error('Login error:', err)
       if (err.name === 'TypeError' || err.message?.includes('fetch') || err.message?.includes('NetworkError')) {
-        setErrorMessage('Unable to connect to Supabase (http://127.0.0.1:54321). Check Docker and run "npm run db:start".')
+        setErrorMessage('Unable to connect to ShelfHelp. Check Docker and run "npm run db:start".')
       } else if (err.status === 429) {
         setErrorMessage('Too many failed attempts. Please try again later.')
+      } else if (
+        err.status === 400 ||
+        err.message?.includes('Invalid login credentials') ||
+        err.code === 'invalid_credentials'
+      ) {
+        setErrorMessage('Incorrect email/Student ID or password. Please try again.')
       } else {
-        setErrorMessage(
-          err.message?.includes('Invalid login credentials')
-            ? 'The account is not loaded in the database. Run "npm run db:reset" in the terminal, then try again.'
-            : err.message || 'Invalid email or password. Please try again.'
-        )
+        setErrorMessage('Sign in failed. Please try again.')
       }
     } finally {
       setLoading(false)
