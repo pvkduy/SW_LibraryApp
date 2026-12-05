@@ -5,6 +5,7 @@ import { formatVnd } from '../catalog/cartHelpers'
 import { BackArrowIcon } from '../catalog/CatalogIcons.jsx'
 import { ReceiptDetailView } from '../payments/ReceiptDetailView.jsx'
 import { receiptLabel } from '../payments/receiptExport'
+import { FinesSkeleton, ReceiptListSkeleton } from '../components/ReaderSkeletons.jsx'
 import { FineCheckoutPage } from './FineCheckoutPage.jsx'
 
 const FINE_RECEIPT_TYPES = new Set(['fine', 'overdue_fine', 'damage', 'damage_fee', 'loss', 'loss_fee'])
@@ -232,7 +233,7 @@ export function FinesPage({
       </div>
 
       {loading ? (
-        <p className="my-loans-empty">Loading charges…</p>
+        activeTab === 'history' ? <ReceiptListSkeleton count={3} /> : <FinesSkeleton count={3} />
       ) : activeTab === 'history' ? (
         selectedReceipt ? (
           <div className="receipt-inline-view">
@@ -254,7 +255,7 @@ export function FinesPage({
             <p className="receipt-history-empty">No receipts have been recorded yet.</p>
           </div>
         ) : (
-          <div className="receipt-history-list">
+          <div className="receipt-history-list sh-stagger">
             {receipts.map((receipt) => (
               <button
                 type="button"
@@ -293,7 +294,7 @@ export function FinesPage({
             </span>
           </div>
 
-          <div className="fine-charge-list">
+          <div className="fine-charge-list sh-stagger">
             {unpaidCharges.map((c) => {
               const isSelected = selectedChargeIds.includes(c.id)
               const book = c.loan_items?.copies?.books

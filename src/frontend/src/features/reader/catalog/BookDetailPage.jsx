@@ -10,9 +10,11 @@ import {
   ChevronDownIcon,
   CloseXIcon,
   HeartIcon,
+  InfoIcon,
   ShelfBookLogo,
   StarIcon,
 } from './CatalogIcons'
+import { BookDetailSkeleton } from '../components/ReaderSkeletons'
 import './catalog.css'
 
 /**
@@ -48,12 +50,16 @@ export function BookDetailPage({
   const [synopsisOverflows, setSynopsisOverflows] = useState(false)
   const [expandedToc, setExpandedToc] = useState(false)
   const [blockAlertCollapsed, setBlockAlertCollapsed] = useState(false)
+  const [blockAlertPhase, setBlockAlertPhase] = useState('idle') // 'idle' | 'collapsing' | 'expanding'
   const [showVariantSheet, setShowVariantSheet] = useState(false)
   const [selectedCopyId, setSelectedCopyId] = useState(null)
   const [actionToast, setActionToast] = useState(null)
+  const [heartPopping, setHeartPopping] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const prevAvailableRef = useRef(null)
   const synopsisRef = useRef(null)
+  const alertAnimTimerRef = useRef(null)
+  const heartTimerRef = useRef(null)
 
   const loadBookDetail = useCallback(async () => {
     if (!bookId) return
@@ -193,6 +199,14 @@ export function BookDetailPage({
       return
     }
     const res = await toggleWishlist(book.id)
+    if (res.ok && res.wishlisted) {
+      if (heartTimerRef.current) window.clearTimeout(heartTimerRef.current)
+      setHeartPopping(false)
+      window.requestAnimationFrame(() => {
+        setHeartPopping(true)
+        heartTimerRef.current = window.setTimeout(() => setHeartPopping(false), 460)
+      })
+    }
     setActionToast({
       type: res.ok ? 'success' : 'error',
       text: res.ok
@@ -263,8 +277,29 @@ export function BookDetailPage({
   useEffect(() => {
     setExpandedSynopsis(false)
     setBlockAlertCollapsed(false)
+    setBlockAlertPhase('idle')
     setActionToast(null)
   }, [bookId])
+
+  useEffect(() => () => {
+    if (alertAnimTimerRef.current) window.clearTimeout(alertAnimTimerRef.current)
+    if (heartTimerRef.current) window.clearTimeout(heartTimerRef.current)
+  }, [])
+
+  const toggleBlockAlert = (collapse) => {
+    if (blockAlertPhase !== 'idle') return
+    const reduced = typeof window !== 'undefined'
+      && window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
+    if (reduced) {
+      setBlockAlertCollapsed(collapse)
+      return
+    }
+    setBlockAlertPhase(collapse ? 'collapsing' : 'expanding')
+    alertAnimTimerRef.current = window.setTimeout(() => {
+      setBlockAlertCollapsed(collapse)
+      setBlockAlertPhase('idle')
+    }, collapse ? 150 : 120)
+  }
 
   useEffect(() => {
     if (!actionToast) return undefined
@@ -324,9 +359,9 @@ export function BookDetailPage({
 
       <main className="sh-container sh-container-narrow">
         {loading ? (
-          <p style={{ textAlign: 'center', color: '#7c736a', padding: '48px 0' }}>Loading book details...</p>
+          <BookDetailSkeleton />
         ) : notFound || !book ? (
-          <div className="sh-card" style={{ textAlign: 'center', padding: '40px 20px' }}>
+          <div className="sh-card sh-reveal" style={{ textAlign: 'center', padding: '40px 20px' }}>
             <h3 style={{ margin: '0 0 8px' }}>Book Not Found (404)</h3>
             <p style={{ margin: '0 0 18px', fontSize: '13.5px', color: '#7c736a' }}>
               This title is unavailable or still in draft status.
@@ -336,7 +371,7 @@ export function BookDetailPage({
             </button>
           </div>
         ) : (
-          <>
+          <div className="sh-stagger">
             {/* Hero Card (Figma Screen 3) */}
             <section className="sh-detail-hero">
               <div className="sh-detail-cover">
@@ -662,7 +697,7 @@ export function BookDetailPage({
               )}
             </section>
 
-          </>
+          </div>
         )}
       </main>
 
@@ -679,6 +714,8 @@ export function BookDetailPage({
             : isAlreadyBorrowed
               ? 'Already Borrowed'
               : 'Borrowing Limit Reached'
+
+        const useClockIcon = hasDebt && !isRestricted
 
         if (!actionToast && !showFloatingBlock) return null
 
@@ -711,24 +748,35 @@ export function BookDetailPage({
                 blockAlertCollapsed ? (
                   <button
                     type="button"
-                    className={`sh-debt-alert-pill ${isInfoOnly ? 'is-info' : ''}`}
-                    onClick={() => setBlockAlertCollapsed(false)}
+                    className={`sh-debt-alert-pill ${isInfoOnly ? 'is-info' : ''} ${blockAlertPhase === 'expanding' ? 'is-expanding' : ''}`}
+                    onClick={() => toggleBlockAlert(false)}
                     aria-expanded="false"
                   >
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <circle cx="12" cy="12" r="9" />
-                      <path d="M12 7v6l4 2" />
-                    </svg>
+                    {useClockIcon ? (
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="M12 7v6l4 2" />
+                      </svg>
+                    ) : (
+                      <InfoIcon size={16} />
+                    )}
                     <span>{blockTitle}</span>
                     <ChevronDownIcon size={15} rotated />
                   </button>
                 ) : (
-                  <section className={`sh-debt-alert sh-debt-alert-floating ${isInfoOnly ? 'is-info' : ''}`} role="alert">
+                  <section
+                    className={`sh-debt-alert sh-debt-alert-floating ${isInfoOnly ? 'is-info' : ''} ${blockAlertPhase === 'collapsing' ? 'is-collapsing' : ''}`}
+                    role="alert"
+                  >
                     <span className="sh-debt-alert-icon" aria-hidden="true">
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                        <circle cx="12" cy="12" r="9" />
-                        <path d="M12 7v6l4 2" />
-                      </svg>
+                      {useClockIcon ? (
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                          <circle cx="12" cy="12" r="9" />
+                          <path d="M12 7v6l4 2" />
+                        </svg>
+                      ) : (
+                        <InfoIcon size={20} />
+                      )}
                     </span>
                     <div className="sh-debt-alert-copy">
                       <div className="sh-debt-alert-head">
@@ -736,7 +784,7 @@ export function BookDetailPage({
                         <button
                           type="button"
                           className="sh-debt-alert-toggle"
-                          onClick={() => setBlockAlertCollapsed(true)}
+                          onClick={() => toggleBlockAlert(true)}
                           aria-label="Collapse alert"
                           aria-expanded="true"
                         >
@@ -779,7 +827,9 @@ export function BookDetailPage({
                 style={{ flex: 1 }}
                 onClick={handleToggleWishlist}
               >
-                <HeartIcon size={17} filled={isWishlisted} />
+                <span className={`sh-heart-wrap ${heartPopping ? 'is-popping' : ''}`}>
+                  <HeartIcon size={17} filled={isWishlisted} />
+                </span>
                 {isWishlisted ? 'Wishlisted' : 'Wishlist'}
               </button>
 

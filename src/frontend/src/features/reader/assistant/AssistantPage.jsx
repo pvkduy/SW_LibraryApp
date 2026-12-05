@@ -122,6 +122,71 @@ function RecommendationCarousel({ count, children }) {
   )
 }
 
+/**
+ * Progressively reveals freshly arrived assistant text at a natural reading pace,
+ * capped under ~900ms so responses feel alive without ever dragging.
+ */
+function StreamingText({ text, active, onDone }) {
+  const fullText = String(text || '')
+  const [visibleLen, setVisibleLen] = useState(() => (active ? 0 : fullText.length))
+  const doneRef = useRef(false)
+  const onDoneRef = useRef(onDone)
+  onDoneRef.current = onDone
+
+  useEffect(() => {
+    if (!active) {
+      setVisibleLen(fullText.length)
+      return undefined
+    }
+    const reduced = typeof window !== 'undefined'
+      && window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
+    if (reduced || fullText.length <= 2) {
+      setVisibleLen(fullText.length)
+      if (!doneRef.current) {
+        doneRef.current = true
+        onDoneRef.current?.()
+      }
+      return undefined
+    }
+
+    doneRef.current = false
+    const tokens = fullText.match(/\S+\s*/g) || [fullText]
+    const totalMs = Math.min(880, Math.max(280, tokens.length * 22))
+    let rafId = 0
+    const start = performance.now()
+
+    const step = (now) => {
+      const progress = Math.min(1, (now - start) / totalMs)
+      // Gentle ease-out so the tail settles softly
+      const eased = 1 - (1 - progress) * (1 - progress)
+      const count = Math.max(1, Math.round(eased * tokens.length))
+      let len = 0
+      for (let i = 0; i < count; i++) len += tokens[i].length
+      setVisibleLen(len)
+
+      if (progress < 1) {
+        rafId = window.requestAnimationFrame(step)
+      } else if (!doneRef.current) {
+        doneRef.current = true
+        onDoneRef.current?.()
+      }
+    }
+
+    rafId = window.requestAnimationFrame(step)
+    return () => window.cancelAnimationFrame(rafId)
+  }, [active, fullText])
+
+  const shown = active ? fullText.slice(0, visibleLen) : fullText
+  const stillStreaming = active && visibleLen < fullText.length
+
+  return (
+    <p className="sh-ai-assistant-text">
+      {shown}
+      {stillStreaming && <span className="sh-ai-stream-cursor" aria-hidden="true" />}
+    </p>
+  )
+}
+
 export function AssistantPage({
   user,
   profile,
@@ -163,12 +228,15 @@ export function AssistantPage({
 
   const [input, setInput] = useState('')
   const [sending, setSending] = useState(false)
+  const [streamingMsgId, setStreamingMsgId] = useState(null)
   const [rateLimitError, setRateLimitError] = useState(null)
   const [rateQuota, setRateQuota] = useState(null)
   const [generalError, setGeneralError] = useState(null)
   const [actionToast, setActionToast] = useState(null)
   const [toastLeaving, setToastLeaving] = useState(false)
   const [busyBookId, setBusyBookId] = useState(null)
+  const [poppingWishlistId, setPoppingWishlistId] = useState(null)
+  const heartTimerRef = useRef(null)
 
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [openMenuChatId, setOpenMenuChatId] = useState(null)
@@ -202,7 +270,7 @@ export function AssistantPage({
 
   useEffect(() => {
     scrollToBottom()
-  }, [messages, sending, scrollToBottom])
+  }, [messages, sending, streamingMsgId, scrollToBottom])
 
   useEffect(() => {
     if (!actionToast) {
@@ -310,6 +378,7 @@ export function AssistantPage({
     setActiveChatId(null)
     setOpenMenuChatId(null)
     setMessages([])
+    setStreamingMsgId(null)
     setSidebarOpen(false)
     setRateLimitError(null)
     setGeneralError(null)
@@ -418,9 +487,12 @@ export function AssistantPage({
 
       setMessages((prev) => [
         ...prev.filter((m) => m.id !== tempUserId),
-        data.user_message,
+        { ...data.user_message, _renderKey: tempUserId },
         data.assistant_message,
       ])
+      if (data.assistant_message?.id) {
+        setStreamingMsgId(data.assistant_message.id)
+      }
     } catch (err) {
       // Remove optimistic bubble and restore input text so student never loses their query (UC-17 §2.2.2 & §5.2)
       setMessages((prev) => prev.filter((m) => m.id !== tempUserId))
@@ -478,11 +550,23 @@ export function AssistantPage({
     }
   }
 
+  useEffect(() => () => {
+    if (heartTimerRef.current) window.clearTimeout(heartTimerRef.current)
+  }, [])
+
   const handleToggleWishlist = async (book) => {
     setBusyBookId(book.id)
     const res = await toggleWishlist(book.id)
     setBusyBookId(null)
     if (res.ok) {
+      if (res.wishlisted) {
+        if (heartTimerRef.current) window.clearTimeout(heartTimerRef.current)
+        setPoppingWishlistId(null)
+        window.requestAnimationFrame(() => {
+          setPoppingWishlistId(book.id)
+          heartTimerRef.current = window.setTimeout(() => setPoppingWishlistId(null), 460)
+        })
+      }
       setActionToast({
         type: 'success',
         text: res.wishlisted ? `Saved "${book.title}" to your wishlist.` : `Removed "${book.title}" from your wishlist.`,
@@ -567,7 +651,11 @@ export function AssistantPage({
 
           <div className="sh-ai-history-list">
             {loadingChats ? (
-              <div className="sh-ai-history-empty">Loading chats…</div>
+              <div className="sh-ai-history-skeletons" aria-busy="true" aria-label="Loading chats">
+                <span className="sh-skeleton" style={{ height: '36px', borderRadius: '10px' }} />
+                <span className="sh-skeleton" style={{ height: '36px', borderRadius: '10px', width: '88%' }} />
+                <span className="sh-skeleton" style={{ height: '36px', borderRadius: '10px', width: '94%' }} />
+              </div>
             ) : chats.length === 0 ? (
               <div className="sh-ai-history-empty">No saved conversations yet.</div>
             ) : (
@@ -684,8 +772,18 @@ export function AssistantPage({
             aria-label="ShelfHelp AI conversation"
           >
             {loadingMessages ? (
-              <div className="sh-ai-welcome">
-                <p>Loading conversation…</p>
+              <div className="sh-ai-chat-skeletons" aria-busy="true" aria-label="Loading conversation">
+                <div className="sh-ai-turn user">
+                  <span className="sh-skeleton" style={{ width: '58%', height: '46px', borderRadius: '18px 18px 4px 18px' }} />
+                </div>
+                <div className="sh-ai-turn assistant">
+                  <div className="sh-ai-bubble-assistant" style={{ display: 'grid', gap: '9px' }}>
+                    <span className="sh-skeleton" style={{ width: '96px', height: '14px' }} />
+                    <span className="sh-skeleton" style={{ width: '96%', height: '13px' }} />
+                    <span className="sh-skeleton" style={{ width: '88%', height: '13px' }} />
+                    <span className="sh-skeleton" style={{ width: '64%', height: '13px' }} />
+                  </div>
+                </div>
               </div>
             ) : messages.length === 0 && !sending ? (
               <div className="sh-ai-welcome">
@@ -701,12 +799,13 @@ export function AssistantPage({
               messages.map((msg) => {
                 if (msg.role === 'user') {
                   return (
-                    <div key={msg.id} className="sh-ai-turn user">
+                    <div key={msg._renderKey || msg.id} className="sh-ai-turn user">
                       <div className="sh-ai-bubble-user">{msg.text}</div>
                     </div>
                   )
                 }
 
+                const isStreaming = streamingMsgId === msg.id
                 const meta = msg.metadata || {}
                 const recs = Array.isArray(meta.recommendations) ? meta.recommendations : []
                 const fallbackIds = Array.isArray(msg.book_ids) ? msg.book_ids : []
@@ -719,30 +818,34 @@ export function AssistantPage({
                   <div key={msg.id} className="sh-ai-turn assistant">
                     <div className="sh-ai-bubble-assistant">
                       <div className="sh-ai-assistant-label">ShelfHelpAI</div>
-                      <p className="sh-ai-assistant-text">{msg.text}</p>
+                      <StreamingText
+                        text={msg.text}
+                        active={isStreaming}
+                        onDone={() => setStreamingMsgId((cur) => (cur === msg.id ? null : cur))}
+                      />
 
-                      {meta.loan_awareness_note && (
-                        <p className="sh-ai-assistant-text sh-ai-assistant-para">
+                      {!isStreaming && meta.loan_awareness_note && (
+                        <p className="sh-ai-assistant-text sh-ai-assistant-para sh-ai-extras-in">
                           {meta.loan_awareness_note}
                         </p>
                       )}
 
-                      {meta.reading_order && displayRecs.length >= 2 && (
-                        <p className="sh-ai-assistant-text sh-ai-assistant-para">
+                      {!isStreaming && meta.reading_order && displayRecs.length >= 2 && (
+                        <p className="sh-ai-assistant-text sh-ai-assistant-para sh-ai-extras-in">
                           {meta.reading_order}
                         </p>
                       )}
 
-                      {meta.degraded_mode && (
-                        <div className="sh-ai-degraded-note" role="status">
+                      {!isStreaming && meta.degraded_mode && (
+                        <div className="sh-ai-degraded-note sh-ai-extras-in" role="status">
                           {meta.degraded_mode === 'keyword_fallback'
                             ? 'AI semantic search is temporarily unavailable — showing keyword matches from the catalog.'
                             : 'AI explanations are unavailable — showing top retrieved catalog titles.'}
                         </div>
                       )}
 
-                      {meta.no_match && (
-                        <div className="sh-ai-suggest-box">
+                      {!isStreaming && meta.no_match && (
+                        <div className="sh-ai-suggest-box sh-ai-extras-in">
                           <span style={{ fontSize: '12.5px', color: '#5b5046' }}>
                             Want the library to acquire books on this topic?
                           </span>
@@ -764,7 +867,7 @@ export function AssistantPage({
                       )}
                     </div>
 
-                    {displayRecs.some((rec) => Boolean(booksById[rec.book_id])) && (
+                    {!isStreaming && displayRecs.some((rec) => Boolean(booksById[rec.book_id])) && (
                       <RecommendationCarousel
                         count={displayRecs.filter((rec) => Boolean(booksById[rec.book_id])).length}
                       >
@@ -863,7 +966,9 @@ export function AssistantPage({
                                     disabled={isRestricted || busyBookId === book.id}
                                     onClick={() => handleToggleWishlist(book)}
                                   >
-                                    <HeartIcon size={17} filled={wishlisted} />
+                                    <span className={`sh-heart-wrap ${poppingWishlistId === book.id ? 'is-popping' : ''}`}>
+                                      <HeartIcon size={17} filled={wishlisted} />
+                                    </span>
                                   </button>
 
                                   {actionType === 'add_to_cart' && (

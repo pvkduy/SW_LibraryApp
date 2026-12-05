@@ -4,6 +4,7 @@ import { formatDate } from '../../../lib/dateFormat'
 import { BackArrowIcon } from '../catalog/CatalogIcons.jsx'
 import { ReceiptDetailView } from './ReceiptDetailView.jsx'
 import { receiptLabel } from './receiptExport'
+import { ReceiptListSkeleton } from '../components/ReaderSkeletons.jsx'
 
 const PAYMENT_FILTERS = [
   { id: 'all', label: 'All' },
@@ -240,13 +241,13 @@ export function PaymentHistoryPage({ profile, user, onBack }) {
         </div>
 
         {loading ? (
-          <p className="my-loans-empty">Loading payment history…</p>
+          <ReceiptListSkeleton count={4} />
         ) : filteredEntries.length === 0 ? (
-          <div className="reader-card">
+          <div className="reader-card sh-reveal">
             <p className="receipt-history-empty">{emptyMessage}</p>
           </div>
         ) : (
-          <div className="receipt-history-list">
+          <div className="receipt-history-list sh-stagger" key={activeFilter}>
             {filteredEntries.map((entry) => (
               <button
                 type="button"

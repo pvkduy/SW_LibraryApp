@@ -44,7 +44,7 @@ export function ReceiptDetailView({ receipt, patronName }) {
   }
 
   return (
-    <div className="sh-success-page">
+    <div className="sh-success-page sh-reveal">
       <div className="sh-success-badge">
         <CheckCircleIcon size={34} />
       </div>
