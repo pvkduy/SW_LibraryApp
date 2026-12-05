@@ -245,7 +245,7 @@ function EditProfile({ profile, avatarUrl, onBack, onSaved }) {
       }
       const { error: updateError } = await supabase.from('profiles').update(updates).eq('id', profile.id)
       if (updateError) throw updateError
-      onSaved()
+      await onSaved()
     } catch (err) {
       setError(err.message || 'Profile could not be saved. Please try again.')
     } finally {
@@ -677,7 +677,7 @@ export function ProfilePage({ user, profile, onRefreshProfile, onLogout }) {
   }, [notice])
 
   if (screen === 'edit') {
-    return <EditProfile profile={profile} avatarUrl={avatarUrl} onBack={() => setScreen('overview')} onSaved={async () => { await onRefreshProfile(); setScreen('overview'); setNotice('Profile updated successfully.'); }} />
+    return <EditProfile profile={profile} avatarUrl={avatarUrl} onBack={() => setScreen('overview')} onSaved={async () => { await onRefreshProfile(); setScreen('overview'); }} />
   }
   if (screen === 'password') {
     return <ChangePassword user={user} onBack={() => setScreen('overview')} onSuccess={() => { setScreen('overview'); setNotice('Password updated. Other devices have been signed out.'); }} />
@@ -703,7 +703,7 @@ export function ProfilePage({ user, profile, onRefreshProfile, onLogout }) {
       await loadAccount()
       window.dispatchEvent(new CustomEvent('shelfhelp:membership-changed'))
       setScreen('overview')
-      setNotice('Premium membership activated.')
+      setNotice('')
     }} />
   }
 

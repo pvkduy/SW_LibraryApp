@@ -59,6 +59,30 @@ export function AdminLayout({ activePage = 'circulation', onNavigate, user, prof
   }, [user?.id, profile?.id, activePage])
 
   useEffect(() => {
+    const uid = user?.id || profile?.id
+    if (!uid) return undefined
+    const refreshPreview = async () => {
+      const { data, error } = await supabase
+        .from('notifications')
+        .select('id, type, title, body, read_at, created_at')
+        .eq('uid', uid)
+        .order('created_at', { ascending: false })
+        .limit(20)
+      if (!error && Array.isArray(data)) setNotifications(data)
+    }
+    const channel = supabase
+      .channel(`admin-notification-badge-${uid}`)
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'notifications',
+        filter: `uid=eq.${uid}`,
+      }, refreshPreview)
+      .subscribe()
+    return () => { supabase.removeChannel(channel) }
+  }, [profile?.id, user?.id])
+
+  useEffect(() => {
     if (!notifOpen) return undefined
     const onDocClick = (event) => {
       if (notifRef.current && !notifRef.current.contains(event.target)) {
@@ -86,6 +110,11 @@ export function AdminLayout({ activePage = 'circulation', onNavigate, user, prof
     const nowIso = new Date().toISOString()
     setNotifications((prev) => prev.map((item) => (item.read_at ? item : { ...item, read_at: nowIso })))
     await supabase.from('notifications').update({ read_at: nowIso }).eq('uid', uid).is('read_at', null)
+  }
+
+  const openNotificationCenter = () => {
+    setNotifOpen(false)
+    onNavigate?.('notifications')
   }
 
   return (
@@ -131,6 +160,10 @@ export function AdminLayout({ activePage = 'circulation', onNavigate, user, prof
             className="admin-logout-button"
             onClick={onLogout}
           >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M10 17l5-5-5-5M15 12H3" />
+              <path d="M14 3h7v18h-7" />
+            </svg>
             Sign Out
           </button>
         </div>
@@ -145,7 +178,7 @@ export function AdminLayout({ activePage = 'circulation', onNavigate, user, prof
               <button
                 type="button"
                 className="admin-notifications"
-                aria-label="Notifications"
+                aria-label={`${unreadCount} unread notifications`}
                 aria-expanded={notifOpen}
                 onClick={() => setNotifOpen((open) => !open)}
               >
@@ -188,6 +221,13 @@ export function AdminLayout({ activePage = 'circulation', onNavigate, user, prof
                       </button>
                     )}
                   </div>
+                  <button
+                    type="button"
+                    onClick={openNotificationCenter}
+                    style={{ width: '100%', border: 'none', background: 'transparent', color: '#6e472a', padding: '4px 0 8px', textAlign: 'left', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }}
+                  >
+                    View all notifications
+                  </button>
 
                   <div style={{ display: 'flex', gap: '6px', marginBottom: '10px' }}>
                     {['all', 'unread'].map((tab) => (
@@ -209,7 +249,7 @@ export function AdminLayout({ activePage = 'circulation', onNavigate, user, prof
                     </div>
                   ) : (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                      {visibleNotifications.map((item) => (
+                      {visibleNotifications.slice(0, 5).map((item) => (
                         <div
                           key={item.id}
                           style={{

@@ -1,0 +1,142 @@
+import { useCallback, useEffect, useState } from 'react'
+import { supabase } from '../../../lib/supabase'
+import { BellIcon } from '../catalog/CatalogIcons'
+import './notifications.css'
+
+const PAGE_SIZE = 30
+
+function relativeTime(value) {
+  const timestamp = new Date(value).getTime()
+  if (Number.isNaN(timestamp)) return 'Recently'
+  const seconds = Math.max(0, Math.floor((Date.now() - timestamp) / 1000))
+  if (seconds < 60) return 'Just now'
+  const minutes = Math.floor(seconds / 60)
+  if (seconds < 3600) return `${minutes}m ago`
+  const hours = Math.floor(seconds / 3600)
+  if (seconds < 86400) return `${hours}h ago`
+  const days = Math.floor(seconds / 86400)
+  return `${days}d ago`
+}
+
+export function ReaderNotificationsPage({ user, initialFilter = 'all', onFilterChange }) {
+  const [filter, setFilter] = useState(initialFilter)
+  const [page, setPage] = useState(1)
+  const [notifications, setNotifications] = useState([])
+  const [total, setTotal] = useState(0)
+  const [unreadCount, setUnreadCount] = useState(0)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
+
+  const load = useCallback(async () => {
+    if (!user?.id) return
+    setLoading(true)
+    setError('')
+    const from = (page - 1) * PAGE_SIZE
+    let query = supabase
+      .from('notifications')
+      .select('id, type, title, body, read_at, created_at', { count: 'exact' })
+      .eq('uid', user.id)
+      .order('created_at', { ascending: false })
+      .range(from, from + PAGE_SIZE - 1)
+    if (filter === 'unread') query = query.is('read_at', null)
+
+    const [listResult, unreadResult] = await Promise.all([
+      query,
+      supabase.from('notifications').select('id', { count: 'exact', head: true }).eq('uid', user.id).is('read_at', null),
+    ])
+    if (listResult.error) setError('Notifications are temporarily unavailable.')
+    else {
+      setNotifications(listResult.data || [])
+      setTotal(listResult.count || 0)
+    }
+    if (!unreadResult.error) setUnreadCount(unreadResult.count || 0)
+    setLoading(false)
+  }, [filter, page, user?.id])
+
+  useEffect(() => { load() }, [load])
+  useEffect(() => {
+    if (!user?.id) return undefined
+    const channel = supabase
+      .channel(`reader-notifications-${user.id}`)
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'notifications',
+        filter: `uid=eq.${user.id}`,
+      }, load)
+      .subscribe()
+    return () => { supabase.removeChannel(channel) }
+  }, [load, user?.id])
+
+  const markRead = async (id) => {
+    const timestamp = new Date().toISOString()
+    const { error: updateError } = await supabase
+      .from('notifications')
+      .update({ read_at: timestamp })
+      .eq('id', id)
+      .eq('uid', user.id)
+      .is('read_at', null)
+    if (updateError) setError('The notification could not be marked as read.')
+    else load()
+  }
+
+  const markAllRead = async () => {
+    if (unreadCount === 0) return
+    const { error: updateError } = await supabase
+      .from('notifications')
+      .update({ read_at: new Date().toISOString() })
+      .eq('uid', user.id)
+      .is('read_at', null)
+    if (updateError) setError('Notifications could not be marked as read.')
+    else {
+      setNotice('All notifications marked as read.')
+      load()
+    }
+  }
+
+  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE))
+
+  return (
+    <div className="reader-notifications-page">
+      <div className="reader-notifications-heading">
+        <p>Updates about your loans, reservations, and account.</p>
+      </div>
+      <div className="reader-notifications-toolbar">
+        <div className="reader-notifications-tabs" role="tablist" aria-label="Notification status">
+          <button type="button" role="tab" aria-selected={filter === 'all'} className={filter === 'all' ? 'active' : ''} onClick={() => { setFilter('all'); onFilterChange?.('all'); setPage(1) }}>All</button>
+          <button type="button" role="tab" aria-selected={filter === 'unread'} className={filter === 'unread' ? 'active' : ''} onClick={() => { setFilter('unread'); onFilterChange?.('unread'); setPage(1) }}>Unread</button>
+        </div>
+        <button type="button" className="reader-notifications-mark-all" onClick={markAllRead} disabled={unreadCount === 0}>Mark all as read</button>
+      </div>
+      {notice && <div className="reader-notifications-notice" role="status">{notice}</div>}
+      {error && <div className="reader-notifications-error" role="alert">{error}</div>}
+      <div className="reader-notifications-list">
+        {loading ? (
+          <div className="reader-notifications-empty">Loading notifications…</div>
+        ) : notifications.length === 0 ? (
+          <div className="reader-notifications-empty"><BellIcon size={28} /><strong>{filter === 'unread' ? 'You have no unread notifications.' : 'You are all caught up!'}</strong><span>No notifications to show.</span></div>
+        ) : notifications.map((item) => (
+          <button
+            type="button"
+            key={item.id}
+            className={`reader-notification-card ${item.read_at ? '' : 'unread'}`}
+            onClick={() => !item.read_at && markRead(item.id)}
+          >
+            <span className="reader-notification-icon"><BellIcon size={18} /></span>
+            <span className="reader-notification-copy">
+              <span><strong>{item.title}</strong><time>{relativeTime(item.created_at)}</time></span>
+              <span>{item.body}</span>
+            </span>
+            {!item.read_at && <span className="reader-notification-dot" aria-label="Unread" />}
+          </button>
+        ))}
+      </div>
+      <div className="reader-notifications-pagination">
+        <button type="button" onClick={() => setPage((value) => Math.max(1, value - 1))} disabled={page === 1}>Previous</button>
+        <span>Page {page} of {pageCount}</span>
+        <button type="button" onClick={() => setPage((value) => Math.min(pageCount, value + 1))} disabled={page >= pageCount}>Next</button>
+      </div>
+    </div>
+  )
+}

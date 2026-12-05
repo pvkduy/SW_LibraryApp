@@ -13,6 +13,7 @@ import { CirculationPage } from '../features/admin/circulation/CirculationPage.j
 import { BooksPage } from '../features/admin/books/BooksPage.jsx'
 import { QueuesPage } from '../features/admin/queues/QueuesPage.jsx'
 import { FinancialLedgerPage } from '../features/admin/ledger/FinancialLedgerPage.jsx'
+import { NotificationsPage } from '../features/admin/notifications/NotificationsPage.jsx'
 import { ReaderLayout } from '../features/reader/components/ReaderLayout.jsx'
 import { LoansPage } from '../features/reader/loans/LoansPage.jsx'
 import { FinesPage } from '../features/reader/fines/FinesPage.jsx'
@@ -24,8 +25,9 @@ import { ScanIsbnPage } from '../features/reader/catalog/ScanIsbnPage.jsx'
 import { BookDetailPage } from '../features/reader/catalog/BookDetailPage.jsx'
 import { CheckoutFlowPage } from '../features/reader/catalog/CheckoutFlowPage.jsx'
 import { ProfilePage } from '../features/reader/profile/ProfilePage.jsx'
+import { ReaderNotificationsPage } from '../features/reader/notifications/NotificationsPage.jsx'
 
-const VALID_ADMIN_PAGES = ['dashboard', 'circulation', 'books', 'acquisitions', 'queues', 'people', 'money', 'reports']
+const VALID_ADMIN_PAGES = ['dashboard', 'circulation', 'books', 'acquisitions', 'queues', 'people', 'money', 'reports', 'notifications']
 
 function getInitialAdminPage() {
   if (typeof window === 'undefined') return 'circulation'
@@ -54,6 +56,14 @@ function ReaderWorkspace({ user, profile, onRequestLogout, onRefreshProfile }) {
   const [cartReturnScreen, setCartReturnScreen] = useState('main')
   const [loansInitialTab, setLoansInitialTab] = useState('active')
   const [finesInitialTab, setFinesInitialTab] = useState('unpaid')
+  const [notificationFilter, setNotificationFilter] = useState('all')
+  const [notificationReturn, setNotificationReturn] = useState({
+    tab: 'books',
+    screen: 'main',
+    selectedBookId: null,
+    loansTab: 'active',
+    finesTab: 'unpaid',
+  })
 
   const openCart = () => {
     setCartReturnTab(readerTab)
@@ -73,11 +83,30 @@ function ReaderWorkspace({ user, profile, onRequestLogout, onRefreshProfile }) {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
+  const closeNotifications = () => {
+    setReaderTab(notificationReturn.tab)
+    setReaderScreen(notificationReturn.screen)
+    setSelectedBookId(notificationReturn.selectedBookId)
+    setLoansInitialTab(notificationReturn.loansTab)
+    setFinesInitialTab(notificationReturn.finesTab)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
   const openMainTab = (tab) => {
+    if (tab === 'notifications' && readerTab !== 'notifications') {
+      setNotificationReturn({
+        tab: readerTab,
+        screen: readerScreen,
+        selectedBookId,
+        loansTab: loansInitialTab,
+        finesTab: finesInitialTab,
+      })
+    }
     if (tab !== 'loans') {
       setLoansInitialTab('active')
       setFinesInitialTab('unpaid')
     }
+
     setReaderTab(tab)
     setReaderScreen('main')
     window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -133,6 +162,7 @@ function ReaderWorkspace({ user, profile, onRequestLogout, onRefreshProfile }) {
       wishlistCount={wishlistIds.length}
       onOpenCart={openCart}
       onLogout={onRequestLogout}
+      onNotificationsBack={closeNotifications}
     >
       {readerTab === 'books' && (
         <CataloguePage
@@ -179,6 +209,14 @@ function ReaderWorkspace({ user, profile, onRequestLogout, onRefreshProfile }) {
         <div className="sh-container">
           <ReservationsPage />
         </div>
+      )}
+
+      {readerTab === 'notifications' && (
+        <ReaderNotificationsPage
+          user={user}
+          initialFilter={notificationFilter}
+          onFilterChange={setNotificationFilter}
+        />
       )}
 
       {readerTab === 'profile' && (
@@ -306,7 +344,8 @@ function App() {
             {adminPage === 'books' && <BooksPage key={booksInitialTab} initialTab={booksInitialTab} />}
             {adminPage === 'queues' && <QueuesPage />}
             {adminPage === 'money' && <FinancialLedgerPage />}
-            {!['books', 'circulation', 'queues', 'money'].includes(adminPage) && (
+            {adminPage === 'notifications' && <NotificationsPage user={user} profile={profile} />}
+            {!['books', 'circulation', 'queues', 'money', 'notifications'].includes(adminPage) && (
               <div style={{ textAlign: 'center', padding: '60px 0', color: '#72685e' }}>
                 <h2 style={{ color: '#241e19' }}>{adminPage.toUpperCase()} screen is under development</h2>
                 <p>

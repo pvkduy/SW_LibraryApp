@@ -74,6 +74,17 @@ begin
       updated_at = app_now()
   where id = p_loan_item_id;
 
+  insert into public.notifications (uid, type, title, body, dedupe_key, created_by)
+  values (
+    v_uid,
+    'general',
+    'Loan renewed',
+    format('%s was renewed for %s days. New due date: %s.', v_item.book_title, v_renewal_days, to_char(v_new_due_date, 'DD Mon YYYY')),
+    'loan-renewed:' || p_loan_item_id::text || ':' || (v_current_renewals + 1)::text,
+    v_uid
+  )
+  on conflict (uid, dedupe_key) where dedupe_key is not null do nothing;
+
   return jsonb_build_object(
     'success', true,
     'loan_item_id', p_loan_item_id,

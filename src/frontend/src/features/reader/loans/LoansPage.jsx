@@ -114,7 +114,7 @@ export function LoansPage({ maxItems = 3, renewalsPerLoan = 1, renewalDays = 7, 
       const data = await api.invoke('renew-loan', { loan_item_id: loanItemId })
       if (!data?.success) throw new Error(data?.message || 'Renewal failed.')
 
-      setMessage({ type: 'success', text: data.message || 'Renewal successful.' })
+      setMessage(null)
       await loadLoans()
     } catch (err) {
       setMessage({ type: 'error', text: err.message || 'Renewal failed.' })

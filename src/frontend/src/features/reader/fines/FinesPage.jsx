@@ -122,7 +122,7 @@ export function FinesPage({ onProfileRefresh, embedded = false, profile, initial
 
     if (!data?.success) throw new Error(data?.message || 'Payment could not be completed. Please try again.')
 
-    setMessage({ type: 'success', text: 'Payment completed successfully.' })
+    setMessage(null)
     setSelectedChargeIds([])
     await loadData()
     if (onProfileRefresh) await onProfileRefresh()

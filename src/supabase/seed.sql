@@ -1961,3 +1961,48 @@ end $$;
 
 -- Reader accounts intentionally begin as Standard. Memberships are created only
 -- through the purchase flow so reset and purchase-history scenarios stay clean.
+
+-- UC-28 admin notification center showcase. The admin sees only rows belonging
+-- to its own authenticated profile; all other reader rows remain isolated.
+insert into public.notifications (
+  uid, type, title, body, dedupe_key, read_at, created_at
+)
+select
+  '22222222-2222-2222-2222-222222222222'::uuid,
+  case i
+    when 1 then 'reminder'
+    when 2 then 'reservation_ready'
+    when 3 then 'lost'
+    when 4 then 'handover'
+    when 5 then 'reservation_cancelled'
+    else 'general'
+  end,
+  case i
+    when 1 then 'Critical Queue Bottleneck: Thinking, Fast and Slow'
+    when 2 then 'Reservation Queue Approved for Procurement'
+    when 3 then 'Damaged Copy Flagged at Return Counter'
+    when 4 then 'Pickup Hold Ready for Circulation Desk'
+    when 5 then 'Reservation Hold Expired and Copy Reassigned'
+    else 'System notice ' || lpad(i::text, 2, '0')
+  end,
+  case i
+    when 1 then 'Patron wait times exceed the 35-minute target. Review the circulation queue and allocate backup staff.'
+    when 2 then 'Reviewing the processing of 8 student waitlist requests. “Reasons” report is ready for administrative review.'
+    when 3 then 'Copy RCP-77 was flagged damaged during return processing. Inventory review is required.'
+    when 4 then 'A prepared loan is ready for patron pickup at the Main Library Circulation Desk.'
+    when 5 then 'A 48-hour pickup hold expired. The copy was released to the next eligible reservation.'
+    else 'Automated ShelfHelp monitoring completed successfully. No staff action is required.'
+  end,
+  'seed-admin-notification-' || i,
+  case when i <= 3 then null else now() - (i * interval '90 minutes') end,
+  now() - (i * interval '90 minutes')
+from generate_series(1, 28) as i;
+
+insert into public.notifications (
+  uid, type, title, body, dedupe_key, read_at, created_at
+)
+values
+  ('11111111-1111-1111-1111-111111111111', 'reminder', 'Loan due soon', '“Hóa học đại cương” is due in 2 days. Renew it from My Loans to avoid a fine.', 'seed-reader-due-soon', null, now() - interval '20 minutes'),
+  ('11111111-1111-1111-1111-111111111111', 'reservation_ready', 'Pickup is ready', '“Clean Code” is ready at the Main Library Circulation Desk.', 'seed-reader-pickup-ready', null, now() - interval '2 hours'),
+  ('11111111-1111-1111-1111-111111111111', 'general', 'Account notice', 'Your profile information is up to date.', 'seed-reader-account', now() - interval '1 day', now() - interval '1 day')
+on conflict (uid, dedupe_key) where dedupe_key is not null do nothing;

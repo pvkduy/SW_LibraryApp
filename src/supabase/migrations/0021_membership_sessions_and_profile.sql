@@ -456,7 +456,20 @@ begin
       to_char(v_membership.end_date, 'DD Mon YYYY') || '.',
     'membership', v_membership.id, 'membership-activated:' || v_membership.id::text
   )
-  on conflict (dedupe_key) do nothing;
+  on conflict (uid, dedupe_key) where dedupe_key is not null do nothing;
+
+  insert into public.notifications (uid, type, title, body, ref_type, ref_id, dedupe_key)
+  select
+    admin_profile.id,
+    'general',
+    v_profile.full_name || ' activated Premium membership',
+    format('%s purchased %s for %s VND. Membership is valid until %s.', v_profile.full_name, v_membership.plan_name, v_payment.amount, to_char(v_membership.end_date, 'DD Mon YYYY')),
+    'membership',
+    v_membership.id,
+    'membership-activated:' || v_membership.id::text || ':admin'
+  from public.profiles admin_profile
+  where admin_profile.role = 'admin' and admin_profile.status = 'active'
+  on conflict (uid, dedupe_key) where dedupe_key is not null do nothing;
 
   select email into v_email from public.profiles where id = v_uid;
   insert into public.email_outbox ("to", template, payload, dedupe_key)
