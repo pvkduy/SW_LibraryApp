@@ -304,8 +304,8 @@ export function CheckoutFlowPage({ profile, user, onBack, onBackToCatalog, onGoT
             </button>
             <button
               type="button"
-              className="sh-btn-primary"
-              style={{ width: '100%', background: '#8b5e3c' }}
+              className="sh-btn-outline"
+              style={{ width: '100%' }}
               onClick={onBackToCatalog}
             >
               Back to Home

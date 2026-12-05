@@ -4,8 +4,8 @@
 
 ## PA5 Use-Case Change Log
 
-**Version:** 1.0  
-**Date:** 30/Nov/2026  
+**Version:** 1.1  
+**Date:** 05/Dec/2026  
 **Performed by:** Nguyễn Anh Khôi | **Reviewed by:** Team HCD
 
 ---
@@ -15,6 +15,7 @@
 | Date        | Version | Description                                | Author          |
 | :---------- | :------ | :----------------------------------------- | :-------------- |
 | 30/Nov/2026 | 1.0     | Initial PA5 change log recording all scope-cut impacts on use-case documents | Nguyễn Anh Khôi |
+| 05/Dec/2026 | 1.1     | Recorded UC-11, spec (`FR-LOAN-10` / `TS-64`), and C4 Component updates for reader Payment History and PNG receipt export | Nguyễn Anh Khôi |
 
 ---
 
@@ -53,12 +54,19 @@ This document records all changes made in the **PA5 use-case directory** relativ
 
 ---
 
-## 4. UC-11 — My active loans (PA5 annotation)
+## 4. UC-11 — View loans, charges, and payment history (PA5 → v1.1)
 
-**Section:** §3.1 Real-Time Fine Computation and Cap Display  
-**Change:** Cron job name corrected from the placeholder `accrue-overdue-fines` to the canonical name `job-nightly-loans` per FR-SYS-01.
+**Sections affected:** §1.1, §2.1.3, §3.1  
+**Changes:**
 
-> **Spec reference:** FR-SYS-01 in FULLSPEC §9.6.
+- **PA5 annotation (30/Nov/2026, §3.1):** Cron job name corrected from the placeholder `accrue-overdue-fines` to the canonical name `job-nightly-loans` per FR-SYS-01.
+- **v1.1 (05/Dec/2026, §1.1 & §2.1.3):** Aligned Payment History & Receipt Details with the PA5 reader implementation:
+  - Accessed from **My Loans** via the top-bar **Payment History** button (compacting to **Receipts** on narrow screens), alongside paid fine receipts under **My Loans → Fines → Paid**.
+  - Merges immutable `public.receipts` with non-cancelled `public.loan_requests` (joined with `loan_items` and `payments`, deduplicating online-paid `borrow_fee` receipts against their parent request) so **free standard loans (`0₫`) and counter-pending borrow checkouts** also appear with their `RSH-XXXXXX` pickup code without inserting zero-amount rows into `public.receipts` (preserving `DEC-09`).
+  - Uses a simple chronological card list (matching `Payment History.png`) and opens a checkout-style **Receipt Details** view that conditionally displays the pickup QR code only for loan/pickup transactions (omitted for fine and membership receipts) and replaces browser printing (`Print / Save PDF`) with client-side PNG image export (**Save Receipt**).
+  - Corresponding updates applied to `FR-LOAN-10` / `TS-64` in `src/speckit/specs/005a-loans-reader/spec.md` and `src/speckit/specs/SHELFHELP_FULLSPEC.md`, and the **My Library** component in `docs/management/PA5/architecture/component/Component.md` (v1.5).
+
+> **Spec reference:** `FR-LOAN-10`, `FR-SYS-01`, `DEC-09` in FULLSPEC §4.6, §9.6 & `000-core/spec.md`.
 
 ---
 

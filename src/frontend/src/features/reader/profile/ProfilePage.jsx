@@ -3,7 +3,7 @@ import { isValidPassword } from '@shelfhelp/shared'
 import { api } from '../../../lib/api'
 import { supabase } from '../../../lib/supabase'
 import { formatDate as formatNumericDate, formatDateTime } from '../../../lib/dateFormat'
-import { BackArrowIcon, ShelfBookLogo } from '../catalog/CatalogIcons'
+import { BackArrowIcon, ReceiptIcon, ShelfBookLogo } from '../catalog/CatalogIcons'
 import './profile.css'
 
 const EMPTY_PASSWORDS = { current: '', next: '', confirm: '' }
@@ -642,7 +642,7 @@ function MembershipSuccess({ result, onDone }) {
       <h1>Transaction Complete</h1>
       <p>Your Premium membership is now active. Everything is ready for the new term.</p>
       <section className="profile-card profile-receipt-card">
-        <h2><Icon name="receipt" size={18} /> Receipt</h2>
+        <h2><ReceiptIcon size={18} /> Receipt</h2>
         <div><span>Reference</span><strong>{result.reference_code || result.membership_id || result.number || 'SH-MEMBER'}</strong></div>
         <div><span>Amount</span><strong>{Number(result.amount || 150000).toLocaleString('vi-VN')}₫</strong></div>
         <div><span>Method</span><strong>{result.payment_method === 'card' ? 'Credit / debit card' : 'Mobile banking'}</strong></div>

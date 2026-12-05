@@ -1,40 +1,13 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../../../lib/supabase'
-import { formatDate, formatDateTime } from '../../../lib/dateFormat'
+import { formatDate } from '../../../lib/dateFormat'
 import { formatVnd } from '../catalog/cartHelpers'
-import { BackArrowIcon, PickupQrSvg, ReceiptIcon } from '../catalog/CatalogIcons.jsx'
+import { BackArrowIcon } from '../catalog/CatalogIcons.jsx'
+import { ReceiptDetailView } from '../payments/ReceiptDetailView.jsx'
+import { receiptLabel } from '../payments/receiptExport'
 import { FineCheckoutPage } from './FineCheckoutPage.jsx'
 
-const RECEIPT_LABELS = {
-  fine: 'Fine payment',
-  overdue_fine: 'Overdue fine payment',
-  damage: 'Damage fee payment',
-  damage_fee: 'Damage fee payment',
-  loss: 'Lost item payment',
-  loss_fee: 'Lost item payment',
-}
 const FINE_RECEIPT_TYPES = new Set(['fine', 'overdue_fine', 'damage', 'damage_fee', 'loss', 'loss_fee'])
-
-function formatReceiptDate(value, includeTime = false) {
-  return includeTime ? formatDateTime(value) : formatDate(value)
-}
-
-function receiptLabel(receipt) {
-  return RECEIPT_LABELS[receipt.type] || 'Library transaction'
-}
-
-function receiptMethod(method) {
-  const methods = {
-    cash: 'Cash',
-    card: 'Card',
-    transfer: 'Bank transfer',
-    counter: 'At the circulation desk',
-    mobile_banking: 'Mobile banking',
-    online: 'Online payment',
-    ewallet: 'E-wallet',
-  }
-  return methods[method] || method || '—'
-}
 
 function chargeTypeText(type) {
   switch (type) {
@@ -271,61 +244,10 @@ export function FinesPage({
             >
               <BackArrowIcon size={22} />
             </button>
-            <div className="receipt-details">
-              <p className="receipt-eyebrow">RECEIPT DETAILS</p>
-              <div className="receipt-complete-icon" aria-hidden="true">
-                <span>✓</span>
-              </div>
-              <h2>Transaction Completed</h2>
-              <p className="receipt-complete-copy">
-                {selectedReceipt.type === 'borrow_fee'
-                  ? 'Show your pickup QR at the circulation desk. You can find this receipt anytime in My Loans > Fines > Paid.'
-                  : 'Keep this payment receipt for your records. You can find it anytime in My Loans > Fines > Paid.'}
-              </p>
-
-              <div className="receipt-qr-wrap">
-                <PickupQrSvg value={selectedReceipt.number || selectedReceipt.id} size={152} />
-                <span>{selectedReceipt.number || 'RECEIPT'}</span>
-              </div>
-
-              <section className="receipt-detail-card" aria-label="Receipt information">
-                <h3><ReceiptIcon size={17} color="#6e472a" /> Receipt</h3>
-                <div className="receipt-detail-row">
-                  <span>Reference ID</span>
-                  <strong>#{selectedReceipt.number || selectedReceipt.id?.slice(0, 8).toUpperCase()}</strong>
-                </div>
-                <div className="receipt-detail-row">
-                  <span>Timestamp</span>
-                  <strong>{formatReceiptDate(selectedReceipt.created_at, true)}</strong>
-                </div>
-                <div className="receipt-detail-row">
-                  <span>Patron</span>
-                  <strong>{profile?.full_name || 'Library patron'}</strong>
-                </div>
-                {selectedReceipt.type === 'borrow_fee' && (
-                  <div className="receipt-detail-row">
-                    <span>Pickup Location</span>
-                    <strong>Main Library Circulation Desk</strong>
-                  </div>
-                )}
-                <div className="receipt-detail-row">
-                  <span>Transaction</span>
-                  <strong>{receiptLabel(selectedReceipt)}</strong>
-                </div>
-                <div className="receipt-detail-row">
-                  <span>Payment Method</span>
-                  <strong>{receiptMethod(selectedReceipt.method)}</strong>
-                </div>
-                <div className="receipt-detail-row">
-                  <span>Amount Paid</span>
-                  <strong>{formatVnd(selectedReceipt.amount || 0)}</strong>
-                </div>
-              </section>
-
-              <button type="button" className="receipt-print-button" onClick={() => window.print()}>
-                Print Receipt
-              </button>
-            </div>
+            <ReceiptDetailView
+              receipt={selectedReceipt}
+              patronName={profile?.full_name || user?.email || 'Library Patron'}
+            />
           </div>
         ) : receipts.length === 0 ? (
           <div className="reader-card">
@@ -342,7 +264,7 @@ export function FinesPage({
               >
                 <strong>{receiptLabel(receipt).toUpperCase()}</strong>
                 <span className="receipt-history-meta">
-                  <time>{formatReceiptDate(receipt.created_at)}</time>
+                  <time>{formatDate(receipt.created_at)}</time>
                   <span className="receipt-number-badge">{receipt.number}</span>
                 </span>
               </button>

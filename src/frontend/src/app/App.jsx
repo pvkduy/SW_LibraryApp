@@ -18,6 +18,7 @@ import { ReaderLayout } from '../features/reader/components/ReaderLayout.jsx'
 import { LoansPage } from '../features/reader/loans/LoansPage.jsx'
 import { FinesPage } from '../features/reader/fines/FinesPage.jsx'
 import { FineCheckoutPage } from '../features/reader/fines/FineCheckoutPage.jsx'
+import { PaymentHistoryPage } from '../features/reader/payments/PaymentHistoryPage.jsx'
 import { ReservationsPage } from '../features/reader/reservations/ReservationsPage.jsx'
 import { CartProvider } from '../features/reader/catalog/CartProvider.jsx'
 import { useCart } from '../features/reader/catalog/useCart.js'
@@ -169,6 +170,11 @@ function ReaderWorkspace({ user, profile, onRequestLogout, onRefreshProfile }) {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
+  const openPaymentHistory = () => {
+    setReaderScreen('payment-history')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
   if (readerScreen === 'assistant') {
     return (
       <AssistantPage
@@ -255,6 +261,20 @@ function ReaderWorkspace({ user, profile, onRequestLogout, onRefreshProfile }) {
     )
   }
 
+  if (readerScreen === 'payment-history') {
+    return (
+      <PaymentHistoryPage
+        profile={profile}
+        user={user}
+        onBack={() => {
+          setReaderTab('loans')
+          setReaderScreen('main')
+          window.scrollTo({ top: 0, behavior: 'smooth' })
+        }}
+      />
+    )
+  }
+
   if (readerScreen === 'fine-checkout') {
     return (
       <FineCheckoutPage
@@ -309,6 +329,7 @@ function ReaderWorkspace({ user, profile, onRequestLogout, onRefreshProfile }) {
       cartCount={cartCount}
       wishlistCount={wishlistIds.length}
       onOpenCart={openCart}
+      onOpenPaymentHistory={openPaymentHistory}
       onLogout={onRequestLogout}
       onNotificationsBack={closeNotifications}
     >

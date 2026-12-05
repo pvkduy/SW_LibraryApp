@@ -723,7 +723,89 @@
   max-width: 560px;
   margin: 0 auto;
   display: flex;
-  justify-content: flex-end;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.sh-floating-toast {
+  width: 100%;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 8px 24px rgba(45, 28, 15, 0.14);
+  animation: shFadeIn 0.18s ease-out;
+}
+
+.sh-floating-toast.is-success {
+  background: #e6f4ea;
+  border: 1px solid #c6e6cc;
+  color: #2e6930;
+}
+
+.sh-floating-toast.is-error {
+  background: #f9ece7;
+  border: 1px solid #dfb9aa;
+  color: #8c3f23;
+}
+
+.sh-floating-toast-copy {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+  line-height: 1.4;
+}
+
+.sh-floating-toast-btn {
+  background: #2e6930;
+  color: #ffffff;
+  border: none;
+  border-radius: 9px;
+  padding: 6px 11px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.sh-floating-toast.is-error .sh-floating-toast-btn {
+  background: #8c3f23;
+}
+
+.sh-debt-alert.is-info {
+  background: #f5efe6;
+  border-color: #dfd3c3;
+  color: #6e472a;
+}
+
+.sh-debt-alert.is-info .sh-debt-alert-icon,
+.sh-debt-alert.is-info .sh-debt-alert-copy strong,
+.sh-debt-alert.is-info .sh-debt-alert-copy p,
+.sh-debt-alert.is-info .sh-debt-alert-toggle {
+  color: #6e472a;
+}
+
+.sh-debt-alert.is-info .sh-debt-alert-btn {
+  background: #6e472a;
+}
+
+.sh-debt-alert-pill.is-info {
+  background: #f5efe6;
+  border-color: #dfd3c3;
+  color: #6e472a;
+}
+
+.sh-debt-alert-pill.is-info:hover {
+  background: #ede3d6;
 }
 
 .sh-debt-alert-floating {

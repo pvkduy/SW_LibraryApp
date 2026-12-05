@@ -263,7 +263,14 @@ export function BookDetailPage({
   useEffect(() => {
     setExpandedSynopsis(false)
     setBlockAlertCollapsed(false)
+    setActionToast(null)
   }, [bookId])
+
+  useEffect(() => {
+    if (!actionToast) return undefined
+    const timer = window.setTimeout(() => setActionToast(null), 4500)
+    return () => window.clearTimeout(timer)
+  }, [actionToast])
 
   useEffect(() => {
     const el = synopsisRef.current
@@ -330,65 +337,6 @@ export function BookDetailPage({
           </div>
         ) : (
           <>
-            {actionToast && (
-              <div
-                style={{
-                  padding: '11px 14px',
-                  borderRadius: '12px',
-                  marginBottom: '14px',
-                  fontSize: '13px',
-                  fontWeight: 600,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: '10px',
-                  background: actionToast.type === 'error' ? '#f9ece7' : '#e6f4ea',
-                  color: actionToast.type === 'error' ? '#8c3f23' : '#2e6930',
-                  border: `1px solid ${actionToast.type === 'error' ? '#dfb9aa' : '#c6e6cc'}`,
-                }}
-              >
-                <span>{actionToast.text}</span>
-                {actionToast.showCartLink && (
-                  <button
-                    type="button"
-                    onClick={onOpenCart}
-                    style={{
-                      background: '#6e472a',
-                      color: '#fff',
-                      border: 'none',
-                      borderRadius: '8px',
-                      padding: '5px 10px',
-                      fontSize: '12px',
-                      fontWeight: 700,
-                      cursor: 'pointer',
-                      flexShrink: 0,
-                    }}
-                  >
-                    View Cart
-                  </button>
-                )}
-                {actionToast.showWishlistLink && onNavigateWishlist && (
-                  <button
-                    type="button"
-                    onClick={onNavigateWishlist}
-                    style={{
-                      background: '#6e472a',
-                      color: '#fff',
-                      border: 'none',
-                      borderRadius: '8px',
-                      padding: '5px 10px',
-                      fontSize: '12px',
-                      fontWeight: 700,
-                      cursor: 'pointer',
-                      flexShrink: 0,
-                    }}
-                  >
-                    Manage Wishlist
-                  </button>
-                )}
-              </div>
-            )}
-
             {/* Hero Card (Figma Screen 3) */}
             <section className="sh-detail-hero">
               <div className="sh-detail-cover">
@@ -718,79 +666,101 @@ export function BookDetailPage({
         )}
       </main>
 
-      {/* Floating Collapsible Blocking / Debt Hold Alert right above sticky bar */}
-      {book && blockReason && (() => {
+      {/* Floating Action Toast + Collapsible Blocking / Debt Hold Alert right above sticky bar */}
+      {book && (() => {
+        const isRestricted = profile?.status === 'restricted'
         const hasDebt = (profile?.debt_outstanding || 0) > 0
-        const blockTitle = profile?.status === 'restricted'
+        const showFloatingBlock = Boolean(blockReason) && !(isInCart && !isRestricted && !hasDebt && !isAlreadyBorrowed)
+        const isInfoOnly = showFloatingBlock && !isRestricted && !hasDebt && isAlreadyBorrowed
+        const blockTitle = isRestricted
           ? 'Account Restricted'
           : hasDebt
             ? 'Account under Debt Hold'
-            : isInCart
-              ? 'Already in Cart'
-              : isAlreadyBorrowed
-                ? 'Already Borrowed'
-                : 'Borrowing Unavailable'
+            : isAlreadyBorrowed
+              ? 'Already Borrowed'
+              : 'Borrowing Limit Reached'
+
+        if (!actionToast && !showFloatingBlock) return null
 
         return (
           <div className="sh-floating-alert-wrap">
             <div className="sh-floating-alert-inner">
-              {blockAlertCollapsed ? (
-                <button
-                  type="button"
-                  className="sh-debt-alert-pill"
-                  onClick={() => setBlockAlertCollapsed(false)}
-                  aria-expanded="false"
+              {actionToast && (
+                <div
+                  className={`sh-floating-toast ${actionToast.type === 'error' ? 'is-error' : 'is-success'}`}
+                  role={actionToast.type === 'error' ? 'alert' : 'status'}
                 >
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <circle cx="12" cy="12" r="9" />
-                    <path d="M12 7v6l4 2" />
-                  </svg>
-                  <span>{blockTitle}</span>
-                  <ChevronDownIcon size={15} rotated />
-                </button>
-              ) : (
-                <section className="sh-debt-alert sh-debt-alert-floating" role="alert">
-                  <span className="sh-debt-alert-icon" aria-hidden="true">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <div className="sh-floating-toast-copy">
+                    {actionToast.type !== 'error' && <CheckCircleIcon size={18} color="#2e6930" />}
+                    <span>{actionToast.text}</span>
+                  </div>
+                  {actionToast.showCartLink && (
+                    <button type="button" className="sh-floating-toast-btn" onClick={onOpenCart}>
+                      View Cart
+                    </button>
+                  )}
+                  {actionToast.showWishlistLink && onNavigateWishlist && (
+                    <button type="button" className="sh-floating-toast-btn" onClick={onNavigateWishlist}>
+                      Manage Wishlist
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {showFloatingBlock && (
+                blockAlertCollapsed ? (
+                  <button
+                    type="button"
+                    className={`sh-debt-alert-pill ${isInfoOnly ? 'is-info' : ''}`}
+                    onClick={() => setBlockAlertCollapsed(false)}
+                    aria-expanded="false"
+                  >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <circle cx="12" cy="12" r="9" />
                       <path d="M12 7v6l4 2" />
                     </svg>
-                  </span>
-                  <div className="sh-debt-alert-copy">
-                    <div className="sh-debt-alert-head">
-                      <strong>{blockTitle}</strong>
-                      <button
-                        type="button"
-                        className="sh-debt-alert-toggle"
-                        onClick={() => setBlockAlertCollapsed(true)}
-                        aria-label="Collapse alert"
-                        aria-expanded="true"
-                      >
-                        <ChevronDownIcon size={16} />
-                      </button>
-                    </div>
-                    <p>{blockReason}</p>
-                    {(isInCart || (isAlreadyBorrowed && onNavigateLoans) || (hasDebt && onNavigateFines)) && (
-                      <div className="sh-debt-alert-actions">
-                        {isInCart && (
-                          <button type="button" className="sh-debt-alert-btn" onClick={onOpenCart}>
-                            Open Cart
-                          </button>
-                        )}
-                        {isAlreadyBorrowed && onNavigateLoans && (
-                          <button type="button" className="sh-debt-alert-btn" onClick={onNavigateLoans}>
-                            View My Loans
-                          </button>
-                        )}
-                        {hasDebt && onNavigateFines && (
-                          <button type="button" className="sh-debt-alert-btn" onClick={onNavigateFines}>
-                            Pay Fines
-                          </button>
-                        )}
+                    <span>{blockTitle}</span>
+                    <ChevronDownIcon size={15} rotated />
+                  </button>
+                ) : (
+                  <section className={`sh-debt-alert sh-debt-alert-floating ${isInfoOnly ? 'is-info' : ''}`} role="alert">
+                    <span className="sh-debt-alert-icon" aria-hidden="true">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="M12 7v6l4 2" />
+                      </svg>
+                    </span>
+                    <div className="sh-debt-alert-copy">
+                      <div className="sh-debt-alert-head">
+                        <strong>{blockTitle}</strong>
+                        <button
+                          type="button"
+                          className="sh-debt-alert-toggle"
+                          onClick={() => setBlockAlertCollapsed(true)}
+                          aria-label="Collapse alert"
+                          aria-expanded="true"
+                        >
+                          <ChevronDownIcon size={16} />
+                        </button>
                       </div>
-                    )}
-                  </div>
-                </section>
+                      <p>{blockReason}</p>
+                      {((isAlreadyBorrowed && onNavigateLoans) || (hasDebt && onNavigateFines)) && (
+                        <div className="sh-debt-alert-actions">
+                          {isAlreadyBorrowed && onNavigateLoans && (
+                            <button type="button" className="sh-debt-alert-btn" onClick={onNavigateLoans}>
+                              View My Loans
+                            </button>
+                          )}
+                          {hasDebt && onNavigateFines && (
+                            <button type="button" className="sh-debt-alert-btn" onClick={onNavigateFines}>
+                              Pay Fines
+                            </button>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </section>
+                )
               )}
             </div>
           </div>
@@ -798,44 +768,57 @@ export function BookDetailPage({
       })()}
 
       {/* Sticky Bottom Action Bar (Figma Screen 3: ♡ Wishlist | 🛒 Add to Cart) */}
-      {book && (
-        <div className="sh-sticky-bar">
-          <div className="sh-sticky-bar-inner">
-            <button
-              type="button"
-              className={`sh-btn-outline ${isWishlisted ? 'active' : ''}`}
-              style={{ flex: 1 }}
-              onClick={handleToggleWishlist}
-            >
-              <HeartIcon size={17} filled={isWishlisted} />
-              {isWishlisted ? 'Wishlisted' : 'Wishlist'}
-            </button>
+      {book && (() => {
+        const canOpenCartFromCta = isInCart && profile?.status !== 'restricted' && (profile?.debt_outstanding || 0) <= 0 && !isAlreadyBorrowed
+        return (
+          <div className="sh-sticky-bar">
+            <div className="sh-sticky-bar-inner">
+              <button
+                type="button"
+                className={`sh-btn-outline ${isWishlisted ? 'active' : ''}`}
+                style={{ flex: 1 }}
+                onClick={handleToggleWishlist}
+              >
+                <HeartIcon size={17} filled={isWishlisted} />
+                {isWishlisted ? 'Wishlisted' : 'Wishlist'}
+              </button>
 
-            {onShelfCount > 0 ? (
-              <button
-                type="button"
-                className="sh-btn-primary"
-                style={{ flex: 1.4 }}
-                disabled={Boolean(blockReason) || submitting}
-                onClick={handleOpenAddSheet}
-              >
-                <CartIcon size={17} />
-                {isInCart ? 'In Cart' : 'Add to Cart'}
-              </button>
-            ) : (
-              <button
-                type="button"
-                className="sh-btn-primary"
-                style={{ flex: 1.4 }}
-                disabled={Boolean(blockReason) || submitting}
-                onClick={handleReserveBook}
-              >
-                {submitting ? 'Reserving...' : 'Reserve Copy'}
-              </button>
-            )}
+              {canOpenCartFromCta ? (
+                <button
+                  type="button"
+                  className="sh-btn-primary"
+                  style={{ flex: 1.4 }}
+                  onClick={onOpenCart}
+                >
+                  <CartIcon size={17} />
+                  View in Cart
+                </button>
+              ) : onShelfCount > 0 ? (
+                <button
+                  type="button"
+                  className="sh-btn-primary"
+                  style={{ flex: 1.4 }}
+                  disabled={Boolean(blockReason) || submitting}
+                  onClick={handleOpenAddSheet}
+                >
+                  <CartIcon size={17} />
+                  {isInCart ? 'In Cart' : 'Add to Cart'}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="sh-btn-primary"
+                  style={{ flex: 1.4 }}
+                  disabled={Boolean(blockReason) || submitting}
+                  onClick={handleReserveBook}
+                >
+                  {submitting ? 'Reserving...' : 'Reserve Copy'}
+                </button>
+              )}
+            </div>
           </div>
-        </div>
-      )}
+        )
+      })()}
 
       {/* Figma Screen 4: Select Variant Bottom Sheet */}
       {showVariantSheet && (

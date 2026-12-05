@@ -222,23 +222,15 @@ export function LoansPage({ maxItems = 3, renewalsPerLoan = 1, renewalDays = 7, 
             <div className="my-loans-quota-meter" aria-hidden="true">
               <span style={{ width: `${isQuotaBlocked ? 100 : Math.min(100, maxItems > 0 ? (quotaUsed / maxItems) * 100 : 0)}%` }} />
             </div>
-            <p className="my-loans-quota-foot">
-              <span>
-                {isQuotaBlocked
-                  ? (hasDebt ? 'Outstanding debt must be resolved' : 'Account is restricted')
-                  : (
-                    <>
-                      {activeLoans.length} currently on loan
-                      {pendingLoans.length > 0 && ` · ${pendingLoans.length} pending payment or pickup`}
-                    </>
-                  )}
-              </span>
-              {!isQuotaBlocked && (
-                <strong>
-                  {Math.max(0, maxItems - quotaUsed)} {Math.max(0, maxItems - quotaUsed) === 1 ? 'slot' : 'slots'} free
-                </strong>
-              )}
-            </p>
+            {(isQuotaBlocked || pendingLoans.length > 0) && (
+              <p className="my-loans-quota-foot">
+                <span>
+                  {isQuotaBlocked
+                    ? (hasDebt ? 'Outstanding debt must be resolved' : 'Account is restricted')
+                    : `${pendingLoans.length} pending payment or pickup`}
+                </span>
+              </p>
+            )}
           </section>
 
           {dueSoonCount > 0 && (
