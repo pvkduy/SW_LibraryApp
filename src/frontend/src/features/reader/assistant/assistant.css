@@ -119,6 +119,26 @@
   color: #6e5b4b;
 }
 
+.sh-ai-sidebar-close-btn {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #6e472a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.sh-ai-sidebar-close-btn:hover {
+  background: #efe7dd;
+  color: #4d301b;
+}
+
 .sh-ai-new-chat-btn {
   width: 100%;
   display: inline-flex;
@@ -401,7 +421,6 @@
   width: 56px;
   height: 56px;
   border-radius: 18px;
-  background: #f2e8dc;
   color: #6e472a;
   display: inline-flex;
   align-items: center;
@@ -440,12 +459,13 @@
 
 .sh-ai-bubble-user {
   max-width: 85%;
-  background: #5b3719;
+  background: #7A4E2D;
   color: #fff;
   padding: 14px 16px;
   border-radius: 18px 18px 4px 18px;
   font-size: 14px;
   line-height: 1.5;
+  font-weight: 400;
   white-space: pre-wrap;
   word-break: break-word;
   box-shadow: 0 2px 6px rgba(91, 55, 25, 0.16);
@@ -462,7 +482,7 @@
 }
 
 .sh-ai-assistant-label {
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 700;
   color: #6e472a;
   margin-bottom: 6px;
@@ -476,28 +496,8 @@
   white-space: pre-wrap;
 }
 
-.sh-ai-reading-order {
-  margin-top: 10px;
-  padding: 10px 12px;
-  background: #fff;
-  border-left: 3px solid #6e472a;
-  border-radius: 8px;
-  font-size: 13px;
-  line-height: 1.45;
-  color: #3f352d;
-}
-
 .sh-ai-assistant-para {
   margin-top: 10px;
-}
-
-.sh-ai-reading-order strong {
-  color: #6e472a;
-  display: block;
-  margin-bottom: 2px;
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
 }
 
 .sh-ai-degraded-note {
@@ -511,16 +511,83 @@
   font-weight: 600;
 }
 
-/* Book recommendation cards (matching ShelfHelpAI reference.png) */
-.sh-ai-cards {
+/* Book recommendation carousel */
+.sh-ai-carousel {
   width: 100%;
   max-width: 620px;
   display: flex;
   flex-direction: column;
+  gap: 8px;
+}
+
+.sh-ai-carousel-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 2px;
+}
+
+.sh-ai-carousel-counter {
+  font-size: 12px;
+  font-weight: 600;
+  color: #7c6d60;
+}
+
+.sh-ai-carousel-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sh-ai-carousel-nav-btn {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid #dfd3c6;
+  background: #fff;
+  color: #5a3a22;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.sh-ai-carousel-nav-btn:hover:not(:disabled) {
+  background: #f6efe7;
+  border-color: #c9b5a0;
+  opacity: 1;
+}
+
+.sh-ai-carousel-nav-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.sh-ai-cards {
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
   gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  padding: 2px 2px 6px;
+  scrollbar-width: none;
+}
+
+.sh-ai-cards::-webkit-scrollbar {
+  display: none;
 }
 
 .sh-ai-book-card {
+  flex: 0 0 88%;
+  min-width: 260px;
+  scroll-snap-align: start;
+  box-sizing: border-box;
   background: #fff;
   border: 1px solid #e6ddd2;
   border-radius: 16px;
@@ -529,6 +596,43 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+.sh-ai-cards.single .sh-ai-book-card {
+  flex: 0 0 100%;
+}
+
+.sh-ai-book-actions {
+  margin-top: auto;
+}
+
+.sh-ai-carousel-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding-top: 2px;
+}
+
+.sh-ai-carousel-dot {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: #d8cbbd;
+  cursor: pointer;
+  transition: width 0.18s ease, background 0.18s ease;
+}
+
+.sh-ai-carousel-dot:hover {
+  background: #b59e88;
+  opacity: 1;
+}
+
+.sh-ai-carousel-dot.active {
+  width: 20px;
+  background: #6e472a;
 }
 
 .sh-ai-book-pill {

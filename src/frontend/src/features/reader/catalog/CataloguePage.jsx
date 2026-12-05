@@ -371,7 +371,7 @@ export function CataloguePage({ profile, mode = 'discover', onOpenBook, onOpenSc
             <ShelfBookLogo size={44} color="rgba(255,255,255,0.9)" />
           )}
           <span className={`sh-book-cover-avail ${isOut ? 'out' : ''}`}>
-            {isOut ? 'On Loan' : `${book.available_copies} avail`}
+            {isOut ? 'On Loan' : `${book.available_copies} available`}
           </span>
           {mode === 'wishlist' && (
             <button
@@ -589,7 +589,7 @@ export function CataloguePage({ profile, mode = 'discover', onOpenBook, onOpenSc
           </div>
 
           {/* Active removable filter chips (FR-SRCH-02) */}
-          {activeFilterChips.length > 0 && (
+          {showFilters && activeFilterChips.some((chip) => chip.key !== 'cat') && (
             <div className="sh-active-chips">
               {activeFilterChips.map((chip) => (
                 <span key={chip.key} className="sh-chip">

@@ -57,6 +57,7 @@ function ReaderWorkspace({ user, profile, onRequestLogout }) {
   const { cartCount, wishlistIds, activeLoansCount, maxItems } = useCart()
   const [readerTab, setReaderTab] = useState('books')
   const [readerScreen, setReaderScreen] = useState(getInitialReaderScreen) // 'main' | 'scan' | 'book-detail' | 'checkout' | 'assistant' | 'suggestions'
+  const [navStack, setNavStack] = useState([])
   const [bookReturnScreen, setBookReturnScreen] = useState('main')
   const [selectedBookId, setSelectedBookId] = useState(null)
   const [assistantChatId, setAssistantChatId] = useState(null)
@@ -92,11 +93,34 @@ function ReaderWorkspace({ user, profile, onRequestLogout }) {
   }
 
   const openMainTab = (tab) => {
+    setNavStack([])
     setReaderTab(tab)
     setReaderScreen('main')
     if (typeof window !== 'undefined' && (window.location.pathname === '/assistant' || window.location.pathname === '/suggestions')) {
       window.history.pushState({}, '', '/')
     }
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const openCart = () => {
+    setNavStack((prev) => [
+      ...prev,
+      { screen: readerScreen, tab: readerTab, bookId: selectedBookId },
+    ])
+    setReaderScreen('checkout')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const popNavStack = () => {
+    if (navStack.length === 0) {
+      openMainTab('books')
+      return
+    }
+    const previous = navStack[navStack.length - 1]
+    setNavStack((prev) => prev.slice(0, -1))
+    if (previous.tab) setReaderTab(previous.tab)
+    if (previous.bookId !== undefined) setSelectedBookId(previous.bookId)
+    setReaderScreen(previous.screen || 'main')
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
@@ -111,7 +135,7 @@ function ReaderWorkspace({ user, profile, onRequestLogout }) {
         onConsumeInitialPrompt={() => setAssistantInitialPrompt('')}
         onBack={() => openMainTab('books')}
         onOpenBook={(bookId) => openBook(bookId, 'assistant')}
-        onOpenCart={() => setReaderScreen('checkout')}
+        onOpenCart={openCart}
         onSuggestBook={(prefill) => openSuggestions(prefill)}
       />
     )
@@ -175,7 +199,7 @@ function ReaderWorkspace({ user, profile, onRequestLogout }) {
         bookId={selectedBookId}
         profile={profile}
         onBack={() => setReaderScreen(bookReturnScreen)}
-        onOpenCart={() => setReaderScreen('checkout')}
+        onOpenCart={openCart}
         onNavigateLoans={() => openMainTab('loans')}
         onNavigateFines={() => openMainTab('fines')}
         onNavigateWishlist={() => openMainTab('wishlist')}
@@ -188,6 +212,7 @@ function ReaderWorkspace({ user, profile, onRequestLogout }) {
       <CheckoutFlowPage
         profile={profile}
         user={user}
+        onBack={popNavStack}
         onBackToCatalog={() => openMainTab('books')}
         onGoToLoans={() => openMainTab('loans')}
         onGoToFines={() => openMainTab('fines')}
@@ -202,7 +227,7 @@ function ReaderWorkspace({ user, profile, onRequestLogout }) {
       profile={profile}
       cartCount={cartCount}
       wishlistCount={wishlistIds.length}
-      onOpenCart={() => setReaderScreen('checkout')}
+      onOpenCart={openCart}
     >
       {readerTab === 'books' && (
         <CataloguePage

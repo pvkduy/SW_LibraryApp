@@ -10,6 +10,7 @@ import { supabase } from '../../../lib/supabase'
 import { api } from '../../../lib/api'
 import { useCart } from '../catalog/useCart'
 import { CartIcon, HeartIcon, ShelfBookLogo, SparklesIcon } from '../catalog/CatalogIcons'
+import historyIcon from '../../../components/icons/history.png'
 import './assistant.css'
 
 function formatResetTime(isoString) {
@@ -23,6 +24,102 @@ function formatResetTime(isoString) {
   } catch {
     return 'shortly'
   }
+}
+
+function RecommendationCarousel({ count, children }) {
+  const trackRef = useRef(null)
+  const [activeIndex, setActiveIndex] = useState(0)
+
+  const clampedIndex = Math.min(activeIndex, Math.max(0, count - 1))
+
+  const scrollToIndex = (index) => {
+    const track = trackRef.current
+    if (!track) return
+    const bounded = Math.max(0, Math.min(index, count - 1))
+    const card = track.children[bounded]
+    if (!card) return
+    track.scrollTo({
+      left: card.offsetLeft - track.offsetLeft,
+      behavior: 'smooth',
+    })
+    setActiveIndex(bounded)
+  }
+
+  const handleScroll = () => {
+    const track = trackRef.current
+    if (!track || track.children.length === 0) return
+    const scrollLeft = track.scrollLeft
+    let nearest = 0
+    let bestDist = Infinity
+    for (let i = 0; i < track.children.length; i += 1) {
+      const dist = Math.abs(track.children[i].offsetLeft - track.offsetLeft - scrollLeft)
+      if (dist < bestDist) {
+        bestDist = dist
+        nearest = i
+      }
+    }
+    setActiveIndex(nearest)
+  }
+
+  return (
+    <div className="sh-ai-carousel">
+      {count > 1 && (
+        <div className="sh-ai-carousel-bar">
+          <span className="sh-ai-carousel-counter">
+            Book {clampedIndex + 1} of {count}
+          </span>
+          <div className="sh-ai-carousel-controls">
+            <button
+              type="button"
+              className="sh-ai-carousel-nav-btn"
+              aria-label="Previous recommendation"
+              disabled={clampedIndex <= 0}
+              onClick={() => scrollToIndex(clampedIndex - 1)}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M15 18l-6-6 6-6" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              className="sh-ai-carousel-nav-btn"
+              aria-label="Next recommendation"
+              disabled={clampedIndex >= count - 1}
+              onClick={() => scrollToIndex(clampedIndex + 1)}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M9 18l6-6-6-6" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      )}
+
+      <div
+        ref={trackRef}
+        className={`sh-ai-cards ${count === 1 ? 'single' : ''}`}
+        onScroll={handleScroll}
+      >
+        {children}
+      </div>
+
+      {count > 1 && (
+        <div className="sh-ai-carousel-dots" role="tablist" aria-label="Recommended books">
+          {Array.from({ length: count }).map((_, idx) => (
+            <button
+              key={idx}
+              type="button"
+              role="tab"
+              aria-selected={idx === clampedIndex}
+              aria-label={`Show recommendation ${idx + 1}`}
+              className={`sh-ai-carousel-dot ${idx === clampedIndex ? 'active' : ''}`}
+              onClick={() => scrollToIndex(idx)}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  )
 }
 
 export function AssistantPage({
@@ -399,14 +496,6 @@ export function AssistantPage({
                 <path d="M12 19l-7-7 7-7" />
               </svg>
             </button>
-            <button
-              type="button"
-              className="sh-ai-header-btn sh-ai-mobile-only"
-              aria-label="Toggle chat history"
-              onClick={() => setSidebarOpen((v) => !v)}
-            >
-              History
-            </button>
           </div>
 
           <div className="sh-ai-brand">
@@ -429,10 +518,12 @@ export function AssistantPage({
             )}
             <button
               type="button"
-              className="sh-ai-header-btn"
-              onClick={handleNewChat}
+              className="sh-ai-header-btn sh-ai-header-btn-icon sh-ai-mobile-only"
+              aria-label="Toggle chat history"
+              title="Chat History"
+              onClick={() => setSidebarOpen((v) => !v)}
             >
-              + New Chat
+              <img src={historyIcon} alt="" width={20} height={20} style={{ display: 'block' }} />
             </button>
           </div>
         </div>
@@ -450,10 +541,14 @@ export function AssistantPage({
             <h2 className="sh-ai-sidebar-title">Conversations</h2>
             <button
               type="button"
-              className="sh-ai-mini-btn sh-ai-mobile-only"
+              className="sh-ai-sidebar-close-btn sh-ai-mobile-only"
+              aria-label="Close chat history"
+              title="Close"
               onClick={() => setSidebarOpen(false)}
             >
-              Close
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M19,2H5C2.243,2,0,4.243,0,7v10c0,2.757,2.243,5,5,5h14c2.757,0,5-2.243,5-5V7c0-2.757-2.243-5-5-5ZM2,17V7c0-1.654,1.346-3,3-3h4V20H5c-1.654,0-3-1.346-3-3Zm20,0c0,1.654-1.346,3-3,3H11V4h8c1.654,0,3,1.346,3,3v10ZM7,11c0,.553-.447,1-1,1h-1c-.553,0-1-.447-1-1s.447-1,1-1h1c.553,0,1,.447,1,1Zm0,4c0,.553-.447,1-1,1h-1c-.553,0-1-.447-1-1s.447-1,1-1h1c.553,0,1,.447,1,1ZM4,7c0-.553,.447-1,1-1h1c.553,0,1,.447,1,1s-.447,1-1,1h-1c-.553,0-1-.447-1-1Z" />
+              </svg>
             </button>
           </div>
 
@@ -586,11 +681,11 @@ export function AssistantPage({
             ) : messages.length === 0 && !sending ? (
               <div className="sh-ai-welcome">
                 <div className="sh-ai-welcome-badge">
-                  <SparklesIcon size={28} color="#6e472a" />
+                  <SparklesIcon size={40} color="#6e472a" />
                 </div>
                 <h2>Ask ShelfHelp AI</h2>
                 <p>
-                  Describe your coursework, research topic, or preferred language (English or Vietnamese), and I&apos;ll recommend matching books from our library catalog with live availability.
+                  Describe your coursework, research topic and I&apos;ll recommend matching books from our library catalog with live availability status.
                 </p>
               </div>
             ) : (
@@ -624,10 +719,9 @@ export function AssistantPage({
                       )}
 
                       {meta.reading_order && displayRecs.length >= 2 && (
-                        <div className="sh-ai-reading-order">
-                          <strong>Suggested Reading Order</strong>
+                        <p className="sh-ai-assistant-text sh-ai-assistant-para">
                           {meta.reading_order}
-                        </div>
+                        </p>
                       )}
 
                       {meta.degraded_mode && (
@@ -655,14 +749,16 @@ export function AssistantPage({
                               )
                             }
                           >
-                            Suggest this book to the library
+                            Suggest a new book to the library
                           </button>
                         </div>
                       )}
                     </div>
 
-                    {displayRecs.length > 0 && (
-                      <div className="sh-ai-cards">
+                    {displayRecs.some((rec) => Boolean(booksById[rec.book_id])) && (
+                      <RecommendationCarousel
+                        count={displayRecs.filter((rec) => Boolean(booksById[rec.book_id])).length}
+                      >
                         {displayRecs.map((rec) => {
                           const book = booksById[rec.book_id]
                           if (!book) return null
@@ -820,7 +916,7 @@ export function AssistantPage({
                             </article>
                           )
                         })}
-                      </div>
+                      </RecommendationCarousel>
                     )}
                   </div>
                 )
