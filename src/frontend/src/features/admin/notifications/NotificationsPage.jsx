@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../../../lib/supabase'
+import { formatDate } from '../../../lib/dateFormat'
 import { IconBell, IconBooks, IconCalendar, IconQueues, IconCheck } from '../components/AdminIcons'
 import '../components/admin.css'
 
@@ -16,7 +17,7 @@ function relativeTime(value) {
   if (seconds < 86400) return `${hours} hour${hours === 1 ? '' : 's'} ago`
   const days = Math.floor(seconds / 86400)
   if (seconds < 2592000) return `${days} day${days === 1 ? '' : 's'} ago`
-  return new Date(value).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })
+  return formatDate(value)
 }
 
 function categoryFor(notification) {

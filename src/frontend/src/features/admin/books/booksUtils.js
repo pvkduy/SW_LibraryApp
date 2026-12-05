@@ -67,37 +67,23 @@ export const TRANSACTION_TYPES = [
   'status_change',
 ]
 
+import { formatDate as formatNumericDate, formatDateTime as formatNumericDateTime } from '../../../lib/dateFormat'
+
 export function formatVnd(value) {
   if (value === null || value === undefined || value === '') return '—'
   return `${Number(value).toLocaleString('vi-VN')}đ`
 }
 
 export function formatDateTime(value) {
-  if (!value) return '—'
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return '—'
-  return date.toLocaleString('vi-VN', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  })
+  return formatNumericDateTime(value)
 }
 
 export function formatDate(value) {
-  if (!value) return '—'
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return '—'
-  return date.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' })
+  return formatNumericDate(value)
 }
 
-/** Short day/month label used by the write-off slip cards ("Created: 27 Nov"). */
 export function formatShortDate(value) {
-  if (!value) return '—'
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return '—'
-  return date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
+  return formatNumericDate(value)
 }
 
 export function statusLabel(status) {

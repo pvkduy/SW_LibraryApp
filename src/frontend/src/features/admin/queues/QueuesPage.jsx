@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback, useMemo } from 'react'
 import { supabase } from '../../../lib/supabase'
 import { api } from '../../../lib/api'
+import { formatDate, formatDateTime, formatDayMonth } from '../../../lib/dateFormat'
 import { IconRefresh, IconBell, IconCalendar, IconAlertTriangle } from '../components/AdminIcons'
 
 const HOURS_MS = 3600 * 1000
@@ -31,7 +32,7 @@ function getIsoWeekKey(date) {
   monday.setDate(monday.getDate() - offset)
   const sunday = new Date(monday)
   sunday.setDate(monday.getDate() + 6)
-  const fmt = (dt) => dt.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })
+  const fmt = (dt) => formatDayMonth(dt)
   return {
     key: `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`,
     label: `Week ${weekNo} (${fmt(monday)} – ${fmt(sunday)})`,
@@ -44,7 +45,7 @@ function getDayGroupMeta(dueIso, nowDate) {
   const startOfToday = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate())
   const startOfDue = new Date(due.getFullYear(), due.getMonth(), due.getDate())
   const diffDays = Math.round((startOfDue.getTime() - startOfToday.getTime()) / DAY_MS)
-  const dateLabel = due.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })
+  const dateLabel = formatDayMonth(due)
 
   if (diffDays < 0) {
     const past = Math.abs(diffDays)
@@ -236,7 +237,7 @@ export function QueuesPage() {
     if (!selectedRes) return
     const trimmed = cancelReason.trim()
     if (trimmed.length < 10 || trimmed.length > 500) {
-      setCancelModalError('Cancellation reason must be between 10 and 500 characters (UC-29).')
+      setCancelModalError('Cancellation reason must be between 10 and 500 characters.')
       return
     }
     setActionLoading(true)
@@ -401,7 +402,7 @@ export function QueuesPage() {
         <div>
           <h1 className="admin-page-title">Queues &amp; Reminders</h1>
           <div className="admin-page-desc">
-            Reservation FIFO backlog oversight (UC-29) and due / overdue borrower reminder dispatch (UC-30)
+            Reservation FIFO backlog oversight and due / overdue borrower reminder dispatch
           </div>
         </div>
 
@@ -547,7 +548,7 @@ export function QueuesPage() {
             <div className="admin-table-container">
               <div className="admin-table-toolbar">
                 <span style={{ fontSize: '12px', color: '#72685e' }}>
-                  FIFO ranks are immutable and system-ordered (manual reordering prohibited per FR-RES-05).
+                  FIFO ranks are immutable and system-ordered (manual reordering is not allowed).
                 </span>
               </div>
 
@@ -631,7 +632,7 @@ export function QueuesPage() {
                                             : '—'}
                                       </strong>
                                       <div style={{ fontSize: '11px', color: '#9d9388' }}>
-                                        {new Date(res.created_at).toLocaleDateString('vi-VN')}
+                                        {formatDate(res.created_at)}
                                       </div>
                                     </td>
                                     <td>
@@ -656,7 +657,7 @@ export function QueuesPage() {
                                           }}
                                         >
                                           {banned
-                                            ? `Banned until ${new Date(res.profiles.reservation_ban_until).toLocaleDateString('vi-VN')}`
+                                            ? `Banned until ${formatDate(res.profiles.reservation_ban_until)}`
                                             : `${strikes} strike${strikes === 1 ? '' : 's'}`}
                                         </button>
                                       </div>
@@ -810,7 +811,7 @@ export function QueuesPage() {
                         Strikes: <strong>{Number(selectedRes.profiles?.reservation_strikes || 0)}</strong>
                         {selectedRes.profiles?.reservation_ban_until && new Date(selectedRes.profiles.reservation_ban_until).getTime() > nowMs && (
                           <span style={{ color: '#dc2626', fontWeight: 700, marginLeft: '6px' }}>
-                            (Banned until {new Date(selectedRes.profiles.reservation_ban_until).toLocaleDateString('vi-VN')})
+                            (Banned until {formatDate(selectedRes.profiles.reservation_ban_until)})
                           </span>
                         )}
                       </span>
@@ -831,7 +832,7 @@ export function QueuesPage() {
                     )}
                     {selectedRes.status === 'ready_for_pickup' && selectedRes.hold_until && (
                       <div style={{ marginTop: '4px', fontSize: '12px', color: formatCountdown(selectedRes.hold_until, nowMs).urgent ? '#dc2626' : '#92400e', fontWeight: 600 }}>
-                        Hold deadline: {new Date(selectedRes.hold_until).toLocaleString('vi-VN')} ({formatCountdown(selectedRes.hold_until, nowMs).text})
+                        Hold deadline: {formatDateTime(selectedRes.hold_until)} ({formatCountdown(selectedRes.hold_until, nowMs).text})
                       </div>
                     )}
                     {selectedRes.status === 'cancelled' && (
@@ -839,7 +840,7 @@ export function QueuesPage() {
                         <strong>Cancelled:</strong> {selectedRes.cancellation_reason || 'No reason recorded'}
                         {selectedRes.cancelled_at && (
                           <div style={{ marginTop: '2px', fontSize: '11px' }}>
-                            at {new Date(selectedRes.cancelled_at).toLocaleString('vi-VN')}
+                            at {formatDateTime(selectedRes.cancelled_at)}
                           </div>
                         )}
                       </div>
@@ -870,7 +871,7 @@ export function QueuesPage() {
                         ✕ Cancel Reservation
                       </button>
                       <div style={{ fontSize: '12px', color: '#72685e', marginTop: '6px', textAlign: 'center' }}>
-                        * Librarian cancellation never assigns a penalty strike (POL-07).
+                        * Librarian cancellation never assigns a penalty strike.
                       </div>
                     </div>
                   )}
@@ -1039,7 +1040,7 @@ export function QueuesPage() {
                               </td>
                               <td>
                                 <div style={{ fontWeight: 600, color: loan.overdueDays > 0 ? '#dc2626' : '#241e19' }}>
-                                  {loan.dueIso ? new Date(loan.dueIso).toLocaleDateString('vi-VN') : '—'}
+                                  {loan.dueIso ? formatDate(loan.dueIso) : '—'}
                                 </div>
                                 {loan.overdueDays > 0 && (
                                   <div style={{ fontSize: '11px', color: '#dc2626', fontWeight: 600 }}>
@@ -1060,7 +1061,7 @@ export function QueuesPage() {
                               <td>
                                 {loan.last_reminded_at ? (
                                   <div style={{ fontSize: '12px', color: loan.remindedRecently ? '#92400e' : '#72685e' }}>
-                                    {new Date(loan.last_reminded_at).toLocaleString('vi-VN')}
+                                    {formatDateTime(loan.last_reminded_at)}
                                     {loan.remindedRecently && <div style={{ fontSize: '11px', fontWeight: 600 }}>Within 24h cooldown</div>}
                                   </div>
                                 ) : (
@@ -1229,7 +1230,7 @@ export function QueuesPage() {
                 Ban status:{' '}
                 {strikeModalStudent.reservation_ban_until && new Date(strikeModalStudent.reservation_ban_until).getTime() > nowMs ? (
                   <strong style={{ color: '#dc2626' }}>
-                    Banned until {new Date(strikeModalStudent.reservation_ban_until).toLocaleDateString('vi-VN')}
+                    Banned until {formatDate(strikeModalStudent.reservation_ban_until)}
                   </strong>
                 ) : (
                   <strong style={{ color: '#166534' }}>Eligible (No active ban)</strong>
@@ -1247,7 +1248,7 @@ export function QueuesPage() {
               <ul style={{ margin: '0 0 12px', paddingLeft: '18px', fontSize: '12px', color: '#52473f' }}>
                 {strikeEvents.map((ev) => (
                   <li key={ev.id} style={{ marginBottom: '4px' }}>
-                    <strong>{new Date(ev.occurred_at).toLocaleDateString('vi-VN')}</strong> — {ev.reason}
+                    <strong>{formatDate(ev.occurred_at)}</strong> — {ev.reason}
                   </li>
                 ))}
               </ul>
@@ -1330,7 +1331,7 @@ export function QueuesPage() {
             <h3 style={{ margin: '0 0 8px', fontSize: '17px', color: '#92400e' }}>Already Reminded Within 24 Hours</h3>
             <p style={{ margin: '0 0 16px', fontSize: '13px', color: '#52473f' }}>
               <strong>{singleOverrideModal.loan.profiles?.full_name}</strong> was already reminded at{' '}
-              <strong>{new Date(singleOverrideModal.lastRemindedAt).toLocaleString('vi-VN')}</strong>. Send another reminder anyway?
+              <strong>{formatDateTime(singleOverrideModal.lastRemindedAt)}</strong>. Send another reminder anyway?
             </p>
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
               <button

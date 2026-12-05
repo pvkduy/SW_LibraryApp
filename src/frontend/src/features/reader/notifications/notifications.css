@@ -14,8 +14,8 @@
 
 .reader-notifications-heading p {
   margin: 0 0 16px;
-  color: #84766b;
-  font-size: 12px;
+  color: #7c736a;
+  font-size: 13.5px;
 }
 
 .reader-notifications-toolbar {
@@ -29,43 +29,49 @@
 .reader-notifications-tabs {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  min-width: 180px;
-  padding: 3px;
-  border-radius: 9px;
-  background: #eee7de;
+  gap: 4px;
+  min-width: 196px;
+  padding: 4px;
+  border-radius: 12px;
+  background: #f0e9df;
 }
 
 .reader-notifications-tabs button {
-  min-height: 33px;
+  min-height: 36px;
+  padding: 6px 10px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 9px;
   background: transparent;
-  color: #887b6f;
+  color: #6e665e;
   font: inherit;
-  font-size: 11px;
-  font-weight: 650;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .reader-notifications-tabs button.active {
   background: #fff;
-  box-shadow: 0 1px 4px rgba(60, 43, 29, .1);
+  box-shadow: 0 1px 3px rgba(36, 30, 25, .1);
   color: #6e472a;
+  font-weight: 700;
 }
 
 .reader-notifications-mark-all {
-  min-height: 36px;
-  padding: 0 11px;
-  border: 1px solid #ded2c5;
-  border-radius: 7px;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid #d6c8b6;
+  border-radius: 10px;
   background: #fff;
   color: #6e472a;
   font: inherit;
-  font-size: 11px;
-  font-weight: 650;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .reader-notifications-mark-all:disabled {
   opacity: .5;
+  cursor: not-allowed;
 }
 
 .reader-notifications-list {
@@ -76,16 +82,17 @@
 .reader-notification-card {
   display: grid;
   width: 100%;
-  grid-template-columns: 38px minmax(0, 1fr) 8px;
-  gap: 10px;
-  padding: 14px;
+  grid-template-columns: 40px minmax(0, 1fr) 8px;
+  gap: 12px;
+  padding: 16px;
   align-items: start;
-  border: 1px solid #e6ddd2;
-  border-radius: 11px;
+  border: 1px solid #ede6db;
+  border-radius: 16px;
   background: #fff;
-  color: #2e241e;
+  color: #241e19;
   font: inherit;
   text-align: left;
+  cursor: pointer;
 }
 
 .reader-notification-card.unread {
@@ -95,12 +102,12 @@
 
 .reader-notification-icon {
   display: flex;
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   align-items: center;
   justify-content: center;
-  border-radius: 9px;
-  background: #f0e7dc;
+  border-radius: 10px;
+  background: #f5efe6;
   color: #6e472a;
 }
 
@@ -117,25 +124,26 @@
 }
 
 .reader-notification-copy strong {
-  font-size: 12.5px;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .reader-notification-copy time {
   flex: 0 0 auto;
-  color: #9c9085;
-  font-size: 9.5px;
+  color: #8c827a;
+  font-size: 11.5px;
 }
 
 .reader-notification-copy > span:last-child {
   margin-top: 5px;
-  color: #88796d;
-  font-size: 10.5px;
+  color: #6e665e;
+  font-size: 13px;
   line-height: 1.45;
 }
 
 .reader-notification-dot {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: #a95e2d;
 }
@@ -147,16 +155,17 @@
   justify-content: center;
   gap: 8px;
   flex-direction: column;
-  border: 1px solid #e5ddd3;
-  border-radius: 11px;
+  border: 1px solid #ede6db;
+  border-radius: 16px;
   background: #fff;
-  color: #897b70;
-  font-size: 11px;
+  color: #7c736a;
+  font-size: 13.5px;
 }
 
 .reader-notifications-empty strong {
-  color: #403229;
-  font-size: 13px;
+  color: #241e19;
+  font-size: 15px;
+  font-weight: 700;
 }
 
 .reader-notifications-pagination {
@@ -164,27 +173,29 @@
   margin-top: 16px;
   align-items: center;
   justify-content: space-between;
-  color: #95877b;
-  font-size: 10px;
+  color: #7c736a;
+  font-size: 12.5px;
 }
 
 .reader-notifications-pagination button {
-  min-height: 30px;
-  padding: 0 10px;
-  border: 1px solid #ded2c5;
-  border-radius: 6px;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid #d6c8b6;
+  border-radius: 8px;
   background: #fff;
   color: #6e472a;
   font: inherit;
-  font-size: 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .reader-notifications-notice,
 .reader-notifications-error {
   margin-bottom: 12px;
-  padding: 10px 12px;
-  border-radius: 8px;
-  font-size: 11px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  font-size: 13px;
 }
 
 .reader-notifications-notice {

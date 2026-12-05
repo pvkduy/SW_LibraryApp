@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import './admin.css'
 import { supabase } from '../../../lib/supabase'
+import { formatDateTime } from '../../../lib/dateFormat'
 import {
   IconDashboard,
   IconReports,
@@ -273,7 +274,7 @@ export function AdminLayout({ activePage = 'circulation', onNavigate, user, prof
                           </div>
                           <div style={{ fontSize: '12px', color: '#72685e', marginTop: '3px' }}>{item.body}</div>
                           <div style={{ fontSize: '11px', color: '#9d9388', marginTop: '4px' }}>
-                            {new Date(item.created_at).toLocaleString('vi-VN')}
+                            {formatDateTime(item.created_at)}
                           </div>
                         </div>
                       ))}

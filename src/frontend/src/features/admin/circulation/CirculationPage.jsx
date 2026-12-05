@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react'
 import { supabase } from '../../../lib/supabase'
 import { api } from '../../../lib/api'
+import { formatDate, formatDateTime } from '../../../lib/dateFormat'
 import { EvidenceThumb } from '../books/EvidenceThumb'
 import {
   IconBarcode,
@@ -600,7 +601,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
       })
 
       const dueText = res.data?.due_at
-        ? ` Loan due on ${new Date(res.data.due_at).toLocaleDateString('vi-VN')}.`
+        ? ` Loan due on ${formatDate(res.data.due_at)}.`
         : ''
       const receiptText = res.data?.receipt_number
         ? ` Receipt: ${res.data.receipt_number}${res.data.change > 0 ? ` (Change: ${Number(res.data.change).toLocaleString('vi-VN')}đ)` : ''}.`
@@ -889,7 +890,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
         <div>
           <h1 className="admin-page-title">Circulation Desk</h1>
           <div className="admin-page-desc">
-            Real-time loan checkout, pickup handovers (UC-20), returns &amp; loss handling (UC-21), and counter settlements
+            Real-time loan checkout, pickup handovers, returns &amp; loss handling, and counter settlements
           </div>
         </div>
 
@@ -1024,7 +1025,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                     style={{ fontSize: '12px', padding: '4px 10px', background: '#ffffff' }}
                     onClick={() => onOpenBooksHistory()}
                   >
-                    View Copy Inventory History (UC-26)
+                    View Copy Inventory History
                   </button>
                 )}
                 <button
@@ -1147,7 +1148,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                               disabled={!canBatch}
                               checked={checkedHandoverIds.has(item.id)}
                               onChange={() => toggleHandoverCheckbox(item.id)}
-                              title={canBatch ? 'Select for partial handover (UC-20 §2.2.5)' : 'Blocked by debt, status, or expiry'}
+                              title={canBatch ? 'Select for partial handover' : 'Blocked by debt, status, or expiry'}
                               aria-label={`Select ${item.books?.title} for handover`}
                             />
                           )}
@@ -1199,32 +1200,32 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                         <td>
                           {['ready_for_pickup', 'awaiting_payment'].includes(item.status) && (
                             <span style={{ color: '#92400e', fontSize: '12px' }}>
-                              Pickup: {item.pickup_deadline ? new Date(item.pickup_deadline).toLocaleDateString('vi-VN') : '48h'}
+                              Pickup: {item.pickup_deadline ? formatDate(item.pickup_deadline) : '48h'}
                             </span>
                           )}
                           {item.status === 'borrowed' && (
                             <span style={{ color: '#166534', fontSize: '12px' }}>
-                              Due: {itemDue ? new Date(itemDue).toLocaleDateString('vi-VN') : '14 days'}
+                              Due: {itemDue ? formatDate(itemDue) : '14 days'}
                             </span>
                           )}
                           {item.status === 'overdue' && (
                             <span style={{ color: '#dc2626', fontSize: '12px', fontWeight: 600 }}>
-                              Late: {itemDue ? new Date(itemDue).toLocaleDateString('vi-VN') : 'Overdue'}
+                              Late: {itemDue ? formatDate(itemDue) : 'Overdue'}
                             </span>
                           )}
                           {item.status === 'lost' && (
                             <span style={{ color: '#dc2626', fontSize: '12px', fontWeight: 600 }}>
-                              Lost: {item.lost_at ? new Date(item.lost_at).toLocaleDateString('vi-VN') : 'Declared'}
+                              Lost: {item.lost_at ? formatDate(item.lost_at) : 'Declared'}
                             </span>
                           )}
                           {item.status === 'returned' && (
                             <span style={{ color: '#72685e', fontSize: '12px' }}>
-                              Returned: {item.returned_at ? new Date(item.returned_at).toLocaleDateString('vi-VN') : 'Completed'}
+                              Returned: {item.returned_at ? formatDate(item.returned_at) : 'Completed'}
                             </span>
                           )}
                           {['cancelled', 'expired', 'payment_failed'].includes(item.status) && (
                             <span style={{ color: '#72685e', fontSize: '12px' }}>
-                              {new Date(item.created_at).toLocaleDateString('vi-VN')}
+                              {formatDate(item.created_at)}
                             </span>
                           )}
                         </td>
@@ -1372,7 +1373,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                     )}
                     {isPickupExpired && (
                       <div style={{ padding: '10px', borderRadius: '6px', background: '#fee2e2', color: '#991b1b', fontSize: '12px', fontWeight: 600 }}>
-                        Pickup deadline passed ({new Date(selectedItem.pickup_deadline).toLocaleString('vi-VN')}). Request has expired.
+                        Pickup deadline passed ({formatDateTime(selectedItem.pickup_deadline)}). Request has expired.
                       </div>
                     )}
 
@@ -1457,7 +1458,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                         <span>Loan period ({selectedItem.duration_days || 14} days · due 23:59:59 VN time)</span>
                         <strong>
                           {effectiveDue
-                            ? `Return due ${new Date(effectiveDue).toLocaleDateString('vi-VN', { month: 'short', day: '2-digit', year: 'numeric' })}`
+                            ? `Return due ${formatDate(effectiveDue)}`
                             : 'Due date set at handover'}
                         </strong>
                       </div>
@@ -1630,7 +1631,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                         </div>
                         <div style={{ fontSize: '11px', color: '#72685e' }}>
                           Loan ref: {selectedItem.id.slice(0, 10)} · Returned{' '}
-                          {selectedItem.returned_at ? new Date(selectedItem.returned_at).toLocaleString('vi-VN') : '—'}
+                          {formatDateTime(selectedItem.returned_at)}
                         </div>
                       </div>
                       <span className="admin-badge admin-badge-gray">Returned</span>
@@ -1697,7 +1698,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                               setShowCorrectCondition(true)
                             }}
                           >
-                            Correct Recorded Condition (FR-COND-01)
+                            Correct Recorded Condition
                           </button>
                         ) : (
                           <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
@@ -1794,7 +1795,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                       <div className="admin-return-title-icon"><IconReturn size={16} /></div>
                       <div>
                         <div style={{ fontSize: '16px', fontWeight: 700, color: '#241e19' }}>
-                          {isLostRecoveryItem ? 'Recover Lost Book (Path A)' : 'Process Book Return'}
+                          {isLostRecoveryItem ? 'Recover Lost Book' : 'Process Book Return'}
                         </div>
                         <div style={{ fontSize: '11px', color: '#72685e' }}>
                           Loan ref: {selectedItem?.id?.slice(0, 10) || 'Scan or enter copy barcode'}
@@ -1810,7 +1811,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
 
                     {isLostRecoveryItem && (
                       <div style={{ padding: '9px 10px', borderRadius: '6px', background: '#fef3c7', color: '#92400e', fontSize: '12px' }}>
-                        <strong>Path A Lost Recovery (UC-21 §2.2.4):</strong> Returning this lost copy automatically waives any unpaid replacement charge
+                        <strong>Lost Book Recovery:</strong> Returning this lost copy automatically waives any unpaid replacement charge
                         {existingUnpaidLossFee > 0 ? ` (${existingUnpaidLossFee.toLocaleString('vi-VN')}đ)` : ''} or issues a reversal receipt if paid within 90 days.
                       </div>
                     )}
@@ -1833,8 +1834,8 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                         </div>
                       </div>
                       <div className="admin-context-dates">
-                        <span>Borrowed: {selectedItem?.handover_at ? new Date(selectedItem.handover_at).toLocaleDateString('vi-VN') : '—'}</span>
-                        <span>Due: {effectiveDue ? new Date(effectiveDue).toLocaleDateString('vi-VN') : '—'}</span>
+                        <span>Borrowed: {formatDate(selectedItem?.handover_at)}</span>
+                        <span>Due: {formatDate(effectiveDue)}</span>
                       </div>
                       {selectedItem && (
                         <div className="admin-context-dates" style={{ marginTop: '4px' }}>
@@ -1943,7 +1944,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                         <strong>{selectedItem?.condition_out?.replace(/^\w/, (letter) => letter.toUpperCase()) || 'Not recorded'}</strong>
                         <small>
                           {selectedItem?.handover_at
-                            ? `Checked out ${new Date(selectedItem.handover_at).toLocaleDateString('vi-VN')}`
+                            ? `Checked out ${formatDate(selectedItem.handover_at)}`
                             : 'Checkout date unavailable'}
                           {selectedItem?.notes ? ` · ${selectedItem.notes}` : ''}
                         </small>
@@ -2173,7 +2174,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                             <div style={{ marginTop: '4px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
                               <div>
                                 <div className="admin-condition-label" style={{ marginBottom: '4px' }}>
-                                  Counter Payment Method (UC-21 §2.2.5)
+                                  Counter Payment Method
                                 </div>
                                 <div style={{ display: 'flex', gap: '6px' }}>
                                   <button
@@ -2262,7 +2263,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                         {actionLoading
                           ? 'Processing...'
                           : isLostRecoveryItem
-                            ? 'Confirm Path A Lost Recovery'
+                            ? 'Confirm Lost Book Recovery'
                             : returnSettleNow && totalReturnDueNow > 0
                               ? 'Confirm Settlement & Return'
                               : 'Confirm Return & Check-In'}
@@ -2286,7 +2287,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                             setShowLostModal(true)
                           }}
                         >
-                          <IconAlertTriangle size={14} /> Mark Loan as Lost (FR-CIRC-05)
+                          <IconAlertTriangle size={14} /> Mark Loan as Lost
                         </button>
                       )}
                     </div>
@@ -2385,7 +2386,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                         </td>
 
                         <td>
-                          <div>{new Date(chg.created_at).toLocaleDateString('vi-VN')}</div>
+                          <div>{formatDate(chg.created_at)}</div>
                           <div style={{ fontSize: '11px', color: '#dc2626' }}>{chg.status === 'unpaid' ? 'Outstanding' : 'Paid'}</div>
                         </td>
                       </tr>

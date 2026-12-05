@@ -118,13 +118,13 @@
   z-index: 200;
   top: 45px;
   right: 0;
-  width: min(350px, calc(100vw - 24px));
+  width: min(360px, calc(100vw - 24px));
   overflow: hidden;
-  padding: 12px;
-  border: 1px solid #e5dcd1;
-  border-radius: 11px;
+  padding: 14px;
+  border: 1px solid #ede6db;
+  border-radius: 14px;
   background: #fff;
-  box-shadow: 0 14px 34px rgba(42, 29, 19, .2);
+  box-shadow: 0 14px 34px rgba(42, 29, 19, .18);
   box-sizing: border-box;
   color: #241e19;
 }
@@ -137,7 +137,8 @@
 }
 
 .reader-notification-preview-head strong {
-  font-size: 13px;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .reader-notification-preview-head button,
@@ -146,13 +147,15 @@
   background: transparent;
   color: #6e472a;
   font: inherit;
-  font-size: 10.5px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 0;
+  cursor: pointer;
 }
 
 .reader-notification-preview-view-all {
   display: block;
-  padding: 7px 0;
+  padding: 7px 0 9px;
   text-align: left;
 }
 
@@ -161,20 +164,22 @@
   grid-template-columns: 1fr 1fr;
   gap: 4px;
   padding: 3px;
-  margin-bottom: 8px;
-  border-radius: 7px;
-  background: #eee7de;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  background: #f0e9df;
 }
 
 .reader-notification-preview-filters button {
-  min-height: 29px;
+  min-height: 32px;
+  padding: 4px 8px;
   border: 0;
-  border-radius: 5px;
+  border-radius: 8px;
   background: transparent;
-  color: #87796d;
+  color: #6e665e;
   font: inherit;
-  font-size: 10px;
-  font-weight: 650;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .reader-notification-preview-filters button.active {
@@ -185,20 +190,21 @@
 
 .reader-notification-preview-list {
   display: grid;
-  gap: 6px;
+  gap: 8px;
 }
 
 .reader-notification-preview-list > button {
   display: grid;
   width: 100%;
-  gap: 3px;
-  padding: 9px 10px;
-  border: 1px solid #e9e0d7;
-  border-radius: 7px;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid #ede6db;
+  border-radius: 10px;
   background: #fff;
-  color: #7e7167;
+  color: #6e665e;
   font: inherit;
   text-align: left;
+  cursor: pointer;
 }
 
 .reader-notification-preview-list > button.unread {
@@ -214,32 +220,33 @@
 }
 
 .reader-notification-preview-list strong {
-  color: #302720;
-  font-size: 11px;
+  color: #241e19;
+  font-size: 13px;
+  font-weight: 700;
 }
 
 .reader-notification-preview-list > button > span:nth-child(2) {
-  font-size: 10px;
-  line-height: 1.35;
+  font-size: 12px;
+  line-height: 1.4;
 }
 
 .reader-notification-preview-list time {
-  color: #a09589;
-  font-size: 9px;
+  color: #8c827a;
+  font-size: 11px;
 }
 
 .reader-notification-preview-list i {
-  width: 6px;
-  height: 6px;
-  flex: 0 0 6px;
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
   border-radius: 50%;
   background: #aa6733;
 }
 
 .reader-notification-preview-empty {
   padding: 22px 8px;
-  color: #897c70;
-  font-size: 11px;
+  color: #7c736a;
+  font-size: 13px;
   text-align: center;
 }
 
@@ -304,17 +311,18 @@
   padding: 10px 18px;
   font-size: 14px;
   font-weight: 600;
-  color: #6e665e;
+  color: #9b9187;
   border: none;
+  border-radius: 0;
   background: none;
   cursor: pointer;
-  border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
+  border-bottom: 2.5px solid transparent;
+  margin-bottom: 0;
 }
 
 .reader-tab-btn.active {
   color: #6e472a;
-  border-bottom: 2px solid #6e472a;
+  border-bottom-color: #6e472a;
 }
 
 /* Loan item card */
@@ -415,28 +423,30 @@
 
 /* My Loans and its review flow */
 .my-loans-container {
-  max-width: 760px;
-  padding-top: 16px;
+  max-width: 720px;
+  padding-top: 18px;
 }
 
 .my-loans-page {
   color: #241e19;
+  font-family: var(--font-sans);
 }
 
 .my-loans-message {
-  margin-bottom: 12px;
-  padding: 10px 12px;
-  border-radius: 8px;
-  font-size: 13px;
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  font-weight: 500;
 }
 
 .my-loans-message.success {
-  background: #e8f5e9;
-  color: #2e7d32;
+  background: #e6f4ea;
+  color: #2e6930;
 }
 
 .my-loans-message.error {
-  background: #ffebee;
+  background: #fce8e6;
   color: #b3261e;
 }
 
@@ -447,58 +457,52 @@
   padding: 4px;
   margin-bottom: 16px;
   background: #f0e9df;
-  border-radius: 10px;
+  border-radius: 12px;
 }
 
 .my-loans-tabs button {
-  min-height: 38px;
-  padding: 7px 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 10px;
   border: 0;
-  border-radius: 7px;
+  border-radius: 9px;
   background: transparent;
   color: #6e665e;
   font: inherit;
-  font-size: 13px;
-  font-weight: 650;
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .my-loans-tabs button.active {
   background: #fff;
   color: #6e472a;
+  font-weight: 700;
   box-shadow: 0 1px 3px rgba(36, 30, 25, .1);
-}
-
-.my-loans-tabs button span {
-  display: inline-flex;
-  min-width: 18px;
-  height: 18px;
-  margin-left: 3px;
-  align-items: center;
-  justify-content: center;
-  border-radius: 99px;
-  background: #ede6db;
-  font-size: 11px;
 }
 
 .my-loans-quota {
   display: grid;
-  grid-template-columns: 38px 1fr;
-  column-gap: 10px;
+  grid-template-columns: 42px 1fr;
+  column-gap: 12px;
   align-items: center;
-  padding: 14px;
-  margin-bottom: 12px;
+  padding: 16px;
+  margin-bottom: 14px;
   border: 1px solid #ede6db;
-  border-radius: 11px;
+  border-radius: 16px;
   background: #fff;
 }
 
 .my-loans-quota-icon {
   display: grid;
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   place-items: center;
-  border-radius: 9px;
+  border-radius: 10px;
   background: #f5efe6;
   color: #6e472a;
   font-size: 20px;
@@ -512,24 +516,27 @@
 
 .my-loans-quota-copy span {
   color: #6e665e;
-  font-size: 11px;
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .my-loans-quota-copy strong {
-  font-size: 13px;
+  color: #241e19;
+  font-size: 15.5px;
+  font-weight: 700;
 }
 
 .my-loans-quota-copy small {
-  color: #8c827a;
-  font-size: 10px;
+  color: #7c736a;
+  font-size: 13px;
 }
 
 .my-loans-quota-meter {
   grid-column: 2;
-  height: 5px;
-  margin-top: 7px;
+  height: 6px;
+  margin-top: 8px;
   overflow: hidden;
-  border-radius: 99px;
+  border-radius: 999px;
   background: #ede6db;
 }
 
@@ -545,25 +552,25 @@
 .my-loans-due-alert {
   display: flex;
   align-items: flex-start;
-  gap: 9px;
-  padding: 11px 12px;
-  margin-bottom: 12px;
+  gap: 10px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
   border: 1px solid #f3d9ae;
-  border-radius: 9px;
+  border-radius: 12px;
   background: #fff8e9;
   color: #8d5b16;
 }
 
 .my-loans-due-alert > span {
   display: grid;
-  width: 18px;
-  height: 18px;
-  flex: 0 0 18px;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
   place-items: center;
   border-radius: 50%;
   background: #f3d9ae;
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .my-loans-due-alert div {
@@ -572,40 +579,42 @@
 }
 
 .my-loans-due-alert strong {
-  font-size: 12px;
+  font-size: 13.5px;
+  font-weight: 700;
 }
 
 .my-loans-due-alert small {
-  font-size: 11px;
-  line-height: 1.4;
+  font-size: 12.5px;
+  line-height: 1.45;
 }
 
 .my-loans-list {
   display: grid;
-  gap: 11px;
+  gap: 14px;
 }
 
 .my-loan-card {
   display: flex;
-  gap: 12px;
-  padding: 12px;
+  gap: 14px;
+  padding: 16px;
   border: 1px solid #ede6db;
-  border-radius: 11px;
+  border-radius: 16px;
   background: #fff;
 }
 
 .my-loan-cover {
   display: grid;
-  width: 70px;
-  height: 96px;
-  flex: 0 0 70px;
+  width: 74px;
+  height: 102px;
+  flex: 0 0 74px;
   overflow: hidden;
   place-items: center;
-  border-radius: 6px;
-  background: #e9e2d7;
-  color: #6e472a;
-  font-family: Georgia, serif;
-  font-size: 30px;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #8ea492 0%, #7c9380 100%);
+  color: rgba(255, 255, 255, 0.9);
+  font-family: var(--font-sans);
+  font-size: 28px;
+  font-weight: 700;
 }
 
 .my-loan-cover img {
@@ -623,29 +632,31 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
 }
 
 .my-loan-heading h2 {
   margin: 0;
-  font-size: 14px;
-  line-height: 1.35;
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.3;
   color: #241e19;
 }
 
 .my-loan-heading p {
   margin: 3px 0 0;
-  color: #6e665e;
-  font-size: 11px;
+  color: #7c736a;
+  font-size: 13px;
 }
 
 .my-loan-status {
   flex: 0 0 auto;
-  padding: 4px 7px;
-  border-radius: 99px;
-  font-size: 9px;
-  font-weight: 750;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
   text-transform: uppercase;
+  letter-spacing: 0.02em;
 }
 
 .my-loan-status.borrowed {
@@ -654,13 +665,13 @@
 }
 
 .my-loan-status.pending {
-  background: #fff3da;
-  color: #8d5b16;
+  background: #fef3c7;
+  color: #b45309;
 }
 
 .my-loan-status.overdue {
   background: #fce8e6;
-  color: #b3261e;
+  color: #c5221f;
 }
 
 .my-loan-status.returned {
@@ -674,25 +685,26 @@
   gap: 8px;
   margin-top: 10px;
   color: #6e665e;
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .my-loan-due-row strong {
-  margin-left: 3px;
+  margin-left: 4px;
   color: #241e19;
-  font-size: 10px;
+  font-size: 13px;
+  font-weight: 700;
 }
 
 .my-loan-due-row .urgent {
-  color: #b3261e;
+  color: #c5221f;
   font-weight: 700;
 }
 
 .my-loan-progress {
-  height: 4px;
-  margin-top: 7px;
+  height: 5px;
+  margin-top: 8px;
   overflow: hidden;
-  border-radius: 99px;
+  border-radius: 999px;
   background: #ede6db;
 }
 
@@ -704,43 +716,48 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  margin-top: 8px;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
   color: #6e665e;
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .my-loan-upgrade-hint {
   display: block;
-  max-width: 290px;
+  max-width: 300px;
   margin-top: 4px;
   color: #9a6826;
-  font-size: 9px;
-  line-height: 1.35;
+  font-size: 12.5px;
+  line-height: 1.4;
 }
 
 .my-loan-card-footer button,
 .my-loans-fines-pay {
-  min-height: 30px;
-  width: 34px;
-  height: 34px;
-  padding: 0;
+  min-height: 38px;
+  padding: 0 14px;
   border: 1px solid #6e472a;
-  border-radius: 6px;
+  border-radius: 10px;
   background: #6e472a;
   color: #fff;
   font: inherit;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 700;
   cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.my-loan-card-footer button:hover:not(:disabled),
+.my-loans-fines-pay:hover:not(:disabled) {
+  background: #5a3921;
+  opacity: 1;
 }
 
 .my-loan-card-footer button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  min-width: 154px;
+  gap: 6px;
   white-space: nowrap;
 }
 
@@ -754,40 +771,45 @@
 
 .my-loan-review-submitted {
   color: #2e6930;
+  font-size: 13px;
   font-weight: 700;
 }
 
 .my-loan-review-prompt {
-  font-size: 10px;
+  font-size: 13px;
+  color: #6e665e;
 }
 
 .my-loans-empty {
-  padding: 28px 14px;
+  padding: 32px 16px;
   border: 1px dashed #dcd3c6;
-  border-radius: 10px;
+  border-radius: 14px;
+  background: #fff;
   color: #6e665e;
   text-align: center;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .my-loans-pending {
-  padding: 14px;
-  margin-top: 12px;
+  padding: 16px;
+  margin-top: 14px;
   border: 1px solid #ede6db;
-  border-radius: 11px;
+  border-radius: 16px;
   background: #fff;
 }
 
 .my-loans-pending h2 {
   margin: 0;
-  font-size: 13px;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #241e19;
 }
 
 .my-loans-pending > p {
-  margin: 4px 0 10px;
+  margin: 4px 0 12px;
   color: #6e665e;
-  font-size: 11px;
-  line-height: 1.4;
+  font-size: 13px;
+  line-height: 1.45;
 }
 
 .my-loans-pending-item {
@@ -795,7 +817,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 9px 0;
+  padding: 10px 0;
   border-top: 1px solid #f0eae1;
 }
 
@@ -808,15 +830,16 @@
 .my-loans-pending-item strong {
   overflow: hidden;
   color: #241e19;
-  font-size: 11px;
+  font-size: 13.5px;
+  font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .my-loans-pending-item > div:first-child span {
   overflow: hidden;
-  color: #8c827a;
-  font-size: 10px;
+  color: #7c736a;
+  font-size: 12.5px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -825,16 +848,16 @@
   display: grid;
   flex: 0 0 auto;
   gap: 3px;
-  color: #8d5b16;
-  font-size: 9px;
+  color: #b45309;
+  font-size: 12.5px;
   font-weight: 700;
   text-align: right;
 }
 
 .my-loans-pending-status small {
-  color: #8c827a;
-  font-size: 9px;
-  font-weight: 400;
+  color: #7c736a;
+  font-size: 12px;
+  font-weight: 500;
 }
 
 .my-loans-page .reader-tabs {
@@ -842,15 +865,14 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
   gap: 0;
-  margin: 12px 0;
-  overflow: hidden;
+  margin: 12px 0 16px;
 }
 
 .my-loans-page .reader-tab-btn {
   width: 100%;
-  padding: 9px 10px;
+  padding: 10px 12px;
   white-space: nowrap;
-  font-size: 12px;
+  font-size: 13.5px;
   text-align: center;
 }
 
@@ -859,16 +881,8 @@
 }
 
 .my-loans-page .reader-card {
-  padding: 12px;
-}
-
-body:has(.my-loans-page) {
-  scrollbar-width: none;
-}
-
-body:has(.my-loans-page)::-webkit-scrollbar {
-  width: 0;
-  height: 0;
+  padding: 16px;
+  border-radius: 16px;
 }
 
 .my-loans-fines-pay {
@@ -878,65 +892,70 @@ body:has(.my-loans-page)::-webkit-scrollbar {
 }
 
 .review-page {
-  max-width: 520px;
+  max-width: 560px;
   margin: 0 auto;
-  padding: 0 0 20px;
+  padding: 0 0 24px;
 }
 
 .review-back-button {
   display: inline-flex;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  margin-bottom: 10px;
   align-items: center;
-  gap: 6px;
-  padding: 4px 0 14px;
+  justify-content: center;
   border: 0;
+  border-radius: 10px;
   background: transparent;
   color: #6e472a;
-  font: inherit;
-  font-size: 22px;
   cursor: pointer;
+  transition: background-color 0.15s ease;
 }
 
-.review-back-button span {
-  font-size: 12px;
-  font-weight: 650;
+.review-back-button:hover {
+  background: #f5efe6;
+  opacity: 1;
 }
 
 .review-form-card,
 .review-recorded {
-  padding: 20px;
+  padding: 22px;
   border: 1px solid #ede6db;
-  border-radius: 13px;
+  border-radius: 16px;
   background: #fff;
 }
 
 .review-eyebrow {
   margin: 0 0 6px;
   color: #8d775f;
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: 1.2px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
 }
 
 .review-form-card h1,
 .review-recorded h1 {
   margin: 0;
   color: #241e19;
-  font-family: Georgia, serif;
-  font-size: 25px;
+  font-family: var(--font-sans);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
 }
 
 .review-book-title {
   margin: 5px 0 20px;
   color: #6e665e;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .review-rating-field {
   display: grid;
   justify-items: center;
-  gap: 5px;
+  gap: 6px;
   padding: 0 0 18px;
-  margin: 0 0 16px;
+  margin: 0 0 18px;
   border: 0;
   border-bottom: 1px solid #ede6db;
 }
@@ -945,14 +964,14 @@ body:has(.my-loans-page)::-webkit-scrollbar {
   width: 100%;
   margin-bottom: 10px;
   color: #241e19;
-  font-size: 12px;
+  font-size: 13.5px;
   font-weight: 700;
   text-align: left;
 }
 
 .review-rating-buttons {
   display: flex;
-  gap: 7px;
+  gap: 8px;
 }
 
 .review-rating-buttons button {
@@ -960,7 +979,7 @@ body:has(.my-loans-page)::-webkit-scrollbar {
   border: 0;
   background: transparent;
   color: #d8cfc4;
-  font-size: 31px;
+  font-size: 32px;
   line-height: 1;
   cursor: pointer;
 }
@@ -970,19 +989,19 @@ body:has(.my-loans-page)::-webkit-scrollbar {
 }
 
 .review-rating-label {
-  color: #8c827a;
-  font-size: 11px;
+  color: #7c736a;
+  font-size: 13px;
 }
 
 .review-field {
   display: grid;
   gap: 6px;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 
 .review-field > span {
   color: #241e19;
-  font-size: 12px;
+  font-size: 13.5px;
   font-weight: 700;
 }
 
@@ -990,13 +1009,20 @@ body:has(.my-loans-page)::-webkit-scrollbar {
 .review-field textarea {
   box-sizing: border-box;
   width: 100%;
-  border: 1px solid #dcd3c6;
-  border-radius: 8px;
-  padding: 10px 11px;
+  border: 1px solid #e2d9cb;
+  border-radius: 10px;
+  padding: 10px 12px;
   background: #fff;
   color: #241e19;
   font: inherit;
-  font-size: 12px;
+  font-size: 14px;
+}
+
+.review-field input:focus,
+.review-field textarea:focus {
+  outline: none;
+  border-color: #6e472a;
+  box-shadow: 0 0 0 3px rgba(110, 71, 42, 0.12);
 }
 
 .review-field textarea {
@@ -1006,30 +1032,36 @@ body:has(.my-loans-page)::-webkit-scrollbar {
 
 .review-field small {
   color: #8c827a;
-  font-size: 10px;
+  font-size: 12px;
   text-align: right;
 }
 
 .review-error {
-  margin-bottom: 12px;
-  padding: 9px;
-  border-radius: 7px;
-  background: #ffebee;
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fce8e6;
   color: #b3261e;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .review-primary-button {
   width: 100%;
-  min-height: 42px;
+  min-height: 44px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 12px;
   background: #6e472a;
   color: #fff;
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.review-primary-button:hover:not(:disabled) {
+  background: #5a3921;
+  opacity: 1;
 }
 
 .review-primary-button:disabled {
@@ -1045,94 +1077,97 @@ body:has(.my-loans-page)::-webkit-scrollbar {
 
 .review-recorded-icon {
   display: grid;
-  width: 48px;
-  height: 48px;
+  width: 52px;
+  height: 52px;
   margin-bottom: 14px;
   place-items: center;
   border-radius: 50%;
   background: #e6f4ea;
   color: #2e6930;
   font-size: 24px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .review-recorded > p:not(.review-eyebrow) {
-  margin: 8px 0 16px;
+  margin: 8px 0 18px;
   color: #6e665e;
-  font-size: 12px;
+  font-size: 13.5px;
   line-height: 1.5;
 }
 
 .review-recorded-card {
   display: grid;
   justify-items: center;
-  gap: 7px;
+  gap: 8px;
   width: 100%;
   box-sizing: border-box;
-  padding: 14px;
-  margin-bottom: 16px;
-  border-radius: 9px;
+  padding: 16px;
+  margin-bottom: 18px;
+  border: 1px solid #ede6db;
+  border-radius: 12px;
   background: #faf8f5;
 }
 
 .review-stars {
   color: #d9822b;
+  font-size: 18px;
   letter-spacing: 2px;
 }
 
 .review-recorded-card strong {
-  font-size: 13px;
+  font-size: 15px;
+  font-weight: 700;
 }
 
 .review-recorded-card p {
   margin: 0;
   color: #6e665e;
-  font-size: 12px;
+  font-size: 13.5px;
   line-height: 1.5;
 }
 
 .review-recorded-card small {
-  color: #8c827a;
-  font-size: 10px;
+  color: #7c736a;
+  font-size: 12px;
 }
 
 @media (max-width: 520px) {
   .my-loans-container {
-    padding: 12px 12px 100px;
+    padding: 14px 14px 104px;
   }
 
   .my-loan-card {
-    gap: 9px;
-    padding: 9px;
+    gap: 12px;
+    padding: 14px;
   }
 
   .my-loan-cover {
-    width: 58px;
-    height: 82px;
-    flex-basis: 58px;
+    width: 62px;
+    height: 86px;
+    flex-basis: 62px;
   }
 
   .my-loan-heading h2 {
-    font-size: 12px;
+    font-size: 14px;
   }
 
   .my-loan-due-row {
-    font-size: 9px;
+    font-size: 12.5px;
   }
 
   .my-loan-card-footer {
-    font-size: 9px;
+    font-size: 12.5px;
   }
 
   .my-loan-card-footer button {
-    min-height: 28px;
-    padding: 0 8px;
-    font-size: 9px;
+    min-height: 36px;
+    padding: 0 12px;
+    font-size: 12.5px;
   }
 
   .review-form-card,
   .review-recorded {
-    padding: 16px;
+    padding: 18px;
   }
 }
 
@@ -1141,31 +1176,33 @@ body:has(.my-loans-page)::-webkit-scrollbar {
   display: grid;
   justify-items: start;
   gap: 0;
-  padding-top: 10px;
+  padding-top: 8px;
 }
 
 .receipt-return-button {
   display: inline-flex;
-  width: 34px;
-  height: 34px;
-  min-height: 31px;
+  width: 36px;
+  height: 36px;
   padding: 0;
   align-items: center;
   justify-content: center;
   border: 0;
-  border-radius: 8px;
+  border-radius: 10px;
   margin-bottom: 8px;
   background: transparent;
   color: #6e472a;
-  font: inherit;
-  font-size: 12px;
-  font-weight: 700;
   cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.receipt-return-button:hover {
+  background: #f5efe6;
+  opacity: 1;
 }
 
 .receipt-history-list {
   display: grid;
-  gap: 13px;
+  gap: 12px;
   width: 100%;
   max-width: none;
   box-sizing: border-box;
@@ -1178,26 +1215,28 @@ body:has(.my-loans-page)::-webkit-scrollbar {
   gap: 10px;
   width: 100%;
   min-height: 92px;
-  padding: 18px 20px 16px;
-  border: 1px solid #ebe3d7;
-  border-radius: 12px;
-  background: #f8f5f0;
-  box-shadow: 0 2px 5px rgba(54, 39, 23, .05);
-  color: #332a22;
+  padding: 16px 18px;
+  border: 1px solid #ede6db;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(54, 39, 23, .04);
+  color: #241e19;
   font: inherit;
   text-align: left;
   cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .receipt-history-card:hover {
-  border-color: #c9b59d;
-  background: #f5efe6;
+  border-color: #d6c8b6;
+  background: #faf6f0;
+  opacity: 1;
 }
 
 .receipt-history-card > strong {
   overflow: hidden;
-  font-size: 13px;
-  font-weight: 750;
+  font-size: 14px;
+  font-weight: 700;
   text-overflow: ellipsis;
   text-transform: uppercase;
   white-space: nowrap;
@@ -1208,19 +1247,20 @@ body:has(.my-loans-page)::-webkit-scrollbar {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  color: #71685f;
-  font-size: 11px;
+  color: #6e665e;
+  font-size: 12.5px;
 }
 
 .receipt-number-badge {
   max-width: 54%;
   overflow: hidden;
-  padding: 3px 7px;
-  border: 1px solid #ebe3d7;
-  border-radius: 5px;
-  background: #fffdfa;
-  color: #71685f;
-  font-size: 9px;
+  padding: 3px 8px;
+  border: 1px solid #ede6db;
+  border-radius: 6px;
+  background: #faf8f5;
+  color: #6e665e;
+  font-size: 11.5px;
+  font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1228,83 +1268,87 @@ body:has(.my-loans-page)::-webkit-scrollbar {
 .receipt-history-empty {
   margin: 0;
   padding: 28px 14px;
-  color: #71685f;
-  font-size: 13px;
+  color: #6e665e;
+  font-size: 14px;
   text-align: center;
 }
 
 .receipt-details {
   display: flex;
-  width: min(100%, 430px);
+  width: min(100%, 440px);
   box-sizing: border-box;
   flex-direction: column;
   align-items: center;
   margin: 0 auto;
-  padding: 12px 0 18px;
+  padding: 12px 0 24px;
   text-align: center;
 }
 
 .receipt-eyebrow {
   margin: 0 0 10px;
-  color: #8a8177;
-  font-size: 10px;
-  font-weight: 750;
-  letter-spacing: 1px;
+  color: #7c736a;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
 }
 
 .receipt-complete-icon {
   display: grid;
-  width: 82px;
-  height: 82px;
+  width: 76px;
+  height: 76px;
   margin-bottom: 16px;
   place-items: center;
   border-radius: 50%;
-  background: #edf7ee;
+  background: #e6f4ea;
 }
 
 .receipt-complete-icon span {
   display: grid;
-  width: 53px;
-  height: 53px;
+  width: 50px;
+  height: 50px;
   place-items: center;
-  border: 9px solid #c7e9ce;
+  border: 8px solid #c7e9ce;
   border-radius: 50%;
-  background: #42674e;
+  background: #3f6a47;
   color: #fff;
-  font-size: 23px;
+  font-size: 22px;
   font-weight: 700;
 }
 
 .receipt-details > h2 {
-  margin: 0 0 5px;
-  color: #302d2a;
+  margin: 0 0 6px;
+  color: #241e19;
   font-size: 20px;
-  font-weight: 750;
+  font-weight: 700;
 }
 
 .receipt-complete-copy {
-  max-width: 330px;
-  margin: 0 0 14px;
-  color: #817970;
-  font-size: 12px;
-  line-height: 1.55;
+  max-width: 340px;
+  margin: 0 0 16px;
+  color: #6e665e;
+  font-size: 13.5px;
+  line-height: 1.5;
 }
 
 .receipt-qr-wrap {
   display: grid;
   justify-items: center;
-  gap: 5px;
-  margin: 0 0 14px;
+  gap: 8px;
+  margin: 0 0 18px;
+  padding: 16px;
+  border: 1px solid #ede6db;
+  border-radius: 16px;
+  background: #fff;
   color: #6e472a;
-  font-size: 10px;
-  font-weight: 750;
-  letter-spacing: .5px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
 }
 
 .receipt-qr-wrap svg {
   display: block;
-  width: 142px;
-  height: 142px;
+  width: 148px;
+  height: 148px;
   padding: 4px;
   background: #fff;
 }
@@ -1312,11 +1356,10 @@ body:has(.my-loans-page)::-webkit-scrollbar {
 .receipt-detail-card {
   width: 100%;
   box-sizing: border-box;
-  padding: 14px 15px 11px;
-  border: 1px solid #ebe3d7;
-  border-radius: 11px;
-  background: #f8f5f0;
-  box-shadow: 0 2px 7px rgba(54, 39, 23, .06);
+  padding: 16px 18px;
+  border: 1px solid #e8dfd1;
+  border-radius: 16px;
+  background: #f5efe6;
   text-align: left;
 }
 
@@ -1324,11 +1367,12 @@ body:has(.my-loans-page)::-webkit-scrollbar {
   display: flex;
   align-items: center;
   gap: 7px;
-  margin: 0 0 7px;
-  padding-bottom: 9px;
-  border-bottom: 1px solid #e8dfd3;
-  color: #39332e;
-  font-size: 13px;
+  margin: 0 0 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #e2d7c7;
+  color: #241e19;
+  font-size: 15px;
+  font-weight: 700;
 }
 
 .receipt-detail-row {
@@ -1336,37 +1380,47 @@ body:has(.my-loans-page)::-webkit-scrollbar {
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
-  padding: 6px 0;
-  font-size: 10px;
+  padding: 7px 0;
+  font-size: 13px;
+  border-bottom: 1px dashed #e2d7c7;
+}
+
+.receipt-detail-row:last-child {
+  border-bottom: none;
 }
 
 .receipt-detail-row span {
   flex: 0 0 auto;
-  color: #8a8177;
+  color: #7c736a;
 }
 
 .receipt-detail-row strong {
-  color: #39332e;
-  font-size: 10px;
-  font-weight: 650;
+  color: #241e19;
+  font-size: 13px;
+  font-weight: 600;
   text-align: right;
   overflow-wrap: anywhere;
 }
 
 .receipt-print-button {
   width: 100%;
-  min-height: 42px;
-  margin-top: 16px;
-  padding: 10px;
+  min-height: 44px;
+  margin-top: 18px;
+  padding: 0 20px;
   border: 0;
-  border-radius: 9px;
-  background: #7a4d2d;
-  box-shadow: 0 2px 5px rgba(36, 30, 25, .17);
+  border-radius: 12px;
+  background: #6e472a;
   color: #fff;
   font: inherit;
-  font-size: 12px;
-  font-weight: 650;
+  font-size: 14px;
+  font-weight: 700;
   cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.receipt-print-button:hover {
+  background: #5a3921;
+  opacity: 1;
 }
 
 @media (min-width: 600px) {

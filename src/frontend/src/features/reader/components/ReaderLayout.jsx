@@ -2,7 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import './reader.css'
 import '../catalog/catalog.css'
 import { supabase } from '../../../lib/supabase'
+import { formatDateTime } from '../../../lib/dateFormat'
 import {
+  BackArrowIcon,
   BellIcon,
   CartIcon,
   HeartIcon,
@@ -130,9 +132,7 @@ export function ReaderLayout({
                 aria-label="Back"
                 onClick={onNotificationsBack}
               >
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M19 12H5" /><path d="m11 18-6-6 6-6" />
-                </svg>
+                <BackArrowIcon size={22} />
               </button>
             )}
             {activeTab === 'profile' && (
@@ -149,9 +149,9 @@ export function ReaderLayout({
             )}
           </div>
 
-          <div className="sh-topbar-center" onClick={() => onSelectTab(activeTab === 'loans' ? 'loans' : 'books')}>
-            {activeTab !== 'loans' && activeTab !== 'profile' && <ShelfBookLogo size={24} />}
-            <span>{activeTab === 'loans' ? 'My Loans' : activeTab === 'profile' ? 'Profile' : activeTab === 'notifications' ? 'Notifications' : 'ShelfHelp'}</span>
+          <div className="sh-topbar-center" onClick={() => onSelectTab(activeTab === 'loans' ? 'loans' : activeTab === 'wishlist' ? 'wishlist' : 'books')}>
+            {activeTab !== 'loans' && activeTab !== 'profile' && activeTab !== 'wishlist' && <ShelfBookLogo size={24} />}
+            <span>{activeTab === 'loans' ? 'My Loans' : activeTab === 'profile' ? 'Profile' : activeTab === 'wishlist' ? 'Wishlist' : activeTab === 'notifications' ? 'Notifications' : 'ShelfHelp'}</span>
           </div>
 
           <div className="sh-topbar-right">
@@ -209,7 +209,7 @@ export function ReaderLayout({
                       >
                         <span><strong>{item.title}</strong>{!item.read_at && <i aria-label="Unread" />}</span>
                         <span>{item.body}</span>
-                        <time>{new Date(item.created_at).toLocaleString('vi-VN')}</time>
+                        <time>{formatDateTime(item.created_at)}</time>
                       </button>
                     ))}
                   </div>

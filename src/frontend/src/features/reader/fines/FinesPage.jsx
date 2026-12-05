@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../../../lib/supabase'
 import { api } from '../../../lib/api'
-import { PickupQrSvg, ReceiptIcon } from '../catalog/CatalogIcons.jsx'
+import { formatDate, formatDateTime } from '../../../lib/dateFormat'
+import { BackArrowIcon, PickupQrSvg, ReceiptIcon } from '../catalog/CatalogIcons.jsx'
 import { FineCheckoutModal } from './FineCheckoutModal.jsx'
 
 const RECEIPT_LABELS = {
@@ -14,12 +15,7 @@ const RECEIPT_LABELS = {
 const FINE_RECEIPT_TYPES = new Set(['fine', 'overdue_fine', 'damage', 'damage_fee', 'loss', 'loss_fee'])
 
 function formatReceiptDate(value, includeTime = false) {
-  if (!value) return '—'
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return '—'
-  return date.toLocaleString('vi-VN', includeTime
-    ? { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }
-    : { month: 'short', day: 'numeric', year: 'numeric' })
+  return includeTime ? formatDateTime(value) : formatDate(value)
 }
 
 function receiptLabel(receipt) {
@@ -213,7 +209,7 @@ export function FinesPage({ onProfileRefresh, embedded = false, profile, initial
       </div>
 
       {loading ? (
-        <p style={{ color: '#6e665e' }}>Loading charges…</p>
+        <p className="my-loans-empty">Loading charges…</p>
       ) : activeTab === 'history' ? (
         selectedReceipt ? (
           <div className="receipt-inline-view">
@@ -223,10 +219,7 @@ export function FinesPage({ onProfileRefresh, embedded = false, profile, initial
               onClick={() => setSelectedReceipt(null)}
               aria-label="Back to paid fines"
             >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M19 12H5" />
-                <path d="m11 18-6-6 6-6" />
-              </svg>
+              <BackArrowIcon size={22} />
             </button>
             <div className="receipt-details">
               <p className="receipt-eyebrow">RECEIPT DETAILS</p>
@@ -309,8 +302,8 @@ export function FinesPage({ onProfileRefresh, embedded = false, profile, initial
       ) : (
         <div className="reader-card">
           {unpaidCharges.length === 0 ? (
-            <p style={{ margin: 0, color: '#6e665e', textAlign: 'center', padding: '24px 0' }}>
-              🎉 You have no unpaid library charges.
+            <p className="receipt-history-empty">
+              You have no unpaid library charges.
             </p>
           ) : (
             <div>

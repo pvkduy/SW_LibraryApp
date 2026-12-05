@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { api } from '../../../lib/api'
 import { supabase } from '../../../lib/supabase'
+import { formatDate as formatNumericDate, formatDateTime } from '../../../lib/dateFormat'
+import { BackArrowIcon, ShelfBookLogo } from '../catalog/CatalogIcons'
 import './profile.css'
 
 const EMPTY_PASSWORDS = { current: '', next: '', confirm: '' }
@@ -38,12 +40,7 @@ function Icon({ name, size = 18 }) {
 }
 
 function formatDate(value, options = {}) {
-  if (!value) return 'N/A'
-  return new Intl.DateTimeFormat('en-US', options.dateStyle ? options : {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  }).format(new Date(value))
+  return options.timeStyle ? formatDateTime(value, 'N/A') : formatNumericDate(value, 'N/A')
 }
 
 function initials(name) {
@@ -257,7 +254,7 @@ function EditProfile({ profile, avatarUrl, onBack, onSaved }) {
     <div className="profile-page-content">
       <section className="profile-card profile-form-card">
         <div className="profile-form-title">
-          <button type="button" onClick={onBack} className="profile-back-button" aria-label="Back to profile"><Icon name="arrow" /></button>
+          <button type="button" onClick={onBack} className="profile-back-button" aria-label="Back to profile"><BackArrowIcon size={22} /></button>
           <div><span>Personal information</span><h1>Edit Profile</h1></div>
         </div>
         <form onSubmit={save}>
@@ -317,7 +314,7 @@ function ChangePassword({ user, onBack, onSuccess }) {
   return (
     <div className="profile-page-content profile-narrow-content">
       <section className="profile-card profile-password-card">
-        <button type="button" onClick={onBack} className="profile-back-button" aria-label="Back to profile"><Icon name="arrow" /></button>
+        <button type="button" onClick={onBack} className="profile-back-button" aria-label="Back to profile"><BackArrowIcon size={22} /></button>
         <div className="profile-lock-illustration"><Icon name="shield" size={28} /></div>
         <h1>Set a new password</h1>
         <p>Your new password keeps your ShelfHelp account secure.</p>
@@ -357,10 +354,19 @@ function MembershipPreview({ current, history, onBack, onCheckout }) {
 
   return (
     <div className="profile-membership-screen">
-      <header className="profile-subheader">
-        <button type="button" className="profile-subheader-back" onClick={onBack} aria-label="Back to profile"><Icon name="arrow" /></button>
-        <div className="profile-subheader-brand"><Icon name="book" size={18} /><span>ShelfHelp</span></div>
-        <span className="profile-subheader-spacer" />
+      <header className="sh-topbar">
+        <div className="sh-topbar-inner">
+          <div className="sh-topbar-left">
+            <button type="button" className="sh-icon-btn sh-icon-btn-ghost" onClick={onBack} aria-label="Back to profile">
+              <BackArrowIcon size={22} />
+            </button>
+          </div>
+          <div className="sh-topbar-center">
+            <ShelfBookLogo size={24} />
+            <span>ShelfHelp</span>
+          </div>
+          <div className="sh-topbar-right" />
+        </div>
       </header>
       <div className="profile-page-content">
       <div className="profile-membership-tabs" role="tablist" aria-label="Membership details">
@@ -445,7 +451,7 @@ function MembershipCheckout({ plan, profile, onBack, onPaid }) {
   return (
     <div className="profile-page-content profile-checkout-content">
       <div className="profile-page-heading">
-        <button type="button" onClick={onBack} className="profile-back-button" aria-label="Back"><Icon name="arrow" /></button>
+        <button type="button" onClick={onBack} className="profile-back-button" aria-label="Back"><BackArrowIcon size={22} /></button>
         <div><span>Membership payment</span><h1>Checkout</h1></div>
       </div>
       <section className="profile-checkout-card">
@@ -564,7 +570,7 @@ function Sessions({ onBack, onSignOutCurrent }) {
   return (
     <div className="profile-page-content">
       <div className="profile-page-heading">
-        <button type="button" onClick={onBack} className="profile-back-button" aria-label="Back to profile"><Icon name="arrow" /></button>
+        <button type="button" onClick={onBack} className="profile-back-button" aria-label="Back to profile"><BackArrowIcon size={22} /></button>
         <div><span>Account security</span><h1>Active Sessions</h1></div>
       </div>
       {notice && <div className="profile-message success" role="status">{notice}</div>}

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../../../lib/supabase'
+import { formatDate, formatDateTime } from '../../../lib/dateFormat'
 
 const PAGE_SIZE = 15
 
@@ -268,7 +269,7 @@ export function FinancialLedgerPage() {
                             : `+${amount.toLocaleString('vi-VN')} đ`}
                         </td>
                         <td style={{ padding: '12px 16px', fontSize: '14px', color: '#6e665e' }}>
-                          {new Date(rc.created_at).toLocaleString('vi-VN')}
+                          {formatDateTime(rc.created_at)}
                         </td>
                       </tr>
                     )
@@ -343,7 +344,7 @@ export function FinancialLedgerPage() {
                         {Number(ch.amount).toLocaleString('vi-VN')} đ
                       </td>
                       <td style={{ padding: '12px 16px', fontSize: '14px', color: '#6e665e' }}>
-                        {new Date(ch.created_at).toLocaleDateString('vi-VN')}
+                        {formatDate(ch.created_at)}
                       </td>
                     </tr>
                   ))

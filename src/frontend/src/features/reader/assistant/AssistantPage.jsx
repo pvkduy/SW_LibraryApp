@@ -9,7 +9,7 @@ import {
 import { supabase } from '../../../lib/supabase'
 import { api } from '../../../lib/api'
 import { useCart } from '../catalog/useCart'
-import { CartIcon, HeartIcon, ShelfBookLogo, SparklesIcon } from '../catalog/CatalogIcons'
+import { BackArrowIcon, CartIcon, HeartIcon, ShelfBookLogo, SparklesIcon } from '../catalog/CatalogIcons'
 import historyIcon from '../../../components/icons/history.png'
 import './assistant.css'
 
@@ -491,10 +491,7 @@ export function AssistantPage({
               aria-label="Back to catalog"
               onClick={onBack}
             >
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M19 12H5" />
-                <path d="M12 19l-7-7 7-7" />
-              </svg>
+              <BackArrowIcon size={22} />
             </button>
           </div>
 

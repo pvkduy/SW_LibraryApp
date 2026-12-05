@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../../../lib/supabase'
 import { api } from '../../../lib/api'
+import { formatDate } from '../../../lib/dateFormat'
 import { FinesPage } from '../fines/FinesPage.jsx'
 import { BookReviewPage } from './BookReviewPage.jsx'
 
@@ -11,12 +12,6 @@ const STATUS_LABELS = {
   awaiting_payment: 'Payment due',
   payment_failed: 'Payment failed',
   ready_for_pickup: 'Ready for pickup',
-}
-
-function formatDate(value) {
-  if (!value) return '—'
-  const date = new Date(value)
-  return Number.isNaN(date.getTime()) ? '—' : date.toLocaleDateString('vi-VN', { month: 'short', day: 'numeric', year: 'numeric' })
 }
 
 function getDaysRemaining(dueDate, now) {
@@ -172,7 +167,7 @@ export function LoansPage({ maxItems = 3, renewalsPerLoan = 1, renewalDays = 7, 
           className={activeTab === 'active' ? 'active' : ''}
           onClick={() => selectTab('active')}
         >
-          Active Loans <span>{activeLoans.length}</span>
+          Active Loans
         </button>
         <button
           type="button"
@@ -181,7 +176,7 @@ export function LoansPage({ maxItems = 3, renewalsPerLoan = 1, renewalDays = 7, 
           className={activeTab === 'history' ? 'active' : ''}
           onClick={() => selectTab('history')}
         >
-          History <span>{historyLoans.length}</span>
+          History
         </button>
         <button
           type="button"
@@ -258,7 +253,7 @@ export function LoansPage({ maxItems = 3, renewalsPerLoan = 1, renewalDays = 7, 
                         </span>
                       </div>
                       <div className="my-loan-due-row">
-                        <span>Due date <strong>{formatDate(loan.due_date)}</strong></span>
+                        <span>Due {formatDate(loan.due_date)}</span>
                         <span className={isOverdue || (daysRemaining !== null && daysRemaining <= 3) ? 'urgent' : ''}>
                           {isOverdue
                             ? daysRemaining === null ? 'Overdue' : `${Math.abs(daysRemaining)} days overdue`

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../../../lib/supabase'
 import { api } from '../../../lib/api'
+import { formatDate, formatDateTime } from '../../../lib/dateFormat'
 
 export function ReservationsPage() {
   const [reservations, setReservations] = useState([])
@@ -115,7 +116,7 @@ export function ReservationsPage() {
                       </h4>
                       <div className="loan-item-sub">
                         <span>Author: {book?.authors?.join(', ') || 'N/A'}</span>
-                        <span>Reserved: {new Date(res.created_at).toLocaleDateString('vi-VN')}</span>
+                        <span>Reserved: {formatDate(res.created_at)}</span>
                       </div>
                       <div style={{ marginTop: '8px', fontSize: '13px' }}>
                         {isWaiting && (
@@ -126,7 +127,7 @@ export function ReservationsPage() {
                         {isReady && (
                           <span style={{ color: '#2e7d32', fontWeight: 600 }}>
                             🎉 Your book is ready at the counter! Hold until:{' '}
-                            {res.hold_until ? new Date(res.hold_until).toLocaleString('vi-VN') : '48 hours'}
+                            {res.hold_until ? formatDateTime(res.hold_until) : '48 hours'}
                           </span>
                         )}
                       </div>

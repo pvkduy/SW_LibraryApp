@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { api } from '../../../lib/api'
+import { formatDateTime } from '../../../lib/dateFormat'
 import { useCart } from './useCart'
 import { ALLOWED_DURATIONS, calculateLineFee, formatVnd } from './cartHelpers'
 import {
@@ -197,21 +198,7 @@ export function CheckoutFlowPage({ profile, user, onBack, onBackToCatalog, onGoT
     }
   }
 
-  const formatTimestamp = (iso) => {
-    if (!iso) return 'Just now'
-    try {
-      const d = new Date(iso)
-      return d.toLocaleString('vi-VN', {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric',
-        hour: 'numeric',
-        minute: '2-digit',
-      })
-    } catch {
-      return 'Just now'
-    }
-  }
+  const formatTimestamp = (iso) => formatDateTime(iso, 'Just now')
 
   // =========================================================================
   // Figma Screen 7: SuccessWithPickupQR
@@ -507,7 +494,16 @@ export function CheckoutFlowPage({ profile, user, onBack, onBackToCatalog, onGoT
             <h3 style={{ margin: '0 0 12px', fontSize: '16px', fontWeight: 700 }}>Selected Books</h3>
 
             {enrichedItems.length === 0 ? (
-              <div className="sh-card" style={{ textAlign: 'center', padding: '40px 20px' }}>
+              <div
+                className="sh-card"
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  textAlign: 'center',
+                  padding: '40px 20px',
+                }}
+              >
                 <ShelfBookLogo size={38} color="#b8aea2" />
                 <p style={{ margin: '12px 0 6px', fontWeight: 700 }}>Your borrowing cart is empty</p>
                 <p style={{ margin: '0 0 18px', fontSize: '13px', color: '#7c736a' }}>
