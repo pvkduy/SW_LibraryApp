@@ -3,7 +3,8 @@ import { isValidPassword } from '@shelfhelp/shared'
 import { api } from '../../../lib/api'
 import { supabase } from '../../../lib/supabase'
 import { formatDate as formatNumericDate, formatDateTime } from '../../../lib/dateFormat'
-import { BackArrowIcon, ShelfBookLogo } from '../catalog/CatalogIcons'
+import { BackArrowIcon, ReceiptIcon, ShelfBookLogo } from '../catalog/CatalogIcons'
+import { SessionsSkeleton } from '../components/ReaderSkeletons'
 import './profile.css'
 
 const EMPTY_PASSWORDS = { current: '', next: '', confirm: '' }
@@ -200,7 +201,7 @@ function BorrowingQuota({ membership, quota, profile, compact = false, loading =
 function ProfileOverview({ user, profile, membership, avatarUrl, quota, loading, onEdit, onPassword, onSessions, onMembership }) {
   const showAvatarSkeleton = loading && Boolean(profile?.avatar_path) && !avatarUrl
   return (
-    <div className="profile-page-content">
+    <div className="profile-page-content sh-stagger">
       {Number(profile?.debt_outstanding || 0) > 0 && (
         <section className="sh-debt-alert" role="alert">
           <span className="sh-debt-alert-icon"><Icon name="clock" size={20} /></span>
@@ -642,7 +643,7 @@ function MembershipSuccess({ result, onDone }) {
       <h1>Transaction Complete</h1>
       <p>Your Premium membership is now active. Everything is ready for the new term.</p>
       <section className="profile-card profile-receipt-card">
-        <h2><Icon name="receipt" size={18} /> Receipt</h2>
+        <h2><ReceiptIcon size={18} /> Receipt</h2>
         <div><span>Reference</span><strong>{result.reference_code || result.membership_id || result.number || 'SH-MEMBER'}</strong></div>
         <div><span>Amount</span><strong>{Number(result.amount || 150000).toLocaleString('vi-VN')}₫</strong></div>
         <div><span>Method</span><strong>{result.payment_method === 'card' ? 'Credit / debit card' : 'Mobile banking'}</strong></div>
@@ -727,7 +728,7 @@ function Sessions({ onBack, onSignOutCurrent }) {
             <Icon name="shield" size={22} />
             <p>Review every device signed in to your account. If you do not recognize one, sign it out and change your password.</p>
           </div>
-          {loading && <div className="profile-loading">Loading sessions…</div>}
+          {loading && <SessionsSkeleton count={2} />}
           {!loading && sessions.map((session) => (
             <article className="profile-session-row" key={session.id}>
               <div className="profile-device-icon">{session.is_current ? <Icon name="check" /> : <Icon name="card" />}</div>

@@ -304,8 +304,8 @@ export function CheckoutFlowPage({ profile, user, onBack, onBackToCatalog, onGoT
             </button>
             <button
               type="button"
-              className="sh-btn-primary"
-              style={{ width: '100%', background: '#8b5e3c' }}
+              className="sh-btn-outline"
+              style={{ width: '100%' }}
               onClick={onBackToCatalog}
             >
               Back to Home
@@ -450,10 +450,14 @@ export function CheckoutFlowPage({ profile, user, onBack, onBackToCatalog, onGoT
             {isAccountBlocked && (
               <section className="sh-debt-alert" role="alert">
                 <span className="sh-debt-alert-icon" aria-hidden="true">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                    <circle cx="12" cy="12" r="9" />
-                    <path d="M12 7v6l4 2" />
-                  </svg>
+                  {debtOutstanding > 0 ? (
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                      <circle cx="12" cy="12" r="9" />
+                      <path d="M12 7v6l4 2" />
+                    </svg>
+                  ) : (
+                    <InfoIcon size={20} />
+                  )}
                 </span>
                 <div className="sh-debt-alert-copy">
                   <strong>{debtOutstanding > 0 ? 'Account under Debt Hold' : 'Account Restricted'}</strong>

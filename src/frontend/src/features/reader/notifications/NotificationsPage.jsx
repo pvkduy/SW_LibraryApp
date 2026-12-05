@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../../../lib/supabase'
 import { BellIcon } from '../catalog/CatalogIcons'
+import { NotificationsSkeleton } from '../components/ReaderSkeletons'
 import './notifications.css'
 
 const PAGE_SIZE = 30
@@ -111,9 +112,9 @@ export function ReaderNotificationsPage({ user, initialFilter = 'all', onFilterC
       </div>
       {notice && <div className="reader-notifications-notice" role="status">{notice}</div>}
       {error && <div className="reader-notifications-error" role="alert">{error}</div>}
-      <div className="reader-notifications-list">
+      <div className={`reader-notifications-list ${!loading && notifications.length > 0 ? 'sh-stagger' : ''}`}>
         {loading ? (
-          <div className="reader-notifications-empty">Loading notifications…</div>
+          <NotificationsSkeleton count={4} />
         ) : notifications.length === 0 ? (
           <div className="reader-notifications-empty"><BellIcon size={28} /><strong>{filter === 'unread' ? 'You have no unread notifications.' : 'You are all caught up!'}</strong><span>No notifications to show.</span></div>
         ) : notifications.map((item) => (

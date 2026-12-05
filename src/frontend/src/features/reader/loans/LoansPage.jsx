@@ -4,6 +4,7 @@ import { api } from '../../../lib/api'
 import { formatDate } from '../../../lib/dateFormat'
 import { FinesPage } from '../fines/FinesPage.jsx'
 import { BookReviewPage } from './BookReviewPage.jsx'
+import { LoansSkeleton } from '../components/ReaderSkeletons.jsx'
 
 const ACTIVE_STATUSES = ['borrowed', 'overdue']
 const QUOTA_STATUSES = ['awaiting_payment', 'payment_failed', 'ready_for_pickup', 'borrowed', 'overdue']
@@ -207,10 +208,10 @@ export function LoansPage({ maxItems = 3, renewalsPerLoan = 1, renewalDays = 7, 
           onStartFineCheckout={onStartFineCheckout}
         />
       ) : loading ? (
-        <p className="my-loans-empty">Loading your loans…</p>
+        <LoansSkeleton count={2} />
       ) : activeTab === 'active' ? (
         <>
-          <section className={`my-loans-quota ${isQuotaBlocked ? 'blocked' : ''}`} aria-label="Borrowing quota">
+          <section className={`my-loans-quota sh-reveal ${isQuotaBlocked ? 'blocked' : ''}`} aria-label="Borrowing quota">
             <div className="my-loans-quota-head">
               <h2>Borrowing Quota</h2>
               <span className="my-loans-quota-count">
@@ -222,23 +223,15 @@ export function LoansPage({ maxItems = 3, renewalsPerLoan = 1, renewalDays = 7, 
             <div className="my-loans-quota-meter" aria-hidden="true">
               <span style={{ width: `${isQuotaBlocked ? 100 : Math.min(100, maxItems > 0 ? (quotaUsed / maxItems) * 100 : 0)}%` }} />
             </div>
-            <p className="my-loans-quota-foot">
-              <span>
-                {isQuotaBlocked
-                  ? (hasDebt ? 'Outstanding debt must be resolved' : 'Account is restricted')
-                  : (
-                    <>
-                      {activeLoans.length} currently on loan
-                      {pendingLoans.length > 0 && ` · ${pendingLoans.length} pending payment or pickup`}
-                    </>
-                  )}
-              </span>
-              {!isQuotaBlocked && (
-                <strong>
-                  {Math.max(0, maxItems - quotaUsed)} {Math.max(0, maxItems - quotaUsed) === 1 ? 'slot' : 'slots'} free
-                </strong>
-              )}
-            </p>
+            {(isQuotaBlocked || pendingLoans.length > 0) && (
+              <p className="my-loans-quota-foot">
+                <span>
+                  {isQuotaBlocked
+                    ? (hasDebt ? 'Outstanding debt must be resolved' : 'Account is restricted')
+                    : `${pendingLoans.length} pending payment or pickup`}
+                </span>
+              </p>
+            )}
           </section>
 
           {dueSoonCount > 0 && (
@@ -249,9 +242,9 @@ export function LoansPage({ maxItems = 3, renewalsPerLoan = 1, renewalDays = 7, 
           )}
 
           {activeLoans.length === 0 ? (
-            <div className="my-loans-empty">You don’t have any active loans right now.</div>
+            <div className="my-loans-empty sh-reveal">You don’t have any active loans right now.</div>
           ) : (
-            <div className="my-loans-list">
+            <div className="my-loans-list sh-stagger">
               {activeLoans.map((loan) => {
                 const book = loan.copies?.books
                 const barcode = loan.copies?.barcode
@@ -376,9 +369,9 @@ export function LoansPage({ maxItems = 3, renewalsPerLoan = 1, renewalDays = 7, 
           )}
         </>
       ) : historyLoans.length === 0 ? (
-        <div className="my-loans-empty">Your returned books and reviews will appear here.</div>
+        <div className="my-loans-empty sh-reveal">Your returned books and reviews will appear here.</div>
       ) : (
-        <div className="my-loans-list">
+        <div className="my-loans-list sh-stagger">
           {historyLoans.map((loan) => {
             const book = loan.copies?.books
             return (

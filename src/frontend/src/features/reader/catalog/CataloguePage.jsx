@@ -11,6 +11,7 @@ import {
   SparklesIcon,
   StarIcon,
 } from './CatalogIcons'
+import { CatalogGridSkeleton } from '../components/ReaderSkeletons'
 import './catalog.css'
 
 const PAGE_SIZE = 20
@@ -112,7 +113,12 @@ export function CataloguePage({ profile, mode = 'discover', onOpenBook, onOpenSc
   const [books, setBooks] = useState([])
   const [popularBooks, setPopularBooks] = useState([])
   const [loading, setLoading] = useState(true)
+  const [hasLoadedOnce, setHasLoadedOnce] = useState(false)
   const [error, setError] = useState(null)
+
+  useEffect(() => {
+    setHasLoadedOnce(false)
+  }, [mode])
 
   const availableFields = useMemo(() => {
     if (selectedCategory === 'All') {
@@ -249,6 +255,7 @@ export function CataloguePage({ profile, mode = 'discover', onOpenBook, onOpenSc
       setError(err.message || 'Search is temporarily limited. Please retry.')
     } finally {
       setLoading(false)
+      setHasLoadedOnce(true)
     }
   }, [
     mode,
@@ -674,8 +681,8 @@ export function CataloguePage({ profile, mode = 'discover', onOpenBook, onOpenSc
           </div>
         )}
 
-        {loading ? (
-          <p style={{ color: '#7c736a', textAlign: 'center', padding: '32px 0' }}>Loading catalog...</p>
+        {loading && !hasLoadedOnce ? (
+          <CatalogGridSkeleton count={6} />
         ) : displayedBooks.length === 0 ? (
           <div className="sh-card" style={{ textAlign: 'center', padding: '36px 20px' }}>
             <p style={{ margin: '0 0 8px', fontWeight: 700, fontSize: '15px' }}>
@@ -708,7 +715,15 @@ export function CataloguePage({ profile, mode = 'discover', onOpenBook, onOpenSc
           </div>
         ) : (
           <>
-            <div className="sh-book-grid">{displayedBooks.map((book) => renderBookCard(book))}</div>
+            <div
+              className="sh-book-grid sh-stagger"
+              style={{
+                opacity: loading ? 0.65 : 1,
+                transition: 'opacity 0.16s ease',
+              }}
+            >
+              {displayedBooks.map((book) => renderBookCard(book))}
+            </div>
 
             {mode === 'discover' && (page > 1 || hasNextPage) && (
               <nav

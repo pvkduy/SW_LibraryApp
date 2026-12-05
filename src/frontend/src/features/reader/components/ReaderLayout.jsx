@@ -9,6 +9,7 @@ import {
   CartIcon,
   HeartIcon,
   LoansNavIcon,
+  ReceiptIcon,
   SearchIcon,
   ShelfBookLogo,
   UserNavIcon,
@@ -21,6 +22,7 @@ export function ReaderLayout({
   cartCount = 0,
   wishlistCount = 0,
   onOpenCart,
+  onOpenPaymentHistory,
   onLogout,
   onNotificationsBack,
   children,
@@ -133,6 +135,19 @@ export function ReaderLayout({
                 onClick={onNotificationsBack}
               >
                 <BackArrowIcon size={22} />
+              </button>
+            )}
+            {activeTab === 'loans' && onOpenPaymentHistory && (
+              <button
+                type="button"
+                className="sh-topbar-pill-btn"
+                title="Payment History"
+                aria-label="Payment History"
+                onClick={onOpenPaymentHistory}
+              >
+                <ReceiptIcon size={16} />
+                <span className="sh-topbar-pill-label-full">Payment History</span>
+                <span className="sh-topbar-pill-label-short">Receipts</span>
               </button>
             )}
             {activeTab === 'profile' && (

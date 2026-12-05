@@ -102,7 +102,7 @@ A student rates and reviews a returned book.
 - **FR-LOAN-07** `[PA1 §3.5]` **(System) Debt hold.** Keep `profiles.debt_outstanding` equal to sum of outstanding charges, updated in the same transaction, enforcing gating 6.1.
 - **FR-LOAN-08** `[PA1 §3.5]` **(System) Overdue and lost automation.** Nightly job marks overdue, keeps unpaid overdue-fine Charge current, sends final warning at day 53, converts to `lost` at day 60 (copy `lost`, student `restricted`, frozen fine, loss Charge).
 - **FR-LOAN-09** `[PA1 §3.5]` **(System) Lost resolution.** Implement paths A and B of POL-08 (waive/refund replacement), leave restore decision to FR-AUTH-08.
-- **FR-LOAN-10** `[+]` **Payment history.** List the student's receipts (number, date, type, amount, status) with printable view.
+- **FR-LOAN-10** `[+]` **Payment history.** Accessible from My Loans, list the student's immutable `receipts` merged with non-cancelled `loan_requests` (so free standard loans and counter-pending checkouts remain visible alongside paid receipts while preserving `DEC-09` monetary-only `receipts`). Selecting an entry opens a checkout-style receipt detail view that conditionally displays the pickup QR code for loan/pickup transactions and exports the receipt screen as a PNG via **Save Receipt**.
 
 ### Key Entities
 
