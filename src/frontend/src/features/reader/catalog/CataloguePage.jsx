@@ -84,7 +84,7 @@ function readUrlParam(key, fallback = '') {
 /**
  * Figma Screen 2: Catalogue / Discover & Wishlist (R-05, R-06, UC-06, UC-08).
  */
-export function CataloguePage({ profile, mode = 'discover', onOpenBook, onOpenScan }) {
+export function CataloguePage({ profile, mode = 'discover', onOpenBook, onOpenScan, onOpenAssistant }) {
   const { wishlistIds, toggleWishlist } = useCart()
 
   const [query, setQuery] = useState(() => (mode === 'discover' ? readUrlParam('q', '') : ''))
@@ -108,7 +108,6 @@ export function CataloguePage({ profile, mode = 'discover', onOpenBook, onOpenSc
   })
   const [hasNextPage, setHasNextPage] = useState(false)
   const [showFilters, setShowFilters] = useState(false)
-  const [showAiHint, setShowAiHint] = useState(false)
 
   const [books, setBooks] = useState([])
   const [popularBooks, setPopularBooks] = useState([])
@@ -372,7 +371,7 @@ export function CataloguePage({ profile, mode = 'discover', onOpenBook, onOpenSc
             <ShelfBookLogo size={44} color="rgba(255,255,255,0.9)" />
           )}
           <span className={`sh-book-cover-avail ${isOut ? 'out' : ''}`}>
-            {isOut ? 'On Loan' : `${book.available_copies} avail`}
+            {isOut ? 'On Loan' : `${book.available_copies} available`}
           </span>
           {mode === 'wishlist' && (
             <button
@@ -590,7 +589,7 @@ export function CataloguePage({ profile, mode = 'discover', onOpenBook, onOpenSc
           </div>
 
           {/* Active removable filter chips (FR-SRCH-02) */}
-          {activeFilterChips.length > 0 && (
+          {showFilters && activeFilterChips.some((chip) => chip.key !== 'cat') && (
             <div className="sh-active-chips">
               {activeFilterChips.map((chip) => (
                 <span key={chip.key} className="sh-chip">
@@ -692,7 +691,16 @@ export function CataloguePage({ profile, mode = 'discover', onOpenBook, onOpenSc
                 <button type="button" className="sh-btn-outline" onClick={clearAllFilters}>
                   Clear All Filters
                 </button>
-                <button type="button" className="sh-btn-primary" onClick={onOpenScan}>
+                {onOpenAssistant && (
+                  <button
+                    type="button"
+                    className="sh-btn-primary"
+                    onClick={() => onOpenAssistant(query.trim())}
+                  >
+                    Ask ShelfHelp AI
+                  </button>
+                )}
+                <button type="button" className="sh-btn-outline" onClick={onOpenScan}>
                   Scan ISBN
                 </button>
               </div>
@@ -745,63 +753,16 @@ export function CataloguePage({ profile, mode = 'discover', onOpenBook, onOpenSc
         )}
       </section>
 
-      {/* Floating ShelfHelp AI Button (Figma Screen 2) */}
-      {mode === 'discover' && (
-        <>
-          <button
-            type="button"
-            className="sh-ai-fab"
-            onClick={() => setShowAiHint((v) => !v)}
-          >
-            <SparklesIcon size={15} />
-            ShelfHelp AI
-          </button>
-
-          {showAiHint && (
-            <div
-              className="sh-sheet-overlay"
-              onClick={() => setShowAiHint(false)}
-              role="dialog"
-              aria-modal="true"
-            >
-              <div className="sh-sheet-card" onClick={(e) => e.stopPropagation()}>
-                <div className="sh-sheet-header">
-                  <h3 style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-                    <SparklesIcon size={18} color="#6e472a" /> ShelfHelp AI Assistant
-                  </h3>
-                  <button
-                    type="button"
-                    onClick={() => setShowAiHint(false)}
-                    style={{ background: 'none', border: 'none', fontSize: '20px', cursor: 'pointer', color: '#6e665e' }}
-                  >
-                    ×
-                  </button>
-                </div>
-                <p style={{ margin: '0 0 12px', fontSize: '13.5px', color: '#5b524a', lineHeight: 1.5 }}>
-                  Ask ShelfHelp AI to recommend books from the library catalog for your research topic (Milestone 012-assistant).
-                </p>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '16px' }}>
-                  {['UX Design', 'Algorithms', 'Chemistry', 'Habits'].map((topic) => (
-                    <button
-                      key={topic}
-                      type="button"
-                      className="sh-pill"
-                      onClick={() => {
-                        setQuery(topic)
-                        setShowAiHint(false)
-                      }}
-                    >
-                      Try "{topic}"
-                    </button>
-                  ))}
-                </div>
-                <button type="button" className="sh-btn-primary" style={{ width: '100%' }} onClick={() => setShowAiHint(false)}>
-                  Got it
-                </button>
-              </div>
-            </div>
-          )}
-        </>
+      {/* Floating ShelfHelp AI Button (UC-17, Figma Screen 2) */}
+      {mode === 'discover' && onOpenAssistant && (
+        <button
+          type="button"
+          className="sh-ai-fab"
+          onClick={() => onOpenAssistant('')}
+        >
+          <SparklesIcon size={15} />
+          ShelfHelp AI
+        </button>
       )}
     </div>
   )

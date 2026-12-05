@@ -267,7 +267,6 @@ export function ReaderLayout({
           >
             <HeartIcon size={22} filled={activeTab === 'wishlist'} />
             <span>Wishlist</span>
-            {wishlistCount > 0 && <span className="sh-bottom-nav-dot">{wishlistCount}</span>}
           </button>
 
           <button

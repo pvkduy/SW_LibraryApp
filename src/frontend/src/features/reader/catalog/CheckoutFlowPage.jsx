@@ -18,7 +18,7 @@ const SHOW_SIMULATOR_CONTROLS = import.meta.env.VITE_PAYMENT_SIMULATOR_CONTROLS 
  * Figma Screens 5 (Borrowing Cart), 6 (Checkout Confirmation), and 7 (SuccessWithPickupQR).
  * Implements R-10, R-11, R-13, FR-CART-01..08.
  */
-export function CheckoutFlowPage({ profile, user, onBackToCatalog, onGoToLoans, onGoToFines }) {
+export function CheckoutFlowPage({ profile, user, onBack, onBackToCatalog, onGoToLoans, onGoToFines }) {
   const {
     cartItems,
     activeLoansCount,
@@ -414,7 +414,7 @@ export function CheckoutFlowPage({ profile, user, onBackToCatalog, onGoToLoans, 
             <button
               type="button"
               className="sh-icon-btn sh-icon-btn-ghost"
-              onClick={() => (step === 'confirm' ? setStep('cart') : onBackToCatalog())}
+              onClick={() => (step === 'confirm' ? setStep('cart') : (onBack || onBackToCatalog)())}
               aria-label="Go back"
             >
               <BackArrowIcon size={22} />
