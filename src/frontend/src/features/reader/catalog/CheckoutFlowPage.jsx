@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { api } from '../../../lib/api'
+import { formatDateTime } from '../../../lib/dateFormat'
 import { useCart } from './useCart'
 import { ALLOWED_DURATIONS, calculateLineFee, formatVnd } from './cartHelpers'
 import {
@@ -197,21 +198,7 @@ export function CheckoutFlowPage({ profile, user, onBack, onBackToCatalog, onGoT
     }
   }
 
-  const formatTimestamp = (iso) => {
-    if (!iso) return 'Just now'
-    try {
-      const d = new Date(iso)
-      return d.toLocaleString('vi-VN', {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric',
-        hour: 'numeric',
-        minute: '2-digit',
-      })
-    } catch {
-      return 'Just now'
-    }
-  }
+  const formatTimestamp = (iso) => formatDateTime(iso, 'Just now')
 
   // =========================================================================
   // Figma Screen 7: SuccessWithPickupQR
@@ -351,8 +338,8 @@ export function CheckoutFlowPage({ profile, user, onBack, onBackToCatalog, onGoT
                 width: '56px',
                 height: '56px',
                 borderRadius: '50%',
-                background: '#fce8e6',
-                color: '#c5221f',
+                background: '#f9ece7',
+                color: '#8c3f23',
                 margin: '0 auto 14px',
                 display: 'flex',
                 alignItems: 'center',
@@ -368,7 +355,7 @@ export function CheckoutFlowPage({ profile, user, onBack, onBackToCatalog, onGoT
               Your simulated online payment of <strong>{formatVnd(receiptData.total_amount)}</strong> was declined.
               Your copies are held for 30 minutes while you retry or switch to counter payment.
             </p>
-            {errorMsg && <p style={{ color: '#c5221f', fontSize: '13px', marginBottom: '12px' }}>{errorMsg}</p>}
+            {errorMsg && <p style={{ color: '#8c3f23', fontSize: '13px', marginBottom: '12px' }}>{errorMsg}</p>}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               <button
                 type="button"
@@ -389,7 +376,7 @@ export function CheckoutFlowPage({ profile, user, onBack, onBackToCatalog, onGoT
               <button
                 type="button"
                 className="sh-btn-outline"
-                style={{ borderColor: '#f4c7c3', color: '#c5221f' }}
+                style={{ borderColor: '#dfb9aa', color: '#8c3f23' }}
                 disabled={submitting}
                 onClick={() => handlePaymentRecovery('cancel')}
               >
@@ -443,9 +430,9 @@ export function CheckoutFlowPage({ profile, user, onBack, onBackToCatalog, onGoT
         {errorMsg && (
           <div
             style={{
-              background: '#fce8e6',
-              border: '1px solid #f4c7c3',
-              color: '#c5221f',
+              background: '#f9ece7',
+              border: '1px solid #dfb9aa',
+              color: '#8c3f23',
               borderRadius: '12px',
               padding: '11px 14px',
               fontSize: '13px',
@@ -461,53 +448,48 @@ export function CheckoutFlowPage({ profile, user, onBack, onBackToCatalog, onGoT
         {step === 'cart' && (
           <section>
             {isAccountBlocked && (
-              <div
-                style={{
-                  background: '#fce8e6',
-                  border: '1px solid #f4c7c3',
-                  color: '#c5221f',
-                  borderRadius: '12px',
-                  padding: '11px 14px',
-                  fontSize: '12.5px',
-                  fontWeight: 600,
-                  marginBottom: '14px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: '10px',
-                }}
-              >
-                <span>
-                  {debtOutstanding > 0
-                    ? `Debt Hold Active: You have outstanding fines totaling ${formatVnd(debtOutstanding)}. Please settle your library charges before requesting new books.`
-                    : 'Your account is restricted. Borrowing is disabled until the restriction is resolved.'}
+              <section className="sh-debt-alert" role="alert">
+                <span className="sh-debt-alert-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 7v6l4 2" />
+                  </svg>
                 </span>
+                <div className="sh-debt-alert-copy">
+                  <strong>{debtOutstanding > 0 ? 'Account under Debt Hold' : 'Account Restricted'}</strong>
+                  <p>
+                    {debtOutstanding > 0
+                      ? `You have outstanding fines totaling ${formatVnd(debtOutstanding)}. Settle your library charges before requesting new books.`
+                      : 'Borrowing is unavailable until the restriction is resolved.'}
+                  </p>
+                </div>
                 {debtOutstanding > 0 && onGoToFines && (
-                  <button
-                    type="button"
-                    onClick={onGoToFines}
-                    style={{
-                      background: '#c5221f',
-                      color: '#fff',
-                      border: 'none',
-                      borderRadius: '8px',
-                      padding: '5px 10px',
-                      fontSize: '11.5px',
-                      fontWeight: 700,
-                      cursor: 'pointer',
-                      flexShrink: 0,
-                    }}
-                  >
-                    Pay Fines
-                  </button>
+                  <div className="sh-debt-alert-aside">
+                    <button
+                      type="button"
+                      className="sh-debt-alert-btn"
+                      onClick={onGoToFines}
+                    >
+                      Pay Fines
+                    </button>
+                  </div>
                 )}
-              </div>
+              </section>
             )}
 
             <h3 style={{ margin: '0 0 12px', fontSize: '16px', fontWeight: 700 }}>Selected Books</h3>
 
             {enrichedItems.length === 0 ? (
-              <div className="sh-card" style={{ textAlign: 'center', padding: '40px 20px' }}>
+              <div
+                className="sh-card"
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  textAlign: 'center',
+                  padding: '40px 20px',
+                }}
+              >
                 <ShelfBookLogo size={38} color="#b8aea2" />
                 <p style={{ margin: '12px 0 6px', fontWeight: 700 }}>Your borrowing cart is empty</p>
                 <p style={{ margin: '0 0 18px', fontSize: '13px', color: '#7c736a' }}>
@@ -566,16 +548,16 @@ export function CheckoutFlowPage({ profile, user, onBack, onBackToCatalog, onGoT
 
                         {blocked && (
                           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginBottom: '6px' }}>
-                            <span style={{ fontSize: '12px', fontWeight: 700, color: '#c5221f' }}>
+                            <span style={{ fontSize: '12px', fontWeight: 700, color: '#8c3f23' }}>
                               ⚠ {lineErr || 'No longer available'}
                             </span>
                             <button
                               type="button"
                               onClick={() => removeFromCart(item.book_id)}
                               style={{
-                                background: '#fce8e6',
-                                border: '1px solid #f4c7c3',
-                                color: '#c5221f',
+                                background: '#f9ece7',
+                                border: '1px solid #dfb9aa',
+                                color: '#8c3f23',
                                 borderRadius: '6px',
                                 padding: '2px 8px',
                                 fontSize: '11px',
@@ -735,7 +717,7 @@ export function CheckoutFlowPage({ profile, user, onBack, onBackToCatalog, onGoT
               <div style={{ fontSize: '11.5px', color: '#7c736a' }}>
                 Subtotal ({enrichedItems.length} {enrichedItems.length === 1 ? 'item' : 'items'})
               </div>
-              <div style={{ fontSize: '19px', fontWeight: 800, color: '#6e472a' }}>
+              <div style={{ fontSize: '28px', fontWeight: 700, lineHeight: 1.1, color: '#6e472a' }}>
                 {formatVnd(subtotal)}
               </div>
             </div>

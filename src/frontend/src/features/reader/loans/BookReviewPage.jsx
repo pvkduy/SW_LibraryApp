@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { BackArrowIcon } from '../catalog/CatalogIcons'
 
 const RATING_LABELS = {
   1: 'Not for me',
@@ -34,7 +35,7 @@ export function BookReviewPage({ loan, onBack, onSubmit }) {
   if (submitted) {
     return (
       <section className="review-page">
-        <button type="button" className="review-back-button" onClick={onBack}>‹ <span>My Loans</span></button>
+        <button type="button" className="review-back-button" onClick={onBack} aria-label="Back to My Loans"><BackArrowIcon size={22} /></button>
         <div className="review-recorded">
           <div className="review-recorded-icon" aria-hidden="true">✓</div>
           <p className="review-eyebrow">THANK YOU FOR SHARING</p>
@@ -54,7 +55,7 @@ export function BookReviewPage({ loan, onBack, onSubmit }) {
 
   return (
     <section className="review-page">
-      <button type="button" className="review-back-button" onClick={onBack}>‹ <span>My Loans</span></button>
+      <button type="button" className="review-back-button" onClick={onBack} aria-label="Back to My Loans"><BackArrowIcon size={22} /></button>
       <div className="review-form-card">
         <p className="review-eyebrow">YOUR READING JOURNAL</p>
         <h1>Rate &amp; Review</h1>

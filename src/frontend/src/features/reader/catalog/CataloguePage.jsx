@@ -662,7 +662,7 @@ export function CataloguePage({ profile, mode = 'discover', onOpenBook, onOpenSc
         </div>
 
         {error && (
-          <div className="sh-card" style={{ borderColor: '#f4c7c3', background: '#fff5f4', color: '#c5221f' }}>
+          <div className="sh-card" style={{ borderColor: '#dfb9aa', background: '#f9ece7', color: '#8c3f23' }}>
             <strong>Search is temporarily limited:</strong> {error}{' '}
             <button
               type="button"
@@ -695,7 +695,7 @@ export function CataloguePage({ profile, mode = 'discover', onOpenBook, onOpenSc
                   <button
                     type="button"
                     className="sh-btn-primary"
-                    onClick={() => onOpenAssistant(query.trim())}
+                    onClick={() => onOpenAssistant(query.trim(), { freshChat: true })}
                   >
                     Ask ShelfHelp AI
                   </button>

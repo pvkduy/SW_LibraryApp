@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../../../lib/supabase'
 import { api } from '../../../lib/api'
+import { formatDate } from '../../../lib/dateFormat'
 import { FinesPage } from '../fines/FinesPage.jsx'
 import { BookReviewPage } from './BookReviewPage.jsx'
 
@@ -13,12 +14,6 @@ const STATUS_LABELS = {
   ready_for_pickup: 'Ready for pickup',
 }
 
-function formatDate(value) {
-  if (!value) return '—'
-  const date = new Date(value)
-  return Number.isNaN(date.getTime()) ? '—' : date.toLocaleDateString('vi-VN', { month: 'short', day: 'numeric', year: 'numeric' })
-}
-
 function getDaysRemaining(dueDate, now) {
   if (!dueDate) return null
   const due = new Date(dueDate)
@@ -29,7 +24,7 @@ function getDaysRemaining(dueDate, now) {
   return Math.ceil((due.getTime() - today.getTime()) / 86400000)
 }
 
-export function LoansPage({ maxItems = 3, renewalsPerLoan = 1, renewalDays = 7, onProfileRefresh, profile, initialTab = 'active', finesInitialTab = 'unpaid', onTabChange, onFinesTabChange }) {
+export function LoansPage({ maxItems = 3, renewalsPerLoan = 1, renewalDays = 7, onProfileRefresh, profile, user, initialTab = 'active', finesInitialTab = 'unpaid', onTabChange, onFinesTabChange, onStartFineCheckout }) {
   const [loans, setLoans] = useState([])
   const [loading, setLoading] = useState(true)
   const [activeTab, setActiveTab] = useState(initialTab)
@@ -140,6 +135,13 @@ export function LoansPage({ maxItems = 3, renewalsPerLoan = 1, renewalDays = 7, 
     ['awaiting_payment', 'payment_failed', 'ready_for_pickup'].includes(loan.status),
   )
   const quotaUsed = loans.filter((loan) => QUOTA_STATUSES.includes(loan.status)).length
+  const overdueCount = activeLoans.filter((loan) => {
+    const daysRemaining = getDaysRemaining(loan.due_date, now)
+    return loan.status === 'overdue' || (daysRemaining !== null && daysRemaining < 0)
+  }).length
+  const hasDebt = Number(profile?.debt_outstanding || 0) > 0
+  const isRestricted = profile?.status === 'restricted'
+  const isQuotaBlocked = hasDebt || isRestricted
   const historyLoans = loans.filter((loan) => HISTORY_STATUSES.includes(loan.status))
   const dueSoonCount = activeLoans.filter((loan) => {
     const daysRemaining = getDaysRemaining(loan.due_date, now)
@@ -172,7 +174,7 @@ export function LoansPage({ maxItems = 3, renewalsPerLoan = 1, renewalDays = 7, 
           className={activeTab === 'active' ? 'active' : ''}
           onClick={() => selectTab('active')}
         >
-          Active Loans <span>{activeLoans.length}</span>
+          Active Loans
         </button>
         <button
           type="button"
@@ -181,7 +183,7 @@ export function LoansPage({ maxItems = 3, renewalsPerLoan = 1, renewalDays = 7, 
           className={activeTab === 'history' ? 'active' : ''}
           onClick={() => selectTab('history')}
         >
-          History <span>{historyLoans.length}</span>
+          History
         </button>
         <button
           type="button"
@@ -195,24 +197,48 @@ export function LoansPage({ maxItems = 3, renewalsPerLoan = 1, renewalDays = 7, 
       </div>
 
       {activeTab === 'fines' ? (
-        <FinesPage embedded profile={profile} onProfileRefresh={onProfileRefresh} initialTab={finesInitialTab} onTabChange={onFinesTabChange} />
+        <FinesPage
+          embedded
+          profile={profile}
+          user={user}
+          onProfileRefresh={onProfileRefresh}
+          initialTab={finesInitialTab}
+          onTabChange={onFinesTabChange}
+          onStartFineCheckout={onStartFineCheckout}
+        />
       ) : loading ? (
         <p className="my-loans-empty">Loading your loans…</p>
       ) : activeTab === 'active' ? (
         <>
-          <section className="my-loans-quota" aria-label="Borrowing quota">
-            <div className="my-loans-quota-icon" aria-hidden="true">▤</div>
-            <div className="my-loans-quota-copy">
-              <span>Borrowing Quota</span>
-              <strong>{quotaUsed} of {maxItems} items in use</strong>
-              <small>
-                {activeLoans.length} currently on loan
-                {pendingLoans.length > 0 && ` · ${pendingLoans.length} pending payment or pickup`}
-              </small>
+          <section className={`my-loans-quota ${isQuotaBlocked ? 'blocked' : ''}`} aria-label="Borrowing quota">
+            <div className="my-loans-quota-head">
+              <h2>Borrowing Quota</h2>
+              <span className="my-loans-quota-count">
+                {isQuotaBlocked
+                  ? `${overdueCount} overdue ${overdueCount === 1 ? 'loan' : 'loans'}`
+                  : `${quotaUsed} of ${maxItems} items in use`}
+              </span>
             </div>
             <div className="my-loans-quota-meter" aria-hidden="true">
-              <span style={{ width: `${Math.min(100, maxItems > 0 ? (quotaUsed / maxItems) * 100 : 0)}%` }} />
+              <span style={{ width: `${isQuotaBlocked ? 100 : Math.min(100, maxItems > 0 ? (quotaUsed / maxItems) * 100 : 0)}%` }} />
             </div>
+            <p className="my-loans-quota-foot">
+              <span>
+                {isQuotaBlocked
+                  ? (hasDebt ? 'Outstanding debt must be resolved' : 'Account is restricted')
+                  : (
+                    <>
+                      {activeLoans.length} currently on loan
+                      {pendingLoans.length > 0 && ` · ${pendingLoans.length} pending payment or pickup`}
+                    </>
+                  )}
+              </span>
+              {!isQuotaBlocked && (
+                <strong>
+                  {Math.max(0, maxItems - quotaUsed)} {Math.max(0, maxItems - quotaUsed) === 1 ? 'slot' : 'slots'} free
+                </strong>
+              )}
+            </p>
           </section>
 
           {dueSoonCount > 0 && (
@@ -228,10 +254,12 @@ export function LoansPage({ maxItems = 3, renewalsPerLoan = 1, renewalDays = 7, 
             <div className="my-loans-list">
               {activeLoans.map((loan) => {
                 const book = loan.copies?.books
+                const barcode = loan.copies?.barcode
                 const daysRemaining = getDaysRemaining(loan.due_date, now)
                 const isOverdue = loan.status === 'overdue' || (daysRemaining !== null && daysRemaining < 0)
                 const renewCount = loan.renew_count || 0
-                const canRenew = renewCount < renewalsPerLoan && !isOverdue && loan.status === 'borrowed'
+                const renewalsLeft = Math.max(0, renewalsPerLoan - renewCount)
+                const canRenew = renewalsLeft > 0 && !isOverdue && !isQuotaBlocked && loan.status === 'borrowed'
                 const totalDays = loan.handover_at && loan.due_date
                   ? Math.max(1, Math.ceil((new Date(loan.due_date) - new Date(loan.handover_at)) / 86400000))
                   : 14
@@ -240,64 +268,80 @@ export function LoansPage({ maxItems = 3, renewalsPerLoan = 1, renewalDays = 7, 
                   : 0
                 const progress = Math.min(100, Math.round((elapsedDays / totalDays) * 100))
 
+                const disabledRenewLabel = isOverdue
+                  ? 'Overdue — return book to desk'
+                  : isQuotaBlocked
+                    ? 'Renewals blocked by Debt Hold'
+                    : 'No more loan renewals'
+
                 return (
-                  <article key={loan.id} className={`my-loan-card ${isOverdue ? 'overdue' : ''}`}>
-                    <div className="my-loan-cover">
-                      {book?.cover_path
-                        ? <img src={book.cover_path} alt="" />
-                        : <span aria-hidden="true">{book?.title?.slice(0, 1) || 'B'}</span>}
-                    </div>
-                    <div className="my-loan-main">
-                      <div className="my-loan-heading">
-                        <div>
-                          <h2>{book?.title || 'Library book'}</h2>
-                          <p>{book?.authors?.join(', ') || 'Unknown author'}</p>
-                        </div>
-                        <span className={`my-loan-status ${isOverdue ? 'overdue' : loan.status === 'borrowed' ? 'borrowed' : 'pending'}`}>
-                          {isOverdue ? 'Overdue' : STATUS_LABELS[loan.status] || 'Borrowed'}
-                        </span>
+                  <article key={loan.id} className={`my-loan-card my-loan-card-active ${isOverdue ? 'overdue' : ''}`}>
+                    <div className="my-loan-top">
+                      <div className="my-loan-cover">
+                        {book?.cover_path
+                          ? <img src={book.cover_path} alt="" />
+                          : <span aria-hidden="true">{book?.title?.slice(0, 1) || 'B'}</span>}
                       </div>
-                      <div className="my-loan-due-row">
-                        <span>Due date <strong>{formatDate(loan.due_date)}</strong></span>
-                        <span className={isOverdue || (daysRemaining !== null && daysRemaining <= 3) ? 'urgent' : ''}>
-                          {isOverdue
-                            ? daysRemaining === null ? 'Overdue' : `${Math.abs(daysRemaining)} days overdue`
-                            : daysRemaining === null ? '—' : `${daysRemaining} days left`}
+                      <div className="my-loan-main">
+                        <div className="my-loan-heading">
+                          <div className="my-loan-title-col">
+                            <h2>{book?.title || 'Library book'}</h2>
+                            <p>{book?.authors?.join(', ') || 'Unknown author'}</p>
+                            {barcode && <div className="my-loan-barcode">{barcode}</div>}
+                          </div>
+                          <span className={`my-loan-status ${isOverdue ? 'overdue' : loan.status === 'borrowed' ? 'borrowed' : 'pending'}`}>
+                            {isOverdue ? 'Overdue' : STATUS_LABELS[loan.status] || 'Borrowed'}
+                          </span>
+                        </div>
+                        <div className="my-loan-due-inline">
+                          <span>Due <strong>{formatDate(loan.due_date)}</strong></span>
+                          <span className={isOverdue || (daysRemaining !== null && daysRemaining <= 3) ? 'urgent' : ''}>
+                            {isOverdue
+                              ? daysRemaining === null ? 'Overdue' : `${Math.abs(daysRemaining)} ${Math.abs(daysRemaining) === 1 ? 'day' : 'days'} overdue`
+                              : daysRemaining === null ? '—' : `${daysRemaining} ${daysRemaining === 1 ? 'day' : 'days'} left`}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="my-loan-bottom">
+                      <div className="my-loan-progress-meta">
+                        <span>Day {Math.min(elapsedDays, totalDays)} of {totalDays} elapsed</span>
+                        <span className={renewalsLeft === 0 ? 'urgent' : ''}>
+                          {renewalsLeft} {renewalsLeft === 1 ? 'renewal' : 'renewals'} remaining
                         </span>
                       </div>
                       <div className="my-loan-progress" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
                         <span style={{ width: `${progress}%` }} />
                       </div>
-                      <div className="my-loan-card-footer">
-                        {['borrowed', 'overdue'].includes(loan.status) && (
-                          <>
-                            <span>
-                              Renewals: {renewCount}/{renewalsPerLoan}
-                              {renewalsPerLoan === 1 && renewCount >= 1 && (
-                                <small className="my-loan-upgrade-hint">Upgrade to Premium for one additional renewal.</small>
-                              )}
-                            </span>
-                            <button
-                              type="button"
-                              disabled={!canRenew || renewingId === loan.id}
-                              onClick={() => handleRenew(loan.id)}
-                            >
-                              {renewingId === loan.id ? (
-                                'Renewing…'
-                              ) : (
-                                <>
-                                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                    <path d="M20 7v5h-5" />
-                                    <path d="M4 17v-5h5" />
-                                    <path d="M6 8a7 7 0 0 1 11-2l3 6M18 16a7 7 0 0 1-11 2l-3-6" />
-                                  </svg>
-                                  Renew Loan (+{renewalDays} days)
-                                </>
-                              )}
-                            </button>
-                          </>
-                        )}
-                      </div>
+                      {['borrowed', 'overdue'].includes(loan.status) && (
+                        <div className="my-loan-renew-wrap">
+                          <button
+                            type="button"
+                            className="my-loan-renew-btn"
+                            disabled={!canRenew || renewingId === loan.id}
+                            onClick={() => handleRenew(loan.id)}
+                          >
+                            {renewingId === loan.id ? (
+                              'Renewing…'
+                            ) : canRenew ? (
+                              <>
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                  <path d="M20 7v5h-5" />
+                                  <path d="M4 17v-5h5" />
+                                  <path d="M6 8a7 7 0 0 1 11-2l3 6M18 16a7 7 0 0 1-11 2l-3-6" />
+                                </svg>
+                                Renew Loan (+{renewalDays} days)
+                              </>
+                            ) : (
+                              disabledRenewLabel
+                            )}
+                          </button>
+                          {renewalsPerLoan === 1 && renewCount >= 1 && (
+                            <small className="my-loan-upgrade-hint">Upgrade to Premium for one additional renewal.</small>
+                          )}
+                        </div>
+                      )}
                     </div>
                   </article>
                 )

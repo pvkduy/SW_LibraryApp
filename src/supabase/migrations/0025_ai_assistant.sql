@@ -1,5 +1,5 @@
 -- =============================================================================
--- ShelfHelp — 0019_ai_assistant.sql
+-- ShelfHelp — 0025_ai_assistant.sql
 -- UC-17 / Spec 012-assistant (FR-AI-01..07, POL-15, POL-16)
 --
 -- Adds:

@@ -17,6 +17,7 @@ import { NotificationsPage } from '../features/admin/notifications/Notifications
 import { ReaderLayout } from '../features/reader/components/ReaderLayout.jsx'
 import { LoansPage } from '../features/reader/loans/LoansPage.jsx'
 import { FinesPage } from '../features/reader/fines/FinesPage.jsx'
+import { FineCheckoutPage } from '../features/reader/fines/FineCheckoutPage.jsx'
 import { ReservationsPage } from '../features/reader/reservations/ReservationsPage.jsx'
 import { CartProvider } from '../features/reader/catalog/CartProvider.jsx'
 import { useCart } from '../features/reader/catalog/useCart.js'
@@ -65,6 +66,7 @@ function ReaderWorkspace({ user, profile, onRequestLogout, onRefreshProfile }) {
   const [selectedBookId, setSelectedBookId] = useState(null)
   const [loansInitialTab, setLoansInitialTab] = useState('active')
   const [finesInitialTab, setFinesInitialTab] = useState('unpaid')
+  const [pendingFineCharges, setPendingFineCharges] = useState([])
   const [notificationFilter, setNotificationFilter] = useState('all')
   const [notificationReturn, setNotificationReturn] = useState({
     tab: 'books',
@@ -93,8 +95,9 @@ function ReaderWorkspace({ user, profile, onRequestLogout, onRefreshProfile }) {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
-  const openAssistant = (prefillPrompt = '') => {
-    if (prefillPrompt) setAssistantInitialPrompt(prefillPrompt)
+  const openAssistant = (prefillPrompt = '', { freshChat = false } = {}) => {
+    if (freshChat) setAssistantChatId(null)
+    setAssistantInitialPrompt(prefillPrompt || '')
     setReaderScreen('assistant')
     if (typeof window !== 'undefined' && window.location.pathname !== '/assistant') {
       window.history.pushState({}, '', '/assistant')
@@ -157,6 +160,12 @@ function ReaderWorkspace({ user, profile, onRequestLogout, onRefreshProfile }) {
     if (previous.tab) setReaderTab(previous.tab)
     if (previous.bookId !== undefined) setSelectedBookId(previous.bookId)
     setReaderScreen(previous.screen || 'main')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const openFineCheckout = (charges) => {
+    setPendingFineCharges(charges || [])
+    setReaderScreen('fine-checkout')
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
@@ -246,6 +255,36 @@ function ReaderWorkspace({ user, profile, onRequestLogout, onRefreshProfile }) {
     )
   }
 
+  if (readerScreen === 'fine-checkout') {
+    return (
+      <FineCheckoutPage
+        charges={pendingFineCharges}
+        profile={profile}
+        user={user}
+        onBack={() => {
+          setLoansInitialTab('fines')
+          setFinesInitialTab('unpaid')
+          setReaderTab('loans')
+          setReaderScreen('main')
+          window.scrollTo({ top: 0, behavior: 'smooth' })
+        }}
+        onProfileRefresh={onRefreshProfile}
+        onViewPaidReceipts={() => {
+          setPendingFineCharges([])
+          setLoansInitialTab('fines')
+          setFinesInitialTab('history')
+          setReaderTab('loans')
+          setReaderScreen('main')
+          window.scrollTo({ top: 0, behavior: 'smooth' })
+        }}
+        onBackToHome={() => {
+          setPendingFineCharges([])
+          openMainTab('books')
+        }}
+      />
+    )
+  }
+
   if (readerScreen === 'checkout') {
     return (
       <CheckoutFlowPage
@@ -304,14 +343,21 @@ function ReaderWorkspace({ user, profile, onRequestLogout, onRefreshProfile }) {
             onTabChange={setLoansInitialTab}
             onFinesTabChange={setFinesInitialTab}
             profile={profile}
+            user={user}
             onProfileRefresh={onRefreshProfile}
+            onStartFineCheckout={openFineCheckout}
           />
         </div>
       )}
 
       {readerTab === 'fines' && (
         <div className="sh-container">
-          <FinesPage profile={profile} onProfileRefresh={onRefreshProfile} />
+          <FinesPage
+            profile={profile}
+            user={user}
+            onProfileRefresh={onRefreshProfile}
+            onStartFineCheckout={openFineCheckout}
+          />
         </div>
       )}
 

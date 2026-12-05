@@ -7,6 +7,7 @@ import {
   BackArrowIcon,
   CartIcon,
   CheckCircleIcon,
+  ChevronDownIcon,
   CloseXIcon,
   HeartIcon,
   ShelfBookLogo,
@@ -44,12 +45,15 @@ export function BookDetailPage({
   const [loading, setLoading] = useState(true)
   const [notFound, setNotFound] = useState(false)
   const [expandedSynopsis, setExpandedSynopsis] = useState(false)
+  const [synopsisOverflows, setSynopsisOverflows] = useState(false)
   const [expandedToc, setExpandedToc] = useState(false)
+  const [blockAlertCollapsed, setBlockAlertCollapsed] = useState(false)
   const [showVariantSheet, setShowVariantSheet] = useState(false)
   const [selectedCopyId, setSelectedCopyId] = useState(null)
   const [actionToast, setActionToast] = useState(null)
   const [submitting, setSubmitting] = useState(false)
   const prevAvailableRef = useRef(null)
+  const synopsisRef = useRef(null)
 
   const loadBookDetail = useCallback(async () => {
     if (!bookId) return
@@ -255,7 +259,28 @@ export function BookDetailPage({
   }, [reviews])
 
   const synopsisText = book?.description || 'No synopsis available for this title.'
-  const isLongSynopsis = synopsisText.length > 175
+
+  useEffect(() => {
+    setExpandedSynopsis(false)
+    setBlockAlertCollapsed(false)
+  }, [bookId])
+
+  useEffect(() => {
+    const el = synopsisRef.current
+    if (!el) return
+    const measure = () => {
+      const lineHeight = parseFloat(window.getComputedStyle(el).lineHeight) || 21.6
+      setSynopsisOverflows(el.scrollHeight > lineHeight * 3 + 2)
+    }
+    measure()
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(measure)
+      ro.observe(el)
+      return () => ro.disconnect()
+    }
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
+  }, [synopsisText, expandedSynopsis, loading])
 
   return (
     <div className="sh-app-shell">
@@ -317,9 +342,9 @@ export function BookDetailPage({
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   gap: '10px',
-                  background: actionToast.type === 'error' ? '#fce8e6' : '#e6f4ea',
-                  color: actionToast.type === 'error' ? '#c5221f' : '#2e6930',
-                  border: `1px solid ${actionToast.type === 'error' ? '#f4c7c3' : '#c6e6cc'}`,
+                  background: actionToast.type === 'error' ? '#f9ece7' : '#e6f4ea',
+                  color: actionToast.type === 'error' ? '#8c3f23' : '#2e6930',
+                  border: `1px solid ${actionToast.type === 'error' ? '#dfb9aa' : '#c6e6cc'}`,
                 }}
               >
                 <span>{actionToast.text}</span>
@@ -380,10 +405,8 @@ export function BookDetailPage({
 
               <div className="sh-detail-info">
                 <div className="sh-detail-badges">
-                  {book.collection === 'premium' ? (
+                  {book.collection === 'premium' && (
                     <span className="sh-badge-premium">Premium</span>
-                  ) : (
-                    <span className="sh-badge-tag">Standard</span>
                   )}
                   {book.category && <span className="sh-badge-tag">{book.category}</span>}
                   {book.field && <span className="sh-badge-tag">{book.field}</span>}
@@ -410,7 +433,19 @@ export function BookDetailPage({
             {/* Availability Status (Figma Screen 3) */}
             <section className="sh-card">
               <div className="sh-card-head">
-                <h4>● Availability Status</h4>
+                <h4>
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      width: '9px',
+                      height: '9px',
+                      borderRadius: '50%',
+                      backgroundColor: onShelfCount > 0 ? '#2e6930' : '#8c3f23',
+                      flexShrink: 0,
+                    }}
+                  />
+                  Availability Status
+                </h4>
                 <span className={`sh-status-pill ${onShelfCount > 0 ? 'available' : 'unavailable'}`}>
                   {onShelfCount > 0 ? 'Available for Loan' : 'All Copies On Loan'}
                 </span>
@@ -461,12 +496,13 @@ export function BookDetailPage({
               <div className="sh-card-head">
                 <h4>Overview &amp; Synopsis</h4>
               </div>
-              <p style={{ margin: 0, fontSize: '13.5px', lineHeight: 1.6, color: '#4d443d' }}>
-                {expandedSynopsis || !isLongSynopsis
-                  ? synopsisText
-                  : `${synopsisText.slice(0, 175)}…`}
+              <p
+                ref={synopsisRef}
+                className={expandedSynopsis ? 'sh-synopsis' : 'sh-synopsis clamped'}
+              >
+                {synopsisText}
               </p>
-              {isLongSynopsis && (
+              {synopsisOverflows && (
                 <button
                   type="button"
                   onClick={() => setExpandedSynopsis((v) => !v)}
@@ -479,9 +515,13 @@ export function BookDetailPage({
                     fontSize: '12.5px',
                     fontWeight: 700,
                     cursor: 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '4px',
                   }}
                 >
-                  {expandedSynopsis ? 'Show less ⌃' : 'Read more ⌄'}
+                  <span>{expandedSynopsis ? 'Show less' : 'Read more'}</span>
+                  <ChevronDownIcon size={15} rotated={expandedSynopsis} />
                 </button>
               )}
 
@@ -506,7 +546,19 @@ export function BookDetailPage({
                     }}
                   >
                     <span>Table of Contents</span>
-                    <span style={{ color: '#6e472a', fontSize: '12px' }}>{expandedToc ? 'Hide ⌃' : 'Expand ⌄'}</span>
+                    <span
+                      style={{
+                        color: '#6e472a',
+                        fontSize: '12.5px',
+                        fontWeight: 700,
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '4px',
+                      }}
+                    >
+                      <span>{expandedToc ? 'Hide' : 'Expand'}</span>
+                      <ChevronDownIcon size={15} rotated={expandedToc} />
+                    </span>
                   </button>
                   {expandedToc && (
                     <pre
@@ -662,53 +714,88 @@ export function BookDetailPage({
               )}
             </section>
 
-            {/* Plain-language blocking reason banner (SC-004) */}
-            {blockReason && (
-              <div
-                style={{
-                  background: '#fff4e5',
-                  border: '1px solid #ffd8a8',
-                  color: '#8f4000',
-                  borderRadius: '12px',
-                  padding: '11px 14px',
-                  fontSize: '12.5px',
-                  fontWeight: 600,
-                  marginBottom: '14px',
-                }}
-              >
-                ⓘ {blockReason}{' '}
-                {isInCart && (
-                  <button
-                    type="button"
-                    onClick={onOpenCart}
-                    style={{ marginLeft: '6px', background: 'none', border: 'none', color: '#6e472a', fontWeight: 700, textDecoration: 'underline', cursor: 'pointer' }}
-                  >
-                    Open Cart
-                  </button>
-                )}
-                {isAlreadyBorrowed && onNavigateLoans && (
-                  <button
-                    type="button"
-                    onClick={onNavigateLoans}
-                    style={{ marginLeft: '6px', background: 'none', border: 'none', color: '#6e472a', fontWeight: 700, textDecoration: 'underline', cursor: 'pointer' }}
-                  >
-                    View My Loans
-                  </button>
-                )}
-                {(profile?.debt_outstanding || 0) > 0 && onNavigateFines && (
-                  <button
-                    type="button"
-                    onClick={onNavigateFines}
-                    style={{ marginLeft: '6px', background: 'none', border: 'none', color: '#6e472a', fontWeight: 700, textDecoration: 'underline', cursor: 'pointer' }}
-                  >
-                    Pay Fines
-                  </button>
-                )}
-              </div>
-            )}
           </>
         )}
       </main>
+
+      {/* Floating Collapsible Blocking / Debt Hold Alert right above sticky bar */}
+      {book && blockReason && (() => {
+        const hasDebt = (profile?.debt_outstanding || 0) > 0
+        const blockTitle = profile?.status === 'restricted'
+          ? 'Account Restricted'
+          : hasDebt
+            ? 'Account under Debt Hold'
+            : isInCart
+              ? 'Already in Cart'
+              : isAlreadyBorrowed
+                ? 'Already Borrowed'
+                : 'Borrowing Unavailable'
+
+        return (
+          <div className="sh-floating-alert-wrap">
+            <div className="sh-floating-alert-inner">
+              {blockAlertCollapsed ? (
+                <button
+                  type="button"
+                  className="sh-debt-alert-pill"
+                  onClick={() => setBlockAlertCollapsed(false)}
+                  aria-expanded="false"
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 7v6l4 2" />
+                  </svg>
+                  <span>{blockTitle}</span>
+                  <ChevronDownIcon size={15} rotated />
+                </button>
+              ) : (
+                <section className="sh-debt-alert sh-debt-alert-floating" role="alert">
+                  <span className="sh-debt-alert-icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                      <circle cx="12" cy="12" r="9" />
+                      <path d="M12 7v6l4 2" />
+                    </svg>
+                  </span>
+                  <div className="sh-debt-alert-copy">
+                    <div className="sh-debt-alert-head">
+                      <strong>{blockTitle}</strong>
+                      <button
+                        type="button"
+                        className="sh-debt-alert-toggle"
+                        onClick={() => setBlockAlertCollapsed(true)}
+                        aria-label="Collapse alert"
+                        aria-expanded="true"
+                      >
+                        <ChevronDownIcon size={16} />
+                      </button>
+                    </div>
+                    <p>{blockReason}</p>
+                    {(isInCart || (isAlreadyBorrowed && onNavigateLoans) || (hasDebt && onNavigateFines)) && (
+                      <div className="sh-debt-alert-actions">
+                        {isInCart && (
+                          <button type="button" className="sh-debt-alert-btn" onClick={onOpenCart}>
+                            Open Cart
+                          </button>
+                        )}
+                        {isAlreadyBorrowed && onNavigateLoans && (
+                          <button type="button" className="sh-debt-alert-btn" onClick={onNavigateLoans}>
+                            View My Loans
+                          </button>
+                        )}
+                        {hasDebt && onNavigateFines && (
+                          <button type="button" className="sh-debt-alert-btn" onClick={onNavigateFines}>
+                            Pay Fines
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </section>
+              )}
+            </div>
+          </div>
+        )
+      })()}
 
       {/* Sticky Bottom Action Bar (Figma Screen 3: ♡ Wishlist | 🛒 Add to Cart) */}
       {book && (

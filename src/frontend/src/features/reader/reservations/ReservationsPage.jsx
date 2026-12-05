@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../../../lib/supabase'
 import { api } from '../../../lib/api'
+import { formatDate, formatDateTime } from '../../../lib/dateFormat'
 
 export function ReservationsPage() {
   const [reservations, setReservations] = useState([])
@@ -81,7 +82,7 @@ export function ReservationsPage() {
       </div>
 
       {message && (
-        <div style={{ padding: '12px 16px', background: message.type === 'success' ? '#e8f5e9' : '#ffebee', color: message.type === 'success' ? '#2e7d32' : '#c62828', borderRadius: '8px', marginBottom: '16px', fontSize: '14px' }}>
+        <div style={{ padding: '12px 16px', background: message.type === 'success' ? '#e8f5e9' : '#f9ece7', color: message.type === 'success' ? '#2e7d32' : '#8c3f23', borderRadius: '8px', marginBottom: '16px', fontSize: '14px' }}>
           {message.text}
         </div>
       )}
@@ -115,7 +116,7 @@ export function ReservationsPage() {
                       </h4>
                       <div className="loan-item-sub">
                         <span>Author: {book?.authors?.join(', ') || 'N/A'}</span>
-                        <span>Reserved: {new Date(res.created_at).toLocaleDateString('vi-VN')}</span>
+                        <span>Reserved: {formatDate(res.created_at)}</span>
                       </div>
                       <div style={{ marginTop: '8px', fontSize: '13px' }}>
                         {isWaiting && (
@@ -126,7 +127,7 @@ export function ReservationsPage() {
                         {isReady && (
                           <span style={{ color: '#2e7d32', fontWeight: 600 }}>
                             🎉 Your book is ready at the counter! Hold until:{' '}
-                            {res.hold_until ? new Date(res.hold_until).toLocaleString('vi-VN') : '48 hours'}
+                            {res.hold_until ? formatDateTime(res.hold_until) : '48 hours'}
                           </span>
                         )}
                       </div>
@@ -155,8 +156,8 @@ export function ReservationsPage() {
                             fontSize: '12px',
                             marginTop: 0,
                             backgroundColor: '#ffffff',
-                            color: '#b3261e',
-                            border: '1px solid #e0c8b6'
+                            color: '#8c3f23',
+                            border: '1px solid #dfb9aa'
                           }}
                           disabled={cancellingId === res.id}
                           onClick={() => handleCancelReservation(res.id)}

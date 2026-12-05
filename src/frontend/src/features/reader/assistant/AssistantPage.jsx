@@ -9,7 +9,7 @@ import {
 import { supabase } from '../../../lib/supabase'
 import { api } from '../../../lib/api'
 import { useCart } from '../catalog/useCart'
-import { CartIcon, HeartIcon, ShelfBookLogo, SparklesIcon } from '../catalog/CatalogIcons'
+import { BackArrowIcon, CartIcon, HeartIcon, ShelfBookLogo, SparklesIcon } from '../catalog/CatalogIcons'
 import historyIcon from '../../../components/icons/history.png'
 import './assistant.css'
 
@@ -167,6 +167,7 @@ export function AssistantPage({
   const [rateQuota, setRateQuota] = useState(null)
   const [generalError, setGeneralError] = useState(null)
   const [actionToast, setActionToast] = useState(null)
+  const [toastLeaving, setToastLeaving] = useState(false)
   const [busyBookId, setBusyBookId] = useState(null)
 
   const [sidebarOpen, setSidebarOpen] = useState(false)
@@ -204,11 +205,22 @@ export function AssistantPage({
   }, [messages, sending, scrollToBottom])
 
   useEffect(() => {
-    if (!actionToast) return
-    const timer = window.setTimeout(() => {
+    if (!actionToast) {
+      setToastLeaving(false)
+      return
+    }
+    setToastLeaving(false)
+    const fadeTimer = window.setTimeout(() => {
+      setToastLeaving(true)
+    }, 3600)
+    const clearTimer = window.setTimeout(() => {
       setActionToast(null)
-    }, 4000)
-    return () => window.clearTimeout(timer)
+      setToastLeaving(false)
+    }, 3900)
+    return () => {
+      window.clearTimeout(fadeTimer)
+      window.clearTimeout(clearTimer)
+    }
   }, [actionToast])
 
   const hydrateBooksByIds = useCallback(async (ids) => {
@@ -491,10 +503,7 @@ export function AssistantPage({
               aria-label="Back to catalog"
               onClick={onBack}
             >
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M19 12H5" />
-                <path d="M12 19l-7-7 7-7" />
-              </svg>
+              <BackArrowIcon size={22} />
             </button>
           </div>
 
@@ -604,7 +613,7 @@ export function AssistantPage({
                           </div>
                         </div>
                         {renameError && (
-                          <span style={{ color: '#b3261e', fontSize: '11px' }}>{renameError}</span>
+                          <span style={{ color: '#8c3f23', fontSize: '11px' }}>{renameError}</span>
                         )}
                       </form>
                     ) : (
@@ -942,9 +951,8 @@ export function AssistantPage({
           <div className="sh-ai-composer-wrap">
             {actionToast && (
               <div
-                className={`sh-ai-notice-banner ${actionToast.type}`}
+                className={`sh-ai-notice-banner sh-ai-toast ${actionToast.type}${toastLeaving ? ' leaving' : ''}`}
                 role="status"
-                style={{ margin: '0 0 10px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}
               >
                 <span>
                   {actionToast.text}{' '}
@@ -966,14 +974,6 @@ export function AssistantPage({
                     </button>
                   )}
                 </span>
-                <button
-                  type="button"
-                  aria-label="Dismiss notice"
-                  onClick={() => setActionToast(null)}
-                  style={{ background: 'none', border: 'none', color: 'inherit', fontSize: '16px', cursor: 'pointer', padding: '0 4px' }}
-                >
-                  ×
-                </button>
               </div>
             )}
             {rateLimitError && (

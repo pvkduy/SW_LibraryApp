@@ -533,7 +533,7 @@ export function WriteoffsTab({ focusSlipId, onClearFocusSlip, onOpenCopies }) {
         <div style="display: flex; justify-content: space-between; border-bottom: 2px solid #6e472a; padding-bottom: 12px; margin-bottom: 16px;">
           <div>
             <h1 style="margin: 0; font-size: 20px;">ShelfHelp — Write-Off Decommissioning Slip</h1>
-            <p style="margin: 4px 0 0; color: #72685e; font-size: 13px;">Official Library Asset Retirement Record (POL-13 / UC-22)</p>
+            <p style="margin: 4px 0 0; color: #72685e; font-size: 13px;">Official Library Asset Retirement Record</p>
           </div>
           <div style="text-align: right;">
             <h2 style="margin: 0; font-size: 18px; color: #6e472a;">${escapeHtml(selectedSlip.number)}</h2>
@@ -835,7 +835,7 @@ export function WriteoffsTab({ focusSlipId, onClearFocusSlip, onOpenCopies }) {
                   <IconLock size={13} aria-hidden="true" />
                   <span>
                     Immutable: completed on {formatDateTime(selectedSlip.completed_at)}. Edit and delete controls
-                    are disabled (FR-COND-03).
+                    are disabled.
                   </span>
                 </div>
               )}
@@ -1098,7 +1098,7 @@ export function WriteoffsTab({ focusSlipId, onClearFocusSlip, onOpenCopies }) {
                       </button>
                     </div>
                     <div className="books-action-hint">
-                      On-loan and held copies are rejected automatically (UC-22 §2.2.1).
+                      On-loan and held copies are rejected automatically.
                     </div>
                   </div>
                 </div>
@@ -1131,7 +1131,7 @@ export function WriteoffsTab({ focusSlipId, onClearFocusSlip, onOpenCopies }) {
             <div className="books-modal-header">
               <div>
                 <h3 className="books-modal-title">Stage Copy to Write-off Slip</h3>
-                <p className="books-modal-subtitle">#{selectedSlip?.number} · scanned copies are validated against UC-22 rules</p>
+                <p className="books-modal-subtitle">#{selectedSlip?.number} · scanned copies are validated automatically</p>
               </div>
               <button type="button" className="books-modal-close" aria-label="Close" onClick={() => setShowStageModal(false)}>
                 <IconClose size={13} aria-hidden="true" />

@@ -5,7 +5,7 @@
  * and `npm run db:reset` gets precomputed embeddings without calling Gemini.
  *
  * Required environment variables (loaded automatically from local .env files):
- *   - SUPABASE_URL (defaults to http://127.0.0.1:54321)
+ *   - SUPABASE_URL (defaults to http://127.0.0.1:55321)
  *   - SUPABASE_SERVICE_ROLE_KEY (or SUPABASE_SERVICE_KEY / SERVICE_ROLE_KEY)
  *
  * Usage:
@@ -66,7 +66,7 @@ function resolveLocalServiceRoleKey() {
   }
 }
 
-const SUPABASE_URL = (process.env.SUPABASE_URL || process.env.API_URL || 'http://127.0.0.1:54321').replace(/\/$/, '')
+const SUPABASE_URL = (process.env.SUPABASE_URL || process.env.API_URL || 'http://127.0.0.1:55321').replace(/\/$/, '')
 const SERVICE_ROLE_KEY = resolveLocalServiceRoleKey()
 
 if (!SERVICE_ROLE_KEY) {

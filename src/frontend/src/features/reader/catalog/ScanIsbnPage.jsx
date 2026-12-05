@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from '../../../lib/supabase'
 import { isValidIsbn, normalizeIsbn } from './cartHelpers'
-import { BackArrowIcon, BarcodeIcon, ShelfBookLogo } from './CatalogIcons'
+import { BackArrowIcon, BarcodeIcon } from './CatalogIcons'
 import './catalog.css'
 
 /**
@@ -181,38 +181,33 @@ export function ScanIsbnPage({ onBack, onBookFound }) {
 
   return (
     <div className="sh-scanner-shell">
-      {/* Top Brown Brand Bar */}
+      {/* Top Bar: ← Scan ISBN */}
       <header className="sh-topbar">
         <div className="sh-topbar-inner">
-          <div className="sh-topbar-left" />
-          <div className="sh-topbar-center" onClick={onBack}>
-            <ShelfBookLogo size={24} />
-            <span>ShelfHelp</span>
+          <div className="sh-topbar-left">
+            <button
+              type="button"
+              className="sh-icon-btn sh-icon-btn-ghost"
+              onClick={onBack}
+              aria-label="Back to catalog"
+            >
+              <BackArrowIcon size={22} />
+            </button>
+          </div>
+          <div className="sh-topbar-center">
+            <span>Scan ISBN</span>
           </div>
           <div className="sh-topbar-right" />
         </div>
       </header>
 
-      {/* Sub-header matching Figma: ← Scan ISBN */}
-      <div className="sh-scanner-subbar">
-        <button
-          type="button"
-          className="sh-icon-btn sh-icon-btn-ghost"
-          onClick={onBack}
-          aria-label="Back to catalog"
-        >
-          <BackArrowIcon size={20} />
-        </button>
-        <span>Scan ISBN</span>
-      </div>
-
       {/* Camera Viewfinder Stage */}
-      <div style={{ padding: '0 16px 32px', maxWidth: '500px', width: '100%', margin: '0 auto', boxSizing: 'border-box' }}>
+      <div style={{ padding: '20px 16px 32px', maxWidth: '500px', width: '100%', margin: '0 auto', boxSizing: 'border-box' }}>
         <div className="sh-scanner-stage">
           {cameraState === 'active' ? (
             <video ref={videoRef} autoPlay playsInline muted className="sh-scanner-video" />
           ) : (
-            <div style={{ textAlign: 'center', padding: '24px', color: '#cfc4b9', zIndex: 1 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', padding: '24px', color: '#cfc4b9', zIndex: 1 }}>
               <BarcodeIcon size={44} color="#a99d91" />
               <p style={{ fontSize: '13px', marginTop: '10px', maxWidth: '240px' }}>
                 {cameraState === 'initializing'

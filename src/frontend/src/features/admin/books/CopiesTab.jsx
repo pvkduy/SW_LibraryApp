@@ -412,7 +412,7 @@ export function CopiesTab({ focusBookId, onClearFocus }) {
                 <div className="books-empty-note">A retired copy is terminal. It cannot be changed; add a new copy to the title instead.</div>
               )}
               {selected.status === 'borrowed' && (
-                <div className="books-empty-note">This copy is on loan. Process its return or mark it lost from the Circulation Desk (FR-CIRC-03 / FR-CIRC-05).</div>
+                <div className="books-empty-note">This copy is on loan. Process its return or mark it lost from the Circulation Desk.</div>
               )}
               {selected.status === 'held' && (
                 <div className="books-empty-note">This copy is held for a waiting reservation. Damaged / Under repair releases the hold (EC-12); it cannot be set lost directly.</div>
@@ -436,7 +436,7 @@ export function CopiesTab({ focusBookId, onClearFocus }) {
                   </button>
                 ))}
                 {selected.status === 'lost' && (
-                  <div className="books-hint">Resolving a lost copy writes a <code>found</code> transaction and applies the Path A lost-resolution effects.</div>
+                  <div className="books-hint">Resolving a lost copy writes a <code>found</code> transaction and resolves any associated lost-book balance.</div>
                 )}
                 {statusOptions.length === 0 && selected.status !== 'retired' && (
                   <div className="books-empty-note">No manual transition is available from the current state.</div>
