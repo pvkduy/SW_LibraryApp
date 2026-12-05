@@ -265,11 +265,11 @@
 }
 
 .sh-ai-menu-item.danger {
-  color: #b3261e;
+  color: #8c3f23;
 }
 
 .sh-ai-menu-item.danger:hover {
-  background: #fdecea;
+  background: #f9ece7;
 }
 
 .sh-ai-cart-btn {
@@ -283,7 +283,7 @@
   min-width: 17px;
   height: 17px;
   border-radius: 999px;
-  background: #e0533c;
+  background: #a94a28;
   color: #fff;
   font-size: 10.5px;
   font-weight: 700;
@@ -333,9 +333,9 @@
 }
 
 .sh-ai-mini-btn.danger:hover {
-  background: #fdecea;
-  border-color: #f5c2be;
-  color: #b3261e;
+  background: #f9ece7;
+  border-color: #dfb9aa;
+  color: #8c3f23;
 }
 
 .sh-ai-rename-form {
@@ -390,15 +390,58 @@
 }
 
 .sh-ai-notice-banner.error {
-  background: #fdecea;
-  border: 1px solid #f5c2be;
-  color: #9e1c16;
+  background: #f9ece7;
+  border: 1px solid #dfb9aa;
+  color: #8c3f23;
 }
 
 .sh-ai-notice-banner.success {
   background: #e9f6ec;
   border: 1px solid #b9e0c2;
   color: #1f5c2e;
+}
+
+.sh-ai-toast {
+  margin: 0 0 10px;
+  animation: shAiToastIn 0.24s ease-out forwards;
+}
+
+.sh-ai-toast.leaving {
+  animation: shAiToastOut 0.3s ease-in forwards;
+  pointer-events: none;
+}
+
+@keyframes shAiToastIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shAiToastOut {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @keyframes shAiToastIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes shAiToastOut {
+    from { opacity: 1; }
+    to { opacity: 0; }
+  }
 }
 
 .sh-ai-messages {
@@ -927,7 +970,7 @@
 }
 
 .sh-ai-composer-shell.over-limit {
-  border-color: #c5221f;
+  border-color: #8c3f23;
 }
 
 .sh-ai-textarea {
@@ -984,7 +1027,7 @@
 }
 
 .sh-ai-char-counter.over {
-  color: #c5221f;
+  color: #8c3f23;
   font-weight: 700;
 }
 

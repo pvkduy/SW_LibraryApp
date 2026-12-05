@@ -6,7 +6,7 @@
  * `embedding_model` differs from the active Gemini embedding model.
  *
  * Required environment variables:
- *   - SUPABASE_URL (defaults to http://127.0.0.1:54321)
+ *   - SUPABASE_URL (defaults to http://127.0.0.1:55321)
  *   - SUPABASE_SERVICE_ROLE_KEY
  *   - GEMINI_API_KEY
  * Optional:
@@ -72,7 +72,7 @@ function resolveLocalServiceRoleKey() {
   }
 }
 
-const SUPABASE_URL = (process.env.SUPABASE_URL || process.env.API_URL || 'http://127.0.0.1:54321').replace(/\/$/, '')
+const SUPABASE_URL = (process.env.SUPABASE_URL || process.env.API_URL || 'http://127.0.0.1:55321').replace(/\/$/, '')
 const SERVICE_ROLE_KEY = resolveLocalServiceRoleKey()
 const GEMINI_API_KEY = (process.env.GEMINI_API_KEY || '').trim()
 const EMBEDDING_MODEL = (process.env.GEMINI_EMBEDDING_MODEL || 'gemini-embedding-001').trim()

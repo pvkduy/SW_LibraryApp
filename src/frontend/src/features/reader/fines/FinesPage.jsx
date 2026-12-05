@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../../../lib/supabase'
-import { api } from '../../../lib/api'
 import { formatDate, formatDateTime } from '../../../lib/dateFormat'
+import { formatVnd } from '../catalog/cartHelpers'
 import { BackArrowIcon, PickupQrSvg, ReceiptIcon } from '../catalog/CatalogIcons.jsx'
-import { FineCheckoutModal } from './FineCheckoutModal.jsx'
+import { FineCheckoutPage } from './FineCheckoutPage.jsx'
 
 const RECEIPT_LABELS = {
   fine: 'Fine payment',
@@ -11,6 +11,7 @@ const RECEIPT_LABELS = {
   damage: 'Damage fee payment',
   damage_fee: 'Damage fee payment',
   loss: 'Lost item payment',
+  loss_fee: 'Lost item payment',
 }
 const FINE_RECEIPT_TYPES = new Set(['fine', 'overdue_fine', 'damage', 'damage_fee', 'loss', 'loss_fee'])
 
@@ -35,47 +36,106 @@ function receiptMethod(method) {
   return methods[method] || method || '—'
 }
 
-function chargeTitle(charge) {
-  const titles = {
-    overdue_fine: 'Overdue fine',
-    damage_fee: 'Damage fee',
-    loss_fee: 'Lost book fee',
+function chargeTypeText(type) {
+  switch (type) {
+    case 'overdue_fine':
+      return 'Overdue fine'
+    case 'damage_fee':
+      return 'Damage fee'
+    case 'loss_fee':
+      return 'Lost book fee'
+    case 'borrow_fee':
+      return 'Borrow fee'
+    default:
+      return 'Library fine'
   }
-  return titles[charge.type] || 'Library charge'
 }
 
-export function FinesPage({ onProfileRefresh, embedded = false, profile, initialTab = 'unpaid', onTabChange }) {
+function getChargeMeta(charge) {
+  if (charge.type !== 'overdue_fine') {
+    return `${chargeTypeText(charge.type)} · ${formatDate(charge.created_at)}`
+  }
+  const rate = Number(charge.rate || 5000)
+  let days = null
+  if (charge.days_from && charge.days_to) {
+    const diff = Math.round((new Date(charge.days_to).getTime() - new Date(charge.days_from).getTime()) / 86400000)
+    if (diff > 0) days = diff
+  } else if (rate > 0 && Number(charge.amount) > 0) {
+    days = Math.max(1, Math.round(Number(charge.amount) / rate))
+  }
+  if (days && rate > 0) {
+    return `${days} ${days === 1 ? 'day' : 'days'} (${formatVnd(rate)}/day)`
+  }
+  if (rate > 0) {
+    return `${formatVnd(rate)}/day`
+  }
+  return `Overdue · ${formatDate(charge.created_at)}`
+}
+
+export function FinesPage({
+  onProfileRefresh,
+  embedded = false,
+  profile,
+  user,
+  initialTab = 'unpaid',
+  onTabChange,
+  onStartFineCheckout,
+}) {
   const [charges, setCharges] = useState([])
   const [receipts, setReceipts] = useState([])
   const [loading, setLoading] = useState(true)
   const [selectedChargeIds, setSelectedChargeIds] = useState([])
   const [selectedReceipt, setSelectedReceipt] = useState(null)
-  const [showCheckout, setShowCheckout] = useState(false)
+  const [inlineCheckoutCharges, setInlineCheckoutCharges] = useState(null)
   const [activeTab, setActiveTab] = useState(initialTab) // unpaid | history
-  const [message, setMessage] = useState(null)
 
   const loadData = async () => {
     setLoading(true)
     try {
-      const { data: { user } } = await supabase.auth.getUser()
-      if (!user) return
+      const { data: { user: authUser } } = await supabase.auth.getUser()
+      if (!authUser) return
 
-      // Load charges
-      const { data: chData } = await supabase
-        .from('charges')
-        .select('*')
-        .eq('uid', user.id)
-        .order('created_at', { ascending: false })
+      const [{ data: chData }, { data: rcData }] = await Promise.all([
+        supabase
+          .from('charges')
+          .select(`
+            id,
+            type,
+            amount,
+            status,
+            rate,
+            days_from,
+            days_to,
+            notes,
+            created_at,
+            loan_item_id,
+            loan_items (
+              id,
+              status,
+              due_at,
+              due_date,
+              returned_at,
+              copies (
+                barcode,
+                books (
+                  id,
+                  title,
+                  authors,
+                  cover_path
+                )
+              )
+            )
+          `)
+          .eq('uid', authUser.id)
+          .order('created_at', { ascending: false }),
+        supabase
+          .from('receipts')
+          .select('*')
+          .eq('uid', authUser.id)
+          .order('created_at', { ascending: false }),
+      ])
 
       setCharges(chData || [])
-
-      // Load receipts
-      const { data: rcData } = await supabase
-        .from('receipts')
-        .select('*')
-        .eq('uid', user.id)
-        .order('created_at', { ascending: false })
-
       setReceipts((rcData || []).filter((receipt) => FINE_RECEIPT_TYPES.has(receipt.type)))
     } catch (err) {
       console.error('Error loading fines:', err)
@@ -95,6 +155,10 @@ export function FinesPage({ onProfileRefresh, embedded = false, profile, initial
 
   const unpaidCharges = charges.filter((c) => c.status === 'unpaid')
   const totalUnpaid = unpaidCharges.reduce((sum, c) => sum + (Number(c.amount) || 0), 0)
+  const selectedChargesToPay = unpaidCharges.filter((c) => selectedChargeIds.includes(c.id))
+  const selectedTotal = selectedChargesToPay.reduce((sum, c) => sum + (Number(c.amount) || 0), 0)
+  const hasPartialSelection = selectedChargesToPay.length > 0 && selectedChargesToPay.length < unpaidCharges.length
+  const allSelected = unpaidCharges.length > 0 && selectedChargesToPay.length === unpaidCharges.length
 
   const handleSelectAll = (e) => {
     if (e.target.checked) {
@@ -106,76 +170,72 @@ export function FinesPage({ onProfileRefresh, embedded = false, profile, initial
 
   const handleToggleSelect = (id) => {
     setSelectedChargeIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
     )
   }
 
-  const handlePaySuccess = async (chargeIds, method) => {
-    const data = await api.invoke('pay-reader-charges', {
-      charge_ids: chargeIds,
-      method,
-    })
-
-    if (!data?.success) throw new Error(data?.message || 'Payment could not be completed. Please try again.')
-
-    setMessage(null)
-    setSelectedChargeIds([])
-    await loadData()
-    if (onProfileRefresh) await onProfileRefresh()
-    selectTab('history')
+  const handleSettleClick = () => {
+    const targetCharges = hasPartialSelection ? selectedChargesToPay : unpaidCharges
+    if (targetCharges.length === 0) return
+    if (onStartFineCheckout) {
+      onStartFineCheckout(targetCharges)
+    } else {
+      setInlineCheckoutCharges(targetCharges)
+    }
   }
 
-  const selectedChargesToPay = unpaidCharges.filter((c) => selectedChargeIds.includes(c.id))
+  if (inlineCheckoutCharges) {
+    return (
+      <FineCheckoutPage
+        charges={inlineCheckoutCharges}
+        profile={profile}
+        user={user}
+        onBack={() => setInlineCheckoutCharges(null)}
+        onProfileRefresh={onProfileRefresh}
+        onViewPaidReceipts={async () => {
+          setInlineCheckoutCharges(null)
+          setSelectedChargeIds([])
+          await loadData()
+          selectTab('history')
+        }}
+        onBackToHome={async () => {
+          setInlineCheckoutCharges(null)
+          setSelectedChargeIds([])
+          await loadData()
+        }}
+      />
+    )
+  }
 
   return (
-    <div>
+    <div className="fines-section">
       {!embedded && (
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-          <div>
-            <h2 style={{ margin: 0, fontSize: '22px', color: '#241e19' }}>Fines & Fees</h2>
-            <p style={{ margin: '4px 0 0 0', fontSize: '14px', color: '#6e665e' }}>
-              Manage overdue, damage, and other library charges.
-            </p>
-          </div>
-          {unpaidCharges.length > 0 && (
-            <button
-              type="button"
-              className="auth-btn-primary"
-              style={{ width: 'auto', padding: '0 20px', height: '40px', marginTop: 0, backgroundColor: '#b3261e' }}
-              disabled={selectedChargeIds.length === 0}
-              onClick={() => setShowCheckout(true)}
-            >
-              Pay selected ({selectedChargeIds.length})
-            </button>
-          )}
+        <div style={{ marginBottom: '16px' }}>
+          <h2 style={{ margin: 0, fontSize: '20px', fontWeight: 700, color: '#241e19' }}>Fines &amp; Fees</h2>
+          <p style={{ margin: '4px 0 0', fontSize: '13.5px', color: '#6e665e' }}>
+            Manage overdue, damage, and other library charges.
+          </p>
         </div>
       )}
 
-      {message && (
-        <div style={{ padding: '12px 16px', background: message.type === 'success' ? '#e8f5e9' : '#ffebee', color: message.type === 'success' ? '#2e7d32' : '#c62828', borderRadius: '8px', marginBottom: '16px', fontSize: '14px' }}>
-          {message.text}
-        </div>
-      )}
-
+      {/* Unified Debt Hold Banner (matches Profile, no Pay button) */}
       {totalUnpaid > 0 && (
-        <div className="debt-hold-banner">
-          <div>
-            <strong>Outstanding library balance: {totalUnpaid.toLocaleString('vi-VN')} VND</strong>
-            <div style={{ fontSize: '12px', marginTop: '2px' }}>
-              Please pay your balance to restore borrowing and reservation access.
-            </div>
+        <section className="sh-debt-alert" role="alert">
+          <span className="sh-debt-alert-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v6l4 2" />
+            </svg>
+          </span>
+          <div className="sh-debt-alert-copy">
+            <strong>Account under Debt Hold</strong>
+            <p>Pay fines to remove debt hold and restore access to services.</p>
           </div>
-          <button
-            type="button"
-            className="debt-hold-btn"
-            onClick={() => {
-              setSelectedChargeIds(unpaidCharges.map((c) => c.id))
-              setShowCheckout(true)
-            }}
-          >
-            Pay all
-          </button>
-        </div>
+          <div className="sh-debt-alert-aside">
+            <span>Total due</span>
+            <strong>{formatVnd(totalUnpaid)}</strong>
+          </div>
+        </section>
       )}
 
       <div className="reader-tabs">
@@ -196,16 +256,6 @@ export function FinesPage({ onProfileRefresh, embedded = false, profile, initial
         >
           Paid ({receipts.length})
         </button>
-        {embedded && activeTab === 'unpaid' && unpaidCharges.length > 0 && (
-          <button
-            type="button"
-            className="my-loans-fines-pay"
-            disabled={selectedChargeIds.length === 0}
-            onClick={() => setShowCheckout(true)}
-          >
-            Pay selected
-          </button>
-        )}
       </div>
 
       {loading ? (
@@ -229,8 +279,8 @@ export function FinesPage({ onProfileRefresh, embedded = false, profile, initial
               <h2>Transaction Completed</h2>
               <p className="receipt-complete-copy">
                 {selectedReceipt.type === 'borrow_fee'
-                  ? 'Show your pickup QR at the circulation desk. You can find this receipt anytime in My Loans > Payment History.'
-                  : 'Keep this payment receipt for your records. You can find it anytime in My Loans > Payment History.'}
+                  ? 'Show your pickup QR at the circulation desk. You can find this receipt anytime in My Loans > Fines > Paid.'
+                  : 'Keep this payment receipt for your records. You can find it anytime in My Loans > Fines > Paid.'}
               </p>
 
               <div className="receipt-qr-wrap">
@@ -268,7 +318,7 @@ export function FinesPage({ onProfileRefresh, embedded = false, profile, initial
                 </div>
                 <div className="receipt-detail-row">
                   <span>Amount Paid</span>
-                  <strong>{Number(selectedReceipt.amount || 0).toLocaleString('vi-VN')} VND</strong>
+                  <strong>{formatVnd(selectedReceipt.amount || 0)}</strong>
                 </div>
               </section>
 
@@ -299,62 +349,92 @@ export function FinesPage({ onProfileRefresh, embedded = false, profile, initial
             ))}
           </div>
         )
-      ) : (
+      ) : unpaidCharges.length === 0 ? (
         <div className="reader-card">
-          {unpaidCharges.length === 0 ? (
-            <p className="receipt-history-empty">
-              You have no unpaid library charges.
-            </p>
-          ) : (
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', paddingBottom: '12px', borderBottom: '1px solid #ede6db', marginBottom: '12px' }}>
-                <input
-                  type="checkbox"
-                  id="select-all"
-                  checked={selectedChargeIds.length === unpaidCharges.length}
-                  onChange={handleSelectAll}
-                />
-                <label htmlFor="select-all" style={{ fontSize: '13px', fontWeight: 600, color: '#52473f', cursor: 'pointer' }}>
-                  Select all
-                </label>
-              </div>
+          <p className="receipt-history-empty">You have no unpaid library charges.</p>
+        </div>
+      ) : (
+        <>
+          <div className="fine-select-bar">
+            <label className="fine-select-all">
+              <input
+                type="checkbox"
+                checked={allSelected}
+                onChange={handleSelectAll}
+              />
+              <span>Select all ({unpaidCharges.length})</span>
+            </label>
+            <span className="fine-select-summary">
+              {selectedChargesToPay.length > 0
+                ? `${selectedChargesToPay.length} selected · ${formatVnd(selectedTotal)}`
+                : ``}
+            </span>
+          </div>
 
-              {unpaidCharges.map((c) => (
-                <div key={c.id} className="loan-item-card">
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                    <input
-                      type="checkbox"
-                      checked={selectedChargeIds.includes(c.id)}
-                      onChange={() => handleToggleSelect(c.id)}
-                    />
-                    <div>
-                      <h4 style={{ margin: '0 0 4px 0', fontSize: '15px', color: '#241e19' }}>
-                        {chargeTitle(c)}
-                      </h4>
-                      <div style={{ fontSize: '12px', color: '#8c827a' }}>
-                        Date issued: {formatReceiptDate(c.created_at)}
+          <div className="fine-charge-list">
+            {unpaidCharges.map((c) => {
+              const isSelected = selectedChargeIds.includes(c.id)
+              const book = c.loan_items?.copies?.books
+              const barcode = c.loan_items?.copies?.barcode
+              const title = book?.title || chargeTypeText(c.type)
+              const authors = book?.authors?.join(', ') || `Issued ${formatDate(c.created_at)}`
+              const meta = getChargeMeta(c)
+
+              return (
+                <article
+                  key={c.id}
+                  className={`fine-charge-card ${isSelected ? 'selected' : ''}`}
+                  onClick={() => handleToggleSelect(c.id)}
+                >
+                  <div className="fine-charge-main">
+                    <label
+                      className="fine-charge-check"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={isSelected}
+                        onChange={() => handleToggleSelect(c.id)}
+                        aria-label={`Select fine for ${title}`}
+                      />
+                    </label>
+
+                    <div className="fine-charge-cover">
+                      {book?.cover_path ? (
+                        <img src={book.cover_path} alt="" />
+                      ) : (
+                        <span aria-hidden="true">{title.slice(0, 1).toUpperCase()}</span>
+                      )}
+                    </div>
+
+                    <div className="fine-charge-body">
+                      <h3>{title}</h3>
+                      <p className="fine-charge-author">{authors}</p>
+                      {barcode && <div className="fine-charge-barcode">{barcode}</div>}
+
+                      <div className="fine-charge-price-row">
+                        <strong className="fine-charge-amount">{formatVnd(c.amount)}</strong>
+                        <span className="fine-breakdown-tag">{meta}</span>
                       </div>
                     </div>
                   </div>
-                  <div style={{ textAlign: 'right' }}>
-                    <span style={{ fontSize: '16px', fontWeight: 700, color: '#b3261e', display: 'block' }}>
-                      {Number(c.amount).toLocaleString('vi-VN')} VND
-                    </span>
-                    <span className="badge-status badge-overdue">Unpaid</span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
+                </article>
+              )
+            })}
+          </div>
 
-      {showCheckout && (
-        <FineCheckoutModal
-          charges={selectedChargesToPay}
-          onClose={() => setShowCheckout(false)}
-          onSuccess={handlePaySuccess}
-        />
+          <div className="fine-settle-bar">
+            <button
+              type="button"
+              className="sh-btn-primary fine-settle-btn"
+              onClick={handleSettleClick}
+            >
+              {hasPartialSelection
+                ? `Settle Chosen Fines (${selectedChargesToPay.length}) · ${formatVnd(selectedTotal)}`
+                : `Settle All Fines (${formatVnd(totalUnpaid)})`}
+            </button>
+          </div>
+        </>
       )}
     </div>
   )

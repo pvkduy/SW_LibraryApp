@@ -107,13 +107,13 @@ export function ReaderLayout({
         <div
           role="status"
           style={{
-            backgroundColor: '#fff3cd',
-            color: '#664d03',
+            backgroundColor: '#f9ece7',
+            color: '#8c3f23',
             padding: '9px 18px',
             textAlign: 'center',
             fontSize: '12.5px',
             fontWeight: 600,
-            borderBottom: '1px solid #ffecb5',
+            borderBottom: '1px solid #dfb9aa',
           }}
         >
           Your account is restricted. New borrowing is unavailable until the restriction is resolved.

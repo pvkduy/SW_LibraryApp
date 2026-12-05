@@ -77,6 +77,28 @@ export function BackArrowIcon({ size = 20, color = 'currentColor' }) {
   )
 }
 
+export function ChevronDownIcon({ size = 16, color = 'currentColor', rotated = false }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={color}
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      style={{
+        transform: rotated ? 'rotate(180deg)' : 'rotate(0deg)',
+        transition: 'transform 0.18s ease',
+      }}
+    >
+      <polyline points="6 9 12 15 18 9" />
+    </svg>
+  )
+}
+
 export function StarIcon({ size = 13, filled = true, color = '#d9822b' }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill={filled ? color : 'none'} stroke={color} strokeWidth="2">

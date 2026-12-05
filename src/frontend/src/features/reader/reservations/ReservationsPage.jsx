@@ -82,7 +82,7 @@ export function ReservationsPage() {
       </div>
 
       {message && (
-        <div style={{ padding: '12px 16px', background: message.type === 'success' ? '#e8f5e9' : '#ffebee', color: message.type === 'success' ? '#2e7d32' : '#c62828', borderRadius: '8px', marginBottom: '16px', fontSize: '14px' }}>
+        <div style={{ padding: '12px 16px', background: message.type === 'success' ? '#e8f5e9' : '#f9ece7', color: message.type === 'success' ? '#2e7d32' : '#8c3f23', borderRadius: '8px', marginBottom: '16px', fontSize: '14px' }}>
           {message.text}
         </div>
       )}
@@ -156,8 +156,8 @@ export function ReservationsPage() {
                             fontSize: '12px',
                             marginTop: 0,
                             backgroundColor: '#ffffff',
-                            color: '#b3261e',
-                            border: '1px solid #e0c8b6'
+                            color: '#8c3f23',
+                            border: '1px solid #dfb9aa'
                           }}
                           disabled={cancellingId === res.id}
                           onClick={() => handleCancelReservation(res.id)}
