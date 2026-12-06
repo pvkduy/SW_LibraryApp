@@ -764,7 +764,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
       const isBarcodeFailure =
         err?.reason === 'NOT_FOUND' ||
         err?.reason === 'NOT_AVAILABLE' ||
-        /copy|barcode|loan found/i.test(String(err?.message || ''))
+        (!err?.reason && /no active borrowed loan found|was not found in the library catalog/i.test(String(err?.message || '')))
       if (isBarcodeFailure) {
         setReturnErrorBarcode(targetBarcode)
       }
