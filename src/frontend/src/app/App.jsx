@@ -14,6 +14,11 @@ import { BooksPage } from '../features/admin/books/BooksPage.jsx'
 import { QueuesPage } from '../features/admin/queues/QueuesPage.jsx'
 import { FinancialLedgerPage } from '../features/admin/ledger/FinancialLedgerPage.jsx'
 import { NotificationsPage } from '../features/admin/notifications/NotificationsPage.jsx'
+import { DashboardPage } from '../features/admin/dashboard/DashboardPage.jsx'
+import { ReportsPage } from '../features/admin/reports/ReportsPage.jsx'
+import { PeoplePage } from '../features/admin/people/PeoplePage.jsx'
+import { AcquisitionsPage } from '../features/admin/acquisitions/AcquisitionsPage.jsx'
+import { AdminProfilePage } from '../features/admin/profile/AdminProfilePage.jsx'
 import { ReaderLayout } from '../features/reader/components/ReaderLayout.jsx'
 import { LoansPage } from '../features/reader/loans/LoansPage.jsx'
 import { FinesPage } from '../features/reader/fines/FinesPage.jsx'
@@ -30,13 +35,18 @@ import { ProfilePage } from '../features/reader/profile/ProfilePage.jsx'
 import { ReaderNotificationsPage } from '../features/reader/notifications/NotificationsPage.jsx'
 import { AssistantPage } from '../features/reader/assistant/AssistantPage.jsx'
 
-const VALID_ADMIN_PAGES = ['dashboard', 'circulation', 'books', 'acquisitions', 'queues', 'people', 'money', 'reports', 'notifications']
+const VALID_ADMIN_PAGES = ['dashboard', 'circulation', 'books', 'acquisitions', 'queues', 'people', 'money', 'reports', 'notifications', 'profile']
 
 function getInitialAdminPage() {
-  if (typeof window === 'undefined') return 'circulation'
+  if (typeof window === 'undefined') return 'dashboard'
   const match = window.location.pathname.match(/^\/admin\/([^/]+)/)
   if (match && VALID_ADMIN_PAGES.includes(match[1])) return match[1]
-  return 'circulation'
+  return 'dashboard'
+}
+
+function getInitialAdminProfileTab() {
+  if (typeof window === 'undefined') return 'profile'
+  return window.location.pathname.startsWith('/admin/profile/sessions') ? 'sessions' : 'profile'
 }
 
 function getInitialRoute() {
@@ -414,6 +424,7 @@ function App() {
   const [registeredEmail, setRegisteredEmail] = useState('')
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false)
   const [adminPage, setAdminPage] = useState(getInitialAdminPage)
+  const [adminProfileTab, setAdminProfileTab] = useState(getInitialAdminProfileTab)
   const [booksInitialTab, setBooksInitialTab] = useState('catalog')
 
   const navigate = (route, params = {}) => {
@@ -426,9 +437,15 @@ function App() {
     if (page === 'books') {
       setBooksInitialTab(options.tab || 'catalog')
     }
+    if (page === 'profile') {
+      setAdminProfileTab(options.tab || 'profile')
+    }
     setAdminPage(page)
     if (typeof window !== 'undefined') {
-      window.history.pushState({}, '', `/admin/${page}`)
+      const nextUrl = page === 'profile' && options.tab === 'sessions'
+        ? '/admin/profile/sessions'
+        : `/admin/${page}`
+      window.history.pushState({}, '', nextUrl)
     }
   }
 
@@ -501,7 +518,7 @@ function App() {
       )
     }
 
-    // 1A. Admin Experience (Books, Circulation, Queues, Money)
+    // 1A. Admin Experience (All Admin UCs wired)
     if (profile?.role === 'admin') {
       return (
         <>
@@ -512,6 +529,7 @@ function App() {
             profile={profile}
             onLogout={() => setShowLogoutConfirm(true)}
           >
+            {adminPage === 'dashboard' && <DashboardPage onNavigate={navigateAdmin} />}
             {adminPage === 'circulation' && (
               <CirculationPage
                 profile={profile}
@@ -519,17 +537,20 @@ function App() {
               />
             )}
             {adminPage === 'books' && <BooksPage key={booksInitialTab} initialTab={booksInitialTab} />}
+            {adminPage === 'acquisitions' && <AcquisitionsPage />}
             {adminPage === 'queues' && <QueuesPage />}
+            {adminPage === 'people' && <PeoplePage />}
             {adminPage === 'money' && <FinancialLedgerPage />}
+            {adminPage === 'reports' && <ReportsPage profile={profile} />}
             {adminPage === 'notifications' && <NotificationsPage user={user} profile={profile} />}
-            {!['books', 'circulation', 'queues', 'money', 'notifications'].includes(adminPage) && (
-              <div style={{ textAlign: 'center', padding: '60px 0', color: '#72685e' }}>
-                <h2 style={{ color: '#241e19' }}>{adminPage.toUpperCase()} screen is under development</h2>
-                <p>
-                  Please select <strong>Books</strong>, <strong>Circulation</strong>, <strong>Queues &amp; Holds</strong>, or{' '}
-                  <strong>Money</strong> from the left menu.
-                </p>
-              </div>
+            {adminPage === 'profile' && (
+              <AdminProfilePage
+                user={user}
+                profile={profile}
+                initialTab={adminProfileTab}
+                onProfileChange={refreshProfile}
+                onLogout={() => setShowLogoutConfirm(true)}
+              />
             )}
           </AdminLayout>
 

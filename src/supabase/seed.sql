@@ -2006,3 +2006,160 @@ values
   ('11111111-1111-1111-1111-111111111111', 'reservation_ready', 'Pickup is ready', '“Clean Code” is ready at the Main Library Circulation Desk.', 'seed-reader-pickup-ready', null, now() - interval '2 hours'),
   ('11111111-1111-1111-1111-111111111111', 'general', 'Account notice', 'Your profile information is up to date.', 'seed-reader-account', now() - interval '1 day', now() - interval '1 day')
 on conflict (uid, dedupe_key) where dedupe_key is not null do nothing;
+
+-- -----------------------------------------------------------------------------
+-- Seed Acquisitions: Suggestion Groups, Suggestions, and Draft Batch (UC-24/25)
+-- -----------------------------------------------------------------------------
+insert into public.suggestion_groups (
+  id, canonical_title, canonical_author, isbn_norm, category, demand, status, created_at, updated_at
+)
+values
+  (
+    '77771111-1111-4111-8111-111111111111',
+    'Designing Data-Intensive Applications',
+    'Martin Kleppmann',
+    '9781449373320',
+    'Computer Science',
+    2,
+    'pending',
+    now() - interval '4 days',
+    now() - interval '1 day'
+  ),
+  (
+    '77772222-2222-4222-8222-222222222222',
+    'System Design Interview – An Insider''s Guide',
+    'Alex Xu',
+    '9798664653403',
+    'Computer Science',
+    1,
+    'pending',
+    now() - interval '2 days',
+    now() - interval '2 days'
+  ),
+  (
+    '77773333-3333-4333-8333-333333333333',
+    'Refactoring: Improving the Design of Existing Code (2nd Edition)',
+    'Martin Fowler',
+    '9780134757599',
+    'Computer Science',
+    2,
+    'in_batch',
+    now() - interval '6 days',
+    now() - interval '1 day'
+  )
+on conflict (id) do nothing;
+
+insert into public.suggestions (
+  id, uid, group_id, title, author, isbn_norm, link, reason, status, created_at, updated_at
+)
+values
+  (
+    '77881111-1111-4111-8111-111111111111',
+    '11111111-1111-1111-1111-111111111111',
+    '77771111-1111-4111-8111-111111111111',
+    'Designing Data-Intensive Applications',
+    'Martin Kleppmann',
+    '9781449373320',
+    'https://dataintensive.net',
+    'Essential reference for CS300 Distributed Systems and Database Engineering coursework.',
+    'pending',
+    now() - interval '4 days',
+    now() - interval '4 days'
+  ),
+  (
+    '77882222-2222-4222-8222-222222222222',
+    '33333333-3333-3333-3333-333333333333',
+    '77771111-1111-4111-8111-111111111111',
+    'Designing Data-Intensive Applications',
+    'Martin Kleppmann',
+    '9781449373320',
+    null,
+    'Highly requested by final-year SE students preparing capstone architectures.',
+    'pending',
+    now() - interval '1 day',
+    now() - interval '1 day'
+  ),
+  (
+    '77883333-3333-4333-8333-333333333333',
+    '33333333-3333-3333-3333-333333333333',
+    '77772222-2222-4222-8222-222222222222',
+    'System Design Interview – An Insider''s Guide',
+    'Alex Xu',
+    '9798664653403',
+    null,
+    'Great practical supplement for Software Architecture labs and internship prep.',
+    'pending',
+    now() - interval '2 days',
+    now() - interval '2 days'
+  ),
+  (
+    '77884444-4444-4444-8444-444444444444',
+    '11111111-1111-1111-1111-111111111111',
+    '77773333-3333-4333-8333-333333333333',
+    'Refactoring (2nd Edition)',
+    'Martin Fowler',
+    '9780134757599',
+    null,
+    'Standard textbook for Software Engineering quality & maintainability modules.',
+    'in_batch',
+    now() - interval '6 days',
+    now() - interval '1 day'
+  )
+on conflict (id) do nothing;
+
+insert into public.batches (
+  id, name, status, expected_fulfillment_at, created_by, created_at, updated_at
+)
+values (
+  '77991111-1111-4111-8111-111111111111',
+  'Q4 2026 Computer Science Acquisition',
+  'draft',
+  now() + interval '14 days',
+  '22222222-2222-2222-2222-222222222222',
+  now() - interval '3 days',
+  now() - interval '1 day'
+)
+on conflict (id) do nothing;
+
+insert into public.batch_lines (
+  id, batch_id, suggestion_group_id, title, author, isbn13, qty_expected, status, created_at, updated_at
+)
+values (
+  '77992222-2222-4222-8222-222222222222',
+  '77991111-1111-4111-8111-111111111111',
+  '77773333-3333-4333-8333-333333333333',
+  'Refactoring: Improving the Design of Existing Code (2nd Edition)',
+  'Martin Fowler',
+  '9780134757599',
+  3,
+  'pending',
+  now() - interval '1 day',
+  now() - interval '1 day'
+)
+on conflict (id) do nothing;
+
+insert into public.batch_activity (
+  id, batch_id, batch_line_id, actor_id, actor_label, action, details, at
+)
+values
+  (
+    '77993333-3333-4333-8333-333333333333',
+    '77991111-1111-4111-8111-111111111111',
+    null,
+    '22222222-2222-2222-2222-222222222222',
+    'Thủ Thư Nhóm 7',
+    'created',
+    'Created draft batch "Q4 2026 Computer Science Acquisition"',
+    now() - interval '3 days'
+  ),
+  (
+    '77994444-4444-4444-8444-444444444444',
+    '77991111-1111-4111-8111-111111111111',
+    '77992222-2222-4222-8222-222222222222',
+    '22222222-2222-2222-2222-222222222222',
+    'Thủ Thư Nhóm 7',
+    'line_added',
+    'Added "Refactoring: Improving the Design of Existing Code (2nd Edition)" (qty: 3)',
+    now() - interval '1 day'
+  )
+on conflict (id) do nothing;

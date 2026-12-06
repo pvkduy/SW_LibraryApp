@@ -284,15 +284,32 @@ export function AdminLayout({ activePage = 'circulation', onNavigate, user, prof
               )}
             </div>
 
-            <div className="admin-avatar">
-              {profile?.full_name ? profile.full_name.substring(0, 2).toUpperCase() : 'TH'}
-            </div>
-            <div className="admin-account-details">
-              <div className="admin-account-name">
-                {profile?.full_name || 'Librarian'}
+            <button
+              type="button"
+              onClick={() => onNavigate && onNavigate('profile')}
+              title="Staff Profile & Active Sessions"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '10px',
+                border: activePage === 'profile' || activePage === 'sessions' ? '1px solid #6e472a' : '1px solid transparent',
+                background: activePage === 'profile' || activePage === 'sessions' ? '#faf6f0' : 'transparent',
+                borderRadius: '10px',
+                padding: '4px 8px',
+                cursor: 'pointer',
+                textAlign: 'left',
+              }}
+            >
+              <div className="admin-avatar">
+                {profile?.full_name ? profile.full_name.substring(0, 2).toUpperCase() : 'TH'}
               </div>
-              <div className="admin-account-id">{profile?.student_id || profile?.email || 'Library Staff'}</div>
-            </div>
+              <div className="admin-account-details">
+                <div className="admin-account-name">
+                  {profile?.full_name || 'Librarian'}
+                </div>
+                <div className="admin-account-id">{profile?.student_id || profile?.email || 'Library Staff'}</div>
+              </div>
+            </button>
           </div>
         </header>
 

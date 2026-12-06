@@ -761,7 +761,13 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
         await supabase.storage.from('evidence').remove(uploadedPaths)
       }
       playErrorChime()
-      setReturnErrorBarcode(targetBarcode)
+      const isBarcodeFailure =
+        err?.reason === 'NOT_FOUND' ||
+        err?.reason === 'NOT_AVAILABLE' ||
+        /copy|barcode|loan found/i.test(String(err?.message || ''))
+      if (isBarcodeFailure) {
+        setReturnErrorBarcode(targetBarcode)
+      }
       setActionFeedback({ type: 'error', message: err.message })
     } finally {
       setActionLoading(false)

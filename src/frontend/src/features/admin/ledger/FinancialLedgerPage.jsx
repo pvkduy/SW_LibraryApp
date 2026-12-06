@@ -1,8 +1,16 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { api } from '../../../lib/api'
 import { supabase } from '../../../lib/supabase'
 import { formatDate, formatDateTime } from '../../../lib/dateFormat'
 
 const PAGE_SIZE = 15
+
+const REVERSAL_REASONS = [
+  { value: 'entry_error', label: 'Entry Error (Mistyped amount / wrong record)' },
+  { value: 'refund_exception', label: 'Refund Exception (Approved staff refund)' },
+  { value: 'lost_returned', label: 'Lost Book Returned (Refund replacement fee)' },
+  { value: 'cancellation', label: 'Cancellation (Membership / cancelled order)' },
+]
 
 function matchesReceiptType(receiptType, filterType) {
   if (filterType === 'all') return true
@@ -30,28 +38,137 @@ function formatChargeType(type) {
   return labels[type] || String(type || '').replaceAll('_', ' ')
 }
 
+function csvCell(value) {
+  let str = String(value ?? '')
+  if (/^[=+\-@\t\r]/.test(str)) str = `'${str}`
+  return `"${str.replaceAll('"', '""')}"`
+}
+
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;')
+}
+
+function printReceiptWindow(rc, isReversed, reversalRec, creatorName) {
+  const win = window.open('', '_blank', 'width=720,height=840')
+  if (!win) return
+  const amount = Number(rc.amount) || 0
+  const statusLabel = rc.type === 'reversal'
+    ? 'Reversal Entry'
+    : isReversed
+      ? `Reversed (by ${reversalRec?.number || 'reversal'})`
+      : 'Valid'
+
+  const html = `<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <title>Receipt ${escapeHtml(rc.number)} — ShelfHelp</title>
+  <style>
+    body { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; color: #241e19; padding: 32px; max-width: 620px; margin: 0 auto; }
+    .header { border-bottom: 2px solid #6e472a; padding-bottom: 14px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: baseline; }
+    .brand { font-size: 20px; font-weight: 700; color: #6e472a; }
+    .meta { font-size: 13px; color: #6e665e; }
+    h1 { font-size: 18px; margin: 0 0 16px; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+    td { padding: 9px 6px; border-bottom: 1px solid #ede6db; font-size: 14px; }
+    td.label { color: #6e665e; width: 38%; }
+    td.val { font-weight: 600; text-align: right; }
+    .amount { font-size: 22px; font-weight: 700; color: ${amount < 0 ? '#b3261e' : '#2e7d32'}; }
+    .footer { margin-top: 28px; font-size: 12px; color: #8c827a; border-top: 1px dashed #d6cec3; padding-top: 12px; }
+    @media print { button { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <div class="brand">ShelfHelp Library</div>
+      <div class="meta">Official Payment & Adjustment Receipt</div>
+    </div>
+    <div class="meta">Printed: ${escapeHtml(formatDateTime(new Date().toISOString()))}</div>
+  </div>
+  <h1>Receipt ${escapeHtml(rc.number)}</h1>
+  <table>
+    <tr><td class="label">Status</td><td class="val">${escapeHtml(statusLabel)}</td></tr>
+    <tr><td class="label">Payer</td><td class="val">${escapeHtml(rc.profiles?.full_name || 'N/A')} (${escapeHtml(rc.profiles?.student_id || rc.profiles?.email || '—')})</td></tr>
+    <tr><td class="label">Category / Type</td><td class="val">${escapeHtml(formatChargeType(rc.type))}${rc.manual ? ' (Manual)' : ''}</td></tr>
+    <tr><td class="label">Payment Method</td><td class="val" style="text-transform:capitalize">${escapeHtml(rc.method || '—')}</td></tr>
+    <tr><td class="label">Amount</td><td class="val amount">${amount < 0 ? '-' : '+'}${Math.abs(amount).toLocaleString('vi-VN')} đ</td></tr>
+    <tr><td class="label">Issued At</td><td class="val">${escapeHtml(formatDateTime(rc.created_at))}</td></tr>
+    <tr><td class="label">Issued By</td><td class="val">${escapeHtml(creatorName || (rc.created_by_type === 'system' ? 'System' : 'Library Staff'))}</td></tr>
+    ${rc.reason_code ? `<tr><td class="label">Reason Code</td><td class="val">${escapeHtml(rc.reason_code)}</td></tr>` : ''}
+    <tr><td class="label">Notes / Reason</td><td class="val">${escapeHtml(rc.notes || '—')}</td></tr>
+  </table>
+  <div class="footer">
+    ShelfHelp Smart Library Management System · Append-only ledger record ID: ${escapeHtml(rc.id)}
+  </div>
+  <div style="margin-top:18px;text-align:right">
+    <button onclick="window.print()" style="padding:8px 16px;background:#6e472a;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600">Print / Save PDF</button>
+  </div>
+</body>
+</html>`
+  win.document.write(html)
+  win.document.close()
+}
+
 export function FinancialLedgerPage() {
   const [receipts, setReceipts] = useState([])
   const [charges, setCharges] = useState([])
+  const [students, setStudents] = useState([])
+  const [staffNames, setStaffNames] = useState({})
   const [loading, setLoading] = useState(true)
   const [errorMessage, setErrorMessage] = useState(null)
+  const [feedback, setFeedback] = useState(null)
+
   const [activeTab, setActiveTab] = useState('receipts') // receipts | outstanding
   const [filterType, setFilterType] = useState('all')
+  const [filterMethod, setFilterMethod] = useState('all')
+  const [filterStatus, setFilterStatus] = useState('all') // all | valid | reversed | manual
+  const [dateFrom, setDateFrom] = useState('')
+  const [dateTo, setDateTo] = useState('')
   const [searchQuery, setSearchQuery] = useState('')
+
   const [chargeFilterType, setChargeFilterType] = useState('all')
   const [chargeSearch, setChargeSearch] = useState('')
   const [receiptPage, setReceiptPage] = useState(1)
   const [chargePage, setChargePage] = useState(1)
 
+  // Side drawer & modals
+  const [selectedReceiptId, setSelectedReceiptId] = useState(null)
+  const [showManualModal, setShowManualModal] = useState(false)
+  const [manualForm, setManualForm] = useState({
+    uid: '',
+    amount: '',
+    method: 'cash',
+    type: 'manual',
+    reason: '',
+  })
+  const [showReverseModal, setShowReverseModal] = useState(false)
+  const [reverseForm, setReverseForm] = useState({
+    reason_code: 'entry_error',
+    notes: '',
+    waive_charge: false,
+  })
+  const [submitting, setSubmitting] = useState(false)
+
   const loadFinancialData = useCallback(async () => {
     setLoading(true)
     setErrorMessage(null)
     try {
-      const [{ data: rcData, error: rcErr }, { data: chData, error: chErr }] = await Promise.all([
+      const [
+        { data: rcData, error: rcErr },
+        { data: chData, error: chErr },
+        { data: profData, error: profErr },
+      ] = await Promise.all([
         supabase
           .from('receipts')
           .select(`
-            id, number, uid, amount, method, type, ref_type, ref_id, notes, created_at,
+            id, number, uid, amount, method, type, ref_type, ref_id, charge_id,
+            reverses_receipt_id, reason_code, manual, notes, created_by_type, created_by_id, created_at,
             profiles:uid ( full_name, email, student_id )
           `)
           .order('created_at', { ascending: false }),
@@ -63,12 +180,28 @@ export function FinancialLedgerPage() {
           `)
           .eq('status', 'unpaid')
           .order('created_at', { ascending: false }),
+        supabase
+          .from('profiles')
+          .select('id, role, full_name, email, student_id, status')
+          .order('full_name', { ascending: true }),
       ])
 
       if (rcErr) throw rcErr
       if (chErr) throw chErr
+      if (profErr) throw profErr
+
+      const allProfiles = profData || []
+      const staffMap = {}
+      const studentList = []
+      for (const p of allProfiles) {
+        staffMap[p.id] = p.full_name || p.email
+        if (p.role === 'student') studentList.push(p)
+      }
+
       setReceipts(rcData || [])
       setCharges(chData || [])
+      setStudents(studentList)
+      setStaffNames(staffMap)
     } catch (err) {
       setErrorMessage(err?.message || 'Unable to load financial ledger data.')
     } finally {
@@ -84,32 +217,69 @@ export function FinancialLedgerPage() {
     return () => { active = false }
   }, [loadFinancialData])
 
+  // Map original receipt id -> reversal receipt row (append-only derived status)
+  const reversalByOriginalId = useMemo(() => {
+    const map = {}
+    for (const r of receipts) {
+      if (r.reverses_receipt_id) map[r.reverses_receipt_id] = r
+    }
+    return map
+  }, [receipts])
+
+  const receiptById = useMemo(() => {
+    const map = {}
+    for (const r of receipts) map[r.id] = r
+    return map
+  }, [receipts])
+
+  const selectedReceipt = selectedReceiptId ? receiptById[selectedReceiptId] || null : null
+
   const totalRevenue = receipts.reduce((sum, r) => sum + (Number(r.amount) || 0), 0)
   const totalOutstanding = charges.reduce((sum, c) => sum + (Number(c.amount) || 0), 0)
+  const reversedCount = Object.keys(reversalByOriginalId).length
 
-  const filteredReceipts = receipts.filter((r) => {
-    const matchType = matchesReceiptType(r.type, filterType)
+  const filteredReceipts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase()
-    const matchSearch =
-      !q ||
-      r.number?.toLowerCase().includes(q) ||
-      r.profiles?.full_name?.toLowerCase().includes(q) ||
-      r.profiles?.student_id?.toLowerCase().includes(q) ||
-      r.notes?.toLowerCase().includes(q)
-    return matchType && matchSearch
-  })
+    const fromMs = dateFrom ? new Date(`${dateFrom}T00:00:00`).getTime() : null
+    const toMs = dateTo ? new Date(`${dateTo}T23:59:59.999`).getTime() : null
 
-  const filteredCharges = charges.filter((ch) => {
-    const matchType = chargeFilterType === 'all' || ch.type === chargeFilterType
+    return receipts.filter((r) => {
+      if (!matchesReceiptType(r.type, filterType)) return false
+      if (filterMethod !== 'all' && r.method !== filterMethod) return false
+
+      const isReversed = Boolean(reversalByOriginalId[r.id])
+      if (filterStatus === 'valid' && (isReversed || r.type === 'reversal')) return false
+      if (filterStatus === 'reversed' && !isReversed && r.type !== 'reversal') return false
+      if (filterStatus === 'manual' && !r.manual) return false
+
+      const createdMs = new Date(r.created_at).getTime()
+      if (fromMs !== null && createdMs < fromMs) return false
+      if (toMs !== null && createdMs > toMs) return false
+
+      if (!q) return true
+      return (
+        r.number?.toLowerCase().includes(q) ||
+        r.profiles?.full_name?.toLowerCase().includes(q) ||
+        r.profiles?.student_id?.toLowerCase().includes(q) ||
+        r.profiles?.email?.toLowerCase().includes(q) ||
+        r.notes?.toLowerCase().includes(q)
+      )
+    })
+  }, [receipts, reversalByOriginalId, filterType, filterMethod, filterStatus, dateFrom, dateTo, searchQuery])
+
+  const filteredCharges = useMemo(() => {
     const q = chargeSearch.trim().toLowerCase()
-    const matchSearch =
-      !q ||
-      ch.profiles?.full_name?.toLowerCase().includes(q) ||
-      ch.profiles?.student_id?.toLowerCase().includes(q) ||
-      ch.notes?.toLowerCase().includes(q) ||
-      ch.type?.toLowerCase().includes(q)
-    return matchType && matchSearch
-  })
+    return charges.filter((ch) => {
+      const matchType = chargeFilterType === 'all' || ch.type === chargeFilterType
+      const matchSearch =
+        !q ||
+        ch.profiles?.full_name?.toLowerCase().includes(q) ||
+        ch.profiles?.student_id?.toLowerCase().includes(q) ||
+        ch.notes?.toLowerCase().includes(q) ||
+        ch.type?.toLowerCase().includes(q)
+      return matchType && matchSearch
+    })
+  }, [charges, chargeFilterType, chargeSearch])
 
   const receiptTotalPages = Math.max(1, Math.ceil(filteredReceipts.length / PAGE_SIZE))
   const safeReceiptPage = Math.min(receiptPage, receiptTotalPages)
@@ -119,30 +289,144 @@ export function FinancialLedgerPage() {
   const safeChargePage = Math.min(chargePage, chargeTotalPages)
   const visibleCharges = filteredCharges.slice((safeChargePage - 1) * PAGE_SIZE, safeChargePage * PAGE_SIZE)
 
+  const handleExportCsv = () => {
+    const headers = [
+      'Receipt Number', 'Status', 'Manual', 'Payer Name', 'Student ID',
+      'Type', 'Method', 'Amount (VND)', 'Created By', 'Created At', 'Reason Code', 'Notes',
+    ]
+    const rows = filteredReceipts.map((r) => {
+      const isRev = Boolean(reversalByOriginalId[r.id])
+      const status = r.type === 'reversal' ? 'Reversal' : isRev ? 'Reversed' : 'Valid'
+      const creator = r.created_by_id ? (staffNames[r.created_by_id] || r.created_by_type) : r.created_by_type
+      return [
+        r.number,
+        status,
+        r.manual ? 'Yes' : 'No',
+        r.profiles?.full_name || '',
+        r.profiles?.student_id || '',
+        formatChargeType(r.type),
+        r.method || '',
+        Number(r.amount) || 0,
+        creator || '',
+        formatDateTime(r.created_at),
+        r.reason_code || '',
+        r.notes || '',
+      ].map(csvCell).join(',')
+    })
+
+    const csvContent = `\uFEFF${headers.map(csvCell).join(',')}\n${rows.join('\n')}`
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `shelfhelp-receipts-${new Date().toISOString().slice(0, 10)}.csv`
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    URL.revokeObjectURL(url)
+  }
+
+  const handleCreateManualReceipt = async (e) => {
+    e.preventDefault()
+    setSubmitting(true)
+    setFeedback(null)
+    try {
+      const res = await api.invoke('create-manual-receipt', {
+        uid: manualForm.uid,
+        amount: Number(manualForm.amount),
+        method: manualForm.method,
+        type: manualForm.type,
+        reason: manualForm.reason.trim(),
+      })
+      setShowManualModal(false)
+      setManualForm({ uid: '', amount: '', method: 'cash', type: 'manual', reason: '' })
+      setFeedback({ type: 'success', message: res.message || 'Manual receipt created.' })
+      await loadFinancialData()
+      if (res.data?.receipt_id) setSelectedReceiptId(res.data.receipt_id)
+    } catch (err) {
+      setFeedback({ type: 'error', message: err.message || 'Failed to create manual receipt.' })
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const handleReverseReceipt = async (e) => {
+    e.preventDefault()
+    if (!selectedReceipt) return
+    setSubmitting(true)
+    setFeedback(null)
+    try {
+      const res = await api.invoke('reverse-receipt', {
+        receipt_id: selectedReceipt.id,
+        reason_code: reverseForm.reason_code,
+        notes: reverseForm.notes.trim(),
+        waive_charge: reverseForm.waive_charge,
+      })
+      setShowReverseModal(false)
+      setReverseForm({ reason_code: 'entry_error', notes: '', waive_charge: false })
+      setFeedback({ type: 'success', message: res.message || 'Reversal receipt issued.' })
+      await loadFinancialData()
+    } catch (err) {
+      setFeedback({ type: 'error', message: err.message || 'Failed to reverse receipt.' })
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const canReverseSelected = Boolean(
+    selectedReceipt &&
+    selectedReceipt.type !== 'reversal' &&
+    Number(selectedReceipt.amount) > 0 &&
+    !selectedReceipt.reverses_receipt_id &&
+    !reversalByOriginalId[selectedReceipt.id]
+  )
+
   return (
     <div className="admin-ledger-page">
       <div className="admin-page-title-row">
         <div>
           <h1 className="admin-page-title">Financial Ledger</h1>
-          <div className="admin-page-desc">Revenue, payment receipts, reversals, and outstanding fines and fees.</div>
+          <div className="admin-page-desc">
+            Append-only receipts, manual adjustments, reversals/refunds, CSV export, and outstanding student charges.
+          </div>
         </div>
-        <button
-          type="button"
-          className="admin-btn-outline"
-          onClick={loadFinancialData}
-        >
-          <span aria-hidden="true">↻</span> Refresh data
-        </button>
+        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+          <button
+            type="button"
+            className="admin-btn-primary"
+            onClick={() => {
+              setFeedback(null)
+              setShowManualModal(true)
+            }}
+          >
+            + Manual Receipt
+          </button>
+          <button
+            type="button"
+            className="admin-btn-outline"
+            onClick={handleExportCsv}
+            disabled={filteredReceipts.length === 0}
+          >
+            Export CSV ({filteredReceipts.length})
+          </button>
+          <button
+            type="button"
+            className="admin-btn-outline"
+            onClick={loadFinancialData}
+          >
+            <span aria-hidden="true">↻</span> Refresh
+          </button>
+        </div>
       </div>
 
-      {errorMessage && (
+      {(errorMessage || feedback) && (
         <div
           role="alert"
           style={{
             padding: '10px 14px',
             borderRadius: '8px',
-            backgroundColor: '#fee2e2',
-            color: '#991b1b',
+            backgroundColor: (errorMessage || feedback?.type === 'error') ? '#fee2e2' : '#dcfce7',
+            color: (errorMessage || feedback?.type === 'error') ? '#991b1b' : '#166534',
             fontWeight: 600,
             fontSize: '14px',
             display: 'flex',
@@ -150,11 +434,11 @@ export function FinancialLedgerPage() {
             alignItems: 'center',
           }}
         >
-          <span>{errorMessage}</span>
+          <span>{errorMessage || feedback?.message}</span>
           <button
             type="button"
-            onClick={() => setErrorMessage(null)}
-            style={{ border: 'none', background: 'transparent', cursor: 'pointer', fontWeight: 700, color: '#991b1b' }}
+            onClick={() => { setErrorMessage(null); setFeedback(null) }}
+            style={{ border: 'none', background: 'transparent', cursor: 'pointer', fontWeight: 700, color: 'inherit' }}
           >
             ✕
           </button>
@@ -162,13 +446,13 @@ export function FinancialLedgerPage() {
       )}
 
       {/* Summary KPI Cards */}
-      <div className="admin-ledger-summary">
+      <div className="admin-ledger-summary" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
         <div className="admin-ledger-card">
           <div className="admin-ledger-label">Net revenue collected</div>
           <div className="admin-ledger-value" style={{ color: totalRevenue < 0 ? '#b3261e' : '#2e7d32' }}>
             {totalRevenue.toLocaleString('vi-VN')} đ
           </div>
-          <div className="admin-ledger-caption">{receipts.length} receipt transactions</div>
+          <div className="admin-ledger-caption">{receipts.length} receipt entries (signed net)</div>
         </div>
 
         <div className="admin-ledger-card">
@@ -177,6 +461,14 @@ export function FinancialLedgerPage() {
             {totalOutstanding.toLocaleString('vi-VN')} đ
           </div>
           <div className="admin-ledger-caption">{charges.length} unpaid fines and fees</div>
+        </div>
+
+        <div className="admin-ledger-card">
+          <div className="admin-ledger-label">Reversals & refunds</div>
+          <div className="admin-ledger-value" style={{ color: '#6e472a' }}>
+            {reversedCount}
+          </div>
+          <div className="admin-ledger-caption">Audited reversal entries in ledger</div>
         </div>
       </div>
 
@@ -201,91 +493,306 @@ export function FinancialLedgerPage() {
       {loading ? (
         <p style={{ color: '#6e665e' }}>Loading ledger...</p>
       ) : activeTab === 'receipts' ? (
-        <div className="admin-ledger-receipts">
-          <div className="admin-ledger-filters">
-            <input
-              type="text"
-              placeholder="Search receipt number, student, ID, or notes..."
-              value={searchQuery}
-              onChange={(e) => { setSearchQuery(e.target.value); setReceiptPage(1) }}
-            />
-            <select
-              value={filterType}
-              onChange={(e) => { setFilterType(e.target.value); setReceiptPage(1) }}
-              aria-label="Filter receipt type"
-            >
-              <option value="all">All receipt types</option>
-              <option value="fine">Overdue Fine</option>
-              <option value="damage">Damage Fee</option>
-              <option value="loss">Loss Replacement</option>
-              <option value="borrow_fee">Borrow / Premium Fee</option>
-              <option value="membership">Membership</option>
-              <option value="reversal">Reversal / Refund</option>
-              <option value="manual">Manual</option>
-            </select>
-          </div>
+        <div style={{ display: 'grid', gridTemplateColumns: selectedReceipt ? 'minmax(0, 1fr) 380px' : '1fr', gap: '16px', alignItems: 'start' }}>
+          <div className="admin-ledger-receipts">
+            <div className="admin-ledger-filters" style={{ flexWrap: 'wrap' }}>
+              <input
+                type="text"
+                placeholder="Search receipt #, student, ID, or notes..."
+                value={searchQuery}
+                onChange={(e) => { setSearchQuery(e.target.value); setReceiptPage(1) }}
+                style={{ minWidth: '210px', flex: 1 }}
+              />
+              <select
+                value={filterType}
+                onChange={(e) => { setFilterType(e.target.value); setReceiptPage(1) }}
+                aria-label="Filter receipt type"
+              >
+                <option value="all">All types</option>
+                <option value="fine">Overdue Fine</option>
+                <option value="damage">Damage Fee</option>
+                <option value="loss">Loss Replacement</option>
+                <option value="borrow_fee">Borrow / Premium Fee</option>
+                <option value="membership">Membership</option>
+                <option value="reversal">Reversal / Refund</option>
+                <option value="manual">Manual</option>
+              </select>
+              <select
+                value={filterMethod}
+                onChange={(e) => { setFilterMethod(e.target.value); setReceiptPage(1) }}
+                aria-label="Filter payment method"
+              >
+                <option value="all">All methods</option>
+                <option value="cash">Cash</option>
+                <option value="transfer">Transfer / QR</option>
+                <option value="card">Card</option>
+                <option value="mobile_banking">Mobile Banking</option>
+                <option value="online">Online</option>
+                <option value="counter">Counter</option>
+              </select>
+              <select
+                value={filterStatus}
+                onChange={(e) => { setFilterStatus(e.target.value); setReceiptPage(1) }}
+                aria-label="Filter receipt status"
+              >
+                <option value="all">All statuses</option>
+                <option value="valid">Valid only</option>
+                <option value="reversed">Reversed / Reversals</option>
+                <option value="manual">Manual entries</option>
+              </select>
+              <input
+                type="date"
+                aria-label="From date"
+                value={dateFrom}
+                onChange={(e) => { setDateFrom(e.target.value); setReceiptPage(1) }}
+              />
+              <input
+                type="date"
+                aria-label="To date"
+                value={dateTo}
+                onChange={(e) => { setDateTo(e.target.value); setReceiptPage(1) }}
+              />
+            </div>
 
-          <div className="admin-ledger-table-wrap">
-            <table className="admin-ledger-table">
-              <thead>
-                <tr style={{ background: '#faf6f0', borderBottom: '1px solid #ede6db', color: '#52473f', fontSize: '14px' }}>
-                  <th style={{ padding: '12px 16px' }}>Receipt Number</th>
-                  <th style={{ padding: '12px 16px' }}>Payer</th>
-                  <th style={{ padding: '12px 16px' }}>Charge Type</th>
-                  <th style={{ padding: '12px 16px' }}>Payment Method</th>
-                  <th style={{ padding: '12px 16px' }}>Amount</th>
-                  <th style={{ padding: '12px 16px' }}>Time</th>
-                </tr>
-              </thead>
-              <tbody>
-                {visibleReceipts.length === 0 ? (
-                  <tr>
-                    <td colSpan={6} style={{ padding: '24px', textAlign: 'center', color: '#6e665e' }}>
-                      No receipts match the selected filters.
-                    </td>
+            <div className="admin-ledger-table-wrap">
+              <table className="admin-ledger-table">
+                <thead>
+                  <tr style={{ background: '#faf6f0', borderBottom: '1px solid #ede6db', color: '#52473f', fontSize: '13px' }}>
+                    <th style={{ padding: '12px 14px' }}>Receipt #</th>
+                    <th style={{ padding: '12px 14px' }}>Payer</th>
+                    <th style={{ padding: '12px 14px' }}>Type</th>
+                    <th style={{ padding: '12px 14px' }}>Method</th>
+                    <th style={{ padding: '12px 14px' }}>Status</th>
+                    <th style={{ padding: '12px 14px' }}>Amount</th>
+                    <th style={{ padding: '12px 14px' }}>Time</th>
                   </tr>
-                ) : (
-                  visibleReceipts.map((rc) => {
-                    const amount = Number(rc.amount) || 0
-                    const isNegative = amount < 0
-                    return (
-                      <tr key={rc.id} style={{ borderBottom: '1px solid #f3eee6' }}>
-                        <td style={{ padding: '12px 16px', fontWeight: 600, color: '#241e19' }}>
-                          {rc.number}
-                        </td>
-                        <td style={{ padding: '12px 16px' }}>
-                          <div>{rc.profiles?.full_name || 'N/A'}</div>
-                          <div style={{ fontSize: '13px', color: '#8c827a' }}>{rc.profiles?.student_id || rc.profiles?.email}</div>
-                        </td>
-                        <td style={{ padding: '12px 16px' }}>
-                          <span>{formatChargeType(rc.type)}</span>
-                        </td>
-                        <td style={{ padding: '12px 16px' }}>
-                          <span style={{ fontSize: '14px', color: '#6e665e', textTransform: 'capitalize' }}>{rc.method}</span>
-                        </td>
-                        <td style={{ padding: '12px 16px', fontWeight: 700, color: isNegative ? '#b3261e' : '#2e7d32' }}>
-                          {isNegative
-                            ? `-${Math.abs(amount).toLocaleString('vi-VN')} đ`
-                            : `+${amount.toLocaleString('vi-VN')} đ`}
-                        </td>
-                        <td style={{ padding: '12px 16px', fontSize: '14px', color: '#6e665e' }}>
-                          {formatDateTime(rc.created_at)}
-                        </td>
-                      </tr>
-                    )
-                  })
-                )}
-              </tbody>
-            </table>
-            <div className="admin-pagination-footer">
-              <span>Showing {visibleReceipts.length} of {filteredReceipts.length} receipts</span>
-              <div className="admin-pagination-controls">
-                <button type="button" disabled={safeReceiptPage <= 1} onClick={() => setReceiptPage((p) => Math.max(1, p - 1))}>‹</button>
-                <span style={{ padding: '0 8px' }}>Page {safeReceiptPage} / {receiptTotalPages}</span>
-                <button type="button" disabled={safeReceiptPage >= receiptTotalPages} onClick={() => setReceiptPage((p) => Math.min(receiptTotalPages, p + 1))}>›</button>
+                </thead>
+                <tbody>
+                  {visibleReceipts.length === 0 ? (
+                    <tr>
+                      <td colSpan={7} style={{ padding: '24px', textAlign: 'center', color: '#6e665e' }}>
+                        No receipts match the selected filters.
+                      </td>
+                    </tr>
+                  ) : (
+                    visibleReceipts.map((rc) => {
+                      const amount = Number(rc.amount) || 0
+                      const isNegative = amount < 0
+                      const isReversed = Boolean(reversalByOriginalId[rc.id])
+                      const isSelected = selectedReceiptId === rc.id
+                      return (
+                        <tr
+                          key={rc.id}
+                          onClick={() => setSelectedReceiptId(rc.id)}
+                          style={{
+                            borderBottom: '1px solid #f3eee6',
+                            cursor: 'pointer',
+                            background: isSelected ? '#faf3eb' : 'transparent',
+                          }}
+                        >
+                          <td style={{ padding: '12px 14px', fontWeight: 600, color: '#241e19' }}>
+                            <div>{rc.number}</div>
+                            {rc.manual && (
+                              <span style={{ fontSize: '11px', background: '#fef3c7', color: '#92400e', padding: '1px 6px', borderRadius: '999px', fontWeight: 600 }}>
+                                Manual
+                              </span>
+                            )}
+                          </td>
+                          <td style={{ padding: '12px 14px' }}>
+                            <div>{rc.profiles?.full_name || 'N/A'}</div>
+                            <div style={{ fontSize: '12px', color: '#8c827a' }}>{rc.profiles?.student_id || rc.profiles?.email}</div>
+                          </td>
+                          <td style={{ padding: '12px 14px', fontSize: '13px' }}>
+                            {formatChargeType(rc.type)}
+                          </td>
+                          <td style={{ padding: '12px 14px', fontSize: '13px', color: '#6e665e', textTransform: 'capitalize' }}>
+                            {rc.method}
+                          </td>
+                          <td style={{ padding: '12px 14px' }}>
+                            {rc.type === 'reversal' ? (
+                              <span style={{ fontSize: '11px', fontWeight: 700, padding: '2px 8px', borderRadius: '999px', background: '#fee2e2', color: '#991b1b' }}>
+                                Reversal
+                              </span>
+                            ) : isReversed ? (
+                              <span style={{ fontSize: '11px', fontWeight: 700, padding: '2px 8px', borderRadius: '999px', background: '#f3f4f6', color: '#4b5563' }}>
+                                Reversed
+                              </span>
+                            ) : (
+                              <span style={{ fontSize: '11px', fontWeight: 700, padding: '2px 8px', borderRadius: '999px', background: '#dcfce7', color: '#166534' }}>
+                                Valid
+                              </span>
+                            )}
+                          </td>
+                          <td style={{ padding: '12px 14px', fontWeight: 700, color: isNegative ? '#b3261e' : '#2e7d32', whiteSpace: 'nowrap' }}>
+                            {isNegative
+                              ? `-${Math.abs(amount).toLocaleString('vi-VN')} đ`
+                              : `+${amount.toLocaleString('vi-VN')} đ`}
+                          </td>
+                          <td style={{ padding: '12px 14px', fontSize: '13px', color: '#6e665e', whiteSpace: 'nowrap' }}>
+                            {formatDateTime(rc.created_at)}
+                          </td>
+                        </tr>
+                      )
+                    })
+                  )}
+                </tbody>
+              </table>
+              <div className="admin-pagination-footer">
+                <span>Showing {visibleReceipts.length} of {filteredReceipts.length} receipts</span>
+                <div className="admin-pagination-controls">
+                  <button type="button" disabled={safeReceiptPage <= 1} onClick={() => setReceiptPage((p) => Math.max(1, p - 1))}>‹</button>
+                  <span style={{ padding: '0 8px' }}>Page {safeReceiptPage} / {receiptTotalPages}</span>
+                  <button type="button" disabled={safeReceiptPage >= receiptTotalPages} onClick={() => setReceiptPage((p) => Math.min(receiptTotalPages, p + 1))}>›</button>
+                </div>
               </div>
             </div>
           </div>
+
+          {/* Receipt Detail Drawer (FR-RCPT-03) */}
+          {selectedReceipt && (
+            <aside
+              aria-label="Receipt detail"
+              style={{
+                background: '#ffffff',
+                border: '1px solid #ede6db',
+                borderRadius: '12px',
+                padding: '18px',
+                position: 'sticky',
+                top: '16px',
+              }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
+                <div>
+                  <div style={{ fontSize: '12px', color: '#8c827a', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Receipt Detail</div>
+                  <h2 style={{ margin: '2px 0 0', fontSize: '17px', color: '#241e19' }}>{selectedReceipt.number}</h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedReceiptId(null)}
+                  style={{ border: 'none', background: 'transparent', cursor: 'pointer', fontSize: '16px', color: '#6e665e' }}
+                  aria-label="Close detail"
+                >
+                  ✕
+                </button>
+              </div>
+
+              <div style={{ fontSize: '24px', fontWeight: 700, color: Number(selectedReceipt.amount) < 0 ? '#b3261e' : '#2e7d32', marginBottom: '14px' }}>
+                {Number(selectedReceipt.amount) < 0
+                  ? `-${Math.abs(Number(selectedReceipt.amount)).toLocaleString('vi-VN')} đ`
+                  : `+${Number(selectedReceipt.amount).toLocaleString('vi-VN')} đ`}
+              </div>
+
+              <dl style={{ display: 'grid', gridTemplateColumns: '115px 1fr', rowGap: '8px', columnGap: '8px', fontSize: '13px', margin: '0 0 16px' }}>
+                <dt style={{ color: '#8c827a' }}>Status</dt>
+                <dd style={{ margin: 0, fontWeight: 600 }}>
+                  {selectedReceipt.type === 'reversal'
+                    ? 'Reversal Entry'
+                    : reversalByOriginalId[selectedReceipt.id]
+                      ? 'Reversed'
+                      : 'Valid'}
+                  {selectedReceipt.manual ? ' · Manual' : ''}
+                </dd>
+
+                <dt style={{ color: '#8c827a' }}>Payer</dt>
+                <dd style={{ margin: 0 }}>
+                  <strong>{selectedReceipt.profiles?.full_name || 'N/A'}</strong>
+                  <div style={{ fontSize: '12px', color: '#8c827a' }}>{selectedReceipt.profiles?.student_id || selectedReceipt.profiles?.email}</div>
+                </dd>
+
+                <dt style={{ color: '#8c827a' }}>Type</dt>
+                <dd style={{ margin: 0 }}>{formatChargeType(selectedReceipt.type)}</dd>
+
+                <dt style={{ color: '#8c827a' }}>Method</dt>
+                <dd style={{ margin: 0, textTransform: 'capitalize' }}>{selectedReceipt.method}</dd>
+
+                <dt style={{ color: '#8c827a' }}>Issued At</dt>
+                <dd style={{ margin: 0 }}>{formatDateTime(selectedReceipt.created_at)}</dd>
+
+                <dt style={{ color: '#8c827a' }}>Issued By</dt>
+                <dd style={{ margin: 0 }}>
+                  {selectedReceipt.created_by_id
+                    ? (staffNames[selectedReceipt.created_by_id] || 'Staff')
+                    : selectedReceipt.created_by_type === 'system' ? 'System' : 'Staff'}
+                </dd>
+
+                {selectedReceipt.ref_type && (
+                  <>
+                    <dt style={{ color: '#8c827a' }}>Reference</dt>
+                    <dd style={{ margin: 0, fontFamily: 'monospace', fontSize: '12px' }}>
+                      {selectedReceipt.ref_type} · {String(selectedReceipt.ref_id || '').slice(0, 8)}
+                    </dd>
+                  </>
+                )}
+
+                {selectedReceipt.reason_code && (
+                  <>
+                    <dt style={{ color: '#8c827a' }}>Reason Code</dt>
+                    <dd style={{ margin: 0 }}>{selectedReceipt.reason_code}</dd>
+                  </>
+                )}
+
+                <dt style={{ color: '#8c827a' }}>Notes</dt>
+                <dd style={{ margin: 0 }}>{selectedReceipt.notes || '—'}</dd>
+              </dl>
+
+              {reversalByOriginalId[selectedReceipt.id] && (
+                <div style={{ padding: '10px 12px', borderRadius: '8px', background: '#fef2f2', border: '1px solid #fecaca', marginBottom: '12px', fontSize: '12px' }}>
+                  <div style={{ fontWeight: 700, color: '#991b1b', marginBottom: '4px' }}>Reversed by:</div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedReceiptId(reversalByOriginalId[selectedReceipt.id].id)}
+                    style={{ border: 'none', background: 'transparent', padding: 0, color: '#6e472a', fontWeight: 700, cursor: 'pointer', textDecoration: 'underline' }}
+                  >
+                    {reversalByOriginalId[selectedReceipt.id].number}
+                  </button>
+                  <div style={{ color: '#7f1d1d', marginTop: '3px' }}>
+                    {reversalByOriginalId[selectedReceipt.id].notes}
+                  </div>
+                </div>
+              )}
+
+              {selectedReceipt.reverses_receipt_id && receiptById[selectedReceipt.reverses_receipt_id] && (
+                <div style={{ padding: '10px 12px', borderRadius: '8px', background: '#faf6f0', border: '1px solid #ede6db', marginBottom: '12px', fontSize: '12px' }}>
+                  <div style={{ fontWeight: 700, color: '#52473f', marginBottom: '4px' }}>Original receipt:</div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedReceiptId(selectedReceipt.reverses_receipt_id)}
+                    style={{ border: 'none', background: 'transparent', padding: 0, color: '#6e472a', fontWeight: 700, cursor: 'pointer', textDecoration: 'underline' }}
+                  >
+                    {receiptById[selectedReceipt.reverses_receipt_id].number}
+                  </button>
+                </div>
+              )}
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <button
+                  type="button"
+                  className="admin-btn-outline"
+                  onClick={() => printReceiptWindow(
+                    selectedReceipt,
+                    Boolean(reversalByOriginalId[selectedReceipt.id]),
+                    reversalByOriginalId[selectedReceipt.id],
+                    selectedReceipt.created_by_id ? staffNames[selectedReceipt.created_by_id] : null,
+                  )}
+                >
+                  Print / Save Receipt PDF
+                </button>
+                {canReverseSelected && (
+                  <button
+                    type="button"
+                    className="admin-btn-outline"
+                    style={{ borderColor: '#dc2626', color: '#b91c1c' }}
+                    onClick={() => {
+                      setReverseForm({ reason_code: 'entry_error', notes: '', waive_charge: false })
+                      setShowReverseModal(true)
+                    }}
+                  >
+                    Reverse / Refund Receipt
+                  </button>
+                )}
+              </div>
+            </aside>
+          )}
         </div>
       ) : (
         <div className="admin-ledger-receipts">
@@ -360,6 +867,194 @@ export function FinancialLedgerPage() {
               </div>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* Manual Receipt Modal (FR-RCPT-04) */}
+      {showManualModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Create Manual Receipt"
+          style={{
+            position: 'fixed', inset: 0, background: 'rgba(36,30,25,0.45)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 400, padding: '16px',
+          }}
+        >
+          <form
+            onSubmit={handleCreateManualReceipt}
+            style={{
+              background: '#fff', borderRadius: '12px', padding: '22px', width: '100%', maxWidth: '460px',
+              boxShadow: '0 18px 40px rgba(0,0,0,0.18)', display: 'flex', flexDirection: 'column', gap: '12px',
+            }}
+          >
+            <h2 style={{ margin: 0, fontSize: '18px', color: '#241e19' }}>Create Manual Receipt</h2>
+            <p style={{ margin: 0, fontSize: '13px', color: '#6e665e' }}>
+              Record an off-system adjustment or cash payment. Flagged as manual and logged in audit history.
+            </p>
+
+            <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '13px', fontWeight: 600 }}>
+              Student *
+              <select
+                required
+                value={manualForm.uid}
+                onChange={(e) => setManualForm((f) => ({ ...f, uid: e.target.value }))}
+                style={{ padding: '8px 10px', borderRadius: '8px', border: '1px solid #d6cec3' }}
+              >
+                <option value="">Select student...</option>
+                {students.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.full_name} ({s.student_id || s.email})
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+              <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '13px', fontWeight: 600 }}>
+                Amount (VND) *
+                <input
+                  type="number"
+                  required
+                  step="1000"
+                  placeholder="e.g. 25000"
+                  value={manualForm.amount}
+                  onChange={(e) => setManualForm((f) => ({ ...f, amount: e.target.value }))}
+                  style={{ padding: '8px 10px', borderRadius: '8px', border: '1px solid #d6cec3' }}
+                />
+              </label>
+
+              <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '13px', fontWeight: 600 }}>
+                Payment Method *
+                <select
+                  value={manualForm.method}
+                  onChange={(e) => setManualForm((f) => ({ ...f, method: e.target.value }))}
+                  style={{ padding: '8px 10px', borderRadius: '8px', border: '1px solid #d6cec3' }}
+                >
+                  <option value="cash">Cash</option>
+                  <option value="transfer">Transfer / QR</option>
+                  <option value="card">Card</option>
+                  <option value="counter">Counter</option>
+                </select>
+              </label>
+            </div>
+
+            <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '13px', fontWeight: 600 }}>
+              Receipt Category *
+              <select
+                value={manualForm.type}
+                onChange={(e) => setManualForm((f) => ({ ...f, type: e.target.value }))}
+                style={{ padding: '8px 10px', borderRadius: '8px', border: '1px solid #d6cec3' }}
+              >
+                <option value="manual">Manual Adjustment</option>
+                <option value="fine">Overdue Fine</option>
+                <option value="damage">Damage Fee</option>
+                <option value="loss">Loss Replacement</option>
+                <option value="borrow_fee">Borrow / Premium Fee</option>
+                <option value="membership">Membership</option>
+              </select>
+            </label>
+
+            <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '13px', fontWeight: 600 }}>
+              Mandatory Reason / Explanation *
+              <textarea
+                required
+                rows={3}
+                placeholder="Explain why this manual receipt is being recorded..."
+                value={manualForm.reason}
+                onChange={(e) => setManualForm((f) => ({ ...f, reason: e.target.value }))}
+                style={{ padding: '8px 10px', borderRadius: '8px', border: '1px solid #d6cec3', resize: 'vertical' }}
+              />
+            </label>
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '6px' }}>
+              <button type="button" className="admin-btn-outline" onClick={() => setShowManualModal(false)} disabled={submitting}>
+                Cancel
+              </button>
+              <button type="submit" className="admin-btn-primary" disabled={submitting}>
+                {submitting ? 'Issuing...' : 'Issue Manual Receipt'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Reverse / Refund Receipt Modal (FR-RCPT-05) */}
+      {showReverseModal && selectedReceipt && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Reverse Receipt"
+          style={{
+            position: 'fixed', inset: 0, background: 'rgba(36,30,25,0.45)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 400, padding: '16px',
+          }}
+        >
+          <form
+            onSubmit={handleReverseReceipt}
+            style={{
+              background: '#fff', borderRadius: '12px', padding: '22px', width: '100%', maxWidth: '460px',
+              boxShadow: '0 18px 40px rgba(0,0,0,0.18)', display: 'flex', flexDirection: 'column', gap: '12px',
+            }}
+          >
+            <h2 style={{ margin: 0, fontSize: '18px', color: '#991b1b' }}>Reverse / Refund {selectedReceipt.number}</h2>
+            <p style={{ margin: 0, fontSize: '13px', color: '#52473f' }}>
+              This appends a negative reversal entry of <strong>-{Math.abs(Number(selectedReceipt.amount)).toLocaleString('vi-VN')} đ</strong>.
+              {selectedReceipt.type === 'membership' && (
+                <> Linked membership will be <strong>terminated immediately</strong> (existing loans keep their due dates).</>
+              )}
+            </p>
+
+            <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '13px', fontWeight: 600 }}>
+              Reason Code *
+              <select
+                value={reverseForm.reason_code}
+                onChange={(e) => setReverseForm((f) => ({ ...f, reason_code: e.target.value }))}
+                style={{ padding: '8px 10px', borderRadius: '8px', border: '1px solid #d6cec3' }}
+              >
+                {REVERSAL_REASONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>{opt.label}</option>
+                ))}
+              </select>
+            </label>
+
+            <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '13px', fontWeight: 600 }}>
+              Mandatory Audit Notes *
+              <textarea
+                required
+                rows={3}
+                placeholder="Provide clear justification for reversing this receipt..."
+                value={reverseForm.notes}
+                onChange={(e) => setReverseForm((f) => ({ ...f, notes: e.target.value }))}
+                style={{ padding: '8px 10px', borderRadius: '8px', border: '1px solid #d6cec3', resize: 'vertical' }}
+              />
+            </label>
+
+            {(selectedReceipt.charge_id || selectedReceipt.ref_type === 'charge') && (
+              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', cursor: 'pointer' }}>
+                <input
+                  type="checkbox"
+                  checked={reverseForm.waive_charge}
+                  onChange={(e) => setReverseForm((f) => ({ ...f, waive_charge: e.target.checked }))}
+                />
+                <span>Waive linked charge (instead of reopening as unpaid student debt)</span>
+              </label>
+            )}
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '6px' }}>
+              <button type="button" className="admin-btn-outline" onClick={() => setShowReverseModal(false)} disabled={submitting}>
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="admin-btn-primary"
+                style={{ backgroundColor: '#b91c1c' }}
+                disabled={submitting}
+              >
+                {submitting ? 'Reversing...' : 'Confirm Reversal'}
+              </button>
+            </div>
+          </form>
         </div>
       )}
     </div>
