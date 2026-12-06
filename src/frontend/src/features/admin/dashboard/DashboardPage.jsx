@@ -61,7 +61,14 @@ export function DashboardPage({ onNavigate }) {
   const [loading, setLoading] = useState(true)
   const [errorMessage, setErrorMessage] = useState(null)
 
+  const isInvalidCustomRange = preset === 'custom' && customFrom && customTo && customFrom > customTo
+
   const loadAnalytics = useCallback(async () => {
+    if (isInvalidCustomRange) {
+      setErrorMessage('Start date must be on or before end date.')
+      setLoading(false)
+      return
+    }
     setLoading(true)
     setErrorMessage(null)
     try {
@@ -84,7 +91,7 @@ export function DashboardPage({ onNavigate }) {
     } finally {
       setLoading(false)
     }
-  }, [preset, customFrom, customTo])
+  }, [preset, customFrom, customTo, isInvalidCustomRange])
 
   useEffect(() => {
     loadAnalytics()

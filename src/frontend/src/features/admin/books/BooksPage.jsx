@@ -8,7 +8,7 @@ import { HistoryTab } from './HistoryTab'
 import { WriteoffsTab } from './WriteoffsTab'
 import { TabIcon } from './booksComponents'
 
-export function BooksPage({ initialTab = 'catalog' }) {
+export function BooksPage({ initialTab = 'catalog', onOpenBatch }) {
   const [activeTab, setActiveTab] = useState(initialTab) // 'catalog' | 'copies' | 'import' | 'history' | 'writeoffs'
   const [focusBookId, setFocusBookId] = useState(null)
   const [focusCatalogBookId, setFocusCatalogBookId] = useState(null)
@@ -152,6 +152,7 @@ export function BooksPage({ initialTab = 'catalog' }) {
         <HistoryTab
           onOpenWriteoff={handleOpenWriteoff}
           onOpenCatalog={handleOpenCatalogForBook}
+          onOpenBatch={onOpenBatch}
         />
       )}
 

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { api } from '../../../lib/api'
 import { supabase } from '../../../lib/supabase'
 import { formatDate, formatDateTime } from '../../../lib/dateFormat'
 
@@ -297,7 +298,16 @@ export function ReportsPage({ profile }) {
     return { exceeded: false, count: count ?? rows.length, headers, rows }
   }, [])
 
+  const isInvalidRange = moduleId !== 'inventory' && dateFrom && dateTo && dateFrom > dateTo
+
   const loadPreview = useCallback(async () => {
+    if (isInvalidRange) {
+      setFeedback({ type: 'error', message: 'Start date must be on or before end date.' })
+      setPreviewRows([])
+      setRowCount(0)
+      setLoading(false)
+      return
+    }
     setLoading(true)
     setFeedback(null)
     try {
@@ -310,13 +320,17 @@ export function ReportsPage({ profile }) {
     } finally {
       setLoading(false)
     }
-  }, [buildDataset, moduleId, dateFrom, dateTo])
+  }, [buildDataset, moduleId, dateFrom, dateTo, isInvalidRange])
 
   useEffect(() => {
     loadPreview()
   }, [loadPreview])
 
   const handleExport = async (format) => {
+    if (isInvalidRange) {
+      setFeedback({ type: 'error', message: 'Start date must be on or before end date.' })
+      return
+    }
     setExporting(true)
     setFeedback(null)
     try {
@@ -345,6 +359,14 @@ export function ReportsPage({ profile }) {
       } else {
         openPrintablePdfWindow(meta, result.headers, result.rows)
       }
+
+      // UC-27 §5.2: Record audit log entry for report export (non-blocking)
+      api.invoke('log-report-export', {
+        module: moduleId,
+        format,
+        date_range: meta.dateRange,
+        row_count: result.rows.length,
+      }).catch(() => {})
 
       setFeedback({
         type: 'success',
@@ -454,7 +476,7 @@ export function ReportsPage({ profile }) {
           <button
             type="button"
             className="admin-btn-primary"
-            disabled={exporting || exceedsCap}
+            disabled={exporting || exceedsCap || isInvalidRange}
             onClick={() => handleExport('csv')}
           >
             Export CSV
@@ -462,7 +484,7 @@ export function ReportsPage({ profile }) {
           <button
             type="button"
             className="admin-btn-outline"
-            disabled={exporting || exceedsCap}
+            disabled={exporting || exceedsCap || isInvalidRange}
             onClick={() => handleExport('xls')}
           >
             Export Excel (.xls)
@@ -470,7 +492,7 @@ export function ReportsPage({ profile }) {
           <button
             type="button"
             className="admin-btn-outline"
-            disabled={exporting || exceedsCap}
+            disabled={exporting || exceedsCap || isInvalidRange}
             onClick={() => handleExport('pdf')}
           >
             Print / Save PDF

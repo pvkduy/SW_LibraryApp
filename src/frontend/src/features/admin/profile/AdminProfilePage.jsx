@@ -6,6 +6,17 @@ import { formatDateTime } from '../../../lib/dateFormat'
 
 const PHONE_PATTERN = /^[0-9+\s().-]{9,15}$/
 
+function formatRelativeTime(value) {
+  if (!value) return 'Unknown'
+  const ts = new Date(value).getTime()
+  if (Number.isNaN(ts)) return 'Unknown'
+  const seconds = Math.max(0, Math.floor((Date.now() - ts) / 1000))
+  if (seconds < 60) return 'just now'
+  if (seconds < 3600) return `${Math.floor(seconds / 60)} minute${Math.floor(seconds / 60) === 1 ? '' : 's'} ago`
+  if (seconds < 86400) return `${Math.floor(seconds / 3600)} hour${Math.floor(seconds / 3600) === 1 ? '' : 's'} ago`
+  return `${Math.floor(seconds / 86400)} day${Math.floor(seconds / 86400) === 1 ? '' : 's'} ago`
+}
+
 export function AdminProfilePage({ user, profile, initialTab = 'profile', onProfileChange, onLogout }) {
   const [activeTab, setActiveTab] = useState(initialTab === 'sessions' ? 'sessions' : 'profile')
   const [fullName, setFullName] = useState(profile?.full_name || '')
@@ -23,6 +34,8 @@ export function AdminProfilePage({ user, profile, initialTab = 'profile', onProf
   const [sessionsError, setSessionsError] = useState(null)
   const [sessionMsg, setSessionMsg] = useState(null)
   const [revokingId, setRevokingId] = useState(null)
+  const [confirmDialog, setConfirmDialog] = useState(null) // { type: 'one', session } | { type: 'others', count }
+  const [showSecurityTip, setShowSecurityTip] = useState(false)
 
   useEffect(() => {
     setActiveTab(initialTab === 'sessions' ? 'sessions' : 'profile')
@@ -122,7 +135,10 @@ export function AdminProfilePage({ user, profile, initialTab = 'profile', onProf
       if (updateErr) throw updateErr
 
       setPasswords({ current: '', next: '', confirm: '' })
-      setPasswordMsg({ type: 'success', text: 'Password updated successfully.' })
+      setPasswordMsg({
+        type: 'success',
+        text: 'Password updated successfully. Consider signing out other active sessions from the Active Sessions tab.',
+      })
     } catch (err) {
       setPasswordMsg({ type: 'error', text: err?.message || 'Unable to change password.' })
     } finally {
@@ -130,15 +146,26 @@ export function AdminProfilePage({ user, profile, initialTab = 'profile', onProf
     }
   }
 
+  useEffect(() => {
+    if (!confirmDialog) return undefined
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setConfirmDialog(null)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [confirmDialog])
+
   const handleRevokeOne = async (sessionId) => {
     setRevokingId(sessionId)
     setSessionMsg(null)
     try {
       await api.invoke('revoke-session', { session_id: sessionId })
-      setSessionMsg({ type: 'success', text: 'Session signed out.' })
+      setConfirmDialog(null)
+      setShowSecurityTip(true)
+      setSessionMsg({ type: 'success', text: 'That device has been signed out.' })
       await loadSessions()
     } catch (err) {
-      setSessionMsg({ type: 'error', text: err?.message || 'Failed to revoke session.' })
+      setSessionMsg({ type: 'error', text: err?.message || 'We could not sign out that device. Please try again.' })
     } finally {
       setRevokingId(null)
     }
@@ -148,11 +175,13 @@ export function AdminProfilePage({ user, profile, initialTab = 'profile', onProf
     setRevokingId('others')
     setSessionMsg(null)
     try {
-      const res = await api.invoke('revoke-other-sessions', {})
-      setSessionMsg({ type: 'success', text: res?.message || 'All other active sessions signed out.' })
+      await api.invoke('revoke-other-sessions', {})
+      setConfirmDialog(null)
+      setShowSecurityTip(true)
+      setSessionMsg({ type: 'success', text: 'All other devices have been signed out.' })
       await loadSessions()
     } catch (err) {
-      setSessionMsg({ type: 'error', text: err?.message || 'Failed to sign out other sessions.' })
+      setSessionMsg({ type: 'error', text: err?.message || 'Failed to sign out other sessions. Please try again.' })
     } finally {
       setRevokingId(null)
     }
@@ -332,7 +361,7 @@ export function AdminProfilePage({ user, profile, initialTab = 'profile', onProf
                   type="button"
                   className="admin-btn-outline"
                   style={{ borderColor: '#dc2626', color: '#b91c1c' }}
-                  onClick={handleRevokeOthers}
+                  onClick={() => setConfirmDialog({ type: 'others', count: otherSessionsCount })}
                   disabled={revokingId === 'others'}
                 >
                   {revokingId === 'others' ? 'Signing out...' : `Sign Out All Other Sessions (${otherSessionsCount})`}
@@ -354,12 +383,21 @@ export function AdminProfilePage({ user, profile, initialTab = 'profile', onProf
             </div>
           )}
 
+          {showSecurityTip && (
+            <div style={{ padding: '10px 12px', borderRadius: '8px', marginBottom: '12px', background: '#faf6f0', border: '1px solid #ede6db', fontSize: '13px', color: '#52473f', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+              <span>Did not recognize that device? Update your password immediately to keep your account secure.</span>
+              <button type="button" className="admin-btn-outline" style={{ fontSize: '12px', padding: '4px 10px' }} onClick={() => setActiveTab('profile')}>
+                Change Password
+              </button>
+            </div>
+          )}
+
           {sessionsLoading ? (
             <p style={{ color: '#6e665e' }}>Loading active sessions...</p>
           ) : sessionsError ? (
-            /* EC-39 fallback when session service is unavailable */
+            /* EC-39 / UC-32 §2.2.6 fallback when session service is unavailable */
             <div style={{ padding: '16px', borderRadius: '10px', background: '#fef2f2', border: '1px solid #fecaca' }}>
-              <div style={{ fontWeight: 700, color: '#991b1b', marginBottom: '6px' }}>Session list temporarily unavailable</div>
+              <div style={{ fontWeight: 700, color: '#991b1b', marginBottom: '6px' }}>Active sessions are temporarily unavailable. You can still sign out of this device.</div>
               <div style={{ fontSize: '13px', color: '#7f1d1d', marginBottom: '12px' }}>{sessionsError}</div>
               <div style={{ display: 'flex', gap: '8px' }}>
                 <button type="button" className="admin-btn-outline" onClick={loadSessions}>Retry</button>
@@ -371,52 +409,110 @@ export function AdminProfilePage({ user, profile, initialTab = 'profile', onProf
           ) : sessions.length === 0 ? (
             <p style={{ color: '#6e665e' }}>No active sessions reported.</p>
           ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              {sessions.map((s) => (
-                <div
-                  key={s.id}
-                  style={{
-                    display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px',
-                    padding: '12px 14px', borderRadius: '10px', border: '1px solid #ede6db',
-                    background: s.is_current ? '#faf6f0' : '#fff',
-                  }}
-                >
-                  <div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 600, fontSize: '14px', color: '#241e19' }}>
-                      <span>{s.user_agent || 'Browser session'}</span>
-                      {s.is_current && (
-                        <span style={{ fontSize: '11px', padding: '2px 8px', borderRadius: '999px', background: '#dcfce7', color: '#166534', fontWeight: 700 }}>
-                          This device
-                        </span>
+            <div role="list" aria-label="Active sessions" style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              {sessions.map((s) => {
+                const deviceName = s.user_agent || 'Unknown device'
+                const locationLabel = s.ip || 'Unknown location'
+                const lastActive = s.updated_at || s.refreshed_at || s.created_at
+                return (
+                  <div
+                    role="listitem"
+                    key={s.id}
+                    style={{
+                      display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px',
+                      padding: '12px 14px', borderRadius: '10px', border: '1px solid #ede6db',
+                      background: s.is_current ? '#faf6f0' : '#fff',
+                    }}
+                  >
+                    <div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 600, fontSize: '14px', color: '#241e19' }}>
+                        <span>{deviceName}</span>
+                        {s.is_current && (
+                          <span style={{ fontSize: '11px', padding: '2px 8px', borderRadius: '999px', background: '#dcfce7', color: '#166534', fontWeight: 700 }}>
+                            This device
+                          </span>
+                        )}
+                      </div>
+                      <div style={{ fontSize: '12px', color: '#6e665e', marginTop: '3px' }}>
+                        Signed in: {formatDateTime(s.created_at)} · Last active: {formatRelativeTime(lastActive)} · {locationLabel}
+                      </div>
+                    </div>
+                    <div>
+                      {s.is_current ? (
+                        <button type="button" className="admin-btn-outline" onClick={onLogout}>
+                          Sign Out
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          className="admin-btn-outline"
+                          aria-label={`Sign out ${deviceName} signed in at ${formatDateTime(s.created_at)}`}
+                          style={{ borderColor: '#dc2626', color: '#b91c1c' }}
+                          disabled={revokingId === s.id}
+                          onClick={() => setConfirmDialog({ type: 'one', session: s })}
+                        >
+                          {revokingId === s.id ? 'Signing out...' : 'Sign Out'}
+                        </button>
                       )}
                     </div>
-                    <div style={{ fontSize: '12px', color: '#6e665e', marginTop: '3px' }}>
-                      Signed in: {formatDateTime(s.created_at)} · Last active: {formatDateTime(s.updated_at || s.refreshed_at || s.created_at)}
-                      {s.ip ? ` · IP: ${s.ip}` : ''}
-                    </div>
                   </div>
-                  <div>
-                    {s.is_current ? (
-                      <button type="button" className="admin-btn-outline" onClick={onLogout}>
-                        Sign Out
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        className="admin-btn-outline"
-                        style={{ borderColor: '#dc2626', color: '#b91c1c' }}
-                        disabled={revokingId === s.id}
-                        onClick={() => handleRevokeOne(s.id)}
-                      >
-                        {revokingId === s.id ? 'Revoking...' : 'Revoke'}
-                      </button>
-                    )}
-                  </div>
-                </div>
-              ))}
+                )
+              })}
             </div>
           )}
         </section>
+      )}
+
+      {/* Confirmation Dialog for Session Revocation (UC-32 §2.1 Step 5, §2.2.1 Step 2, §3.5) */}
+      {confirmDialog && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Confirm session sign out"
+          style={{
+            position: 'fixed', inset: 0, background: 'rgba(36,30,25,0.45)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 400, padding: '16px',
+          }}
+        >
+          <div style={{ background: '#fff', borderRadius: '12px', padding: '22px', width: '100%', maxWidth: '440px' }}>
+            <h2 style={{ margin: '0 0 8px', fontSize: '17px', color: '#241e19' }}>
+              {confirmDialog.type === 'others' ? 'Sign Out All Other Sessions?' : 'Sign Out This Session?'}
+            </h2>
+            {confirmDialog.type === 'others' ? (
+              <p style={{ margin: '0 0 16px', fontSize: '13px', color: '#52473f' }}>
+                This will sign out <strong>{confirmDialog.count}</strong> other active session{confirmDialog.count === 1 ? '' : 's'}. Your current session on this device will remain active.
+              </p>
+            ) : (
+              <p style={{ margin: '0 0 16px', fontSize: '13px', color: '#52473f' }}>
+                Sign out <strong>{confirmDialog.session.user_agent || 'Unknown device'}</strong> (signed in {formatDateTime(confirmDialog.session.created_at)})? That device will need to sign in again.
+              </p>
+            )}
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
+              <button
+                type="button"
+                autoFocus
+                className="admin-btn-outline"
+                disabled={Boolean(revokingId)}
+                onClick={() => setConfirmDialog(null)}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="admin-btn-primary"
+                style={{ backgroundColor: '#b91c1c' }}
+                disabled={Boolean(revokingId)}
+                onClick={() => (
+                  confirmDialog.type === 'others'
+                    ? handleRevokeOthers()
+                    : handleRevokeOne(confirmDialog.session.id)
+                )}
+              >
+                {revokingId ? 'Signing out...' : 'Confirm Sign Out'}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   )

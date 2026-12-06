@@ -82,7 +82,7 @@ function renderReservationBadge(status) {
   return <span className={`admin-badge ${entry.cls}`}>{entry.label}</span>
 }
 
-export function QueuesPage() {
+export function QueuesPage({ onOpenStudent }) {
   const [sectionTab, setSectionTab] = useState('queues') // 'queues' (UC-29) | 'reminders' (UC-30)
   const [nowMs, setNowMs] = useState(() => Date.now())
 
@@ -1254,7 +1254,20 @@ export function QueuesPage() {
               </ul>
             )}
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+              {onOpenStudent && strikeModalStudent?.id ? (
+                <button
+                  type="button"
+                  className="admin-btn-primary"
+                  onClick={() => {
+                    const sid = strikeModalStudent.id
+                    setStrikeModalStudent(null)
+                    onOpenStudent(sid)
+                  }}
+                >
+                  View Student Detail →
+                </button>
+              ) : <span />}
               <button type="button" className="admin-btn-outline" onClick={() => setStrikeModalStudent(null)}>
                 Close
               </button>

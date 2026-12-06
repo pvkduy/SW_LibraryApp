@@ -21,7 +21,7 @@ function StatusBadge({ status }) {
   )
 }
 
-export function PeoplePage() {
+export function PeoplePage({ initialStudentId = null }) {
   const [students, setStudents] = useState([])
   const [activeMembershipByUid, setActiveMembershipByUid] = useState({})
   const [loading, setLoading] = useState(true)
@@ -31,8 +31,9 @@ export function PeoplePage() {
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
   const [tierFilter, setTierFilter] = useState('all')
+  const [debtFilter, setDebtFilter] = useState('all') // all | has_debt | clear
 
-  const [selectedId, setSelectedId] = useState(null)
+  const [selectedId, setSelectedId] = useState(initialStudentId)
   const [detailLoading, setDetailLoading] = useState(false)
   const [detail, setDetail] = useState({
     memberships: [],
@@ -40,6 +41,7 @@ export function PeoplePage() {
     reservations: [],
     charges: [],
     strikes: [],
+    auditHistory: [],
   })
 
   // Modals
@@ -105,6 +107,7 @@ export function PeoplePage() {
         { data: reservations },
         { data: charges },
         { data: strikes },
+        { data: auditHistory },
       ] = await Promise.all([
         supabase
           .from('memberships')
@@ -131,10 +134,17 @@ export function PeoplePage() {
           .order('created_at', { ascending: false }),
         supabase
           .from('reservation_strike_events')
-          .select('id, reason, created_at')
+          .select('id, reason, occurred_at')
           .eq('uid', studentId)
-          .order('created_at', { ascending: false })
-          .limit(5),
+          .order('occurred_at', { ascending: false })
+          .limit(10),
+        supabase
+          .from('audit_logs')
+          .select('id, action, after, at')
+          .eq('entity_id', studentId)
+          .in('action', ['set_student_inactive', 'restore_student', 'counter_membership'])
+          .order('at', { ascending: false })
+          .limit(15),
       ])
 
       setDetail({
@@ -143,6 +153,7 @@ export function PeoplePage() {
         reservations: reservations || [],
         charges: charges || [],
         strikes: strikes || [],
+        auditHistory: auditHistory || [],
       })
     } catch (err) {
       setErrorMessage(err?.message || 'Unable to load student details.')
@@ -157,6 +168,13 @@ export function PeoplePage() {
     loadStudentDetail(studentId, true)
   }
 
+  useEffect(() => {
+    if (initialStudentId) {
+      setSelectedId(initialStudentId)
+      loadStudentDetail(initialStudentId, true)
+    }
+  }, [initialStudentId, loadStudentDetail])
+
   const filteredStudents = useMemo(() => {
     const q = search.trim().toLowerCase()
     return students.filter((s) => {
@@ -164,6 +182,9 @@ export function PeoplePage() {
       const isMember = Boolean(activeMembershipByUid[s.id])
       if (tierFilter === 'member' && !isMember) return false
       if (tierFilter === 'standard' && isMember) return false
+      const debt = Number(s.debt_outstanding || 0)
+      if (debtFilter === 'has_debt' && debt <= 0) return false
+      if (debtFilter === 'clear' && debt > 0) return false
       if (!q) return true
       return (
         s.full_name?.toLowerCase().includes(q) ||
@@ -172,7 +193,7 @@ export function PeoplePage() {
         s.faculty?.toLowerCase().includes(q)
       )
     })
-  }, [students, activeMembershipByUid, search, statusFilter, tierFilter])
+  }, [students, activeMembershipByUid, search, statusFilter, tierFilter, debtFilter])
 
   const selectedStudent = useMemo(
     () => students.find((s) => s.id === selectedId) || null,
@@ -364,6 +385,11 @@ export function PeoplePage() {
               <option value="all">All tiers</option>
               <option value="member">Yearly Premium</option>
               <option value="standard">Standard</option>
+            </select>
+            <select value={debtFilter} onChange={(e) => setDebtFilter(e.target.value)} aria-label="Filter debt">
+              <option value="all">All debt states</option>
+              <option value="has_debt">Has Debt</option>
+              <option value="clear">No Debt</option>
             </select>
           </div>
 
@@ -623,11 +649,43 @@ export function PeoplePage() {
                     )}
                     {detail.strikes.length > 0 && (
                       <div style={{ marginTop: '8px', paddingTop: '6px', borderTop: '1px solid #f3eee6', fontSize: '11px', color: '#92400e' }}>
-                        Recent no-show strikes: {detail.strikes.length} (latest: {formatDateTime(detail.strikes[0].created_at)})
+                        Recent no-show strikes: {detail.strikes.length} (latest: {formatDateTime(detail.strikes[0].occurred_at)})
                       </div>
                     )}
                   </div>
                 </div>
+
+                {/* Simplified Account, Tier & Strike History (UC-31 §2.1 Step 5) */}
+                <section style={{ padding: '12px', borderRadius: '8px', border: '1px solid #ede6db' }}>
+                  <div style={{ fontSize: '12px', fontWeight: 700, color: '#52473f', marginBottom: '8px', textTransform: 'uppercase' }}>
+                    Account, Membership &amp; Strike History
+                  </div>
+                  {detail.memberships.length === 0 && detail.auditHistory.length === 0 && detail.strikes.length === 0 ? (
+                    <div style={{ fontSize: '12px', color: '#8c827a' }}>No tier changes, status updates, or strikes recorded yet.</div>
+                  ) : (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', maxHeight: '165px', overflowY: 'auto', fontSize: '12px' }}>
+                      {detail.memberships.map((m) => (
+                        <div key={`m-${m.id}`} style={{ padding: '6px 8px', borderRadius: '6px', background: '#faf6f0' }}>
+                          <strong>{m.plan_name}</strong> ({Number(m.price_paid || 0).toLocaleString('vi-VN')} đ) · {formatDate(m.start_date)} → {formatDate(m.end_date)}
+                          {m.terminated_at && (
+                            <span style={{ color: '#991b1b', fontWeight: 600 }}> · Terminated {formatDateTime(m.terminated_at)}</span>
+                          )}
+                        </div>
+                      ))}
+                      {detail.auditHistory.map((ev) => (
+                        <div key={`a-${ev.id}`} style={{ padding: '6px 8px', borderRadius: '6px', background: '#f8fafc' }}>
+                          <strong>{ev.action.replaceAll('_', ' ')}</strong> · {formatDateTime(ev.at)}
+                          {ev.after?.reason || ev.after?.note ? ` — ${ev.after.reason || ev.after.note}` : ''}
+                        </div>
+                      ))}
+                      {detail.strikes.map((st) => (
+                        <div key={`s-${st.id}`} style={{ padding: '6px 8px', borderRadius: '6px', background: '#fef3c7', color: '#92400e' }}>
+                          <strong>Strike:</strong> {st.reason} · {formatDateTime(st.occurred_at)}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </section>
               </>
             )}
           </aside>
@@ -699,7 +757,10 @@ export function PeoplePage() {
             </form>
           )}
 
-          {modal === 'membership' && (
+          {modal === 'membership' && (() => {
+            const effStart = currentMembership ? new Date(currentMembership.end_date) : new Date()
+            const effEnd = new Date(effStart.getTime() + 365 * 24 * 3600 * 1000)
+            return (
             <form
               onSubmit={handleCounterMembership}
               style={{ background: '#fff', borderRadius: '12px', padding: '22px', width: '100%', maxWidth: '440px', display: 'flex', flexDirection: 'column', gap: '12px' }}
@@ -708,6 +769,11 @@ export function PeoplePage() {
               <p style={{ margin: 0, fontSize: '13px', color: '#52473f' }}>
                 Activating <strong>Academic Year Premium (150,000 đ / 365 days)</strong> for <strong>{selectedStudent.full_name}</strong>.
               </p>
+              <div style={{ padding: '10px 12px', borderRadius: '8px', background: '#faf6f0', border: '1px solid #ede6db', fontSize: '12px', color: '#52473f' }}>
+                <div><strong>Effective Start:</strong> {formatDate(effStart.toISOString())} {currentMembership ? '(stacked onto current expiry)' : '(immediate)'}</div>
+                <div style={{ marginTop: '3px' }}><strong>Effective End:</strong> {formatDate(effEnd.toISOString())}</div>
+                <div style={{ marginTop: '3px' }}><strong>Entitlements:</strong> 7 concurrent loans · 7/14-day durations · 2 renewals · reservations enabled</div>
+              </div>
               <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '13px', fontWeight: 600 }}>
                 Payment Method *
                 <select
@@ -737,7 +803,8 @@ export function PeoplePage() {
                 </button>
               </div>
             </form>
-          )}
+            )
+          })()}
 
           {modal === 'refund_membership' && currentMembership && (
             <form

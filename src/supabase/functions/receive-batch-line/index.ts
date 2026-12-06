@@ -26,14 +26,15 @@ Deno.serve(async (req: Request) => {
   }
 
   const lineId = typeof body.line_id === 'string' ? body.line_id.trim() : ''
-  const stagingLocation = typeof body.staging_location === 'string' ? body.staging_location.trim() : ''
+  const stagingLocation = typeof body.staging_location === 'string' && body.staging_location.trim()
+    ? body.staging_location.trim()
+    : null
   const discrepancyNote = typeof body.discrepancy_note === 'string' && body.discrepancy_note.trim()
     ? body.discrepancy_note.trim()
     : null
   const bookId = typeof body.book_id === 'string' && body.book_id.trim() ? body.book_id.trim() : null
 
   if (!lineId) return fail('VALIDATION_FAILED', 'line_id is required')
-  if (!stagingLocation) return fail('VALIDATION_FAILED', 'Staging shelf location is required')
 
   const { data: result, error: rpcErr } = await auth.supabaseAdmin.rpc('rpc_receive_batch_line_for_admin', {
     p_admin_id: auth.user.id,
@@ -51,10 +52,13 @@ Deno.serve(async (req: Request) => {
     return fail(code, rpcErr?.message || result?.error || 'Failed to receive batch line')
   }
 
+  const promotedNote = Number(result?.promoted_reservations || 0) > 0
+    ? ` Promoted ${result.promoted_reservations} waiting reservation(s).`
+    : ''
   const closedNote = result?.batch_closed ? ' All lines received — batch automatically closed.' : ''
   return json({
     success: true,
     data: result,
-    message: `Received ${result?.copies_created ?? 0} copy/copies into catalog at ${stagingLocation}.${closedNote}`,
+    message: `Received ${result?.copies_created ?? 0} copy/copies into catalog${stagingLocation ? ` at ${stagingLocation}` : ''}.${promotedNote}${closedNote}`,
   })
 })

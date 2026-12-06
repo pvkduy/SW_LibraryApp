@@ -426,6 +426,8 @@ function App() {
   const [adminPage, setAdminPage] = useState(getInitialAdminPage)
   const [adminProfileTab, setAdminProfileTab] = useState(getInitialAdminProfileTab)
   const [booksInitialTab, setBooksInitialTab] = useState('catalog')
+  const [focusStudentId, setFocusStudentId] = useState(null)
+  const [focusBatchId, setFocusBatchId] = useState(null)
 
   const navigate = (route, params = {}) => {
     if (params.email) setRegisteredEmail(params.email)
@@ -439,6 +441,12 @@ function App() {
     }
     if (page === 'profile') {
       setAdminProfileTab(options.tab || 'profile')
+    }
+    if (page === 'people') {
+      setFocusStudentId(options.studentId || null)
+    }
+    if (page === 'acquisitions') {
+      setFocusBatchId(options.batchId || null)
     }
     setAdminPage(page)
     if (typeof window !== 'undefined') {
@@ -536,10 +544,18 @@ function App() {
                 onOpenBooksHistory={() => navigateAdmin('books', { tab: 'history' })}
               />
             )}
-            {adminPage === 'books' && <BooksPage key={booksInitialTab} initialTab={booksInitialTab} />}
-            {adminPage === 'acquisitions' && <AcquisitionsPage />}
-            {adminPage === 'queues' && <QueuesPage />}
-            {adminPage === 'people' && <PeoplePage />}
+            {adminPage === 'books' && (
+              <BooksPage
+                key={booksInitialTab}
+                initialTab={booksInitialTab}
+                onOpenBatch={(batchId) => navigateAdmin('acquisitions', { batchId })}
+              />
+            )}
+            {adminPage === 'acquisitions' && <AcquisitionsPage key={focusBatchId || 'acq'} initialBatchId={focusBatchId} />}
+            {adminPage === 'queues' && (
+              <QueuesPage onOpenStudent={(studentId) => navigateAdmin('people', { studentId })} />
+            )}
+            {adminPage === 'people' && <PeoplePage key={focusStudentId || 'people'} initialStudentId={focusStudentId} />}
             {adminPage === 'money' && <FinancialLedgerPage />}
             {adminPage === 'reports' && <ReportsPage profile={profile} />}
             {adminPage === 'notifications' && <NotificationsPage user={user} profile={profile} />}

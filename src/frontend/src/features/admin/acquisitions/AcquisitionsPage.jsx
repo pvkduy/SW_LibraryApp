@@ -14,6 +14,13 @@ const BATCH_BADGE = {
   draft: { bg: '#fef3c7', color: '#92400e', label: 'Draft' },
   ordered: { bg: '#dbeafe', color: '#1e40af', label: 'Ordered' },
   closed: { bg: '#dcfce7', color: '#166534', label: 'Closed' },
+  cancelled: { bg: '#fee2e2', color: '#991b1b', label: 'Cancelled' },
+}
+
+function csvCell(value) {
+  let str = String(value ?? '')
+  if (/^[=+\-@\t\r]/.test(str)) str = `'${str}`
+  return `"${str.replaceAll('"', '""')}"`
 }
 
 function Pill({ map, value }) {
@@ -25,8 +32,8 @@ function Pill({ map, value }) {
   )
 }
 
-export function AcquisitionsPage() {
-  const [activeTab, setActiveTab] = useState('suggestions') // suggestions | batches
+export function AcquisitionsPage({ initialBatchId = null }) {
+  const [activeTab, setActiveTab] = useState(initialBatchId ? 'batches' : 'suggestions') // suggestions | batches
   const [groups, setGroups] = useState([])
   const [suggestions, setSuggestions] = useState([])
   const [batches, setBatches] = useState([])
@@ -44,7 +51,7 @@ export function AcquisitionsPage() {
 
   // Batches filters & selection
   const [batchFilter, setBatchFilter] = useState('all')
-  const [selectedBatchId, setSelectedBatchId] = useState(null)
+  const [selectedBatchId, setSelectedBatchId] = useState(initialBatchId)
   const [editBatchName, setEditBatchName] = useState('')
   const [editBatchDate, setEditBatchDate] = useState('')
 
@@ -53,6 +60,8 @@ export function AcquisitionsPage() {
   const [rejectReason, setRejectReason] = useState('')
   const [showNewBatchModal, setShowNewBatchModal] = useState(false)
   const [newBatchForm, setNewBatchForm] = useState({ name: '', expected_fulfillment_at: '' })
+  const [cancelBatchModal, setCancelBatchModal] = useState(false)
+  const [cancelBatchReason, setCancelBatchReason] = useState('')
   const [receiveLine, setReceiveLine] = useState(null)
   const [receiveForm, setReceiveForm] = useState({ staging_location: '', discrepancy_note: '' })
   const [submitting, setSubmitting] = useState(false)
@@ -283,6 +292,58 @@ export function AcquisitionsPage() {
     }
   }
 
+  const handleCancelBatch = async (e) => {
+    e.preventDefault()
+    if (!selectedBatch) return
+    setSubmitting(true)
+    setFeedback(null)
+    try {
+      const res = await api.invoke('cancel-batch', {
+        batch_id: selectedBatch.id,
+        reason: cancelBatchReason.trim(),
+      })
+      setCancelBatchModal(false)
+      setCancelBatchReason('')
+      setFeedback({ type: 'success', message: res.message || 'Batch cancelled.' })
+      await loadData()
+    } catch (err) {
+      setFeedback({ type: 'error', message: err.message || 'Unable to cancel batch.' })
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const handleExportBatchCsv = () => {
+    if (!selectedBatch) return
+    const headers = ['Title', 'Author', 'ISBN-13', 'Expected Qty', 'Status', 'Staging Location', 'Received At', 'Discrepancy Note']
+    const rows = selectedBatchLines.map((l) => [
+      l.title,
+      l.author || '',
+      l.isbn13 || '',
+      l.qty_expected,
+      l.status,
+      l.staging_location || '',
+      l.received_at ? formatDateTime(l.received_at) : '',
+      l.discrepancy_note || '',
+    ].map(csvCell).join(','))
+    const meta = [
+      ['Batch Name', selectedBatch.name],
+      ['Status', selectedBatch.status],
+      ['Expected Fulfillment', selectedBatch.expected_fulfillment_at ? formatDate(selectedBatch.expected_fulfillment_at) : '—'],
+      [],
+    ].map((p) => p.map(csvCell).join(','))
+    const content = `\uFEFF${[...meta, headers.map(csvCell).join(','), ...rows].join('\n')}`
+    const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `batch-${selectedBatch.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.csv`
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    URL.revokeObjectURL(url)
+  }
+
   const handleReceiveLine = async (e) => {
     e.preventDefault()
     if (!receiveLine) return
@@ -291,7 +352,7 @@ export function AcquisitionsPage() {
     try {
       const res = await api.invoke('receive-batch-line', {
         line_id: receiveLine.id,
-        staging_location: receiveForm.staging_location.trim(),
+        staging_location: receiveForm.staging_location.trim() || null,
         discrepancy_note: receiveForm.discrepancy_note.trim() || null,
       })
       setReceiveLine(null)
@@ -561,6 +622,7 @@ export function AcquisitionsPage() {
                 <option value="draft">Draft</option>
                 <option value="ordered">Ordered (Awaiting Receipt)</option>
                 <option value="closed">Closed</option>
+                <option value="cancelled">Cancelled</option>
               </select>
             </div>
 
@@ -624,15 +686,37 @@ export function AcquisitionsPage() {
                     Created: {formatDateTime(selectedBatch.created_at)}
                     {selectedBatch.ordered_at ? ` · Ordered: ${formatDateTime(selectedBatch.ordered_at)}` : ''}
                     {selectedBatch.closed_at ? ` · Closed: ${formatDateTime(selectedBatch.closed_at)}` : ''}
+                    {selectedBatch.cancelled_at ? ` · Cancelled: ${formatDateTime(selectedBatch.cancelled_at)}` : ''}
                   </div>
+                  {selectedBatch.cancellation_reason && (
+                    <div style={{ fontSize: '12px', color: '#991b1b', marginTop: '4px' }}>
+                      Cancellation reason: {selectedBatch.cancellation_reason}
+                    </div>
+                  )}
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setSelectedBatchId(null)}
-                  style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: '#6e665e', fontSize: '16px' }}
-                >
-                  ✕
-                </button>
+                <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+                  <button type="button" className="admin-btn-outline" style={{ fontSize: '12px', padding: '5px 10px' }} onClick={handleExportBatchCsv}>
+                    Export CSV
+                  </button>
+                  {['draft', 'ordered'].includes(selectedBatch.status) &&
+                    !selectedBatchLines.some((l) => l.status === 'received') && (
+                      <button
+                        type="button"
+                        className="admin-btn-outline"
+                        style={{ fontSize: '12px', padding: '5px 10px', borderColor: '#dc2626', color: '#b91c1c' }}
+                        onClick={() => { setCancelBatchReason(''); setCancelBatchModal(true) }}
+                      >
+                        Cancel Batch
+                      </button>
+                    )}
+                  <button
+                    type="button"
+                    onClick={() => setSelectedBatchId(null)}
+                    style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: '#6e665e', fontSize: '16px' }}
+                  >
+                    ✕
+                  </button>
+                </div>
               </div>
 
               {/* Draft Batch Metadata Editor + Mark Ordered */}
@@ -847,20 +931,48 @@ export function AcquisitionsPage() {
         </div>
       )}
 
+      {/* Cancel Batch Modal (UC-24 §2.2.4) */}
+      {cancelBatchModal && selectedBatch && (
+        <div role="dialog" aria-modal="true" style={{ position: 'fixed', inset: 0, background: 'rgba(36,30,25,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 400, padding: '16px' }}>
+          <form onSubmit={handleCancelBatch} style={{ background: '#fff', borderRadius: '12px', padding: '22px', width: '100%', maxWidth: '440px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <h2 style={{ margin: 0, fontSize: '18px', color: '#991b1b' }}>Cancel Acquisition Batch</h2>
+            <p style={{ margin: 0, fontSize: '13px', color: '#52473f' }}>
+              Cancelling <strong>{selectedBatch.name}</strong> will return all linked suggestions back to the Pending queue.
+            </p>
+            <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '13px', fontWeight: 600 }}>
+              Mandatory Cancellation Reason *
+              <textarea
+                required
+                rows={3}
+                placeholder="Explain why this acquisition batch is being cancelled..."
+                value={cancelBatchReason}
+                onChange={(e) => setCancelBatchReason(e.target.value)}
+                style={{ padding: '8px 10px', borderRadius: '8px', border: '1px solid #d6cec3' }}
+              />
+            </label>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
+              <button type="button" className="admin-btn-outline" onClick={() => setCancelBatchModal(false)} disabled={submitting}>Keep Batch</button>
+              <button type="submit" className="admin-btn-primary" style={{ backgroundColor: '#b91c1c' }} disabled={submitting}>
+                {submitting ? 'Cancelling...' : 'Confirm Cancel Batch'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
       {/* Receive Shipment Line Modal (UC-25 / FR-SUGG-07) */}
       {receiveLine && (
         <div role="dialog" aria-modal="true" style={{ position: 'fixed', inset: 0, background: 'rgba(36,30,25,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 400, padding: '16px' }}>
           <form onSubmit={handleReceiveLine} style={{ background: '#fff', borderRadius: '12px', padding: '22px', width: '100%', maxWidth: '460px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
             <h2 style={{ margin: 0, fontSize: '18px', color: '#241e19' }}>Receive Shipment Line</h2>
             <p style={{ margin: 0, fontSize: '13px', color: '#52473f' }}>
-              Receiving <strong>{receiveLine.title}</strong> ({receiveLine.qty_expected} copy/copies). Copies will be generated with barcodes, logged as <code>batch_receipt</code>, and requesting students will be notified.
+              Receiving <strong>{receiveLine.title}</strong> ({receiveLine.qty_expected} copy/copies). Copies will be generated with barcodes, logged as <code>batch_receipt</code>, promote any waiting reservations, and notify requesting students.
             </p>
             <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '13px', fontWeight: 600 }}>
-              Staging Shelf Location *
+              Target Shelf Staging Location (optional)
               <input
                 type="text"
-                required
-                placeholder="e.g., CS-NEW-A1"
+                placeholder="e.g., CS-NEW-A1 (defaults to book shelf or STAGING)"
                 value={receiveForm.staging_location}
                 onChange={(e) => setReceiveForm((f) => ({ ...f, staging_location: e.target.value }))}
                 style={{ padding: '8px 10px', borderRadius: '8px', border: '1px solid #d6cec3' }}

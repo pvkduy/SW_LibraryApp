@@ -15,7 +15,7 @@
 begin;
 create extension if not exists pgtap;
 
-select plan(24);
+select plan(27);
 
 -- 1. RLS enabled on all 5 new Acquisitions tables
 select ok(
@@ -332,6 +332,50 @@ select ok(
   (public.get_rankings() ? 'top_titles')
   and (public.get_rankings() ? 'category_trends'),
   'get_rankings returns top_titles and category_trends for admin JWT'
+);
+
+-- 8. UC-24 §2.2.4: Cancel draft batch returns linked suggestion group to pending
+do $$
+declare
+  v_cancel_batch jsonb;
+  v_cancel_res jsonb;
+begin
+  v_cancel_batch := public.rpc_save_batch_for_admin(
+    '22222222-2222-2222-2222-222222222222'::uuid,
+    null,
+    'pgTAP Cancelable Batch',
+    null
+  );
+  v_cancel_res := public.rpc_cancel_batch_for_admin(
+    '22222222-2222-2222-2222-222222222222'::uuid,
+    (v_cancel_batch->>'batch_id')::uuid,
+    'Vendor discontinued edition'
+  );
+  if not coalesce((v_cancel_res->>'success')::boolean, false) then
+    raise exception 'Cancel batch failed: %', v_cancel_res;
+  end if;
+end $$;
+
+select ok(
+  exists (select 1 from public.batches where name = 'pgTAP Cancelable Batch' and status = 'cancelled'),
+  'rpc_cancel_batch_for_admin transitions draft batch to cancelled with reason'
+);
+
+-- 9. UC-27 §5.2: Report export audit log
+select ok(
+  (public.rpc_log_report_export_for_admin(
+    '22222222-2222-2222-2222-222222222222'::uuid,
+    'circulation',
+    'csv',
+    '2026-11-01 to 2026-12-06',
+    12
+  )->>'success')::boolean,
+  'rpc_log_report_export_for_admin succeeds'
+);
+
+select ok(
+  exists (select 1 from public.audit_logs where action = 'export_report' and entity_type = 'report'),
+  'report export writes an export_report entry to audit_logs'
 );
 
 select * from finish();

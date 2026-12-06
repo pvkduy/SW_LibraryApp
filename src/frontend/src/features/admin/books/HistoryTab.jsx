@@ -44,7 +44,7 @@ function transitionFromReason(entry) {
   return entry.reason
 }
 
-export function HistoryTab({ onOpenWriteoff, onOpenCatalog }) {
+export function HistoryTab({ onOpenWriteoff, onOpenCatalog, onOpenBatch }) {
   const { profile } = useAuth()
   const [group, setGroup] = useState('all')
   const [searchInput, setSearchInput] = useState('')
@@ -388,6 +388,9 @@ export function HistoryTab({ onOpenWriteoff, onOpenCatalog }) {
                 )}
                 {selected.book_id && (
                   <button type="button" className="admin-btn-primary" onClick={() => onOpenCatalog?.(selected.book_id)}>Open title in catalog →</button>
+                )}
+                {selected.ref_type === 'batch' && selected.ref_id && onOpenBatch && (
+                  <button type="button" className="admin-btn-outline" onClick={() => onOpenBatch(selected.ref_id)}>Open acquisition batch →</button>
                 )}
               </div>
             </>

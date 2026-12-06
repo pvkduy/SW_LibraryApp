@@ -85,11 +85,13 @@ create table if not exists public.batches (
   id                      uuid primary key default gen_random_uuid(),
   name                    text not null,
   status                  text not null default 'draft'
-                            check (status in ('draft', 'ordered', 'closed')),
+                            check (status in ('draft', 'ordered', 'closed', 'cancelled')),
   expected_fulfillment_at timestamptz,
   created_by              uuid references public.profiles (id) on delete set null,
   ordered_at              timestamptz,
   closed_at               timestamptz,
+  cancelled_at            timestamptz,
+  cancellation_reason     text,
   created_at              timestamptz not null default app_now(),
   updated_at              timestamptz not null default app_now()
 );
@@ -227,12 +229,12 @@ begin
     return jsonb_build_object('success', false, 'reason', 'NOT_FOUND', 'error', 'Selected student profile was not found.');
   end if;
 
-  if p_amount is null or p_amount = 0 then
-    return jsonb_build_object('success', false, 'reason', 'VALIDATION_FAILED', 'error', 'Amount must be non-zero.');
+  if p_amount is null or p_amount <= 0 then
+    return jsonb_build_object('success', false, 'reason', 'VALIDATION_FAILED', 'error', 'Amount must be a positive integer.');
   end if;
 
-  if coalesce(btrim(p_reason), '') = '' then
-    return jsonb_build_object('success', false, 'reason', 'VALIDATION_FAILED', 'error', 'A mandatory reason is required for a manual receipt.');
+  if length(coalesce(btrim(p_reason), '')) < 10 then
+    return jsonb_build_object('success', false, 'reason', 'VALIDATION_FAILED', 'error', 'A mandatory explanation of at least 10 characters is required for a manual receipt.');
   end if;
 
   v_method := lower(coalesce(nullif(btrim(p_method), ''), 'cash'));
@@ -557,6 +559,7 @@ begin
   update public.reservations
   set status = 'cancelled',
       cancelled_by = p_admin_id,
+      cancelled_at = app_now(),
       cancellation_reason = 'account_inactive',
       outcome = 'cancelled_account_inactive',
       queue_position = null,
@@ -1206,10 +1209,102 @@ begin
 end;
 $$;
 
+create or replace function public.rpc_cancel_batch_for_admin(
+  p_admin_id uuid,
+  p_batch_id uuid,
+  p_reason text
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_admin_name text;
+  v_batch record;
+  v_received_count integer := 0;
+  v_group_ids uuid[];
+  v_gid uuid;
+begin
+  select full_name into v_admin_name
+  from public.profiles
+  where id = p_admin_id and role = 'admin' and status = 'active';
+  if not found then
+    raise exception 'FORBIDDEN_ROLE' using errcode = '42501';
+  end if;
+
+  if coalesce(btrim(p_reason), '') = '' then
+    return jsonb_build_object('success', false, 'reason', 'VALIDATION_FAILED', 'error', 'A mandatory reason is required to cancel a batch.');
+  end if;
+
+  select * into v_batch from public.batches where id = p_batch_id for update;
+  if not found then
+    return jsonb_build_object('success', false, 'reason', 'NOT_FOUND', 'error', 'Batch not found.');
+  end if;
+
+  if v_batch.status in ('closed', 'cancelled') then
+    return jsonb_build_object('success', false, 'reason', 'STATUS_CHANGED', 'error', 'Cannot cancel a ' || v_batch.status || ' batch.');
+  end if;
+
+  select count(*) into v_received_count
+  from public.batch_lines
+  where batch_id = p_batch_id and status = 'received';
+
+  if v_received_count > 0 then
+    return jsonb_build_object('success', false, 'reason', 'STATUS_CHANGED', 'error', 'Cannot cancel a batch that already has received shipment lines.');
+  end if;
+
+  select array_agg(distinct suggestion_group_id) into v_group_ids
+  from public.batch_lines
+  where batch_id = p_batch_id and suggestion_group_id is not null;
+
+  update public.batches
+  set status = 'cancelled',
+      cancellation_reason = btrim(p_reason),
+      cancelled_at = app_now(),
+      updated_at = app_now()
+  where id = p_batch_id;
+
+  -- Return linked suggestion groups to pending if not in another active batch
+  if v_group_ids is not null then
+    foreach v_gid in array v_group_ids loop
+      if not exists (
+        select 1
+        from public.batch_lines bl
+        join public.batches b on b.id = bl.batch_id
+        where bl.suggestion_group_id = v_gid
+          and b.id <> p_batch_id
+          and b.status in ('draft', 'ordered')
+      ) then
+        update public.suggestion_groups
+        set status = 'pending', updated_at = app_now()
+        where id = v_gid and status = 'in_batch';
+
+        update public.suggestions
+        set status = 'pending', updated_at = app_now()
+        where group_id = v_gid and status = 'in_batch';
+      end if;
+    end loop;
+  end if;
+
+  insert into public.batch_activity (batch_id, actor_id, actor_label, action, details)
+  values (p_batch_id, p_admin_id, coalesce(v_admin_name, 'Staff'), 'cancelled', 'Batch cancelled. Reason: ' || btrim(p_reason));
+
+  insert into public.audit_logs (actor, action, entity_type, entity_id, before, after)
+  values (
+    p_admin_id, 'cancel_batch', 'batch', p_batch_id,
+    jsonb_build_object('status', v_batch.status),
+    jsonb_build_object('status', 'cancelled', 'reason', btrim(p_reason))
+  );
+
+  return jsonb_build_object('success', true, 'batch_id', p_batch_id, 'status', 'cancelled');
+end;
+$$;
+
 create or replace function public.rpc_receive_batch_line_for_admin(
   p_admin_id uuid,
   p_line_id uuid,
-  p_staging_location text,
+  p_staging_location text default null,
   p_discrepancy_note text default null,
   p_book_id uuid default null
 )
@@ -1223,12 +1318,17 @@ declare
   v_line record;
   v_batch record;
   v_book_id uuid;
+  v_book_shelf text;
+  v_copy_id uuid;
   v_barcode text;
   v_barcodes text[] := '{}';
   v_i integer;
   v_remaining integer := 0;
   v_batch_closed boolean := false;
   v_req record;
+  v_waiting_res record;
+  v_pickup_code text;
+  v_promoted_count integer := 0;
   v_loc text;
 begin
   select full_name into v_admin_name
@@ -1236,11 +1336,6 @@ begin
   where id = p_admin_id and role = 'admin' and status = 'active';
   if not found then
     raise exception 'FORBIDDEN_ROLE' using errcode = '42501';
-  end if;
-
-  v_loc := btrim(coalesce(p_staging_location, ''));
-  if v_loc = '' then
-    return jsonb_build_object('success', false, 'reason', 'VALIDATION_FAILED', 'error', 'Staging shelf location is required when receiving a shipment line.');
   end if;
 
   select * into v_line from public.batch_lines where id = p_line_id for update;
@@ -1262,6 +1357,14 @@ begin
   if v_book_id is null and v_line.isbn13 is not null then
     select id into v_book_id from public.books where isbn13 = v_line.isbn13 limit 1;
   end if;
+
+  if v_book_id is not null then
+    select shelf_location into v_book_shelf from public.books where id = v_book_id;
+  end if;
+
+  -- UC-25 §2.1 Step 4: target shelf staging location is optional (fallback to book shelf or STAGING)
+  v_loc := coalesce(nullif(btrim(coalesce(p_staging_location, '')), ''), nullif(btrim(coalesce(v_book_shelf, '')), ''), 'STAGING');
+
   if v_book_id is null then
     insert into public.books (
       title, authors, isbn13, category, collection, replacement_price, shelf_location, status
@@ -1290,9 +1393,59 @@ begin
   for v_i in 1..v_line.qty_expected loop
     v_barcode := public.next_copy_barcode(v_book_id);
     insert into public.copies (book_id, barcode, status, shelf_location, condition, source_type, source_ref)
-    values (v_book_id, v_barcode, 'available', v_loc, 'good', 'batch_receipt', v_batch.id);
+    values (v_book_id, v_barcode, 'available', v_loc, 'good', 'batch_receipt', v_batch.id)
+    returning id into v_copy_id;
     v_barcodes := array_append(v_barcodes, v_barcode);
+
+    -- UC-25 §6.1 Extension Point: auto-promote next eligible waiting reservation
+    select r.* into v_waiting_res
+    from public.reservations r
+    join public.profiles p on p.id = r.uid
+    where r.book_id = v_book_id
+      and r.status = 'waiting'
+      and p.status = 'active'
+      and p.debt_outstanding = 0
+    order by r.created_at asc, r.id asc
+    limit 1
+    for update of r skip locked;
+
+    if found then
+      v_pickup_code := 'RES-' || upper(substring(gen_random_uuid()::text, 1, 6));
+      update public.reservations
+      set status = 'ready_for_pickup',
+          copy_id = v_copy_id,
+          hold_until = app_now() + interval '48 hours',
+          pickup_code = v_pickup_code,
+          queue_position = null,
+          updated_at = app_now()
+      where id = v_waiting_res.id;
+
+      update public.copies
+      set status = 'held',
+          held_for_type = 'reservation',
+          held_for_id = v_waiting_res.id,
+          held_until = app_now() + interval '48 hours',
+          updated_at = app_now()
+      where id = v_copy_id;
+
+      insert into public.notifications (uid, type, title, body, ref_type, ref_id, created_by, dedupe_key)
+      values (
+        v_waiting_res.uid,
+        'reservation_ready',
+        'Reserved book ready for pickup!',
+        '"' || v_line.title || '" is now held for you at the Circulation Desk. Pickup code: ' || v_pickup_code || ' (valid 48h).',
+        'reservation',
+        v_waiting_res.id,
+        p_admin_id,
+        'res_ready_batch:' || v_waiting_res.id::text
+      )
+      on conflict (uid, dedupe_key) where dedupe_key is not null do nothing;
+
+      v_promoted_count := v_promoted_count + 1;
+    end if;
   end loop;
+
+  perform public.sync_book_queue_state(v_book_id);
 
   update public.batch_lines
   set status = 'received',
@@ -1336,6 +1489,7 @@ begin
     v_batch.id, p_line_id, p_admin_id, coalesce(v_admin_name, 'Staff'),
     'line_received',
     'Received "' || v_line.title || '" (' || v_line.qty_expected || ' copy/copies at ' || v_loc || ')'
+      || case when v_promoted_count > 0 then ' · Promoted ' || v_promoted_count || ' waiting reservation(s)' else '' end
       || case when coalesce(btrim(p_discrepancy_note), '') <> '' then ' — ' || btrim(p_discrepancy_note) else '' end
   );
 
@@ -1360,8 +1514,49 @@ begin
     'book_id', v_book_id,
     'copies_created', v_line.qty_expected,
     'barcodes', v_barcodes,
+    'promoted_reservations', v_promoted_count,
     'batch_closed', v_batch_closed
   );
+end;
+$$;
+
+create or replace function public.rpc_log_report_export_for_admin(
+  p_admin_id uuid,
+  p_module text,
+  p_format text,
+  p_date_range text,
+  p_row_count integer
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if not exists (
+    select 1 from public.profiles
+    where id = p_admin_id and role = 'admin' and status = 'active'
+  ) then
+    raise exception 'FORBIDDEN_ROLE' using errcode = '42501';
+  end if;
+
+  insert into public.audit_logs (actor, action, entity_type, entity_id, before, after)
+  values (
+    p_admin_id,
+    'export_report',
+    'report',
+    p_admin_id,
+    null,
+    jsonb_build_object(
+      'module', coalesce(p_module, 'unknown'),
+      'format', coalesce(p_format, 'csv'),
+      'date_range', coalesce(p_date_range, ''),
+      'row_count', coalesce(p_row_count, 0),
+      'exported_at', app_now()
+    )
+  );
+
+  return jsonb_build_object('success', true);
 end;
 $$;
 
@@ -1545,8 +1740,14 @@ grant execute on function public.rpc_update_batch_line_qty_for_admin(uuid, uuid,
 revoke execute on function public.rpc_mark_batch_ordered_for_admin(uuid, uuid) from public, anon, authenticated;
 grant execute on function public.rpc_mark_batch_ordered_for_admin(uuid, uuid) to service_role;
 
+revoke execute on function public.rpc_cancel_batch_for_admin(uuid, uuid, text) from public, anon, authenticated;
+grant execute on function public.rpc_cancel_batch_for_admin(uuid, uuid, text) to service_role;
+
 revoke execute on function public.rpc_receive_batch_line_for_admin(uuid, uuid, text, text, uuid) from public, anon, authenticated;
 grant execute on function public.rpc_receive_batch_line_for_admin(uuid, uuid, text, text, uuid) to service_role;
+
+revoke execute on function public.rpc_log_report_export_for_admin(uuid, text, text, text, integer) from public, anon, authenticated;
+grant execute on function public.rpc_log_report_export_for_admin(uuid, text, text, text, integer) to service_role;
 
 -- Read-only Analytics RPCs: authenticated (guarded by is_admin() inside function) + service_role
 revoke execute on function public.get_dashboard_kpis(timestamptz, timestamptz) from public, anon;

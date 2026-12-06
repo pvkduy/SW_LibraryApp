@@ -53,15 +53,32 @@ function escapeHtml(value) {
     .replaceAll("'", '&#39;')
 }
 
+function getDerivedReceiptStatus(rc, reversalByOriginalId) {
+  if (rc.type === 'reversal') return 'Reversal'
+  const rev = reversalByOriginalId[rc.id]
+  if (!rev) return 'Valid'
+  return rev.reason_code === 'entry_error' ? 'Voided' : 'Reversed'
+}
+
+function escapeXml(value) {
+  return String(value ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&apos;')
+}
+
 function printReceiptWindow(rc, isReversed, reversalRec, creatorName) {
   const win = window.open('', '_blank', 'width=720,height=840')
   if (!win) return
   const amount = Number(rc.amount) || 0
-  const statusLabel = rc.type === 'reversal'
+  const derived = rc.type === 'reversal'
     ? 'Reversal Entry'
     : isReversed
-      ? `Reversed (by ${reversalRec?.number || 'reversal'})`
+      ? `${reversalRec?.reason_code === 'entry_error' ? 'Voided' : 'Reversed'} (by ${reversalRec?.number || 'reversal'})`
       : 'Valid'
+  const statusLabel = derived
 
   const html = `<!doctype html>
 <html lang="vi">
@@ -247,9 +264,10 @@ export function FinancialLedgerPage() {
       if (!matchesReceiptType(r.type, filterType)) return false
       if (filterMethod !== 'all' && r.method !== filterMethod) return false
 
-      const isReversed = Boolean(reversalByOriginalId[r.id])
-      if (filterStatus === 'valid' && (isReversed || r.type === 'reversal')) return false
-      if (filterStatus === 'reversed' && !isReversed && r.type !== 'reversal') return false
+      const derivedStatus = getDerivedReceiptStatus(r, reversalByOriginalId)
+      if (filterStatus === 'valid' && derivedStatus !== 'Valid') return false
+      if (filterStatus === 'voided' && derivedStatus !== 'Voided') return false
+      if (filterStatus === 'reversed' && derivedStatus !== 'Reversed' && derivedStatus !== 'Reversal') return false
       if (filterStatus === 'manual' && !r.manual) return false
 
       const createdMs = new Date(r.created_at).getTime()
@@ -289,15 +307,18 @@ export function FinancialLedgerPage() {
   const safeChargePage = Math.min(chargePage, chargeTotalPages)
   const visibleCharges = filteredCharges.slice((safeChargePage - 1) * PAGE_SIZE, safeChargePage * PAGE_SIZE)
 
-  const handleExportCsv = () => {
+  const buildReceiptExportData = () => {
+    const gross = filteredReceipts.filter((r) => Number(r.amount) > 0).reduce((s, r) => s + Number(r.amount), 0)
+    const reversals = filteredReceipts.filter((r) => Number(r.amount) < 0).reduce((s, r) => s + Number(r.amount), 0)
+    const net = gross + reversals
     const headers = [
       'Receipt Number', 'Status', 'Manual', 'Payer Name', 'Student ID',
-      'Type', 'Method', 'Amount (VND)', 'Created By', 'Created At', 'Reason Code', 'Notes',
+      'Type', 'Method', 'Amount (VND)', 'Created By', 'Created At', 'Reversal Ref', 'Reason Code', 'Notes',
     ]
     const rows = filteredReceipts.map((r) => {
-      const isRev = Boolean(reversalByOriginalId[r.id])
-      const status = r.type === 'reversal' ? 'Reversal' : isRev ? 'Reversed' : 'Valid'
+      const status = getDerivedReceiptStatus(r, reversalByOriginalId)
       const creator = r.created_by_id ? (staffNames[r.created_by_id] || r.created_by_type) : r.created_by_type
+      const revRef = reversalByOriginalId[r.id]?.number || (r.reverses_receipt_id ? receiptById[r.reverses_receipt_id]?.number : '') || ''
       return [
         r.number,
         status,
@@ -309,12 +330,26 @@ export function FinancialLedgerPage() {
         Number(r.amount) || 0,
         creator || '',
         formatDateTime(r.created_at),
+        revRef,
         r.reason_code || '',
         r.notes || '',
-      ].map(csvCell).join(',')
+      ]
     })
+    return { gross, reversals, net, headers, rows }
+  }
 
-    const csvContent = `\uFEFF${headers.map(csvCell).join(',')}\n${rows.join('\n')}`
+  const handleExportCsv = () => {
+    const { gross, reversals, net, headers, rows } = buildReceiptExportData()
+    const summary = [
+      ['Report', 'Financial Receipt Log'],
+      ['Gross Collections (VND)', String(gross)],
+      ['Total Reversals (VND)', String(reversals)],
+      ['Net Revenue (VND)', String(net)],
+      ['Row Count', String(rows.length)],
+      [],
+    ].map((line) => line.map(csvCell).join(','))
+
+    const csvContent = `\uFEFF${[...summary, headers.map(csvCell).join(','), ...rows.map((r) => r.map(csvCell).join(','))].join('\n')}`
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
@@ -324,6 +359,37 @@ export function FinancialLedgerPage() {
     link.click()
     link.remove()
     URL.revokeObjectURL(url)
+  }
+
+  const handleExportExcel = () => {
+    const { gross, reversals, net, headers, rows } = buildReceiptExportData()
+    const summaryXml = [
+      ['Report', 'Financial Receipt Log'],
+      ['Gross Collections (VND)', gross],
+      ['Total Reversals (VND)', reversals],
+      ['Net Revenue (VND)', net],
+      ['Row Count', rows.length],
+    ].map(([k, v]) => `<Row><Cell><Data ss:Type="String">${escapeXml(k)}</Data></Cell><Cell><Data ss:Type="${typeof v === 'number' ? 'Number' : 'String'}">${escapeXml(v)}</Data></Cell></Row>`).join('')
+    const headerXml = `<Row>${headers.map((h) => `<Cell><Data ss:Type="String">${escapeXml(h)}</Data></Cell>`).join('')}</Row>`
+    const dataXml = rows.map((row) => `<Row>${row.map((val) => `<Cell><Data ss:Type="${typeof val === 'number' ? 'Number' : 'String'}">${escapeXml(val)}</Data></Cell>`).join('')}</Row>`).join('')
+    const xml = `<?xml version="1.0" encoding="UTF-8"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="Summary"><Table>${summaryXml}</Table></Worksheet><Worksheet ss:Name="Receipts"><Table>${headerXml}${dataXml}</Table></Worksheet></Workbook>`
+    const blob = new Blob([xml], { type: 'application/vnd.ms-excel;charset=utf-8;' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `shelfhelp-receipts-${new Date().toISOString().slice(0, 10)}.xls`
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    URL.revokeObjectURL(url)
+  }
+
+  const handleExportPdf = () => {
+    const { gross, reversals, net, headers, rows } = buildReceiptExportData()
+    const win = window.open('', '_blank', 'width=1024,height=780')
+    if (!win) return
+    win.document.write(`<!doctype html><html lang="vi"><head><meta charset="utf-8" /><title>Financial Receipt Log — ShelfHelp</title><style>body{font-family:"Segoe UI",system-ui,sans-serif;padding:24px;color:#241e19}h1{margin:0 0 8px;color:#6e472a}.meta{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;margin-bottom:14px;padding-bottom:8px;border-bottom:2px solid #6e472a}table{width:100%;border-collapse:collapse;font-size:11px}th,td{border:1px solid #e5ddd3;padding:5px 7px;text-align:left}th{background:#faf6f0}@media print{.no-print{display:none}}</style></head><body><div style="display:flex;justify-content:space-between;align-items:center"><h1>ShelfHelp — Financial Receipt Log</h1><button class="no-print" onclick="window.print()" style="padding:7px 14px;background:#6e472a;color:#fff;border:none;border-radius:6px;cursor:pointer">Print / Save PDF</button></div><div class="meta"><span><strong>Gross:</strong> ${gross.toLocaleString('vi-VN')} đ</span><span><strong>Reversals:</strong> ${reversals.toLocaleString('vi-VN')} đ</span><span><strong>Net Revenue:</strong> ${net.toLocaleString('vi-VN')} đ</span><span><strong>Rows:</strong> ${rows.length}</span></div><table><thead><tr>${headers.map((h) => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${escapeHtml(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></body></html>`)
+    win.document.close()
   }
 
   const handleCreateManualReceipt = async (e) => {
@@ -408,6 +474,22 @@ export function FinancialLedgerPage() {
             disabled={filteredReceipts.length === 0}
           >
             Export CSV ({filteredReceipts.length})
+          </button>
+          <button
+            type="button"
+            className="admin-btn-outline"
+            onClick={handleExportExcel}
+            disabled={filteredReceipts.length === 0}
+          >
+            Excel
+          </button>
+          <button
+            type="button"
+            className="admin-btn-outline"
+            onClick={handleExportPdf}
+            disabled={filteredReceipts.length === 0}
+          >
+            Print / PDF
           </button>
           <button
             type="button"
@@ -537,6 +619,7 @@ export function FinancialLedgerPage() {
               >
                 <option value="all">All statuses</option>
                 <option value="valid">Valid only</option>
+                <option value="voided">Voided (Entry Error)</option>
                 <option value="reversed">Reversed / Reversals</option>
                 <option value="manual">Manual entries</option>
               </select>
@@ -578,7 +661,6 @@ export function FinancialLedgerPage() {
                     visibleReceipts.map((rc) => {
                       const amount = Number(rc.amount) || 0
                       const isNegative = amount < 0
-                      const isReversed = Boolean(reversalByOriginalId[rc.id])
                       const isSelected = selectedReceiptId === rc.id
                       return (
                         <tr
@@ -609,19 +691,19 @@ export function FinancialLedgerPage() {
                             {rc.method}
                           </td>
                           <td style={{ padding: '12px 14px' }}>
-                            {rc.type === 'reversal' ? (
-                              <span style={{ fontSize: '11px', fontWeight: 700, padding: '2px 8px', borderRadius: '999px', background: '#fee2e2', color: '#991b1b' }}>
-                                Reversal
-                              </span>
-                            ) : isReversed ? (
-                              <span style={{ fontSize: '11px', fontWeight: 700, padding: '2px 8px', borderRadius: '999px', background: '#f3f4f6', color: '#4b5563' }}>
-                                Reversed
-                              </span>
-                            ) : (
-                              <span style={{ fontSize: '11px', fontWeight: 700, padding: '2px 8px', borderRadius: '999px', background: '#dcfce7', color: '#166534' }}>
-                                Valid
-                              </span>
-                            )}
+                            {(() => {
+                              const st = getDerivedReceiptStatus(rc, reversalByOriginalId)
+                              if (st === 'Reversal') {
+                                return <span style={{ fontSize: '11px', fontWeight: 700, padding: '2px 8px', borderRadius: '999px', background: '#fee2e2', color: '#991b1b' }}>Reversal</span>
+                              }
+                              if (st === 'Voided') {
+                                return <span style={{ fontSize: '11px', fontWeight: 700, padding: '2px 8px', borderRadius: '999px', background: '#fef3c7', color: '#92400e' }}>Voided</span>
+                              }
+                              if (st === 'Reversed') {
+                                return <span style={{ fontSize: '11px', fontWeight: 700, padding: '2px 8px', borderRadius: '999px', background: '#f3f4f6', color: '#4b5563' }}>Reversed</span>
+                              }
+                              return <span style={{ fontSize: '11px', fontWeight: 700, padding: '2px 8px', borderRadius: '999px', background: '#dcfce7', color: '#166534' }}>Valid</span>
+                            })()}
                           </td>
                           <td style={{ padding: '12px 14px', fontWeight: 700, color: isNegative ? '#b3261e' : '#2e7d32', whiteSpace: 'nowrap' }}>
                             {isNegative
@@ -685,11 +767,7 @@ export function FinancialLedgerPage() {
               <dl style={{ display: 'grid', gridTemplateColumns: '115px 1fr', rowGap: '8px', columnGap: '8px', fontSize: '13px', margin: '0 0 16px' }}>
                 <dt style={{ color: '#8c827a' }}>Status</dt>
                 <dd style={{ margin: 0, fontWeight: 600 }}>
-                  {selectedReceipt.type === 'reversal'
-                    ? 'Reversal Entry'
-                    : reversalByOriginalId[selectedReceipt.id]
-                      ? 'Reversed'
-                      : 'Valid'}
+                  {getDerivedReceiptStatus(selectedReceipt, reversalByOriginalId)}
                   {selectedReceipt.manual ? ' · Manual' : ''}
                 </dd>
 
@@ -737,7 +815,10 @@ export function FinancialLedgerPage() {
 
               {reversalByOriginalId[selectedReceipt.id] && (
                 <div style={{ padding: '10px 12px', borderRadius: '8px', background: '#fef2f2', border: '1px solid #fecaca', marginBottom: '12px', fontSize: '12px' }}>
-                  <div style={{ fontWeight: 700, color: '#991b1b', marginBottom: '4px' }}>Reversed by:</div>
+                  <div style={{ fontWeight: 700, color: '#991b1b', marginBottom: '4px' }}>
+                    This receipt was already {reversalByOriginalId[selectedReceipt.id].reason_code === 'entry_error' ? 'voided' : 'reversed'} on{' '}
+                    {formatDateTime(reversalByOriginalId[selectedReceipt.id].created_at)}:
+                  </div>
                   <button
                     type="button"
                     onClick={() => setSelectedReceiptId(reversalByOriginalId[selectedReceipt.id].id)}
@@ -916,6 +997,7 @@ export function FinancialLedgerPage() {
                 <input
                   type="number"
                   required
+                  min="1"
                   step="1000"
                   placeholder="e.g. 25000"
                   value={manualForm.amount}
@@ -956,11 +1038,12 @@ export function FinancialLedgerPage() {
             </label>
 
             <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '13px', fontWeight: 600 }}>
-              Mandatory Reason / Explanation *
+              Mandatory Reason / Explanation (min 10 characters) *
               <textarea
                 required
+                minLength={10}
                 rows={3}
-                placeholder="Explain why this manual receipt is being recorded..."
+                placeholder="Explain why this manual receipt is being recorded (at least 10 characters)..."
                 value={manualForm.reason}
                 onChange={(e) => setManualForm((f) => ({ ...f, reason: e.target.value }))}
                 style={{ padding: '8px 10px', borderRadius: '8px', border: '1px solid #d6cec3', resize: 'vertical' }}
