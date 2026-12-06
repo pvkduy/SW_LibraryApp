@@ -113,10 +113,32 @@ Deno.serve(async (req: Request) => {
     return fail('INTERNAL', 'Failed to initialize profile record. Rolled back.', profileError.message)
   }
 
+  // BUG-02 fix (UC-01): admin.createUser({ email_confirm: false }) does not dispatch
+  // the initial verification email automatically, so trigger signup OTP/link dispatch now.
+  let verificationEmailSent = true
+  try {
+    const anonKey = Deno.env.get('SUPABASE_ANON_KEY') ?? serviceRoleKey
+    const supabaseClient = createClient(supabaseUrl, anonKey, {
+      auth: { autoRefreshToken: false, persistSession: false },
+    })
+    const { error: resendErr } = await supabaseClient.auth.resend({
+      type: 'signup',
+      email,
+    })
+    if (resendErr) {
+      verificationEmailSent = false
+      console.warn('register-student: initial verification resend warning:', resendErr.message)
+    }
+  } catch (err) {
+    verificationEmailSent = false
+    console.warn('register-student: initial verification email exception:', err)
+  }
+
   return json({
     success: true,
     message: 'Registration successful. Please verify your email with the verification code.',
     userId,
     status: 'pending_verification',
+    verification_email_sent: verificationEmailSent,
   })
 })

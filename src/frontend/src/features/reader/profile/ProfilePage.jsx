@@ -69,6 +69,35 @@ function relativeTime(value, now) {
   return `${Math.floor(seconds / 86400)} days ago`
 }
 
+function parseSessionAgent(session) {
+  const ua = String(session?.user_agent || '')
+  let device = session?.device || ''
+  let browser = session?.browser || ''
+
+  if (!device && ua) {
+    if (/iPhone/i.test(ua)) device = 'iPhone'
+    else if (/iPad/i.test(ua)) device = 'iPad'
+    else if (/Android/i.test(ua)) device = 'Android device'
+    else if (/Windows/i.test(ua)) device = 'Windows PC'
+    else if (/Macintosh|Mac OS X/i.test(ua)) device = 'Mac'
+    else if (/Linux/i.test(ua)) device = 'Linux computer'
+  }
+
+  if (!browser && ua) {
+    if (/Edg\//i.test(ua)) browser = 'Microsoft Edge'
+    else if (/OPR\/|Opera/i.test(ua)) browser = 'Opera'
+    else if (/Firefox\//i.test(ua)) browser = 'Firefox'
+    else if (/Chrome\//i.test(ua)) browser = 'Chrome'
+    else if (/Safari\//i.test(ua)) browser = 'Safari'
+  }
+
+  return {
+    device: device || 'Unknown device',
+    browser: browser || 'Unknown browser',
+    location: session?.location || session?.approximate_ip || 'Unknown location',
+  }
+}
+
 async function makeAvatar(file) {
   if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
     throw new Error('Choose a JPEG, PNG, or WebP image.')
@@ -729,18 +758,21 @@ function Sessions({ onBack, onSignOutCurrent }) {
             <p>Review every device signed in to your account. If you do not recognize one, sign it out and change your password.</p>
           </div>
           {loading && <SessionsSkeleton count={2} />}
-          {!loading && sessions.map((session) => (
-            <article className="profile-session-row" key={session.id}>
-              <div className="profile-device-icon">{session.is_current ? <Icon name="check" /> : <Icon name="card" />}</div>
-              <div>
-                <div><strong>{session.device || 'Unknown device'}</strong>{session.is_current && <span className="profile-device-badge">This device</span>}</div>
-                <span>{session.browser || 'Unknown browser'} · {session.location || 'Unknown location'}</span>
-                <small>Signed in {formatDate(session.created_at, { dateStyle: 'medium', timeStyle: 'short' })}</small>
-                <small>Last active {session.last_active_relative || relativeTime(session.last_active_at, renderedAt)}</small>
-              </div>
-              {!session.is_current && <button type="button" onClick={() => setPending(session)}>Sign Out</button>}
-            </article>
-          ))}
+          {!loading && sessions.map((session) => {
+            const parsed = parseSessionAgent(session)
+            return (
+              <article className="profile-session-row" key={session.id}>
+                <div className="profile-device-icon">{session.is_current ? <Icon name="check" /> : <Icon name="card" />}</div>
+                <div>
+                  <div><strong>{parsed.device}</strong>{session.is_current && <span className="profile-device-badge">This device</span>}</div>
+                  <span>{parsed.browser} · {parsed.location}</span>
+                  <small>Signed in {formatDate(session.created_at, { dateStyle: 'medium', timeStyle: 'short' })}</small>
+                  <small>Last active {session.last_active_relative || relativeTime(session.last_active_at, renderedAt)}</small>
+                </div>
+                {!session.is_current && <button type="button" onClick={() => setPending({ ...session, device: parsed.device })}>Sign Out</button>}
+              </article>
+            )
+          })}
           {!loading && sessions.filter((session) => !session.is_current).length > 0 && (
             <button type="button" className="profile-danger-outline-button" onClick={() => setPending('all')}>Sign Out All Other Sessions</button>
           )}
@@ -751,7 +783,11 @@ function Sessions({ onBack, onSignOutCurrent }) {
           <div className="profile-modal-card">
             <div className="profile-modal-icon"><Icon name="logout" size={24} /></div>
             <h2 id="session-confirm-title">{pending === 'all' ? 'Sign out other sessions?' : 'Sign out this device?'}</h2>
-            <p>{pending === 'all' ? 'Every other signed-in device will need to sign in again. This device stays active.' : `${pending.device || 'This device'} will need to sign in again.`}</p>
+            <p>
+              {pending === 'all'
+                ? `This will sign out ${sessions.filter((s) => !s.is_current).length} other signed-in session(s). This device stays active.`
+                : `${pending.device || 'This device'} will need to sign in again.`}
+            </p>
             <div>
               <button type="button" className="profile-secondary-button" onClick={() => setPending(null)} disabled={busyConfirm}>Cancel</button>
               <button type="button" className="profile-danger-button" onClick={revoke} disabled={busyConfirm}>{busyConfirm ? 'Signing out…' : 'Sign Out'}</button>

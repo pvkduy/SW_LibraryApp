@@ -18,6 +18,7 @@ export function AdminLayout({ activePage = 'circulation', onNavigate, user, prof
   const [notifOpen, setNotifOpen] = useState(false)
   const [notifFilter, setNotifFilter] = useState('all') // 'all' | 'unread'
   const [notifications, setNotifications] = useState([])
+  const [unreadCount, setUnreadCount] = useState(0)
   const [systemOnline, setSystemOnline] = useState(true)
   const notifRef = useRef(null)
 
@@ -38,13 +39,18 @@ export function AdminLayout({ activePage = 'circulation', onNavigate, user, prof
     if (!uid) return undefined
 
     async function loadNotificationsAndHealth() {
-      const [{ data, error }, { error: healthErr }] = await Promise.all([
+      const [{ data, error }, { count: unreadTotal }, { error: healthErr }] = await Promise.all([
         supabase
           .from('notifications')
           .select('id, type, title, body, read_at, created_at')
           .eq('uid', uid)
           .order('created_at', { ascending: false })
           .limit(20),
+        supabase
+          .from('notifications')
+          .select('id', { count: 'exact', head: true })
+          .eq('uid', uid)
+          .is('read_at', null),
         supabase.from('books').select('id', { count: 'exact', head: true }),
       ])
 
@@ -52,6 +58,9 @@ export function AdminLayout({ activePage = 'circulation', onNavigate, user, prof
       setSystemOnline(!healthErr)
       if (!error && Array.isArray(data)) {
         setNotifications(data)
+      }
+      if (typeof unreadTotal === 'number') {
+        setUnreadCount(unreadTotal)
       }
     }
 
@@ -63,13 +72,21 @@ export function AdminLayout({ activePage = 'circulation', onNavigate, user, prof
     const uid = user?.id || profile?.id
     if (!uid) return undefined
     const refreshPreview = async () => {
-      const { data, error } = await supabase
-        .from('notifications')
-        .select('id, type, title, body, read_at, created_at')
-        .eq('uid', uid)
-        .order('created_at', { ascending: false })
-        .limit(20)
+      const [{ data, error }, { count: unreadTotal }] = await Promise.all([
+        supabase
+          .from('notifications')
+          .select('id, type, title, body, read_at, created_at')
+          .eq('uid', uid)
+          .order('created_at', { ascending: false })
+          .limit(20),
+        supabase
+          .from('notifications')
+          .select('id', { count: 'exact', head: true })
+          .eq('uid', uid)
+          .is('read_at', null),
+      ])
       if (!error && Array.isArray(data)) setNotifications(data)
+      if (typeof unreadTotal === 'number') setUnreadCount(unreadTotal)
     }
     const channel = supabase
       .channel(`admin-notification-badge-${uid}`)
@@ -94,7 +111,6 @@ export function AdminLayout({ activePage = 'circulation', onNavigate, user, prof
     return () => document.removeEventListener('mousedown', onDocClick)
   }, [notifOpen])
 
-  const unreadCount = notifications.filter((item) => !item.read_at).length
   const visibleNotifications = notifFilter === 'unread'
     ? notifications.filter((item) => !item.read_at)
     : notifications
@@ -102,6 +118,7 @@ export function AdminLayout({ activePage = 'circulation', onNavigate, user, prof
   const markRead = async (id) => {
     const nowIso = new Date().toISOString()
     setNotifications((prev) => prev.map((item) => (item.id === id ? { ...item, read_at: nowIso } : item)))
+    setUnreadCount((c) => Math.max(0, c - 1))
     await supabase.from('notifications').update({ read_at: nowIso }).eq('id', id)
   }
 
@@ -110,6 +127,7 @@ export function AdminLayout({ activePage = 'circulation', onNavigate, user, prof
     if (!uid || unreadCount === 0) return
     const nowIso = new Date().toISOString()
     setNotifications((prev) => prev.map((item) => (item.read_at ? item : { ...item, read_at: nowIso })))
+    setUnreadCount(0)
     await supabase.from('notifications').update({ read_at: nowIso }).eq('uid', uid).is('read_at', null)
   }
 

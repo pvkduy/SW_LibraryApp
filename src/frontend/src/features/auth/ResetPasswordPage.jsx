@@ -3,10 +3,11 @@ import { AuthLayout } from './components/AuthLayout.jsx'
 import { AuthInput } from './components/AuthInput.jsx'
 import { LockIcon } from './components/AuthIcons.jsx'
 import { useAuth } from './AuthContext.jsx'
+import { api } from '../../lib/api'
 import { isValidPassword } from '@shelfhelp/shared'
 
 export function ResetPasswordPage({ onNavigate }) {
-  const { updatePassword } = useAuth()
+  const { updatePassword, clearPasswordRecovery, logout } = useAuth()
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [loading, setLoading] = useState(false)
@@ -29,6 +30,10 @@ export function ResetPasswordPage({ onNavigate }) {
     setLoading(true)
     try {
       await updatePassword(newPassword)
+      // UC-03 / UC-32: revoke other active sessions and end the recovery session
+      await api.invoke('revoke-other-sessions', {}).catch(() => {})
+      clearPasswordRecovery()
+      await logout()
       onNavigate('login')
     } catch (err) {
       setErrorMessage(err.message || 'Failed to reset password. Link may have expired.')

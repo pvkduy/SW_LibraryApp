@@ -3,7 +3,7 @@ import { AuthLayout } from './components/AuthLayout.jsx'
 import { AuthInput } from './components/AuthInput.jsx'
 import { UserIcon, LockIcon } from './components/AuthIcons.jsx'
 import { useAuth } from './AuthContext.jsx'
-import { supabase } from '../../lib/supabase'
+import { api } from '../../lib/api'
 
 export function LoginPage({ onNavigate }) {
   const { loginWithEmail } = useAuth()
@@ -25,16 +25,13 @@ export function LoginPage({ onNavigate }) {
     try {
       let loginEmail = identifier.trim().toLowerCase()
 
-      // Support entering Student ID instead of email (e.g., "24125000" or "80921")
+      // Support entering Student ID instead of email (BUG-05 fix via server-side lookup)
       if (!loginEmail.includes('@')) {
-        const { data: prof } = await supabase
-          .from('profiles')
-          .select('email')
-          .eq('student_id', identifier.trim())
-          .maybeSingle()
-
-        if (prof?.email) {
-          loginEmail = prof.email.toLowerCase()
+        const res = await api.invoke('resolve-login-identifier', {
+          identifier: identifier.trim(),
+        })
+        if (res?.email) {
+          loginEmail = String(res.email).toLowerCase()
         }
       }
 

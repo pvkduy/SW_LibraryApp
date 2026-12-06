@@ -25,9 +25,13 @@ export function ForgotPasswordPage({ onNavigate }) {
       await resetPassword(email.trim().toLowerCase())
       // Always show success message to prevent user enumeration (FR-AUTH-04)
       setSubmitted(true)
-    } catch {
-      // Even on error, avoid revealing whether account exists unless rate limited
-      setSubmitted(true)
+    } catch (err) {
+      if (err?.status === 429 || /rate limit|too many/i.test(String(err?.message || ''))) {
+        setErrorMessage('Too many password reset attempts. Please wait a few minutes and try again.')
+      } else {
+        // Avoid revealing whether account exists
+        setSubmitted(true)
+      }
     } finally {
       setLoading(false)
     }

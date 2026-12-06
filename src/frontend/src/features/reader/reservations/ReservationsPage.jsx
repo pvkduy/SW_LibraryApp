@@ -27,7 +27,7 @@ export function ReservationsPage() {
             id,
             title,
             authors,
-            cover_url,
+            cover_path,
             collection
           )
         `)

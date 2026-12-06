@@ -8,6 +8,13 @@ export function AuthProvider({ children }) {
   const [session, setSession] = useState(null)
   const [profile, setProfile] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [isPasswordRecovery, setIsPasswordRecovery] = useState(() => {
+    if (typeof window === 'undefined') return false
+    return (
+      window.location.pathname === '/reset-password' ||
+      window.location.hash.includes('type=recovery')
+    )
+  })
 
   // Listen for session and auth changes
   useEffect(() => {
@@ -21,7 +28,12 @@ export function AuthProvider({ children }) {
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    } = supabase.auth.onAuthStateChange((event, nextSession) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        setIsPasswordRecovery(true)
+      } else if (event === 'SIGNED_OUT') {
+        setIsPasswordRecovery(false)
+      }
       setSession(nextSession)
       if (!nextSession?.user) {
         setProfile(null)
@@ -111,9 +123,12 @@ export function AuthProvider({ children }) {
     return res.data
   }
 
+  const clearPasswordRecovery = () => setIsPasswordRecovery(false)
+
   // Sign out (FR-AUTH-03)
   const logout = async () => {
     await supabase.auth.signOut()
+    setIsPasswordRecovery(false)
     setSession(null)
     setProfile(null)
   }
@@ -125,6 +140,8 @@ export function AuthProvider({ children }) {
         user: session?.user ?? null,
         profile,
         loading,
+        isPasswordRecovery,
+        clearPasswordRecovery,
         registerStudent,
         loginWithEmail,
         verifyOtp,

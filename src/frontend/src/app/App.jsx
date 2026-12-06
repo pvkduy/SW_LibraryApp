@@ -419,7 +419,7 @@ function ReaderWorkspace({ user, profile, onRequestLogout, onRefreshProfile }) {
 }
 
 function App() {
-  const { user, profile, loading, logout, refreshProfile } = useAuth()
+  const { user, profile, loading, isPasswordRecovery, logout, refreshProfile } = useAuth()
   const [currentRoute, setCurrentRoute] = useState(getInitialRoute)
   const [registeredEmail, setRegisteredEmail] = useState('')
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false)
@@ -487,6 +487,12 @@ function App() {
         <p style={{ color: '#6e665e', fontWeight: 500 }}>Loading ShelfHelp...</p>
       </div>
     )
+  }
+
+  // BUG-01 fix (UC-03): Recovery links create a temporary Supabase session,
+  // so password recovery MUST take precedence over normal authenticated routing.
+  if (isPasswordRecovery) {
+    return <ResetPasswordPage onNavigate={navigate} />
   }
 
   // 1. Authenticated User Experience (FR-AUTH-03 & Role Routing)

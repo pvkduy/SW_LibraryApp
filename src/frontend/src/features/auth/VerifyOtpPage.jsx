@@ -85,7 +85,7 @@ export function VerifyOtpPage({ email, onNavigate, onVerified }) {
     }
   }
 
-  // FR-AUTH-02: "I have verified" button that refreshes the session
+  // FR-AUTH-02 (BUG-02 fix): Only proceed when the server confirms status === 'active'
   const handleCheckVerified = async () => {
     setCheckingLink(true)
     setErrorMessage('')
@@ -95,13 +95,10 @@ export function VerifyOtpPage({ email, onNavigate, onVerified }) {
         if (onVerified) onVerified()
         else onNavigate('success')
       } else {
-        // If not yet active, show message or allow previewing success screen
-        if (onVerified) onVerified()
-        else onNavigate('success')
+        setErrorMessage('Your email is not verified yet. Please click the confirmation link in your inbox or enter the 6-digit code above, then try again.')
       }
-    } catch {
-      if (onVerified) onVerified()
-      else onNavigate('success')
+    } catch (err) {
+      setErrorMessage(err?.message || 'Unable to verify your email status right now. Please try again.')
     } finally {
       setCheckingLink(false)
     }
