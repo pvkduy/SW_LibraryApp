@@ -320,7 +320,7 @@ export function printHtml(title, bodyHtml) {
   if (!win) return false
   win.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${title}</title>
 <style>
-  body { font-family: Georgia, 'Times New Roman', serif; color: #241e19; padding: 24px; }
+  body { font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif; color: #241e19; padding: 24px; }
   h1 { font-size: 20px; margin: 0 0 4px; }
   .meta { color: #72685e; font-size: 12px; margin-bottom: 18px; }
   table { width: 100%; border-collapse: collapse; font-size: 11px; }
@@ -332,7 +332,7 @@ export function printHtml(title, bodyHtml) {
   .label .title { font-size: 12px; font-weight: 700; margin: 4px 0 2px; }
   .label .shelf { font-size: 10px; color: #72685e; }
   .label svg { width: 100%; height: 44px; margin-top: 6px; }
-  .label .code { font-family: monospace; font-size: 11px; font-weight: 700; text-align: center; letter-spacing: .08em; }
+  .label .code { font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif; font-size: 11px; font-weight: 700; text-align: center; letter-spacing: .06em; }
   @media print { .no-print { display: none; } body { padding: 0; } }
 </style></head><body>${bodyHtml}
 <div class="no-print" style="margin-top:20px;text-align:right">

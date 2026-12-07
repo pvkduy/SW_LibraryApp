@@ -515,7 +515,7 @@ export function WriteoffsTab({ focusSlipId, onClearFocusSlip, onOpenCopies }) {
       .map(
         (c) => `
         <tr>
-          <td style="padding: 6px 10px; border: 1px solid #ccc; font-family: monospace;">${escapeHtml(c.barcode)}</td>
+          <td style="padding: 6px 10px; border: 1px solid #ccc; font-weight: 600;">${escapeHtml(c.barcode)}</td>
           <td style="padding: 6px 10px; border: 1px solid #ccc;">${escapeHtml(c.title || '—')}</td>
           <td style="padding: 6px 10px; border: 1px solid #ccc;">${escapeHtml(statusLabel(c.current_status))}</td>
           <td style="padding: 6px 10px; border: 1px solid #ccc; font-weight: bold;">${escapeHtml(statusLabel(c.target_status))}</td>
@@ -529,7 +529,7 @@ export function WriteoffsTab({ focusSlipId, onClearFocusSlip, onOpenCopies }) {
     const totalLossVal = stagedCopies.reduce((sum, c) => sum + (Number(c.replacement_price) || 0), 0)
 
     const html = `
-      <div style="font-family: sans-serif; padding: 24px; color: #241e19;">
+      <div style="font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif; padding: 24px; color: #241e19;">
         <div style="display: flex; justify-content: space-between; border-bottom: 2px solid #6e472a; padding-bottom: 12px; margin-bottom: 16px;">
           <div>
             <h1 style="margin: 0; font-size: 20px;">ShelfHelp — Write-Off Decommissioning Slip</h1>

@@ -2,9 +2,10 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { api } from '../../../lib/api'
 import { supabase } from '../../../lib/supabase'
 import { formatDate, formatDateTime } from '../../../lib/dateFormat'
+import './acquisitions.css'
 
 const GROUP_BADGE = {
-  pending: { bg: '#fef3c7', color: '#92400e', label: 'Pending' },
+  pending: { bg: '#fef3c7', color: '#92400e', label: 'Pending Review' },
   in_batch: { bg: '#dbeafe', color: '#1e40af', label: 'In Batch' },
   received: { bg: '#dcfce7', color: '#166534', label: 'Received' },
   rejected: { bg: '#fee2e2', color: '#991b1b', label: 'Rejected' },
@@ -23,10 +24,30 @@ function csvCell(value) {
   return `"${str.replaceAll('"', '""')}"`
 }
 
+function toLocalDateInput(iso) {
+  if (!iso) return ''
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return ''
+  const y = d.getFullYear()
+  const m = String(d.getMonth() + 1).padStart(2, '0')
+  const day = String(d.getDate()).padStart(2, '0')
+  return `${y}-${m}-${day}`
+}
+
+function initialsOf(name) {
+  if (!name) return 'ST'
+  return name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() || '')
+    .join('') || 'ST'
+}
+
 function Pill({ map, value }) {
   const s = map[value] || { bg: '#f3f4f6', color: '#374151', label: value }
   return (
-    <span style={{ fontSize: '11px', fontWeight: 700, padding: '2px 8px', borderRadius: '999px', background: s.bg, color: s.color }}>
+    <span className="acq-status-pill" style={{ background: s.bg, color: s.color }}>
       {s.label}
     </span>
   )
@@ -34,6 +55,8 @@ function Pill({ map, value }) {
 
 export function AcquisitionsPage({ initialBatchId = null }) {
   const [activeTab, setActiveTab] = useState(initialBatchId ? 'batches' : 'suggestions') // suggestions | batches
+  const [batchDetailViewId, setBatchDetailViewId] = useState(null)
+
   const [groups, setGroups] = useState([])
   const [suggestions, setSuggestions] = useState([])
   const [batches, setBatches] = useState([])
@@ -42,28 +65,44 @@ export function AcquisitionsPage({ initialBatchId = null }) {
   const [loading, setLoading] = useState(true)
   const [feedback, setFeedback] = useState(null)
 
-  // Suggestions filters & selection
+  // Suggestions filters & selection (A-11)
   const [groupFilter, setGroupFilter] = useState('all')
   const [groupSearch, setGroupSearch] = useState('')
+  const [groupSort, setGroupSort] = useState('demand') // demand | newest
   const [selectedGroupId, setSelectedGroupId] = useState(null)
   const [targetBatchId, setTargetBatchId] = useState('')
   const [addQty, setAddQty] = useState(2)
+  const [inlineRejectReason, setInlineRejectReason] = useState('')
 
-  // Batches filters & selection
+  // Batches filters & selection (A-12)
   const [batchFilter, setBatchFilter] = useState('all')
+  const [batchSearch, setBatchSearch] = useState('')
   const [selectedBatchId, setSelectedBatchId] = useState(initialBatchId)
   const [editBatchName, setEditBatchName] = useState('')
   const [editBatchDate, setEditBatchDate] = useState('')
 
+  // Batch Detail (UC-25)
+  const [detailLineFilter, setDetailLineFilter] = useState('all') // all | pending | received
+  const [selectedLineId, setSelectedLineId] = useState(null)
+  const [receiveForm, setReceiveForm] = useState({ staging_location: '', discrepancy_note: '' })
+
+  // Uncataloged Book Quick-Create Modal (UC-25 §2.2.1 / POL-12)
+  const [catalogLine, setCatalogLine] = useState(null)
+  const [catalogBookForm, setCatalogBookForm] = useState({
+    title: '',
+    authors: '',
+    isbn13: '',
+    category: 'General',
+    collection: 'standard',
+    replacement_price: 150000,
+    shelf_location: 'STAGING',
+  })
+
   // Modals
-  const [rejectModalGroup, setRejectModalGroup] = useState(null)
-  const [rejectReason, setRejectReason] = useState('')
   const [showNewBatchModal, setShowNewBatchModal] = useState(false)
   const [newBatchForm, setNewBatchForm] = useState({ name: '', expected_fulfillment_at: '' })
   const [cancelBatchModal, setCancelBatchModal] = useState(false)
   const [cancelBatchReason, setCancelBatchReason] = useState('')
-  const [receiveLine, setReceiveLine] = useState(null)
-  const [receiveForm, setReceiveForm] = useState({ staging_location: '', discrepancy_note: '' })
   const [submitting, setSubmitting] = useState(false)
 
   const loadData = useCallback(async () => {
@@ -97,7 +136,7 @@ export function AcquisitionsPage({ initialBatchId = null }) {
           .from('batch_activity')
           .select('*')
           .order('at', { ascending: false })
-          .limit(100),
+          .limit(120),
       ])
 
       if (grpErr) throw grpErr
@@ -112,8 +151,8 @@ export function AcquisitionsPage({ initialBatchId = null }) {
       setBatchLines(lineData || [])
       setBatchActivity(actData || [])
 
-      const draftBatches = (batData || []).filter((b) => b.status === 'draft')
-      setTargetBatchId((prev) => (prev && draftBatches.some((b) => b.id === prev) ? prev : (draftBatches[0]?.id || '')))
+      const drafts = (batData || []).filter((b) => b.status === 'draft')
+      setTargetBatchId((prev) => (prev && drafts.some((b) => b.id === prev) ? prev : (drafts[0]?.id || '')))
     } catch (err) {
       setFeedback({ type: 'error', message: err?.message || 'Unable to load acquisitions data.' })
     } finally {
@@ -125,11 +164,25 @@ export function AcquisitionsPage({ initialBatchId = null }) {
     loadData()
   }, [loadData])
 
+  // Sync draft editor fields if initialBatchId was passed
+  useEffect(() => {
+    if (!initialBatchId || batches.length === 0) return
+    const match = batches.find((b) => b.id === initialBatchId)
+    if (match) {
+      setSelectedBatchId(match.id)
+      setEditBatchName(match.name || '')
+      setEditBatchDate(toLocalDateInput(match.expected_fulfillment_at))
+      if (match.status !== 'draft') {
+        setBatchDetailViewId(match.id)
+      }
+    }
+  }, [initialBatchId, batches])
+
   const draftBatches = useMemo(() => batches.filter((b) => b.status === 'draft'), [batches])
 
   const filteredGroups = useMemo(() => {
     const q = groupSearch.trim().toLowerCase()
-    return groups.filter((g) => {
+    const list = groups.filter((g) => {
       if (groupFilter !== 'all' && g.status !== groupFilter) return false
       if (!q) return true
       return (
@@ -138,7 +191,11 @@ export function AcquisitionsPage({ initialBatchId = null }) {
         g.isbn_norm?.toLowerCase().includes(q)
       )
     })
-  }, [groups, groupFilter, groupSearch])
+    if (groupSort === 'newest') {
+      return [...list].sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+    }
+    return [...list].sort((a, b) => (b.demand || 0) - (a.demand || 0))
+  }, [groups, groupFilter, groupSearch, groupSort])
 
   const selectedGroup = useMemo(
     () => groups.find((g) => g.id === selectedGroupId) || null,
@@ -146,34 +203,80 @@ export function AcquisitionsPage({ initialBatchId = null }) {
   )
 
   const selectedGroupRequests = useMemo(
-    () => suggestions.filter((s) => s.group_id === selectedGroupId),
+    () => suggestions.filter((s) => s.group_id === selectedGroupId && s.status !== 'withdrawn'),
     [suggestions, selectedGroupId],
   )
 
-  const filteredBatches = useMemo(
-    () => batches.filter((b) => batchFilter === 'all' || b.status === batchFilter),
-    [batches, batchFilter],
-  )
+  const filteredBatches = useMemo(() => {
+    const q = batchSearch.trim().toLowerCase()
+    return batches.filter((b) => {
+      if (batchFilter !== 'all' && b.status !== batchFilter) return false
+      if (!q) return true
+      return b.name?.toLowerCase().includes(q) || b.id?.toLowerCase().includes(q)
+    })
+  }, [batches, batchFilter, batchSearch])
 
+  const batchStats = useMemo(() => {
+    const drafts = batches.filter((b) => b.status === 'draft')
+    const ordered = batches.filter((b) => b.status === 'ordered')
+    const closed = batches.filter((b) => b.status === 'closed')
+    const sumQty = (list) =>
+      batchLines
+        .filter((l) => list.some((b) => b.id === l.batch_id))
+        .reduce((acc, l) => acc + (Number(l.qty_expected) || 0), 0)
+    const countLines = (list) =>
+      batchLines.filter((l) => list.some((b) => b.id === l.batch_id)).length
+    return {
+      draftCount: drafts.length,
+      draftTitles: countLines(drafts),
+      draftCopies: sumQty(drafts),
+      orderedCount: ordered.length,
+      orderedCopies: sumQty(ordered),
+      closedCount: closed.length,
+    }
+  }, [batches, batchLines])
+
+  const activeBatchId = batchDetailViewId || selectedBatchId
   const selectedBatch = useMemo(
-    () => batches.find((b) => b.id === selectedBatchId) || null,
-    [batches, selectedBatchId],
+    () => batches.find((b) => b.id === activeBatchId) || null,
+    [batches, activeBatchId],
   )
 
   const selectedBatchLines = useMemo(
-    () => batchLines.filter((l) => l.batch_id === selectedBatchId),
-    [batchLines, selectedBatchId],
+    () => batchLines.filter((l) => l.batch_id === activeBatchId),
+    [batchLines, activeBatchId],
   )
 
   const selectedBatchActivity = useMemo(
-    () => batchActivity.filter((a) => a.batch_id === selectedBatchId),
-    [batchActivity, selectedBatchId],
+    () => batchActivity.filter((a) => a.batch_id === activeBatchId),
+    [batchActivity, activeBatchId],
   )
+
+  const selectedDetailLine = useMemo(
+    () => selectedBatchLines.find((l) => l.id === selectedLineId) || null,
+    [selectedBatchLines, selectedLineId],
+  )
+
+  const visibleDetailLines = useMemo(() => {
+    if (detailLineFilter === 'pending') return selectedBatchLines.filter((l) => l.status === 'pending')
+    if (detailLineFilter === 'received') return selectedBatchLines.filter((l) => l.status === 'received')
+    return selectedBatchLines
+  }, [selectedBatchLines, detailLineFilter])
 
   const handleSelectBatch = (batch) => {
     setSelectedBatchId(batch.id)
     setEditBatchName(batch.name || '')
-    setEditBatchDate(batch.expected_fulfillment_at ? batch.expected_fulfillment_at.slice(0, 10) : '')
+    setEditBatchDate(toLocalDateInput(batch.expected_fulfillment_at))
+  }
+
+  const openBatchDetail = (batch) => {
+    handleSelectBatch(batch)
+    setBatchDetailViewId(batch.id)
+    setDetailLineFilter('all')
+    const lines = batchLines.filter((l) => l.batch_id === batch.id)
+    const firstPending = lines.find((l) => l.status === 'pending') || lines[0] || null
+    setSelectedLineId(firstPending?.id || null)
+    setReceiveForm({ staging_location: '', discrepancy_note: '' })
   }
 
   const handleAddToBatch = async () => {
@@ -195,19 +298,21 @@ export function AcquisitionsPage({ initialBatchId = null }) {
     }
   }
 
-  const handleRejectGroup = async (e) => {
-    e.preventDefault()
-    if (!rejectModalGroup) return
+  const handleRejectGroupInline = async () => {
+    if (!selectedGroup) return
+    if (!inlineRejectReason.trim()) {
+      setFeedback({ type: 'error', message: 'Please enter a mandatory rejection justification before rejecting.' })
+      return
+    }
     setSubmitting(true)
     setFeedback(null)
     try {
       const res = await api.invoke('reject-suggestion-group', {
-        group_id: rejectModalGroup.id,
-        reason: rejectReason.trim(),
+        group_id: selectedGroup.id,
+        reason: inlineRejectReason.trim(),
       })
-      setRejectModalGroup(null)
-      setRejectReason('')
-      setFeedback({ type: 'success', message: res.message || 'Suggestion group rejected.' })
+      setInlineRejectReason('')
+      setFeedback({ type: 'success', message: res.message || 'Suggestion group rejected and requesters notified.' })
       await loadData()
     } catch (err) {
       setFeedback({ type: 'error', message: err.message || 'Unable to reject suggestion group.' })
@@ -233,6 +338,7 @@ export function AcquisitionsPage({ initialBatchId = null }) {
       await loadData()
       if (res.data?.batch_id) {
         setActiveTab('batches')
+        setBatchDetailViewId(null)
         setSelectedBatchId(res.data.batch_id)
         setEditBatchName(res.data.name || '')
       }
@@ -254,7 +360,7 @@ export function AcquisitionsPage({ initialBatchId = null }) {
         name: editBatchName.trim(),
         expected_fulfillment_at: editBatchDate ? new Date(`${editBatchDate}T17:00:00`).toISOString() : null,
       })
-      setFeedback({ type: 'success', message: res.message || 'Draft batch updated.' })
+      setFeedback({ type: 'success', message: res.message || 'Draft batch saved.' })
       await loadData()
     } catch (err) {
       setFeedback({ type: 'error', message: err.message || 'Unable to update batch.' })
@@ -283,7 +389,7 @@ export function AcquisitionsPage({ initialBatchId = null }) {
     setFeedback(null)
     try {
       const res = await api.invoke('mark-batch-ordered', { batch_id: selectedBatch.id })
-      setFeedback({ type: 'success', message: res.message || 'Batch marked as Ordered.' })
+      setFeedback({ type: 'success', message: res.message || 'Batch marked as Ordered. Lines are now locked.' })
       await loadData()
     } catch (err) {
       setFeedback({ type: 'error', message: err.message || 'Unable to mark batch ordered.' })
@@ -304,7 +410,7 @@ export function AcquisitionsPage({ initialBatchId = null }) {
       })
       setCancelBatchModal(false)
       setCancelBatchReason('')
-      setFeedback({ type: 'success', message: res.message || 'Batch cancelled.' })
+      setFeedback({ type: 'success', message: res.message || 'Batch cancelled and suggestions returned to queue.' })
       await loadData()
     } catch (err) {
       setFeedback({ type: 'error', message: err.message || 'Unable to cancel batch.' })
@@ -313,10 +419,39 @@ export function AcquisitionsPage({ initialBatchId = null }) {
     }
   }
 
-  const handleExportBatchCsv = () => {
-    if (!selectedBatch) return
+  const handleExportBatchCsv = (batchToExport = selectedBatch) => {
+    const target = batchToExport || selectedBatch
+    if (!target) {
+      // Export all batches summary if none selected
+      const headers = ['Batch Name', 'Status', 'Expected Fulfillment', 'Titles', 'Total Copies', 'Created At']
+      const rows = filteredBatches.map((b) => {
+        const lines = batchLines.filter((l) => l.batch_id === b.id)
+        const totalQty = lines.reduce((acc, l) => acc + (Number(l.qty_expected) || 0), 0)
+        return [
+          b.name,
+          b.status,
+          b.expected_fulfillment_at ? formatDate(b.expected_fulfillment_at) : '',
+          lines.length,
+          totalQty,
+          formatDateTime(b.created_at),
+        ].map(csvCell).join(',')
+      })
+      const content = `\uFEFF${[headers.map(csvCell).join(','), ...rows].join('\n')}`
+      const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' })
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = 'acquisitions-batches.csv'
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      URL.revokeObjectURL(url)
+      return
+    }
+
+    const lines = batchLines.filter((l) => l.batch_id === target.id)
     const headers = ['Title', 'Author', 'ISBN-13', 'Expected Qty', 'Status', 'Staging Location', 'Received At', 'Discrepancy Note']
-    const rows = selectedBatchLines.map((l) => [
+    const rows = lines.map((l) => [
       l.title,
       l.author || '',
       l.isbn13 || '',
@@ -327,9 +462,9 @@ export function AcquisitionsPage({ initialBatchId = null }) {
       l.discrepancy_note || '',
     ].map(csvCell).join(','))
     const meta = [
-      ['Batch Name', selectedBatch.name],
-      ['Status', selectedBatch.status],
-      ['Expected Fulfillment', selectedBatch.expected_fulfillment_at ? formatDate(selectedBatch.expected_fulfillment_at) : '—'],
+      ['Batch Name', target.name],
+      ['Status', target.status],
+      ['Expected Fulfillment', target.expected_fulfillment_at ? formatDate(target.expected_fulfillment_at) : '—'],
       [],
     ].map((p) => p.map(csvCell).join(','))
     const content = `\uFEFF${[...meta, headers.map(csvCell).join(','), ...rows].join('\n')}`
@@ -337,27 +472,32 @@ export function AcquisitionsPage({ initialBatchId = null }) {
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
-    link.download = `batch-${selectedBatch.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.csv`
+    link.download = `batch-${target.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.csv`
     document.body.appendChild(link)
     link.click()
     link.remove()
     URL.revokeObjectURL(url)
   }
 
-  const handleReceiveLine = async (e) => {
-    e.preventDefault()
-    if (!receiveLine) return
+  const handleReceiveSelectedLine = async (e, explicitBookId = null) => {
+    if (e) e.preventDefault()
+    if (!selectedDetailLine) return
     setSubmitting(true)
     setFeedback(null)
     try {
       const res = await api.invoke('receive-batch-line', {
-        line_id: receiveLine.id,
+        line_id: selectedDetailLine.id,
         staging_location: receiveForm.staging_location.trim() || null,
         discrepancy_note: receiveForm.discrepancy_note.trim() || null,
+        book_id: explicitBookId || selectedDetailLine.book_id || null,
       })
-      setReceiveLine(null)
+      const barcodes = Array.isArray(res?.data?.barcodes) ? res.data.barcodes : []
+      const barcodeSuffix = barcodes.length > 0 ? ` Barcodes: ${barcodes.slice(0, 5).join(', ')}${barcodes.length > 5 ? ` (+${barcodes.length - 5} more)` : ''}.` : ''
       setReceiveForm({ staging_location: '', discrepancy_note: '' })
-      setFeedback({ type: 'success', message: res.message || 'Shipment line received into catalog.' })
+      setFeedback({
+        type: 'success',
+        message: `${res.message || 'Shipment line received into catalog.'}${barcodeSuffix}`,
+      })
       await loadData()
     } catch (err) {
       setFeedback({ type: 'error', message: err.message || 'Unable to receive shipment line.' })
@@ -366,304 +506,218 @@ export function AcquisitionsPage({ initialBatchId = null }) {
     }
   }
 
-  return (
-    <div className="admin-ledger-page">
-      <div className="admin-page-title-row">
-        <div>
-          <h1 className="admin-page-title">Acquisitions & Suggestions</h1>
-          <div className="admin-page-desc">
-            Review student book requests (UC-24), organize procurement batches, and receive shipments directly into catalog inventory (UC-25).
+  // UC-25 §2.2.1 (POL-12): Create catalog record first if title is not yet in catalog
+  const openCreateBookModal = (line) => {
+    setCatalogLine(line)
+    setCatalogBookForm({
+      title: line.title || '',
+      authors: line.author || '',
+      isbn13: line.isbn13 || '',
+      category: 'General',
+      collection: 'standard',
+      replacement_price: 150000,
+      shelf_location: receiveForm.staging_location.trim() || 'STAGING',
+    })
+  }
+
+  const handleCreateBookAndReceive = async (e) => {
+    e.preventDefault()
+    if (!catalogLine) return
+    setSubmitting(true)
+    setFeedback(null)
+    try {
+      const saved = await api.invoke('save-book', {
+        title: catalogBookForm.title.trim(),
+        authors: catalogBookForm.authors.split(',').map((a) => a.trim()).filter(Boolean),
+        isbn13: catalogBookForm.isbn13.trim() || null,
+        category: catalogBookForm.category.trim() || 'General',
+        collection: catalogBookForm.collection,
+        replacement_price: Number(catalogBookForm.replacement_price) || 150000,
+        shelf_location: catalogBookForm.shelf_location.trim() || 'STAGING',
+        status: 'active',
+      })
+      const createdBookId = saved?.book?.id || saved?.data?.id || saved?.id || null
+      setCatalogLine(null)
+      await handleReceiveSelectedLine(null, createdBookId)
+    } catch (err) {
+      setFeedback({ type: 'error', message: err.message || 'Unable to create catalog record.' })
+      setSubmitting(false)
+    }
+  }
+
+  // Dedicated Batch Detail View (UC-25)
+  if (batchDetailViewId && selectedBatch) {
+    const totalCopies = selectedBatchLines.reduce((acc, l) => acc + (Number(l.qty_expected) || 0), 0)
+    const receivedLinesCount = selectedBatchLines.filter((l) => l.status === 'received').length
+    const totalLinesCount = selectedBatchLines.length
+    const pctComplete = totalLinesCount > 0 ? Math.round((receivedLinesCount / totalLinesCount) * 100) : 0
+    const canCancel = ['draft', 'ordered'].includes(selectedBatch.status) && receivedLinesCount === 0
+
+    return (
+      <div className="acq-page">
+        <div className="acq-header">
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+              <h1 className="acq-title">Batch Detail — {selectedBatch.name}</h1>
+              <Pill map={BATCH_BADGE} value={selectedBatch.status} />
+            </div>
+            <p className="acq-subtitle">
+              Expected fulfillment: {selectedBatch.expected_fulfillment_at ? formatDate(selectedBatch.expected_fulfillment_at) : 'Not set'}
+              {selectedBatch.ordered_at ? ` · Ordered ${formatDateTime(selectedBatch.ordered_at)}` : ''}
+              {selectedBatch.closed_at ? ` · Closed ${formatDateTime(selectedBatch.closed_at)}` : ''}
+            </p>
+          </div>
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+            <button type="button" className="acq-btn-outline" onClick={() => handleExportBatchCsv(selectedBatch)}>
+              ↓ Export CSV
+            </button>
+            {canCancel && (
+              <button
+                type="button"
+                className="acq-btn-danger-outline"
+                onClick={() => { setCancelBatchReason(''); setCancelBatchModal(true) }}
+              >
+                Cancel Batch
+              </button>
+            )}
+            <button
+              type="button"
+              className="acq-btn-outline"
+              onClick={() => setBatchDetailViewId(null)}
+            >
+              ← Back to Batches
+            </button>
           </div>
         </div>
-        <div style={{ display: 'flex', gap: '8px' }}>
-          <button type="button" className="admin-btn-primary" onClick={() => setShowNewBatchModal(true)}>
-            + New Draft Batch
-          </button>
-          <button type="button" className="admin-btn-outline" onClick={loadData}>
-            ↻ Refresh
-          </button>
-        </div>
-      </div>
 
-      {feedback && (
-        <div
-          role="alert"
-          style={{
-            padding: '10px 14px',
-            borderRadius: '8px',
-            background: feedback.type === 'error' ? '#fee2e2' : '#dcfce7',
-            color: feedback.type === 'error' ? '#991b1b' : '#166534',
-            fontWeight: 600,
-            fontSize: '14px',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-          }}
-        >
-          <span>{feedback.message}</span>
-          <button
-            type="button"
-            onClick={() => setFeedback(null)}
-            style={{ border: 'none', background: 'transparent', cursor: 'pointer', fontWeight: 700, color: 'inherit' }}
-          >
-            ✕
-          </button>
-        </div>
-      )}
+        {feedback && (
+          <div role="alert" className={`acq-feedback ${feedback.type}`}>
+            <span>{feedback.message}</span>
+            <button type="button" className="acq-close-btn" onClick={() => setFeedback(null)}>✕</button>
+          </div>
+        )}
 
-      <div className="admin-ledger-tabs">
-        <button
-          type="button"
-          className={`admin-ledger-tab ${activeTab === 'suggestions' ? 'active' : ''}`}
-          onClick={() => setActiveTab('suggestions')}
-        >
-          Student Suggestions ({groups.length})
-        </button>
-        <button
-          type="button"
-          className={`admin-ledger-tab ${activeTab === 'batches' ? 'active' : ''}`}
-          onClick={() => setActiveTab('batches')}
-        >
-          Acquisition Batches ({batches.length})
-        </button>
-      </div>
-
-      {loading ? (
-        <p style={{ color: '#6e665e' }}>Loading acquisitions workspace...</p>
-      ) : activeTab === 'suggestions' ? (
-        <div style={{ display: 'grid', gridTemplateColumns: selectedGroup ? 'minmax(320px, 1.15fr) minmax(340px, 1fr)' : '1fr', gap: '16px', alignItems: 'start' }}>
-          <div className="admin-ledger-receipts">
-            <div className="admin-ledger-filters">
-              <input
-                type="text"
-                placeholder="Search title, author, or ISBN..."
-                value={groupSearch}
-                onChange={(e) => setGroupSearch(e.target.value)}
-                style={{ flex: 1 }}
-              />
-              <select value={groupFilter} onChange={(e) => setGroupFilter(e.target.value)} aria-label="Filter suggestion status">
-                <option value="all">All statuses</option>
-                <option value="pending">Pending</option>
-                <option value="in_batch">In Batch</option>
-                <option value="received">Received</option>
-                <option value="rejected">Rejected</option>
-              </select>
+        {/* 2 Summary KPI Cards matching Batch Detail mockup */}
+        <div className="acq-kpi-grid-2">
+          <div className="acq-kpi-card">
+            <div>
+              <div className="acq-kpi-label">Total Ordered</div>
+              <div className="acq-kpi-val">{totalCopies} Copies</div>
+              <div className="acq-kpi-sub">Across {totalLinesCount} title line{totalLinesCount === 1 ? '' : 's'}</div>
             </div>
-
-            <div className="admin-ledger-table-wrap">
-              <table className="admin-ledger-table">
-                <thead>
-                  <tr style={{ background: '#faf6f0', borderBottom: '1px solid #ede6db', color: '#52473f', fontSize: '13px' }}>
-                    <th style={{ padding: '11px 14px' }}>Suggested Title</th>
-                    <th style={{ padding: '11px 14px' }}>Demand</th>
-                    <th style={{ padding: '11px 14px' }}>Status</th>
-                    <th style={{ padding: '11px 14px' }}>Created</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredGroups.length === 0 ? (
-                    <tr>
-                      <td colSpan={4} style={{ padding: '24px', textAlign: 'center', color: '#6e665e' }}>
-                        No book suggestions match your filter.
-                      </td>
-                    </tr>
-                  ) : (
-                    filteredGroups.map((g) => (
-                      <tr
-                        key={g.id}
-                        onClick={() => { setSelectedGroupId(g.id); setAddQty(Math.max(1, g.demand || 1)) }}
-                        style={{
-                          borderBottom: '1px solid #f3eee6',
-                          cursor: 'pointer',
-                          background: selectedGroupId === g.id ? '#faf3eb' : 'transparent',
-                        }}
-                      >
-                        <td style={{ padding: '11px 14px' }}>
-                          <div style={{ fontWeight: 600, color: '#241e19' }}>{g.canonical_title}</div>
-                          <div style={{ fontSize: '12px', color: '#8c827a' }}>
-                            {g.canonical_author || 'Unknown author'} {g.isbn_norm ? `· ISBN ${g.isbn_norm}` : ''}
-                          </div>
-                        </td>
-                        <td style={{ padding: '11px 14px' }}>
-                          <span style={{ fontWeight: 700, color: '#6e472a', background: '#faf6f0', padding: '2px 8px', borderRadius: '999px', fontSize: '12px' }}>
-                            {g.demand} student{g.demand === 1 ? '' : 's'}
-                          </span>
-                        </td>
-                        <td style={{ padding: '11px 14px' }}>
-                          <Pill map={GROUP_BADGE} value={g.status} />
-                        </td>
-                        <td style={{ padding: '11px 14px', fontSize: '12px', color: '#6e665e' }}>
-                          {formatDate(g.created_at)}
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
+            <div className="acq-kpi-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+                <path d="m3.3 7 8.7 5 8.7-5M12 22V12" />
+              </svg>
             </div>
           </div>
 
-          {selectedGroup && (
-            <aside style={{ background: '#fff', border: '1px solid #ede6db', borderRadius: '12px', padding: '18px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '10px' }}>
-                <div>
-                  <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                    <h2 style={{ margin: 0, fontSize: '17px', color: '#241e19' }}>{selectedGroup.canonical_title}</h2>
-                    <Pill map={GROUP_BADGE} value={selectedGroup.status} />
-                  </div>
-                  <div style={{ fontSize: '13px', color: '#6e665e', marginTop: '4px' }}>
-                    {selectedGroup.canonical_author || 'Unknown author'} · Category: {selectedGroup.category || 'General'}
-                    {selectedGroup.isbn_norm ? ` · ISBN: ${selectedGroup.isbn_norm}` : ''}
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setSelectedGroupId(null)}
-                  style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: '#6e665e', fontSize: '16px' }}
-                >
-                  ✕
-                </button>
+          <div className="acq-kpi-card">
+            <div style={{ flex: 1 }}>
+              <div className="acq-kpi-label">Received Intake</div>
+              <div className="acq-kpi-val">{receivedLinesCount} / {totalLinesCount}</div>
+              <div className="acq-progress-track">
+                <div className="acq-progress-fill" style={{ width: `${pctComplete}%` }} />
               </div>
-
-              {selectedGroup.rejection_reason && (
-                <div style={{ padding: '10px 12px', borderRadius: '8px', background: '#fef2f2', color: '#991b1b', fontSize: '13px' }}>
-                  <strong>Rejection reason:</strong> {selectedGroup.rejection_reason}
-                </div>
-              )}
-
-              {/* Add to Draft Batch / Reject Controls */}
-              {['pending', 'in_batch'].includes(selectedGroup.status) && (
-                <div style={{ padding: '12px', borderRadius: '10px', background: '#faf6f0', border: '1px solid #ede6db', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                  <div style={{ fontSize: '12px', fontWeight: 700, color: '#6e472a', textTransform: 'uppercase' }}>
-                    Procurement Decision
-                  </div>
-                  {draftBatches.length === 0 ? (
-                    <div style={{ fontSize: '13px', color: '#6e665e' }}>
-                      No draft batch available.{' '}
-                      <button
-                        type="button"
-                        onClick={() => setShowNewBatchModal(true)}
-                        style={{ border: 'none', background: 'transparent', color: '#6e472a', fontWeight: 700, cursor: 'pointer', textDecoration: 'underline' }}
-                      >
-                        Create a draft batch first
-                      </button>.
-                    </div>
-                  ) : (
-                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
-                      <select
-                        value={targetBatchId}
-                        onChange={(e) => setTargetBatchId(e.target.value)}
-                        style={{ flex: 1, minWidth: '160px', padding: '7px 10px', borderRadius: '8px', border: '1px solid #d6cec3' }}
-                      >
-                        {draftBatches.map((b) => (
-                          <option key={b.id} value={b.id}>{b.name}</option>
-                        ))}
-                      </select>
-                      <input
-                        type="number"
-                        min={1}
-                        max={500}
-                        value={addQty}
-                        onChange={(e) => setAddQty(Math.max(1, Number(e.target.value) || 1))}
-                        aria-label="Quantity to order"
-                        style={{ width: '74px', padding: '7px 8px', borderRadius: '8px', border: '1px solid #d6cec3' }}
-                      />
-                      <button type="button" className="admin-btn-primary" disabled={submitting} onClick={handleAddToBatch}>
-                        Add to Batch
-                      </button>
-                    </div>
-                  )}
-
-                  {selectedGroup.status === 'pending' && (
-                    <div>
-                      <button
-                        type="button"
-                        className="admin-btn-outline"
-                        style={{ borderColor: '#dc2626', color: '#b91c1c' }}
-                        onClick={() => { setRejectReason(''); setRejectModalGroup(selectedGroup) }}
-                      >
-                        Reject Suggestion Group
-                      </button>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              <div>
-                <div style={{ fontSize: '13px', fontWeight: 700, color: '#241e19', marginBottom: '8px' }}>
-                  Student Justifications ({selectedGroupRequests.length})
-                </div>
-                {selectedGroupRequests.length === 0 ? (
-                  <p style={{ fontSize: '13px', color: '#8c827a', margin: 0 }}>No individual student notes attached.</p>
-                ) : (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                    {selectedGroupRequests.map((req) => (
-                      <div key={req.id} style={{ padding: '10px 12px', borderRadius: '8px', border: '1px solid #ede6db', fontSize: '13px' }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
-                          <strong>{req.profiles?.full_name || 'Student'} ({req.profiles?.student_id || '—'})</strong>
-                          <span style={{ fontSize: '11px', color: '#8c827a' }}>{formatDate(req.created_at)}</span>
-                        </div>
-                        <div style={{ color: '#52473f' }}>{req.reason}</div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </aside>
-          )}
+              <div className="acq-kpi-sub">{pctComplete}% Complete · Auto-closes when all lines are received</div>
+            </div>
+            <div className="acq-kpi-icon" style={{ background: '#dcfce7', color: '#166534' }}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                <path d="M20 6 9 17l-5-5" />
+              </svg>
+            </div>
+          </div>
         </div>
-      ) : (
-        /* Acquisition Batches Tab (UC-24, UC-25) */
-        <div style={{ display: 'grid', gridTemplateColumns: selectedBatch ? 'minmax(300px, 0.95fr) minmax(420px, 1.45fr)' : '1fr', gap: '16px', alignItems: 'start' }}>
-          <div className="admin-ledger-receipts">
-            <div className="admin-ledger-filters">
-              <select value={batchFilter} onChange={(e) => setBatchFilter(e.target.value)} aria-label="Filter batch status">
-                <option value="all">All batch statuses</option>
-                <option value="draft">Draft</option>
-                <option value="ordered">Ordered (Awaiting Receipt)</option>
-                <option value="closed">Closed</option>
-                <option value="cancelled">Cancelled</option>
-              </select>
+
+        <div className="acq-split">
+          {/* Batch Items per Line Table */}
+          <section className="acq-card">
+            <div className="acq-card-toolbar">
+              <div className="acq-card-toolbar-title">
+                Batch Items per Line <span style={{ color: '#84786c', fontWeight: 500 }}>({visibleDetailLines.length} of {totalLinesCount} lines)</span>
+              </div>
+              <div className="acq-filter-pills">
+                {[
+                  { id: 'all', label: `All (${totalLinesCount})` },
+                  { id: 'pending', label: `Pending (${totalLinesCount - receivedLinesCount})` },
+                  { id: 'received', label: `Received (${receivedLinesCount})` },
+                ].map((f) => (
+                  <button
+                    key={f.id}
+                    type="button"
+                    className={`acq-filter-pill ${detailLineFilter === f.id ? 'active' : ''}`}
+                    onClick={() => setDetailLineFilter(f.id)}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
             </div>
 
-            <div className="admin-ledger-table-wrap">
-              <table className="admin-ledger-table">
+            <div className="acq-table-wrap">
+              <table className="acq-table">
                 <thead>
-                  <tr style={{ background: '#faf6f0', borderBottom: '1px solid #ede6db', color: '#52473f', fontSize: '13px' }}>
-                    <th style={{ padding: '11px 14px' }}>Batch Name</th>
-                    <th style={{ padding: '11px 14px' }}>Status</th>
-                    <th style={{ padding: '11px 14px' }}>Titles</th>
-                    <th style={{ padding: '11px 14px' }}>Expected</th>
+                  <tr>
+                    <th>Book Title &amp; Details</th>
+                    <th>Ordered</th>
+                    <th>Received</th>
+                    <th>Line Status</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredBatches.length === 0 ? (
+                  {visibleDetailLines.length === 0 ? (
                     <tr>
-                      <td colSpan={4} style={{ padding: '24px', textAlign: 'center', color: '#6e665e' }}>
-                        No acquisition batches found.
+                      <td colSpan={4} style={{ textAlign: 'center', color: '#786d62', padding: '28px' }}>
+                        No lines match this filter.
                       </td>
                     </tr>
                   ) : (
-                    filteredBatches.map((b) => {
-                      const linesForBatch = batchLines.filter((l) => l.batch_id === b.id)
-                      const receivedCount = linesForBatch.filter((l) => l.status === 'received').length
+                    visibleDetailLines.map((line) => {
+                      const isRec = line.status === 'received'
                       return (
                         <tr
-                          key={b.id}
-                          onClick={() => handleSelectBatch(b)}
-                          style={{
-                            borderBottom: '1px solid #f3eee6',
-                            cursor: 'pointer',
-                            background: selectedBatchId === b.id ? '#faf3eb' : 'transparent',
+                          key={line.id}
+                          className={selectedLineId === line.id ? 'selected' : ''}
+                          onClick={() => {
+                            setSelectedLineId(line.id)
+                            setReceiveForm({
+                              staging_location: line.staging_location || '',
+                              discrepancy_note: line.discrepancy_note || '',
+                            })
                           }}
                         >
-                          <td style={{ padding: '11px 14px', fontWeight: 600, color: '#241e19' }}>{b.name}</td>
-                          <td style={{ padding: '11px 14px' }}><Pill map={BATCH_BADGE} value={b.status} /></td>
-                          <td style={{ padding: '11px 14px', fontSize: '13px', color: '#52473f' }}>
-                            {receivedCount}/{linesForBatch.length} received
+                          <td>
+                            <div className="acq-book-title">{line.title}</div>
+                            <div className="acq-book-sub">
+                              {line.author || 'Unknown Author'}
+                              {line.isbn13 ? ` · ISBN ${line.isbn13}` : ''}
+                            </div>
+                            {!line.book_id && !isRec && (
+                              <span className="acq-meta-chip" style={{ background: '#fef3c7', color: '#92400e' }}>
+                                Not yet in catalog
+                              </span>
+                            )}
+                            {isRec && line.staging_location && (
+                              <span className="acq-meta-chip">Shelf: {line.staging_location}</span>
+                            )}
                           </td>
-                          <td style={{ padding: '11px 14px', fontSize: '12px', color: '#6e665e' }}>
-                            {b.expected_fulfillment_at ? formatDate(b.expected_fulfillment_at) : '—'}
+                          <td style={{ fontWeight: 700 }}>{line.qty_expected}</td>
+                          <td>
+                            <span style={{ fontWeight: 700, color: isRec ? '#166534' : '#786d62' }}>
+                              {isRec ? line.qty_expected : 0} / {line.qty_expected}
+                            </span>
+                          </td>
+                          <td>
+                            <span
+                              className="acq-status-pill"
+                              style={{
+                                background: isRec ? '#dcfce7' : '#f4efe8',
+                                color: isRec ? '#166534' : '#6e6359',
+                              }}
+                            >
+                              {isRec ? 'Received' : 'Awaiting Shipment'}
+                            </span>
                           </td>
                         </tr>
                       )
@@ -672,326 +726,846 @@ export function AcquisitionsPage({ initialBatchId = null }) {
                 </tbody>
               </table>
             </div>
-          </div>
+          </section>
 
-          {selectedBatch && (
-            <aside style={{ background: '#fff', border: '1px solid #ede6db', borderRadius: '12px', padding: '18px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '10px' }}>
-                <div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <h2 style={{ margin: 0, fontSize: '18px', color: '#241e19' }}>{selectedBatch.name}</h2>
-                    <Pill map={BATCH_BADGE} value={selectedBatch.status} />
-                  </div>
-                  <div style={{ fontSize: '12px', color: '#8c827a', marginTop: '4px' }}>
-                    Created: {formatDateTime(selectedBatch.created_at)}
-                    {selectedBatch.ordered_at ? ` · Ordered: ${formatDateTime(selectedBatch.ordered_at)}` : ''}
-                    {selectedBatch.closed_at ? ` · Closed: ${formatDateTime(selectedBatch.closed_at)}` : ''}
-                    {selectedBatch.cancelled_at ? ` · Cancelled: ${formatDateTime(selectedBatch.cancelled_at)}` : ''}
-                  </div>
-                  {selectedBatch.cancellation_reason && (
-                    <div style={{ fontSize: '12px', color: '#991b1b', marginTop: '4px' }}>
-                      Cancellation reason: {selectedBatch.cancellation_reason}
-                    </div>
-                  )}
-                </div>
-                <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
-                  <button type="button" className="admin-btn-outline" style={{ fontSize: '12px', padding: '5px 10px' }} onClick={handleExportBatchCsv}>
-                    Export CSV
-                  </button>
-                  {['draft', 'ordered'].includes(selectedBatch.status) &&
-                    !selectedBatchLines.some((l) => l.status === 'received') && (
-                      <button
-                        type="button"
-                        className="admin-btn-outline"
-                        style={{ fontSize: '12px', padding: '5px 10px', borderColor: '#dc2626', color: '#b91c1c' }}
-                        onClick={() => { setCancelBatchReason(''); setCancelBatchModal(true) }}
-                      >
-                        Cancel Batch
-                      </button>
-                    )}
-                  <button
-                    type="button"
-                    onClick={() => setSelectedBatchId(null)}
-                    style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: '#6e665e', fontSize: '16px' }}
-                  >
-                    ✕
-                  </button>
-                </div>
+          {/* Right Column: Receive Shipment Intake + Audit Trail */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            <aside className="acq-inspector">
+              <div className="acq-inspector-head">
+                <h2 className="acq-inspector-title">Receive Shipment Intake</h2>
               </div>
-
-              {/* Draft Batch Metadata Editor + Mark Ordered */}
-              {selectedBatch.status === 'draft' && (
-                <form onSubmit={handleUpdateDraftBatch} style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'flex-end', padding: '12px', background: '#faf6f0', borderRadius: '10px', border: '1px solid #ede6db' }}>
-                  <label style={{ flex: 1, minWidth: '170px', display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '12px', fontWeight: 600 }}>
-                    Batch Name
-                    <input
-                      type="text"
-                      required
-                      value={editBatchName}
-                      onChange={(e) => setEditBatchName(e.target.value)}
-                      style={{ padding: '7px 10px', borderRadius: '8px', border: '1px solid #d6cec3' }}
-                    />
-                  </label>
-                  <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '12px', fontWeight: 600 }}>
-                    Expected Fulfillment
-                    <input
-                      type="date"
-                      value={editBatchDate}
-                      onChange={(e) => setEditBatchDate(e.target.value)}
-                      style={{ padding: '7px 10px', borderRadius: '8px', border: '1px solid #d6cec3' }}
-                    />
-                  </label>
-                  <button type="submit" className="admin-btn-outline" disabled={submitting}>Save Draft</button>
-                  <button
-                    type="button"
-                    className="admin-btn-primary"
-                    disabled={submitting || selectedBatchLines.length === 0}
-                    onClick={handleMarkOrdered}
-                  >
-                    Mark as Ordered
-                  </button>
-                </form>
-              )}
-
-              {/* Batch Lines */}
-              <div>
-                <div style={{ fontSize: '13px', fontWeight: 700, color: '#241e19', marginBottom: '8px' }}>
-                  Order Lines ({selectedBatchLines.length})
-                </div>
-                {selectedBatchLines.length === 0 ? (
-                  <div style={{ padding: '16px', borderRadius: '8px', background: '#faf6f0', color: '#6e665e', fontSize: '13px' }}>
-                    No titles in this batch yet. Switch to the Student Suggestions tab to add titles.
-                  </div>
+              <div className="acq-inspector-body">
+                {!selectedDetailLine ? (
+                  <p style={{ margin: 0, fontSize: '13px', color: '#786d62' }}>
+                    Select a batch line on the left to inspect or confirm receipt.
+                  </p>
                 ) : (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                    {selectedBatchLines.map((line) => (
-                      <div
-                        key={line.id}
-                        style={{
-                          padding: '12px',
-                          borderRadius: '8px',
-                          border: '1px solid #ede6db',
-                          display: 'flex',
-                          justifyContent: 'space-between',
-                          alignItems: 'center',
-                          gap: '12px',
-                          flexWrap: 'wrap',
-                        }}
-                      >
-                        <div>
-                          <div style={{ fontWeight: 600, color: '#241e19', fontSize: '14px' }}>{line.title}</div>
-                          <div style={{ fontSize: '12px', color: '#6e665e' }}>
-                            {line.author || 'Unknown'} {line.isbn13 ? `· ISBN ${line.isbn13}` : ''} · Qty: <strong>{line.qty_expected}</strong>
-                          </div>
-                          {line.status === 'received' && (
-                            <div style={{ fontSize: '12px', color: '#166534', marginTop: '3px' }}>
-                              ✓ Received at shelf <strong>{line.staging_location}</strong> on {formatDateTime(line.received_at)}
-                              {line.discrepancy_note ? ` · Note: ${line.discrepancy_note}` : ''}
-                            </div>
-                          )}
-                        </div>
+                  <>
+                    <div className="acq-summary-box" style={{ flexDirection: 'column', gap: '4px' }}>
+                      <span className="acq-field-label">Target Line</span>
+                      <div className="acq-book-title">{selectedDetailLine.title}</div>
+                      <div className="acq-book-sub">
+                        Ordered: <strong>{selectedDetailLine.qty_expected} copies</strong>
+                      </div>
+                    </div>
 
-                        <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
-                          {selectedBatch.status === 'draft' && (
-                            <>
-                              <button
-                                type="button"
-                                className="admin-btn-outline"
-                                style={{ padding: '4px 10px' }}
-                                disabled={submitting}
-                                onClick={() => handleUpdateLineQty(line.id, line.qty_expected - 1)}
-                                title={line.qty_expected <= 1 ? 'Remove line' : 'Decrease quantity'}
-                              >
-                                {line.qty_expected <= 1 ? 'Remove' : '−'}
-                              </button>
-                              <button
-                                type="button"
-                                className="admin-btn-outline"
-                                style={{ padding: '4px 10px' }}
-                                disabled={submitting}
-                                onClick={() => handleUpdateLineQty(line.id, line.qty_expected + 1)}
-                              >
-                                +
-                              </button>
-                            </>
-                          )}
-
-                          {selectedBatch.status === 'ordered' && line.status === 'pending' && (
+                    {selectedDetailLine.status === 'received' ? (
+                      <div className="acq-feedback success" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '4px' }}>
+                        <span>✓ Line Received ({selectedDetailLine.qty_expected} copies activated)</span>
+                        <span style={{ fontSize: '12px', fontWeight: 500 }}>
+                          Shelf: {selectedDetailLine.staging_location || 'STAGING'} · {formatDateTime(selectedDetailLine.received_at)}
+                        </span>
+                        {selectedDetailLine.discrepancy_note && (
+                          <span style={{ fontSize: '12px', fontWeight: 500 }}>Note: {selectedDetailLine.discrepancy_note}</span>
+                        )}
+                      </div>
+                    ) : selectedBatch.status !== 'ordered' ? (
+                      <p style={{ margin: 0, fontSize: '13px', color: '#786d62' }}>
+                        This batch is <strong>{selectedBatch.status}</strong>. Only batches in <em>Ordered</em> status can receive shipment lines.
+                      </p>
+                    ) : (
+                      <form onSubmit={handleReceiveSelectedLine} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                        {!selectedDetailLine.book_id && (
+                          <div style={{ padding: '10px 12px', borderRadius: '9px', background: '#fffbeb', border: '1px solid #fde68a', fontSize: '12.5px', color: '#92400e', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                            <span>
+                              <strong>Not yet in catalog (POL-12):</strong> You can complete the full Book record first, or confirm receipt to auto-create a standard catalog entry.
+                            </span>
                             <button
                               type="button"
-                              className="admin-btn-primary"
-                              onClick={() => {
-                                setReceiveForm({ staging_location: '', discrepancy_note: '' })
-                                setReceiveLine(line)
-                              }}
+                              className="acq-btn-outline"
+                              style={{ height: '32px', fontSize: '12px', alignSelf: 'flex-start' }}
+                              onClick={() => openCreateBookModal(selectedDetailLine)}
                             >
-                              Receive Shipment ({line.qty_expected})
+                              Complete Book Record First
                             </button>
-                          )}
+                          </div>
+                        )}
 
-                          {line.status === 'received' && (
-                            <span style={{ fontSize: '11px', fontWeight: 700, padding: '2px 8px', borderRadius: '999px', background: '#dcfce7', color: '#166534' }}>
-                              Received
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
+                        <label style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
+                          <span className="acq-field-label">Target Shelf Staging Location (optional)</span>
+                          <input
+                            type="text"
+                            className="acq-input"
+                            placeholder="e.g., Shelf C-12 (Computer Science & Systems)"
+                            value={receiveForm.staging_location}
+                            onChange={(e) => setReceiveForm((f) => ({ ...f, staging_location: e.target.value }))}
+                          />
+                        </label>
+
+                        <label style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
+                          <span className="acq-field-label">Discrepancy / Condition Note (optional)</span>
+                          <textarea
+                            rows={3}
+                            className="acq-textarea"
+                            placeholder="Record binding condition, carton notes, or vendor discrepancies..."
+                            value={receiveForm.discrepancy_note}
+                            onChange={(e) => setReceiveForm((f) => ({ ...f, discrepancy_note: e.target.value }))}
+                          />
+                        </label>
+
+                        <button type="submit" className="acq-btn-primary" style={{ width: '100%', height: '42px' }} disabled={submitting}>
+                          {submitting
+                            ? 'Receiving Shipment…'
+                            : `Confirm Receipt & Generate ${selectedDetailLine.qty_expected} Barcodes`}
+                        </button>
+                      </form>
+                    )}
+                  </>
                 )}
               </div>
+            </aside>
 
-              {/* Immutable Batch Activity Log */}
-              <div>
-                <div style={{ fontSize: '13px', fontWeight: 700, color: '#241e19', marginBottom: '8px' }}>
-                  Activity History (Immutable)
-                </div>
+            <aside className="acq-inspector">
+              <div className="acq-inspector-head">
+                <h2 className="acq-inspector-title">Receipt Records &amp; Activity</h2>
+                <span className="acq-meta-chip" style={{ margin: 0 }}>Audit Trail</span>
+              </div>
+              <div className="acq-inspector-body">
                 {selectedBatchActivity.length === 0 ? (
-                  <p style={{ fontSize: '12px', color: '#8c827a', margin: 0 }}>No activity entries yet.</p>
+                  <p style={{ margin: 0, fontSize: '12.5px', color: '#84786c' }}>No activity recorded yet.</p>
                 ) : (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', maxHeight: '200px', overflowY: 'auto' }}>
+                  <div className="acq-timeline">
                     {selectedBatchActivity.map((act) => (
-                      <div key={act.id} style={{ fontSize: '12px', padding: '8px 10px', borderRadius: '6px', background: '#faf6f0', border: '1px solid #ede6db' }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', color: '#8c827a', marginBottom: '2px' }}>
-                          <strong style={{ color: '#241e19' }}>{act.actor_label} · {act.action}</strong>
-                          <span>{formatDateTime(act.at)}</span>
-                        </div>
-                        <div style={{ color: '#52473f' }}>{act.details}</div>
+                      <div key={act.id} className="acq-timeline-item">
+                        <div className="acq-timeline-time">{formatDateTime(act.at)} · {act.actor_label}</div>
+                        <div className="acq-timeline-action">{act.action.replaceAll('_', ' ')}</div>
+                        <div className="acq-timeline-detail">{act.details}</div>
                       </div>
                     ))}
                   </div>
                 )}
               </div>
             </aside>
-          )}
+          </div>
+        </div>
+
+        {/* Uncataloged Book Editor Modal (UC-25 §2.2.1) */}
+        {catalogLine && (
+          <div className="acq-modal-backdrop" role="dialog" aria-modal="true">
+            <form className="acq-modal" onSubmit={handleCreateBookAndReceive}>
+              <h2>Create Catalog Record Before Receiving</h2>
+              <p style={{ margin: 0, fontSize: '13px', color: '#62584f' }}>
+                Complete the bibliographic metadata for <strong>{catalogLine.title}</strong>, then automatically receive {catalogLine.qty_expected} copies.
+              </p>
+              <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '12.5px', fontWeight: 600 }}>
+                Book Title *
+                <input className="acq-input" required value={catalogBookForm.title} onChange={(e) => setCatalogBookForm((f) => ({ ...f, title: e.target.value }))} />
+              </label>
+              <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '12.5px', fontWeight: 600 }}>
+                Authors (comma-separated) *
+                <input className="acq-input" required value={catalogBookForm.authors} onChange={(e) => setCatalogBookForm((f) => ({ ...f, authors: e.target.value }))} />
+              </label>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '12.5px', fontWeight: 600 }}>
+                  ISBN-13
+                  <input className="acq-input" value={catalogBookForm.isbn13} onChange={(e) => setCatalogBookForm((f) => ({ ...f, isbn13: e.target.value }))} />
+                </label>
+                <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '12.5px', fontWeight: 600 }}>
+                  Category
+                  <input className="acq-input" value={catalogBookForm.category} onChange={(e) => setCatalogBookForm((f) => ({ ...f, category: e.target.value }))} />
+                </label>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '12.5px', fontWeight: 600 }}>
+                  Collection
+                  <select className="acq-select" value={catalogBookForm.collection} onChange={(e) => setCatalogBookForm((f) => ({ ...f, collection: e.target.value }))}>
+                    <option value="standard">Standard</option>
+                    <option value="premium">Premium</option>
+                  </select>
+                </label>
+                <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '12.5px', fontWeight: 600 }}>
+                  Replacement Price (VND)
+                  <input type="number" min={0} className="acq-input" value={catalogBookForm.replacement_price} onChange={(e) => setCatalogBookForm((f) => ({ ...f, replacement_price: e.target.value }))} />
+                </label>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '4px' }}>
+                <button type="button" className="acq-btn-outline" disabled={submitting} onClick={() => setCatalogLine(null)}>Cancel</button>
+                <button type="submit" className="acq-btn-primary" disabled={submitting}>
+                  {submitting ? 'Saving & Receiving…' : 'Save Book & Receive Line'}
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
+
+        {/* Cancel Batch Modal */}
+        {cancelBatchModal && (
+          <div className="acq-modal-backdrop" role="dialog" aria-modal="true">
+            <form className="acq-modal" onSubmit={handleCancelBatch}>
+              <h2 style={{ color: '#991b1b' }}>Cancel Acquisition Batch</h2>
+              <p style={{ margin: 0, fontSize: '13px', color: '#52473f' }}>
+                Cancelling <strong>{selectedBatch.name}</strong> returns all linked suggestions back to Pending Review.
+              </p>
+              <label style={{ display: 'flex', flexDirection: 'column', gap: '5px', fontSize: '13px', fontWeight: 600 }}>
+                Mandatory Cancellation Reason *
+                <textarea
+                  required
+                  rows={3}
+                  className="acq-textarea"
+                  placeholder="Explain why this batch is being cancelled..."
+                  value={cancelBatchReason}
+                  onChange={(e) => setCancelBatchReason(e.target.value)}
+                />
+              </label>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
+                <button type="button" className="acq-btn-outline" onClick={() => setCancelBatchModal(false)} disabled={submitting}>Keep Batch</button>
+                <button type="submit" className="acq-btn-primary" style={{ background: '#b91c1c' }} disabled={submitting}>
+                  {submitting ? 'Cancelling…' : 'Confirm Cancel Batch'}
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
+      </div>
+    )
+  }
+
+  return (
+    <div className="acq-page">
+      <div className="acq-header">
+        <div>
+          <h1 className="acq-title">Acquisitions</h1>
+          <p className="acq-subtitle">
+            Transform student book requests into approved purchase orders, catalog call numbers, and inventory stock.
+          </p>
+        </div>
+      </div>
+
+      {/* Underline Tabs matching A-11 / A-12 */}
+      <div className="acq-tabs" role="tablist">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'suggestions'}
+          className={`acq-tab ${activeTab === 'suggestions' ? 'active' : ''}`}
+          onClick={() => setActiveTab('suggestions')}
+        >
+          Suggestions
+          <span className="acq-tab-badge">{groups.length}</span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'batches'}
+          className={`acq-tab ${activeTab === 'batches' ? 'active' : ''}`}
+          onClick={() => setActiveTab('batches')}
+        >
+          Batches
+          <span className="acq-tab-badge">{batches.length}</span>
+        </button>
+      </div>
+
+      {feedback && (
+        <div role="alert" className={`acq-feedback ${feedback.type}`}>
+          <span>{feedback.message}</span>
+          <button type="button" className="acq-close-btn" onClick={() => setFeedback(null)}>✕</button>
         </div>
       )}
 
-      {/* Reject Suggestion Modal */}
-      {rejectModalGroup && (
-        <div role="dialog" aria-modal="true" style={{ position: 'fixed', inset: 0, background: 'rgba(36,30,25,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 400, padding: '16px' }}>
-          <form onSubmit={handleRejectGroup} style={{ background: '#fff', borderRadius: '12px', padding: '22px', width: '100%', maxWidth: '440px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            <h2 style={{ margin: 0, fontSize: '18px', color: '#991b1b' }}>Reject Suggestion</h2>
-            <p style={{ margin: 0, fontSize: '13px', color: '#52473f' }}>
-              Declining <strong>{rejectModalGroup.canonical_title}</strong> will notify all requesting students with your justification.
-            </p>
-            <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '13px', fontWeight: 600 }}>
-              Mandatory Justification *
-              <textarea
-                required
-                rows={3}
-                placeholder="e.g., Out of print / already covered by equivalent title in catalog..."
-                value={rejectReason}
-                onChange={(e) => setRejectReason(e.target.value)}
-                style={{ padding: '8px 10px', borderRadius: '8px', border: '1px solid #d6cec3' }}
-              />
-            </label>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
-              <button type="button" className="admin-btn-outline" onClick={() => setRejectModalGroup(null)} disabled={submitting}>Cancel</button>
-              <button type="submit" className="admin-btn-primary" style={{ backgroundColor: '#b91c1c' }} disabled={submitting}>
-                {submitting ? 'Rejecting...' : 'Confirm Reject'}
-              </button>
-            </div>
-          </form>
+      {loading ? (
+        <div className="acq-card" style={{ padding: '28px', color: '#786d62' }}>
+          Loading acquisitions workspace…
         </div>
+      ) : activeTab === 'suggestions' ? (
+        /* A-11: Suggestions & Inspection Side Panel */
+        <>
+          <div className="acq-search-card">
+            <div className="acq-search-input-wrap">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8c827a" strokeWidth="2">
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
+              <input
+                type="text"
+                placeholder="Search suggested title, author, or ISBN..."
+                value={groupSearch}
+                onChange={(e) => setGroupSearch(e.target.value)}
+              />
+            </div>
+            <select
+              className="acq-select"
+              value={groupFilter}
+              onChange={(e) => setGroupFilter(e.target.value)}
+              aria-label="Filter suggestion status"
+            >
+              <option value="all">All Statuses</option>
+              <option value="pending">Pending Review</option>
+              <option value="in_batch">In Batch</option>
+              <option value="received">Received</option>
+              <option value="rejected">Rejected</option>
+            </select>
+            <select
+              className="acq-select"
+              value={groupSort}
+              onChange={(e) => setGroupSort(e.target.value)}
+              aria-label="Sort suggestion groups"
+            >
+              <option value="demand">Sort: Vote Count</option>
+              <option value="newest">Sort: Newest</option>
+            </select>
+            <button type="button" className="acq-btn-outline" onClick={loadData} title="Refresh">
+              ↻ Refresh
+            </button>
+          </div>
+
+          <div className={`acq-split ${selectedGroup ? '' : 'single'}`}>
+            <section className="acq-card">
+              <div className="acq-table-wrap">
+                <table className="acq-table">
+                  <thead>
+                    <tr>
+                      <th>Proposed Work &amp; Metadata</th>
+                      <th>Demand Votes</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredGroups.length === 0 ? (
+                      <tr>
+                        <td colSpan={3} style={{ textAlign: 'center', color: '#786d62', padding: '28px' }}>
+                          No student suggestion clusters match your filters.
+                        </td>
+                      </tr>
+                    ) : (
+                      filteredGroups.map((g) => (
+                        <tr
+                          key={g.id}
+                          className={selectedGroupId === g.id ? 'selected' : ''}
+                          onClick={() => {
+                            setSelectedGroupId(g.id)
+                            setAddQty(Math.max(1, g.demand || 1))
+                            setInlineRejectReason('')
+                          }}
+                        >
+                          <td>
+                            <div className="acq-book-cell">
+                              <div className="acq-book-thumb">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                  <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+                                </svg>
+                              </div>
+                              <div>
+                                <div className="acq-book-title">{g.canonical_title}</div>
+                                <div className="acq-book-sub">{g.canonical_author || 'Unknown Author'}</div>
+                                <div>
+                                  {g.isbn_norm && <span className="acq-meta-chip">ISBN {g.isbn_norm}</span>}
+                                  {g.category && <span className="acq-meta-chip">{g.category}</span>}
+                                </div>
+                              </div>
+                            </div>
+                          </td>
+                          <td>
+                            <span className="acq-vote-pill">
+                              {g.demand} Student Vote{g.demand === 1 ? '' : 's'}
+                            </span>
+                            <div style={{ fontSize: '11.5px', color: '#84786c', marginTop: '3px' }}>
+                              Created {formatDate(g.created_at)}
+                            </div>
+                          </td>
+                          <td>
+                            <Pill map={GROUP_BADGE} value={g.status} />
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            {/* Right Inspector: Suggestion Inspection */}
+            {selectedGroup && (
+              <aside className="acq-inspector">
+                <div className="acq-inspector-head">
+                  <h2 className="acq-inspector-title">Suggestion Inspection</h2>
+                  <button type="button" className="acq-close-btn" onClick={() => setSelectedGroupId(null)} aria-label="Close panel">✕</button>
+                </div>
+
+                <div className="acq-inspector-body">
+                  <div className="acq-summary-box">
+                    <div className="acq-book-thumb">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+                      </svg>
+                    </div>
+                    <div>
+                      <div className="acq-book-title">{selectedGroup.canonical_title}</div>
+                      <div className="acq-book-sub">{selectedGroup.canonical_author || 'Unknown Author'}</div>
+                      <div style={{ marginTop: '4px' }}>
+                        {selectedGroup.isbn_norm && <span className="acq-meta-chip">ISBN: {selectedGroup.isbn_norm}</span>}
+                        <Pill map={GROUP_BADGE} value={selectedGroup.status} />
+                      </div>
+                    </div>
+                  </div>
+
+                  {selectedGroup.rejection_reason && (
+                    <div className="acq-feedback error" style={{ fontSize: '12.5px' }}>
+                      <span><strong>Rejected:</strong> {selectedGroup.rejection_reason}</span>
+                    </div>
+                  )}
+
+                  {/* Select Target Purchase Batch + Stepper (FR-SUGG-04) */}
+                  {['pending', 'in_batch'].includes(selectedGroup.status) && (
+                    <div className="acq-decision-box">
+                      <div style={{ fontWeight: 700, fontSize: '13.5px', color: '#241e19' }}>Select Target Purchase Batch</div>
+                      {draftBatches.length === 0 ? (
+                        <div style={{ fontSize: '12.5px', color: '#786d62' }}>
+                          No draft batch available yet.{' '}
+                          <button
+                            type="button"
+                            onClick={() => setShowNewBatchModal(true)}
+                            style={{ border: 'none', background: 'transparent', color: '#6e472a', fontWeight: 700, cursor: 'pointer', textDecoration: 'underline', padding: 0 }}
+                          >
+                            Create a Draft Batch
+                          </button>
+                        </div>
+                      ) : (
+                        <>
+                          <label style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
+                            <span className="acq-field-label">Target Purchase Batch</span>
+                            <select
+                              className="acq-select"
+                              value={targetBatchId}
+                              onChange={(e) => setTargetBatchId(e.target.value)}
+                            >
+                              {draftBatches.map((b) => (
+                                <option key={b.id} value={b.id}>{b.name} (Draft)</option>
+                              ))}
+                            </select>
+                          </label>
+
+                          <div className="acq-stepper">
+                            <button type="button" onClick={() => setAddQty((q) => Math.max(1, q - 1))} aria-label="Decrease copies">−</button>
+                            <span>{addQty} Cop{addQty === 1 ? 'y' : 'ies'}</span>
+                            <button type="button" onClick={() => setAddQty((q) => Math.min(500, q + 1))} aria-label="Increase copies">+</button>
+                          </div>
+
+                          <button
+                            type="button"
+                            className="acq-btn-primary"
+                            style={{ width: '100%' }}
+                            disabled={submitting}
+                            onClick={handleAddToBatch}
+                          >
+                            + Add {addQty} Cop{addQty === 1 ? 'y' : 'ies'} to &ldquo;{draftBatches.find((b) => b.id === targetBatchId)?.name || 'Batch'}&rdquo;
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Patron Justifications */}
+                  <div>
+                    <div className="acq-field-label" style={{ marginBottom: '8px' }}>
+                      Patron Justifications ({selectedGroupRequests.length})
+                    </div>
+                    {selectedGroupRequests.length === 0 ? (
+                      <p style={{ margin: 0, fontSize: '12.5px', color: '#84786c' }}>No individual patron justifications found.</p>
+                    ) : (
+                      <div className="acq-just-list">
+                        {selectedGroupRequests.map((req) => (
+                          <div key={req.id} className="acq-just-card">
+                            <div className="acq-just-top">
+                              <div className="acq-just-user">
+                                <span className="acq-avatar">{initialsOf(req.profiles?.full_name)}</span>
+                                <div>
+                                  <strong>{req.profiles?.full_name || 'Student'}</strong>{' '}
+                                  <span style={{ color: '#84786c', fontSize: '11.5px' }}>{req.profiles?.student_id || ''}</span>
+                                </div>
+                              </div>
+                              <span style={{ fontSize: '11px', color: '#84786c' }}>{formatDate(req.created_at)}</span>
+                            </div>
+                            <div className="acq-just-text">&ldquo;{req.reason}&rdquo;</div>
+                            {req.link && (
+                              <a href={req.link} target="_blank" rel="noreferrer" style={{ fontSize: '11.5px', color: '#6e472a', wordBreak: 'break-all' }}>
+                                Reference link ↗
+                              </a>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Inline Rejection Justification (FR-SUGG-04) */}
+                  {selectedGroup.status === 'pending' && (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', borderTop: '1px solid #ede6db', paddingTop: '12px' }}>
+                      <label style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
+                        <span className="acq-field-label">Rejection Justification *</span>
+                        <textarea
+                          rows={2}
+                          className="acq-textarea"
+                          placeholder="Enter mandatory justification (notifies all requesting students)..."
+                          value={inlineRejectReason}
+                          onChange={(e) => setInlineRejectReason(e.target.value)}
+                        />
+                      </label>
+                      <button
+                        type="button"
+                        className="acq-btn-danger-outline"
+                        style={{ width: '100%' }}
+                        disabled={submitting || !inlineRejectReason.trim()}
+                        onClick={handleRejectGroupInline}
+                      >
+                        ⊘ Reject with Reason
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </aside>
+            )}
+          </div>
+        </>
+      ) : (
+        /* A-12: Acquisitions — Batches */
+        <>
+          <div className="acq-search-card">
+            <div className="acq-search-input-wrap">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8c827a" strokeWidth="2">
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
+              <input
+                type="text"
+                placeholder="Search acquisition batch by name..."
+                value={batchSearch}
+                onChange={(e) => setBatchSearch(e.target.value)}
+              />
+            </div>
+            <select
+              className="acq-select"
+              value={batchFilter}
+              onChange={(e) => setBatchFilter(e.target.value)}
+              aria-label="Filter batch status"
+            >
+              <option value="all">Status: All</option>
+              <option value="draft">Draft (Editable)</option>
+              <option value="ordered">Ordered (In-Transit)</option>
+              <option value="closed">Closed</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+            <button type="button" className="acq-btn-outline" onClick={() => handleExportBatchCsv(null)}>
+              ↓ Batch Export
+            </button>
+            <button type="button" className="acq-btn-primary" onClick={() => setShowNewBatchModal(true)}>
+              + Create Batch
+            </button>
+          </div>
+
+          {/* 3 Summary KPI Cards matching A-12 */}
+          <div className="acq-kpi-grid-3">
+            <div className="acq-kpi-card">
+              <div>
+                <div className="acq-kpi-label">Draft Batches</div>
+                <div className="acq-kpi-val">{batchStats.draftCount} Editable</div>
+                <div className="acq-kpi-sub">
+                  {batchStats.draftTitles} title{batchStats.draftTitles === 1 ? '' : 's'} · {batchStats.draftCopies} total cop{batchStats.draftCopies === 1 ? 'y' : 'ies'}
+                </div>
+              </div>
+              <div className="acq-kpi-icon">✎</div>
+            </div>
+            <div className="acq-kpi-card">
+              <div>
+                <div className="acq-kpi-label">Ordered &amp; In-Transit</div>
+                <div className="acq-kpi-val">{batchStats.orderedCount} Batch{batchStats.orderedCount === 1 ? '' : 'es'}</div>
+                <div className="acq-kpi-sub">{batchStats.orderedCopies} copies locked for fulfillment</div>
+              </div>
+              <div className="acq-kpi-icon" style={{ background: '#e0f2fe', color: '#0369a1' }}>⛟</div>
+            </div>
+            <div className="acq-kpi-card">
+              <div>
+                <div className="acq-kpi-label">Reconciled / Closed</div>
+                <div className="acq-kpi-val">{batchStats.closedCount} Batch{batchStats.closedCount === 1 ? '' : 'es'}</div>
+                <div className="acq-kpi-sub">100% catalog intake complete</div>
+              </div>
+              <div className="acq-kpi-icon" style={{ background: '#dcfce7', color: '#166534' }}>✓</div>
+            </div>
+          </div>
+
+          <div className={`acq-split ${selectedBatch && selectedBatch.status === 'draft' ? '' : 'single'}`}>
+            <section className="acq-card">
+              <div className="acq-card-toolbar">
+                <div className="acq-card-toolbar-title">
+                  Named Acquisitions Batches{' '}
+                  <span style={{ color: '#84786c', fontWeight: 500 }}>
+                    ({filteredBatches.length} record{filteredBatches.length === 1 ? '' : 's'})
+                  </span>
+                </div>
+                <button type="button" className="acq-btn-outline" style={{ height: '32px', fontSize: '12px' }} onClick={loadData}>
+                  ↻ Refresh
+                </button>
+              </div>
+              <div className="acq-table-wrap">
+                <table className="acq-table">
+                  <thead>
+                    <tr>
+                      <th>Batch Name</th>
+                      <th>Status</th>
+                      <th>Timeline</th>
+                      <th>Titles / Qty</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredBatches.length === 0 ? (
+                      <tr>
+                        <td colSpan={5} style={{ textAlign: 'center', color: '#786d62', padding: '28px' }}>
+                          No acquisition batches found. Click &ldquo;Create Batch&rdquo; to start a new draft.
+                        </td>
+                      </tr>
+                    ) : (
+                      filteredBatches.map((b) => {
+                        const lines = batchLines.filter((l) => l.batch_id === b.id)
+                        const totalQty = lines.reduce((acc, l) => acc + (Number(l.qty_expected) || 0), 0)
+                        const recCount = lines.filter((l) => l.status === 'received').length
+                        return (
+                          <tr
+                            key={b.id}
+                            className={selectedBatchId === b.id ? 'selected' : ''}
+                            onClick={() => (b.status === 'draft' ? handleSelectBatch(b) : openBatchDetail(b))}
+                          >
+                            <td>
+                              <div className="acq-book-title">{b.name}</div>
+                              <div className="acq-book-sub">Ref: #{b.id.slice(0, 8).toUpperCase()}</div>
+                            </td>
+                            <td>
+                              <Pill map={BATCH_BADGE} value={b.status} />
+                            </td>
+                            <td style={{ fontSize: '12.5px', color: '#5c5147' }}>
+                              <div>Created: {formatDate(b.created_at)}</div>
+                              <div>Target: {b.expected_fulfillment_at ? formatDate(b.expected_fulfillment_at) : '—'}</div>
+                            </td>
+                            <td style={{ fontSize: '12.5px', color: '#5c5147' }}>
+                              <div><strong>{lines.length}</strong> title{lines.length === 1 ? '' : 's'} ({totalQty} copies)</div>
+                              {b.status !== 'draft' && <div>{recCount}/{lines.length} received</div>}
+                            </td>
+                            <td>
+                              {b.status === 'draft' ? (
+                                <button
+                                  type="button"
+                                  className="acq-btn-outline"
+                                  style={{ height: '32px', fontSize: '12px' }}
+                                  onClick={(e) => { e.stopPropagation(); handleSelectBatch(b) }}
+                                >
+                                  Edit Lines
+                                </button>
+                              ) : (
+                                <button
+                                  type="button"
+                                  className="acq-btn-outline"
+                                  style={{ height: '32px', fontSize: '12px' }}
+                                  onClick={(e) => { e.stopPropagation(); openBatchDetail(b) }}
+                                >
+                                  View Detail &amp; Receive
+                                </button>
+                              )}
+                            </td>
+                          </tr>
+                        )
+                      })
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            {/* Right Draft Editor Panel (matching A-12) */}
+            {selectedBatch && selectedBatch.status === 'draft' && (
+              <aside className="acq-inspector">
+                <div className="acq-inspector-head">
+                  <div>
+                    <h2 className="acq-inspector-title">{selectedBatch.name}</h2>
+                    <div style={{ fontSize: '11.5px', color: '#84786c' }}>
+                      ID: #{selectedBatch.id.slice(0, 8).toUpperCase()} · Draft Batch
+                    </div>
+                  </div>
+                  <button type="button" className="acq-close-btn" onClick={() => setSelectedBatchId(null)}>✕</button>
+                </div>
+
+                <div className="acq-inspector-body">
+                  <form onSubmit={handleUpdateDraftBatch} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                    <label style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                      <span className="acq-field-label">Batch Name</span>
+                      <input
+                        type="text"
+                        className="acq-input"
+                        required
+                        value={editBatchName}
+                        onChange={(e) => setEditBatchName(e.target.value)}
+                      />
+                    </label>
+                    <label style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                      <span className="acq-field-label">Target Fulfillment Date</span>
+                      <input
+                        type="date"
+                        className="acq-input"
+                        value={editBatchDate}
+                        onChange={(e) => setEditBatchDate(e.target.value)}
+                      />
+                    </label>
+
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '4px' }}>
+                      <span className="acq-field-label">Lines in this Batch ({selectedBatchLines.length})</span>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('suggestions')}
+                        style={{ border: 'none', background: 'transparent', color: '#6e472a', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }}
+                      >
+                        + Add from Suggestions
+                      </button>
+                    </div>
+
+                    {selectedBatchLines.length === 0 ? (
+                      <div style={{ padding: '14px', borderRadius: '9px', background: '#faf7f2', border: '1px dashed #dcd2c4', fontSize: '12.5px', color: '#786d62' }}>
+                        No titles added yet. Open the <strong>Suggestions</strong> tab to add student requests to this batch.
+                      </div>
+                    ) : (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: '280px', overflowY: 'auto' }}>
+                        {selectedBatchLines.map((line) => (
+                          <div key={line.id} className="acq-line-card">
+                            <div className="acq-line-card-top">
+                              <div>
+                                <div className="acq-book-title">{line.title}</div>
+                                <div className="acq-book-sub">
+                                  {line.author || 'Unknown'} {line.isbn13 ? `· ISBN ${line.isbn13}` : ''}
+                                </div>
+                              </div>
+                              <button
+                                type="button"
+                                className="acq-close-btn"
+                                title="Remove title from batch"
+                                disabled={submitting}
+                                onClick={() => handleUpdateLineQty(line.id, 0)}
+                              >
+                                🗑
+                              </button>
+                            </div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                              <span style={{ fontSize: '12px', color: '#786d62' }}>Qty:</span>
+                              <div className="acq-mini-stepper">
+                                <button
+                                  type="button"
+                                  disabled={submitting}
+                                  onClick={() => handleUpdateLineQty(line.id, line.qty_expected - 1)}
+                                >
+                                  −
+                                </button>
+                                <span>{line.qty_expected}</span>
+                                <button
+                                  type="button"
+                                  disabled={submitting}
+                                  onClick={() => handleUpdateLineQty(line.id, line.qty_expected + 1)}
+                                >
+                                  +
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px', marginTop: '6px' }}>
+                      <button type="submit" className="acq-btn-outline" disabled={submitting}>
+                        Save Draft
+                      </button>
+                      <button
+                        type="button"
+                        className="acq-btn-primary"
+                        disabled={submitting || selectedBatchLines.length === 0}
+                        onClick={handleMarkOrdered}
+                      >
+                        Mark as Ordered
+                      </button>
+                    </div>
+
+                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px', paddingTop: '8px', borderTop: '1px solid #ede6db' }}>
+                      <button
+                        type="button"
+                        className="acq-btn-outline"
+                        style={{ height: '32px', fontSize: '12px' }}
+                        onClick={() => handleExportBatchCsv(selectedBatch)}
+                      >
+                        ↓ Export CSV
+                      </button>
+                      <button
+                        type="button"
+                        className="acq-btn-danger-outline"
+                        style={{ height: '32px', fontSize: '12px' }}
+                        onClick={() => { setCancelBatchReason(''); setCancelBatchModal(true) }}
+                      >
+                        Cancel Batch
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </aside>
+            )}
+          </div>
+        </>
       )}
 
       {/* Create New Draft Batch Modal */}
       {showNewBatchModal && (
-        <div role="dialog" aria-modal="true" style={{ position: 'fixed', inset: 0, background: 'rgba(36,30,25,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 400, padding: '16px' }}>
-          <form onSubmit={handleCreateBatch} style={{ background: '#fff', borderRadius: '12px', padding: '22px', width: '100%', maxWidth: '440px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            <h2 style={{ margin: 0, fontSize: '18px', color: '#241e19' }}>New Acquisition Batch</h2>
-            <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '13px', fontWeight: 600 }}>
+        <div className="acq-modal-backdrop" role="dialog" aria-modal="true">
+          <form className="acq-modal" onSubmit={handleCreateBatch}>
+            <h2>Create New Acquisition Batch</h2>
+            <p style={{ margin: 0, fontSize: '13px', color: '#62584f' }}>
+              Create a named draft batch with an expected fulfillment date. Titles are added directly from student suggestions.
+            </p>
+            <label style={{ display: 'flex', flexDirection: 'column', gap: '5px', fontSize: '13px', fontWeight: 600 }}>
               Batch Name *
               <input
                 type="text"
+                className="acq-input"
                 required
-                placeholder="e.g., Q1 2027 Engineering Textbooks"
+                placeholder="e.g., Semester 2, 2026"
                 value={newBatchForm.name}
                 onChange={(e) => setNewBatchForm((f) => ({ ...f, name: e.target.value }))}
-                style={{ padding: '8px 10px', borderRadius: '8px', border: '1px solid #d6cec3' }}
               />
             </label>
-            <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '13px', fontWeight: 600 }}>
+            <label style={{ display: 'flex', flexDirection: 'column', gap: '5px', fontSize: '13px', fontWeight: 600 }}>
               Expected Fulfillment Date (optional)
               <input
                 type="date"
+                className="acq-input"
                 value={newBatchForm.expected_fulfillment_at}
                 onChange={(e) => setNewBatchForm((f) => ({ ...f, expected_fulfillment_at: e.target.value }))}
-                style={{ padding: '8px 10px', borderRadius: '8px', border: '1px solid #d6cec3' }}
               />
             </label>
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
-              <button type="button" className="admin-btn-outline" onClick={() => setShowNewBatchModal(false)} disabled={submitting}>Cancel</button>
-              <button type="submit" className="admin-btn-primary" disabled={submitting}>
-                {submitting ? 'Creating...' : 'Create Draft Batch'}
+              <button type="button" className="acq-btn-outline" onClick={() => setShowNewBatchModal(false)} disabled={submitting}>Cancel</button>
+              <button type="submit" className="acq-btn-primary" disabled={submitting}>
+                {submitting ? 'Creating…' : 'Create Draft Batch'}
               </button>
             </div>
           </form>
         </div>
       )}
 
-      {/* Cancel Batch Modal (UC-24 §2.2.4) */}
+      {/* Cancel Batch Modal */}
       {cancelBatchModal && selectedBatch && (
-        <div role="dialog" aria-modal="true" style={{ position: 'fixed', inset: 0, background: 'rgba(36,30,25,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 400, padding: '16px' }}>
-          <form onSubmit={handleCancelBatch} style={{ background: '#fff', borderRadius: '12px', padding: '22px', width: '100%', maxWidth: '440px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            <h2 style={{ margin: 0, fontSize: '18px', color: '#991b1b' }}>Cancel Acquisition Batch</h2>
+        <div className="acq-modal-backdrop" role="dialog" aria-modal="true">
+          <form className="acq-modal" onSubmit={handleCancelBatch}>
+            <h2 style={{ color: '#991b1b' }}>Cancel Acquisition Batch</h2>
             <p style={{ margin: 0, fontSize: '13px', color: '#52473f' }}>
-              Cancelling <strong>{selectedBatch.name}</strong> will return all linked suggestions back to the Pending queue.
+              Cancelling <strong>{selectedBatch.name}</strong> will return all linked suggestions back to Pending Review.
             </p>
-            <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '13px', fontWeight: 600 }}>
+            <label style={{ display: 'flex', flexDirection: 'column', gap: '5px', fontSize: '13px', fontWeight: 600 }}>
               Mandatory Cancellation Reason *
               <textarea
                 required
                 rows={3}
+                className="acq-textarea"
                 placeholder="Explain why this acquisition batch is being cancelled..."
                 value={cancelBatchReason}
                 onChange={(e) => setCancelBatchReason(e.target.value)}
-                style={{ padding: '8px 10px', borderRadius: '8px', border: '1px solid #d6cec3' }}
               />
             </label>
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
-              <button type="button" className="admin-btn-outline" onClick={() => setCancelBatchModal(false)} disabled={submitting}>Keep Batch</button>
-              <button type="submit" className="admin-btn-primary" style={{ backgroundColor: '#b91c1c' }} disabled={submitting}>
-                {submitting ? 'Cancelling...' : 'Confirm Cancel Batch'}
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
-
-      {/* Receive Shipment Line Modal (UC-25 / FR-SUGG-07) */}
-      {receiveLine && (
-        <div role="dialog" aria-modal="true" style={{ position: 'fixed', inset: 0, background: 'rgba(36,30,25,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 400, padding: '16px' }}>
-          <form onSubmit={handleReceiveLine} style={{ background: '#fff', borderRadius: '12px', padding: '22px', width: '100%', maxWidth: '460px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            <h2 style={{ margin: 0, fontSize: '18px', color: '#241e19' }}>Receive Shipment Line</h2>
-            <p style={{ margin: 0, fontSize: '13px', color: '#52473f' }}>
-              Receiving <strong>{receiveLine.title}</strong> ({receiveLine.qty_expected} copy/copies). Copies will be generated with barcodes, logged as <code>batch_receipt</code>, promote any waiting reservations, and notify requesting students.
-            </p>
-            <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '13px', fontWeight: 600 }}>
-              Target Shelf Staging Location (optional)
-              <input
-                type="text"
-                placeholder="e.g., CS-NEW-A1 (defaults to book shelf or STAGING)"
-                value={receiveForm.staging_location}
-                onChange={(e) => setReceiveForm((f) => ({ ...f, staging_location: e.target.value }))}
-                style={{ padding: '8px 10px', borderRadius: '8px', border: '1px solid #d6cec3' }}
-              />
-            </label>
-            <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '13px', fontWeight: 600 }}>
-              Discrepancy / Inspection Note (optional)
-              <textarea
-                rows={2}
-                placeholder="Note any packaging issues or quantity discrepancies..."
-                value={receiveForm.discrepancy_note}
-                onChange={(e) => setReceiveForm((f) => ({ ...f, discrepancy_note: e.target.value }))}
-                style={{ padding: '8px 10px', borderRadius: '8px', border: '1px solid #d6cec3' }}
-              />
-            </label>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
-              <button type="button" className="admin-btn-outline" onClick={() => setReceiveLine(null)} disabled={submitting}>Cancel</button>
-              <button type="submit" className="admin-btn-primary" disabled={submitting}>
-                {submitting ? 'Receiving...' : `Receive & Create ${receiveLine.qty_expected} Copies`}
+              <button type="button" className="acq-btn-outline" onClick={() => setCancelBatchModal(false)} disabled={submitting}>Keep Batch</button>
+              <button type="submit" className="acq-btn-primary" style={{ background: '#b91c1c' }} disabled={submitting}>
+                {submitting ? 'Cancelling…' : 'Confirm Cancel Batch'}
               </button>
             </div>
           </form>

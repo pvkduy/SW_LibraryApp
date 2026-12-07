@@ -34,6 +34,7 @@ import { CheckoutFlowPage } from '../features/reader/catalog/CheckoutFlowPage.js
 import { ProfilePage } from '../features/reader/profile/ProfilePage.jsx'
 import { ReaderNotificationsPage } from '../features/reader/notifications/NotificationsPage.jsx'
 import { AssistantPage } from '../features/reader/assistant/AssistantPage.jsx'
+import { SuggestionsPage } from '../features/reader/suggestions/SuggestionsPage.jsx'
 
 const VALID_ADMIN_PAGES = ['dashboard', 'circulation', 'books', 'acquisitions', 'queues', 'people', 'money', 'reports', 'notifications', 'profile']
 
@@ -88,7 +89,7 @@ function ReaderWorkspace({ user, profile, onRequestLogout, onRefreshProfile }) {
   })
   const [assistantChatId, setAssistantChatId] = useState(null)
   const [assistantInitialPrompt, setAssistantInitialPrompt] = useState('')
-  const [suggestionPrefill, setSuggestionPrefill] = useState({ title: '', reason: '' })
+  const [suggestionPrefill, setSuggestionPrefill] = useState({ title: '', author: '', isbn: '', reason: '' })
 
   const openBook = (bookId, returnTo = 'main') => {
     setSelectedBookId(bookId)
@@ -116,9 +117,11 @@ function ReaderWorkspace({ user, profile, onRequestLogout, onRefreshProfile }) {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
-  const openSuggestions = (prefill = { title: '', reason: '' }) => {
+  const openSuggestions = (prefill = { title: '', author: '', isbn: '', reason: '' }) => {
     setSuggestionPrefill({
       title: prefill?.title || '',
+      author: prefill?.author || '',
+      isbn: prefill?.isbn || '',
       reason: prefill?.reason || '',
     })
     setReaderScreen('suggestions')
@@ -204,44 +207,13 @@ function ReaderWorkspace({ user, profile, onRequestLogout, onRefreshProfile }) {
 
   if (readerScreen === 'suggestions') {
     return (
-      <div className="sh-app-shell">
-        <div className="sh-container sh-container-narrow" style={{ paddingTop: '28px' }}>
-          <div className="sh-card">
-            <h2 style={{ margin: '0 0 8px', fontSize: '20px', color: '#241e19' }}>Suggest a Book to the Library</h2>
-            <p style={{ margin: '0 0 16px', fontSize: '13.5px', color: '#6b6056', lineHeight: 1.5 }}>
-              The full Book Suggestions workflow (UC-16) will be connected here. Your research context from ShelfHelp AI has been prefilled below:
-            </p>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '18px' }}>
-              <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '13px', fontWeight: 600 }}>
-                Book Title / Topic
-                <input
-                  type="text"
-                  value={suggestionPrefill.title}
-                  onChange={(e) => setSuggestionPrefill((p) => ({ ...p, title: e.target.value }))}
-                  style={{ padding: '10px 12px', borderRadius: '10px', border: '1px solid #d6cac0', fontSize: '14px' }}
-                />
-              </label>
-              <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '13px', fontWeight: 600 }}>
-                Reason
-                <textarea
-                  rows={3}
-                  value={suggestionPrefill.reason}
-                  onChange={(e) => setSuggestionPrefill((p) => ({ ...p, reason: e.target.value }))}
-                  style={{ padding: '10px 12px', borderRadius: '10px', border: '1px solid #d6cac0', fontSize: '14px', fontFamily: 'inherit' }}
-                />
-              </label>
-            </div>
-            <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-              <button type="button" className="sh-btn-primary" onClick={() => openAssistant('')}>
-                Back to ShelfHelp AI
-              </button>
-              <button type="button" className="sh-btn-outline" onClick={() => openMainTab('books')}>
-                Back to Catalog
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
+      <SuggestionsPage
+        user={user}
+        profile={profile}
+        initialPrefill={suggestionPrefill}
+        onBack={() => openMainTab('books')}
+        onOpenBook={(bookId) => openBook(bookId, 'suggestions')}
+      />
     )
   }
 
@@ -250,6 +222,7 @@ function ReaderWorkspace({ user, profile, onRequestLogout, onRefreshProfile }) {
       <ScanIsbnPage
         onBack={() => setReaderScreen('main')}
         onBookFound={(bookId) => openBook(bookId)}
+        onSuggestIsbn={(isbn) => openSuggestions({ isbn, reason: `Scanned ISBN ${isbn} which is not currently in the library catalog.` })}
       />
     )
   }
@@ -340,6 +313,7 @@ function ReaderWorkspace({ user, profile, onRequestLogout, onRefreshProfile }) {
       wishlistCount={wishlistIds.length}
       onOpenCart={openCart}
       onOpenPaymentHistory={openPaymentHistory}
+      onOpenSuggestions={() => openSuggestions({ title: '', author: '', isbn: '', reason: '' })}
       onLogout={onRequestLogout}
       onNotificationsBack={closeNotifications}
     >

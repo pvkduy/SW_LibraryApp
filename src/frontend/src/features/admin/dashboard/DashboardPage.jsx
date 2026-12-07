@@ -1,22 +1,31 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { supabase } from '../../../lib/supabase'
+import './analytics.css'
 
 const PRESET_RANGES = [
   { id: 'today', label: 'Today' },
-  { id: '7d', label: 'Last 7 Days' },
-  { id: '30d', label: 'Last 30 Days' },
-  { id: 'custom', label: 'Custom Range' },
+  { id: '7d', label: '7 days' },
+  { id: '30d', label: '30 days' },
+  { id: 'custom', label: 'Custom' },
 ]
 
 const CHART_PALETTE = [
-  '#6e472a',
+  '#7c4d2b',
+  '#3e5c4a',
+  '#7c2d12',
+  '#8c7a6b',
   '#b45309',
-  '#2e7d32',
   '#1d4ed8',
-  '#7c3aed',
-  '#be123c',
   '#0f766e',
-  '#475569',
+  '#6b7280',
+]
+
+const CATEGORY_BADGE_COLORS = [
+  { bg: '#dcfce7', color: '#166534' },
+  { bg: '#fef3c7', color: '#92400e' },
+  { bg: '#e0e7ff', color: '#3730a3' },
+  { bg: '#fce7f3', color: '#9d174d' },
+  { bg: '#f1ebe2', color: '#5a4a3c' },
 ]
 
 function isoDateOffset(daysAgo) {
@@ -40,18 +49,31 @@ function buildRangeIso(preset, customFrom, customTo) {
     const start = new Date(now.getTime() - 30 * 24 * 3600 * 1000)
     return { from: start.toISOString(), to: now.toISOString() }
   }
-  const from = customFrom ? new Date(`${customFrom}T00:00:00`).toISOString() : new Date(now.getTime() - 30 * 24 * 3600 * 1000).toISOString()
-  const to = customTo ? new Date(`${customTo}T23:59:59.999`).toISOString() : now.toISOString()
+  const from = customFrom
+    ? new Date(`${customFrom}T00:00:00`).toISOString()
+    : new Date(now.getTime() - 30 * 24 * 3600 * 1000).toISOString()
+  const to = customTo
+    ? new Date(`${customTo}T23:59:59.999`).toISOString()
+    : now.toISOString()
   return { from, to }
 }
 
 function formatVnd(amount) {
   const num = Number(amount) || 0
   const prefix = num < 0 ? '-' : ''
-  return `${prefix}${Math.abs(num).toLocaleString('vi-VN')} đ`
+  return `${prefix}${Math.abs(num).toLocaleString('vi-VN')} ₫`
 }
 
-export function DashboardPage({ onNavigate }) {
+function categoryBadgeStyle(name) {
+  let hash = 0
+  for (let i = 0; i < (name || '').length; i += 1) {
+    hash = (hash * 31 + name.charCodeAt(i)) % CATEGORY_BADGE_COLORS.length
+  }
+  return CATEGORY_BADGE_COLORS[Math.abs(hash) % CATEGORY_BADGE_COLORS.length]
+}
+
+export function DashboardPage() {
+  // UC-27 §2.1 Step 2: default range is 30 days
   const [preset, setPreset] = useState('30d')
   const [customFrom, setCustomFrom] = useState(() => isoDateOffset(30))
   const [customTo, setCustomTo] = useState(() => isoDateOffset(0))
@@ -97,7 +119,7 @@ export function DashboardPage({ onNavigate }) {
     loadAnalytics()
   }, [loadAnalytics])
 
-  // Prepare stacked monthly category chart data
+  // Stacked monthly loans trend per category (FR-ANLY-02)
   const chartData = useMemo(() => {
     const raw = rankings.category_trends || []
     const monthsSet = new Set()
@@ -125,305 +147,389 @@ export function DashboardPage({ onNavigate }) {
       total: categories.reduce((sum, cat) => sum + (lookup[`${m}::${cat}`] || 0), 0),
     }))
     const maxTotal = Math.max(1, ...monthTotals.map((m) => m.total))
+    const grandTotal = monthTotals.reduce((acc, m) => acc + m.total, 0)
+    const yTicks = maxTotal <= 4
+      ? Array.from({ length: maxTotal + 1 }, (_, i) => i)
+      : Array.from(new Set([0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(r * maxTotal))))
 
-    return { months, categories, monthTotals, maxTotal }
+    return { months, categories, monthTotals, maxTotal, grandTotal, yTicks }
   }, [rankings.category_trends])
 
-  const topMaxCount = useMemo(() => (
-    Math.max(1, ...(rankings.top_titles || []).map((t) => Number(t.loan_count) || 0))
-  ), [rankings.top_titles])
-
   const utilizationPct = kpis && kpis.total_stock > 0
-    ? Math.round((Number(kpis.items_on_loan) / Number(kpis.total_stock)) * 100)
+    ? Math.min(100, Math.round((Number(kpis.items_on_loan) / Number(kpis.total_stock)) * 100))
     : 0
 
+  const rangeLabel = preset === 'today'
+    ? 'Today'
+    : preset === '7d'
+      ? 'Last 7 days'
+      : preset === '30d'
+        ? 'Last 30 days'
+        : `${customFrom} → ${customTo}`
+
   return (
-    <div className="admin-ledger-page">
-      <div className="admin-page-title-row">
+    <div className="anly-page">
+      <div className="anly-header">
         <div>
-          <h1 className="admin-page-title">Analytics Dashboard</h1>
-          <div className="admin-page-desc">
-            Real-time operational KPIs, net signed revenue (including reversals), category loan trends, and top borrowed titles.
-          </div>
+          <h1 className="anly-title">Dashboard</h1>
+          <p className="anly-subtitle">
+            Library operations, circulation speed, and patron inventory demand at a glance.
+          </p>
         </div>
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-          {onNavigate && (
-            <button type="button" className="admin-btn-primary" onClick={() => onNavigate('reports')}>
-              Open Reports & Exports
-            </button>
+
+        <div className="anly-range-wrap">
+          <div className="anly-range-pills" role="group" aria-label="Analytics date range">
+            {PRESET_RANGES.map((r) => (
+              <button
+                key={r.id}
+                type="button"
+                className={`anly-range-btn ${preset === r.id ? 'active' : ''}`}
+                onClick={() => setPreset(r.id)}
+              >
+                {r.label}
+              </button>
+            ))}
+          </div>
+
+          {preset === 'custom' && (
+            <div className="anly-custom-dates">
+              <input
+                type="date"
+                aria-label="Start date"
+                value={customFrom}
+                onChange={(e) => setCustomFrom(e.target.value)}
+              />
+              <span style={{ color: '#84786c' }}>→</span>
+              <input
+                type="date"
+                aria-label="End date"
+                value={customTo}
+                onChange={(e) => setCustomTo(e.target.value)}
+              />
+            </div>
           )}
-          <button type="button" className="admin-btn-outline" onClick={loadAnalytics} disabled={loading}>
-            ↻ Refresh
-          </button>
         </div>
-      </div>
-
-      {/* Date Range Controls */}
-      <div
-        style={{
-          display: 'flex',
-          gap: '8px',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          padding: '12px 14px',
-          background: '#fff',
-          border: '1px solid #ede6db',
-          borderRadius: '10px',
-        }}
-      >
-        <span style={{ fontSize: '13px', fontWeight: 600, color: '#52473f', marginRight: '4px' }}>Period:</span>
-        {PRESET_RANGES.map((r) => (
-          <button
-            key={r.id}
-            type="button"
-            className={`admin-pill-btn ${preset === r.id ? 'active' : ''}`}
-            onClick={() => setPreset(r.id)}
-          >
-            {r.label}
-          </button>
-        ))}
-
-        {preset === 'custom' && (
-          <div style={{ display: 'flex', gap: '8px', alignItems: 'center', marginLeft: '8px', flexWrap: 'wrap' }}>
-            <input
-              type="date"
-              aria-label="Start date"
-              value={customFrom}
-              onChange={(e) => setCustomFrom(e.target.value)}
-              style={{ padding: '6px 10px', borderRadius: '8px', border: '1px solid #d6cec3', fontSize: '13px' }}
-            />
-            <span style={{ color: '#8c827a' }}>→</span>
-            <input
-              type="date"
-              aria-label="End date"
-              value={customTo}
-              onChange={(e) => setCustomTo(e.target.value)}
-              style={{ padding: '6px 10px', borderRadius: '8px', border: '1px solid #d6cec3', fontSize: '13px' }}
-            />
-          </div>
-        )}
       </div>
 
       {errorMessage && (
-        <div
-          role="alert"
-          style={{
-            padding: '10px 14px',
-            borderRadius: '8px',
-            backgroundColor: '#fee2e2',
-            color: '#991b1b',
-            fontWeight: 600,
-            fontSize: '14px',
-          }}
-        >
+        <div role="alert" className="anly-alert error">
           {errorMessage}
         </div>
       )}
 
+      {/* Section: Key Circulation & Financial Indicators (8 KPIs — FR-ANLY-01) */}
+      <div className="anly-section-head">
+        <h2 className="anly-section-title">Key Circulation &amp; Financial Indicators</h2>
+        <span className="anly-section-note">Net signed revenue (reversals deducted) · Range: {rangeLabel}</span>
+      </div>
+
       {loading && !kpis ? (
-        <p style={{ color: '#6e665e' }}>Loading analytics...</p>
+        <div className="anly-panel">
+          <div className="anly-empty">Loading operational indicators…</div>
+        </div>
       ) : (
         <>
-          {/* 8 KPI Cards (FR-ANLY-01) */}
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
-              gap: '14px',
-            }}
-          >
-            <div className="admin-ledger-card">
-              <div className="admin-ledger-label">Items on Loan / Total Stock</div>
-              <div className="admin-ledger-value" style={{ color: '#241e19' }}>
-                {kpis?.items_on_loan ?? 0} <span style={{ fontSize: '16px', color: '#8c827a', fontWeight: 500 }}>/ {kpis?.total_stock ?? 0}</span>
+          <div className="anly-kpi-grid">
+            {/* 1. On Loan vs Total Stock */}
+            <div className="anly-kpi-card">
+              <div className="anly-kpi-top">
+                <span className="anly-kpi-label">On Loan vs Total Stock</span>
+                <span className="anly-kpi-badge" style={{ background: '#f2e8dc', color: '#6e472a' }}>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+                  </svg>
+                </span>
               </div>
-              <div className="admin-ledger-caption">{utilizationPct}% active collection utilization</div>
+              <div>
+                <div className="anly-kpi-value">
+                  {(kpis?.items_on_loan ?? 0).toLocaleString('vi-VN')}{' '}
+                  <span style={{ fontSize: '13.5px', fontWeight: 500, color: '#8b7f73' }}>
+                    / {(kpis?.total_stock ?? 0).toLocaleString('vi-VN')}
+                  </span>
+                </div>
+                <div className="anly-util-track">
+                  <div className="anly-util-fill" style={{ width: `${utilizationPct}%` }} />
+                </div>
+              </div>
             </div>
 
-            <div className="admin-ledger-card">
-              <div className="admin-ledger-label">Overdue Loans</div>
-              <div className="admin-ledger-value" style={{ color: (kpis?.overdue_count ?? 0) > 0 ? '#b3261e' : '#2e7d32' }}>
-                {kpis?.overdue_count ?? 0}
+            {/* 2. Overdue Count */}
+            <div className="anly-kpi-card">
+              <div className="anly-kpi-top">
+                <span className="anly-kpi-label">Overdue Count</span>
+                <span className="anly-kpi-badge" style={{ background: '#fee2e2', color: '#b91c1c' }}>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+                    <path d="M12 9v4M12 17h.01" />
+                  </svg>
+                </span>
               </div>
-              <div className="admin-ledger-caption">Past due date, awaiting return</div>
+              <div className="anly-kpi-bottom">
+                <span className="anly-kpi-value" style={{ color: (kpis?.overdue_count ?? 0) > 0 ? '#b91c1c' : '#241e19' }}>
+                  {(kpis?.overdue_count ?? 0).toLocaleString('vi-VN')}
+                </span>
+                <span className="anly-kpi-sub">items past due</span>
+              </div>
             </div>
 
-            <div className="admin-ledger-card">
-              <div className="admin-ledger-label">Damaged / Under-Repair</div>
-              <div className="admin-ledger-value" style={{ color: '#b45309' }}>
-                {kpis?.damaged_copies ?? 0}
+            {/* 3. Fines Collected */}
+            <div className="anly-kpi-card">
+              <div className="anly-kpi-top">
+                <span className="anly-kpi-label">Fines Collected</span>
+                <span className="anly-kpi-badge" style={{ background: '#f2e8dc', color: '#6e472a' }}>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <rect x="2" y="5" width="20" height="14" rx="2" />
+                    <line x1="2" x2="22" y1="10" y2="10" />
+                  </svg>
+                </span>
               </div>
-              <div className="admin-ledger-caption">Copies quarantined or in repair</div>
+              <div className="anly-kpi-bottom">
+                <span className="anly-kpi-value" style={{ color: (kpis?.fines_collected ?? 0) < 0 ? '#b91c1c' : '#241e19' }}>
+                  {formatVnd(kpis?.fines_collected)}
+                </span>
+                <span className="anly-kpi-sub">net fines</span>
+              </div>
             </div>
 
-            <div className="admin-ledger-card">
-              <div className="admin-ledger-label">Lost Copies</div>
-              <div className="admin-ledger-value" style={{ color: '#7f1d1d' }}>
-                {kpis?.lost_copies ?? 0}
+            {/* 4. Membership Revenue */}
+            <div className="anly-kpi-card">
+              <div className="anly-kpi-top">
+                <span className="anly-kpi-label">Membership Revenue</span>
+                <span className="anly-kpi-badge" style={{ background: '#dcfce7', color: '#166534' }}>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                    <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+                  </svg>
+                </span>
               </div>
-              <div className="admin-ledger-caption">Declared lost in catalog</div>
+              <div className="anly-kpi-bottom">
+                <span className="anly-kpi-value" style={{ color: (kpis?.membership_revenue ?? 0) < 0 ? '#b91c1c' : '#241e19' }}>
+                  {formatVnd(kpis?.membership_revenue)}
+                </span>
+                <span className="anly-kpi-sub">net plans</span>
+              </div>
             </div>
 
-            <div className="admin-ledger-card">
-              <div className="admin-ledger-label">Premium Loan Revenue</div>
-              <div className="admin-ledger-value" style={{ color: (kpis?.premium_loan_revenue ?? 0) < 0 ? '#b3261e' : '#2e7d32' }}>
-                {formatVnd(kpis?.premium_loan_revenue)}
+            {/* 5. Premium Loan Revenue */}
+            <div className="anly-kpi-card">
+              <div className="anly-kpi-top">
+                <span className="anly-kpi-label">Premium Loan Revenue</span>
+                <span className="anly-kpi-badge" style={{ background: '#fef3c7', color: '#92400e' }}>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                  </svg>
+                </span>
               </div>
-              <div className="admin-ledger-caption">Net signed borrow/premium fees</div>
+              <div className="anly-kpi-bottom">
+                <span className="anly-kpi-value" style={{ color: (kpis?.premium_loan_revenue ?? 0) < 0 ? '#b91c1c' : '#241e19' }}>
+                  {formatVnd(kpis?.premium_loan_revenue)}
+                </span>
+                <span className="anly-kpi-sub">net rentals</span>
+              </div>
             </div>
 
-            <div className="admin-ledger-card">
-              <div className="admin-ledger-label">Fines & Fees Collected</div>
-              <div className="admin-ledger-value" style={{ color: (kpis?.fines_collected ?? 0) < 0 ? '#b3261e' : '#2e7d32' }}>
-                {formatVnd(kpis?.fines_collected)}
+            {/* 6. Damaged Copies */}
+            <div className="anly-kpi-card">
+              <div className="anly-kpi-top">
+                <span className="anly-kpi-label">Damaged Copies</span>
+                <span className="anly-kpi-badge" style={{ background: '#fae8e8', color: '#9a3412' }}>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+                  </svg>
+                </span>
               </div>
-              <div className="admin-ledger-caption">Net overdue, damage & loss receipts</div>
+              <div className="anly-kpi-bottom">
+                <span className="anly-kpi-value" style={{ color: '#9a3412' }}>
+                  {(kpis?.damaged_copies ?? 0).toLocaleString('vi-VN')}
+                </span>
+                <span className="anly-kpi-sub">copies</span>
+              </div>
             </div>
 
-            <div className="admin-ledger-card">
-              <div className="admin-ledger-label">Membership Revenue</div>
-              <div className="admin-ledger-value" style={{ color: (kpis?.membership_revenue ?? 0) < 0 ? '#b3261e' : '#6e472a' }}>
-                {formatVnd(kpis?.membership_revenue)}
+            {/* 7. Lost Copies */}
+            <div className="anly-kpi-card">
+              <div className="anly-kpi-top">
+                <span className="anly-kpi-label">Lost Copies</span>
+                <span className="anly-kpi-badge" style={{ background: '#f0ece7', color: '#57534e' }}>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="m21 21-4.3-4.3" />
+                  </svg>
+                </span>
               </div>
-              <div className="admin-ledger-caption">Net yearly premium subscriptions</div>
+              <div className="anly-kpi-bottom">
+                <span className="anly-kpi-value">
+                  {(kpis?.lost_copies ?? 0).toLocaleString('vi-VN')}
+                </span>
+                <span className="anly-kpi-sub">reported</span>
+              </div>
             </div>
 
-            <div className="admin-ledger-card">
-              <div className="admin-ledger-label">Active Reservations</div>
-              <div className="admin-ledger-value" style={{ color: '#1d4ed8' }}>
-                {kpis?.active_reservations ?? 0}
+            {/* 8. Active Reservations */}
+            <div className="anly-kpi-card">
+              <div className="anly-kpi-top">
+                <span className="anly-kpi-label">Active Reservations</span>
+                <span className="anly-kpi-badge" style={{ background: '#ffedd5', color: '#c2410c' }}>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <rect x="3" y="4" width="18" height="18" rx="2" />
+                    <path d="M16 2v4M8 2v4M3 10h18" />
+                  </svg>
+                </span>
               </div>
-              <div className="admin-ledger-caption">Waiting queue & ready-for-pickup holds</div>
+              <div className="anly-kpi-bottom">
+                <span className="anly-kpi-value">
+                  {(kpis?.active_reservations ?? 0).toLocaleString('vi-VN')}
+                </span>
+                <span className="anly-kpi-sub">in queue &amp; ready</span>
+              </div>
             </div>
           </div>
 
-          {/* Charts & Rankings Grid (FR-ANLY-02) */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))', gap: '16px', alignItems: 'start' }}>
-            {/* Monthly Loans Trend per Category */}
-            <section className="admin-ledger-card" style={{ padding: '18px' }}>
-              <div style={{ marginBottom: '12px' }}>
-                <h2 style={{ margin: 0, fontSize: '16px', color: '#241e19' }}>Monthly Loans Trend by Category</h2>
-                <div style={{ fontSize: '12px', color: '#6e665e', marginTop: '2px' }}>
-                  Stacked borrowing volume grouped by catalog category within the selected period.
-                </div>
+          {/* Top 10 Borrowed Titles (FR-ANLY-02) */}
+          <section className="anly-panel">
+            <div className="anly-panel-head">
+              <div>
+                <h2 className="anly-panel-title">Title Circulation Rankings</h2>
+                <p className="anly-panel-sub">
+                  Most circulated catalog titles for the selected period ({rangeLabel}).
+                </p>
               </div>
+              <span className="anly-badge-outline">Top 10 Borrowed</span>
+            </div>
 
-              {chartData.monthTotals.length === 0 ? (
-                <div style={{ padding: '32px 16px', textAlign: 'center', color: '#8c827a', background: '#faf6f0', borderRadius: '8px', fontSize: '13px' }}>
-                  No loan activity recorded in this date range.
-                </div>
-              ) : (
-                <>
-                  <div style={{ width: '100%', overflowX: 'auto' }}>
-                    <svg
-                      viewBox={`0 0 ${Math.max(360, chartData.monthTotals.length * 76 + 56)} 220`}
-                      width="100%"
-                      height="220"
-                      role="img"
-                      aria-label="Monthly loans by category chart"
-                    >
-                      {/* Horizontal grid lines */}
-                      {[0, 0.25, 0.5, 0.75, 1].map((ratio) => {
-                        const y = 180 - ratio * 150
-                        const labelVal = Math.round(ratio * chartData.maxTotal)
-                        return (
-                          <g key={ratio}>
-                            <line x1="38" y1={y} x2="100%" y2={y} stroke="#ede6db" strokeDasharray={ratio === 0 ? undefined : '3 3'} />
-                            <text x="32" y={y + 4} textAnchor="end" fontSize="10" fill="#8c827a">
-                              {labelVal}
-                            </text>
-                          </g>
-                        )
-                      })}
-
-                      {/* Stacked bars */}
-                      {chartData.monthTotals.map((m, mIdx) => {
-                        const x = 52 + mIdx * 76
-                        let currentY = 180
-                        return (
-                          <g key={m.month}>
-                            {m.segments.map((seg) => {
-                              if (seg.count <= 0) return null
-                              const segHeight = Math.max(4, (seg.count / chartData.maxTotal) * 150)
-                              currentY -= segHeight
-                              return (
-                                <rect
-                                  key={seg.category}
-                                  x={x}
-                                  y={currentY}
-                                  width="38"
-                                  height={segHeight}
-                                  rx="2"
-                                  fill={seg.color}
-                                >
-                                  <title>{`${m.month} · ${seg.category}: ${seg.count} loan(s)`}</title>
-                                </rect>
-                              )
-                            })}
-                            <text x={x + 19} y={Math.max(14, currentY - 5)} textAnchor="middle" fontSize="11" fontWeight="700" fill="#241e19">
-                              {m.total}
-                            </text>
-                            <text x={x + 19} y="198" textAnchor="middle" fontSize="11" fill="#52473f">
-                              {m.month}
-                            </text>
-                          </g>
-                        )
-                      })}
-                    </svg>
-                  </div>
-
-                  {/* Category Legend */}
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginTop: '10px' }}>
-                    {chartData.categories.map((cat, idx) => (
-                      <div key={cat} style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: '#52473f' }}>
-                        <span style={{ width: '10px', height: '10px', borderRadius: '2px', background: CHART_PALETTE[idx % CHART_PALETTE.length], display: 'inline-block' }} />
-                        <span>{cat}</span>
-                      </div>
-                    ))}
-                  </div>
-                </>
-              )}
-            </section>
-
-            {/* Top 10 Borrowed Titles */}
-            <section className="admin-ledger-card" style={{ padding: '18px' }}>
-              <div style={{ marginBottom: '12px' }}>
-                <h2 style={{ margin: 0, fontSize: '16px', color: '#241e19' }}>Top 10 Borrowed Titles</h2>
-                <div style={{ fontSize: '12px', color: '#6e665e', marginTop: '2px' }}>
-                  Most circulated catalog titles during the selected period.
-                </div>
+            {rankings.top_titles.length === 0 ? (
+              <div className="anly-empty">
+                No circulation activity recorded for this period.
               </div>
-
-              {rankings.top_titles.length === 0 ? (
-                <div style={{ padding: '32px 16px', textAlign: 'center', color: '#8c827a', background: '#faf6f0', borderRadius: '8px', fontSize: '13px' }}>
-                  No borrowed titles found in this period.
-                </div>
-              ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                  {rankings.top_titles.map((item, idx) => {
-                    const widthPct = Math.max(8, Math.round(((Number(item.loan_count) || 0) / topMaxCount) * 100))
-                    return (
-                      <div key={item.book_id} style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '8px', fontSize: '13px' }}>
-                          <div style={{ fontWeight: 600, color: '#241e19' }}>
-                            <span style={{ color: '#8c827a', marginRight: '6px' }}>#{idx + 1}</span>
-                            {item.title}
-                            <span style={{ fontWeight: 400, color: '#8c827a', marginLeft: '6px', fontSize: '12px' }}>
-                              ({item.category})
+            ) : (
+              <div style={{ overflowX: 'auto' }}>
+                <table className="anly-table">
+                  <thead>
+                    <tr>
+                      <th style={{ width: '56px' }}>#</th>
+                      <th>Book Title &amp; Author</th>
+                      <th>Category</th>
+                      <th style={{ textAlign: 'right' }}>Loans</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rankings.top_titles.map((item, idx) => {
+                      const badge = categoryBadgeStyle(item.category)
+                      return (
+                        <tr key={item.book_id}>
+                          <td className="anly-rank-num">{String(idx + 1).padStart(2, '0')}</td>
+                          <td>
+                            <div style={{ fontWeight: 700, color: '#241e19' }}>{item.title}</div>
+                            <div style={{ fontSize: '12px', color: '#84786c' }}>{item.authors || 'Unknown Author'}</div>
+                          </td>
+                          <td>
+                            <span className="anly-cat-pill" style={{ background: badge.bg, color: badge.color }}>
+                              {item.category || 'Uncategorized'}
                             </span>
-                          </div>
-                          <strong style={{ color: '#6e472a', whiteSpace: 'nowrap' }}>{item.loan_count} loan{item.loan_count === 1 ? '' : 's'}</strong>
-                        </div>
-                        <div style={{ height: '7px', borderRadius: '999px', background: '#f3eee6', overflow: 'hidden' }}>
-                          <div style={{ width: `${widthPct}%`, height: '100%', background: '#6e472a', borderRadius: '999px' }} />
-                        </div>
-                      </div>
-                    )
-                  })}
+                          </td>
+                          <td style={{ textAlign: 'right', fontWeight: 700, color: '#241e19' }}>
+                            {Number(item.loan_count || 0).toLocaleString('vi-VN')}
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+
+          {/* Monthly Loans Trend per Category (FR-ANLY-02) */}
+          <section className="anly-panel">
+            <div className="anly-panel-head">
+              <div>
+                <h2 className="anly-panel-title">Monthly Loans Trend per Category</h2>
+                <p className="anly-panel-sub">
+                  Stacked monthly issuance grouped by catalog category within the selected range.
+                </p>
+              </div>
+              {chartData.categories.length > 0 && (
+                <div className="anly-legend">
+                  {chartData.categories.map((cat, idx) => (
+                    <span key={cat} className="anly-legend-item">
+                      <span className="anly-legend-dot" style={{ background: CHART_PALETTE[idx % CHART_PALETTE.length] }} />
+                      {cat}
+                    </span>
+                  ))}
                 </div>
               )}
-            </section>
-          </div>
+            </div>
+
+            {chartData.monthTotals.length === 0 ? (
+              <div className="anly-empty">
+                No circulation activity recorded for this period.
+              </div>
+            ) : (
+              <div className="anly-chart-body">
+                <div style={{ width: '100%', overflowX: 'auto' }}>
+                  <svg
+                    viewBox={`0 0 ${Math.max(520, chartData.monthTotals.length * 104 + 64)} 228`}
+                    width="100%"
+                    height="228"
+                    role="img"
+                    aria-label="Monthly loans trend per category"
+                  >
+                    {chartData.yTicks.map((tickVal) => {
+                      const ratio = chartData.maxTotal > 0 ? tickVal / chartData.maxTotal : 0
+                      const y = 186 - ratio * 150
+                      return (
+                        <g key={tickVal}>
+                          <line x1="40" y1={y} x2="100%" y2={y} stroke="#f0e9df" strokeDasharray={tickVal === 0 ? undefined : '3 3'} />
+                          <text x="32" y={y + 4} textAnchor="end" fontSize="10.5" fill="#8b7f73">
+                            {tickVal}
+                          </text>
+                        </g>
+                      )
+                    })}
+
+                    {chartData.monthTotals.map((m, mIdx) => {
+                      const x = 66 + mIdx * 104
+                      let currentY = 186
+                      return (
+                        <g key={m.month}>
+                          {m.segments.map((seg) => {
+                            if (seg.count <= 0) return null
+                            const segHeight = Math.max(4, (seg.count / chartData.maxTotal) * 150)
+                            currentY -= segHeight
+                            return (
+                              <rect
+                                key={seg.category}
+                                x={x}
+                                y={currentY}
+                                width="36"
+                                height={segHeight}
+                                rx="2"
+                                fill={seg.color}
+                              >
+                                <title>{`${m.month} · ${seg.category}: ${seg.count} loan(s)`}</title>
+                              </rect>
+                            )
+                          })}
+                          <text x={x + 18} y={Math.max(16, currentY - 6)} textAnchor="middle" fontSize="11" fontWeight="700" fill="#241e19">
+                            {m.total}
+                          </text>
+                          <text x={x + 18} y="206" textAnchor="middle" fontSize="11.5" fill="#6e6359">
+                            {m.month}
+                          </text>
+                        </g>
+                      )
+                    })}
+                  </svg>
+                </div>
+
+                <div className="anly-chart-footer">
+                  <span>Overall issuance in range: <strong>{chartData.grandTotal.toLocaleString('vi-VN')} loans</strong></span>
+                  <span>{chartData.categories.length} active catalog categor{chartData.categories.length === 1 ? 'y' : 'ies'}</span>
+                </div>
+              </div>
+            )}
+          </section>
         </>
       )}
     </div>

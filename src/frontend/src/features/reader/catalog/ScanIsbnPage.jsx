@@ -12,7 +12,7 @@ import './catalog.css'
  * - Validates EAN-13 (978/979) checksum; flashes red reticle on invalid scan; opens book detail
  *   if found, or shows "Book Not in Catalog" with "Scan Another Book" reset.
  */
-export function ScanIsbnPage({ onBack, onBookFound }) {
+export function ScanIsbnPage({ onBack, onBookFound, onSuggestIsbn }) {
   const videoRef = useRef(null)
   const streamRef = useRef(null)
   const intervalRef = useRef(null)
@@ -358,10 +358,20 @@ export function ScanIsbnPage({ onBack, onBookFound }) {
                 You can request the library to acquire this title via Book Suggestions.
               </div>
               <div style={{ marginTop: '10px', display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                {onSuggestIsbn && (
+                  <button
+                    type="button"
+                    className="sh-btn-primary"
+                    style={{ height: '34px', padding: '0 14px', fontSize: '12px' }}
+                    onClick={() => onSuggestIsbn(notFoundIsbn)}
+                  >
+                    Suggest This Book
+                  </button>
+                )}
                 <button
                   type="button"
-                  className="sh-btn-primary"
-                  style={{ height: '34px', padding: '0 14px', fontSize: '12px' }}
+                  className={onSuggestIsbn ? 'sh-btn-outline' : 'sh-btn-primary'}
+                  style={{ height: '34px', padding: '0 14px', fontSize: '12px', color: onSuggestIsbn ? '#fde8df' : undefined, borderColor: onSuggestIsbn ? '#8a4b32' : undefined }}
                   onClick={handleScanAnother}
                 >
                   Scan Another Book

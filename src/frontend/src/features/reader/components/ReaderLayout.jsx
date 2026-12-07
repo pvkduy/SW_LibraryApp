@@ -23,6 +23,7 @@ export function ReaderLayout({
   wishlistCount = 0,
   onOpenCart,
   onOpenPaymentHistory,
+  onOpenSuggestions,
   onLogout,
   onNotificationsBack,
   children,
@@ -126,6 +127,21 @@ export function ReaderLayout({
       <header className="sh-topbar">
         <div className="sh-topbar-inner">
           <div className="sh-topbar-left">
+            {activeTab === 'books' && onOpenSuggestions && (
+              <button
+                type="button"
+                className="sh-topbar-pill-btn"
+                title="Suggest a Book"
+                aria-label="Suggest a Book"
+                onClick={onOpenSuggestions}
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+                <span className="sh-topbar-pill-label-full">Suggest Book</span>
+                <span className="sh-topbar-pill-label-short">Suggest</span>
+              </button>
+            )}
             {activeTab === 'notifications' && (
               <button
                 type="button"
