@@ -30,6 +30,8 @@ export function ResetPasswordPage({ onNavigate }) {
     setLoading(true)
     try {
       await updatePassword(newPassword)
+      // UC-02 §2.2.3 step 4: clear any active login lockout on successful password reset
+      await api.invoke('clear-auth-lockout', {}).catch(() => {})
       // UC-03 / UC-32: revoke other active sessions and end the recovery session
       await api.invoke('revoke-other-sessions', {}).catch(() => {})
       clearPasswordRecovery()

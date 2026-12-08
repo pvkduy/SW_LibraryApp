@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react'
-import { supabase } from '../../lib/supabase'
+import { clearPersistedAuthFlag, setAuthPersistence, supabase } from '../../lib/supabase'
 import { api } from '../../lib/api'
 
 const AuthContext = createContext(null)
@@ -32,6 +32,7 @@ export function AuthProvider({ children }) {
       if (event === 'PASSWORD_RECOVERY') {
         setIsPasswordRecovery(true)
       } else if (event === 'SIGNED_OUT') {
+        clearPersistedAuthFlag()
         setIsPasswordRecovery(false)
       }
       setSession(nextSession)
@@ -85,11 +86,25 @@ export function AuthProvider({ children }) {
   // Registration is validated and created only by the server (FR-AUTH-01).
   const registerStudent = (registrationData) => api.invoke('register-student', registrationData)
 
-  // Sign in with credentials (FR-AUTH-03)
-  const loginWithEmail = async (email, password) => {
-    const res = await supabase.auth.signInWithPassword({ email, password })
-    if (res.error) throw res.error
-    return res.data
+  // Sign in via server-side lockout-enforced Edge Function (UC-02 §2.2.3, §2.2.7, §3.4, §3.5)
+  const loginWithEmail = async (identifier, password, keepSignedIn = false) => {
+    setAuthPersistence(Boolean(keepSignedIn))
+
+    const res = await api.invoke('sign-in', {
+      identifier: String(identifier || '').trim(),
+      password,
+    })
+
+    if (!res?.session?.access_token || !res?.session?.refresh_token) {
+      throw new Error('Sign in failed. Please try again.')
+    }
+
+    const { data, error } = await supabase.auth.setSession({
+      access_token: res.session.access_token,
+      refresh_token: res.session.refresh_token,
+    })
+    if (error) throw error
+    return data
   }
 
   // Verify 6-digit OTP code (FR-AUTH-02)
@@ -125,9 +140,10 @@ export function AuthProvider({ children }) {
 
   const clearPasswordRecovery = () => setIsPasswordRecovery(false)
 
-  // Sign out (FR-AUTH-03)
+  // Sign out (FR-AUTH-03, UC-02 §2.2.1)
   const logout = async () => {
     await supabase.auth.signOut()
+    clearPersistedAuthFlag()
     setIsPasswordRecovery(false)
     setSession(null)
     setProfile(null)

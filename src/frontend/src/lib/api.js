@@ -21,6 +21,7 @@ export async function invokeFunction(name, body = {}) {
     const message = payload?.error?.message ?? error.message ?? 'Request failed'
     const err = new Error(message)
     err.reason = reason
+    err.status = error.context?.status ?? null
     err.details = payload?.error?.details ?? null
     throw err
   }
