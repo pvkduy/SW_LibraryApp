@@ -3,6 +3,7 @@ import { isValidPassword } from '@shelfhelp/shared'
 import { api } from '../../../lib/api'
 import { supabase } from '../../../lib/supabase'
 import { formatDateTime } from '../../../lib/dateFormat'
+import { AdminAvatarEditor } from './AdminAvatarEditor'
 
 const PHONE_PATTERN = /^[0-9+\s().-]{9,15}$/
 
@@ -193,9 +194,9 @@ export function AdminProfilePage({ user, profile, initialTab = 'profile', onProf
     <div className="admin-ledger-page">
       <div className="admin-page-title-row">
         <div>
-          <h1 className="admin-page-title">Staff Profile & Active Sessions</h1>
+          <h1 className="admin-page-title">Staff Profile</h1>
           <div className="admin-page-desc">
-            Manage librarian account details, password security, and signed-in devices.
+            Manage account details, password security, and signed-in devices.
           </div>
         </div>
       </div>
@@ -221,6 +222,12 @@ export function AdminProfilePage({ user, profile, initialTab = 'profile', onProf
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '18px' }}>
           <section className="admin-ledger-card" style={{ padding: '20px' }}>
             <h2 style={{ margin: '0 0 12px', fontSize: '16px', color: '#241e19' }}>Account Details</h2>
+            <AdminAvatarEditor
+              userId={user?.id}
+              profile={profile}
+              onUpdated={onProfileChange}
+              onNotify={setProfileMsg}
+            />
             {profileMsg && (
               <div
                 role="alert"

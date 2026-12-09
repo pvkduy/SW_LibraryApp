@@ -1144,19 +1144,29 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                 onClick={openQuickReturnWorkstation}
               >
                 <IconReturn size={14} />
-                Return Book (Scan Barcode)
+                Walk-up Return
               </button>
 
               {checkedHandoverIds.size > 0 && (
-                <button
-                  type="button"
-                  className="admin-btn-primary"
-                  disabled={actionLoading}
-                  onClick={handleBatchHandover}
-                >
-                  <IconCheck size={14} />
-                  {actionLoading ? 'Processing...' : `Hand Over Selected Items (${checkedHandoverIds.size})`}
-                </button>
+                <div className="admin-bulk-actions">
+                  <span>{checkedHandoverIds.size} selected</span>
+                  <button
+                    type="button"
+                    className="admin-btn-outline"
+                    disabled={actionLoading}
+                    onClick={handleBatchHandover}
+                  >
+                    {actionLoading ? 'Processing…' : 'Hand Over'}
+                  </button>
+                  <button
+                    type="button"
+                    className="admin-btn-outline"
+                    disabled={actionLoading}
+                    onClick={() => setCheckedHandoverIds(new Set())}
+                  >
+                    Clear
+                  </button>
+                </div>
               )}
             </div>
           </div>

@@ -433,9 +433,9 @@ export function ReportsPage({ profile }) {
     <div className="anly-page">
       <div className="anly-header">
         <div>
-          <h1 className="anly-title">Archival Reports &amp; Data Export Center</h1>
+          <h1 className="anly-title">Reports &amp; Exports</h1>
           <p className="anly-subtitle">
-            Comprehensive analytical exports for circulation velocity, financial reconciliations, and collection turnover.
+            Export circulation, financial, and inventory data as CSV, Excel, or PDF.
           </p>
         </div>
 

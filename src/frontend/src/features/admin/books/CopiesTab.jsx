@@ -314,9 +314,15 @@ export function CopiesTab({ focusBookId, onClearFocus }) {
           )}
         </div>
         {checked.size > 0 && (
-          <button type="button" className="admin-btn-outline books-btn-sm" onClick={handlePrint}>
-            Print Barcode Labels ({checked.size})
-          </button>
+          <div className="admin-bulk-actions">
+            <span>{checked.size} selected</span>
+            <button type="button" className="admin-btn-outline" onClick={handlePrint}>
+              Print Barcode Labels
+            </button>
+            <button type="button" className="admin-btn-outline" onClick={() => setChecked(new Set())}>
+              Clear
+            </button>
+          </div>
         )}
       </div>
 

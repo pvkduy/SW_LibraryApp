@@ -2,8 +2,8 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { api } from '../../../lib/api'
 // Side-effect import: also keeps the module order stable for Vite's HMR.
 import './booksIcons'
-import { IconCalendar, IconFile, IconHistory, IconRefresh } from './booksIcons'
-import { AdminSearchBar, AdminTablePagination, AdminTableToolbar, formatTableCount } from '../components/AdminTableControls'
+import { IconCalendar, IconHistory, IconRefresh } from './booksIcons'
+import { AdminExportModal, AdminSearchBar, AdminTablePagination, AdminTableToolbar, formatTableCount } from '../components/AdminTableControls'
 import { useAuth } from '../../auth/AuthContext'
 import {
   HISTORY_GROUPS,
@@ -58,6 +58,7 @@ export function HistoryTab({ onOpenWriteoff, onOpenCatalog, onOpenBatch }) {
   const [selectedId, setSelectedId] = useState(null)
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
+  const [showExportModal, setShowExportModal] = useState(false)
   const [feedback, setFeedback] = useState(null)
 
   const selected = useMemo(() => rows.find((row) => row.id === selectedId) ?? null, [rows, selectedId])
@@ -197,7 +198,7 @@ export function HistoryTab({ onOpenWriteoff, onOpenCatalog, onOpenBatch }) {
         onLookup={(val) => { setSearch(String(val ?? searchInput).trim()); setPage(1) }}
         onClear={() => { setSearchInput(''); setSearch(''); setPage(1) }}
         onScan={(code) => { setSearchInput(code); setSearch(code.trim()); setPage(1) }}
-        onExport={handleExportCsv}
+        onExport={() => setShowExportModal(true)}
         exportLabel="Batch Export"
         exportDisabled={busy}
         placeholder="Search book title, author, ISBN, or copy barcode…"
@@ -234,8 +235,6 @@ export function HistoryTab({ onOpenWriteoff, onOpenCatalog, onOpenBatch }) {
           </label>
         </div>
         <div className="books-inline">
-          <button type="button" className="admin-btn-outline books-btn-sm" onClick={handleExportPdf} disabled={busy}><IconFile size={12} /> Export PDF</button>
-          <button type="button" className="admin-btn-outline books-btn-sm" onClick={handleExportExcel} disabled={busy}><IconFile size={12} /> Export Excel</button>
           <button type="button" className="admin-btn-outline books-btn-sm books-btn-ghost" onClick={resetFilters}><IconRefresh size={12} /> Reset filters</button>
         </div>
       </div>
@@ -400,6 +399,18 @@ export function HistoryTab({ onOpenWriteoff, onOpenCatalog, onOpenBatch }) {
           </aside>
         )}
       </div>
+
+      {showExportModal && (
+        <AdminExportModal
+          title="Batch Export — Inventory History"
+          subtitle={`${total.toLocaleString('vi-VN')} matching ${total === 1 ? 'transaction' : 'transactions'} ready to export.`}
+          busy={busy}
+          onClose={() => setShowExportModal(false)}
+          onExportCsv={handleExportCsv}
+          onExportExcel={handleExportExcel}
+          onExportPdf={handleExportPdf}
+        />
+      )}
     </div>
   )
 }

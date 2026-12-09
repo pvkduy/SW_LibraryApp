@@ -640,7 +640,7 @@ export function AcquisitionsPage({ initialBatchId = null }) {
               <span>Back to Batches</span>
             </button>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-              <h1 className="acq-title">Batch Detail — {selectedBatch.name}</h1>
+              <h1 className="acq-title">{selectedBatch.name}</h1>
               <Pill map={BATCH_BADGE} value={selectedBatch.status} />
             </div>
             <p className="acq-subtitle">
@@ -1141,22 +1141,13 @@ export function AcquisitionsPage({ initialBatchId = null }) {
                           }}
                         >
                           <td>
-                            <div className="acq-book-cell">
-                              <div className="acq-book-thumb">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                  <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
-                                </svg>
-                              </div>
+                            <div className="acq-book-title">{g.canonical_title}</div>
+                            <div className="acq-book-sub">{g.canonical_author || 'Unknown Author'}</div>
+                            {g.category && (
                               <div>
-                                <div className="acq-book-title">{g.canonical_title}</div>
-                                <div className="acq-book-sub">{g.canonical_author || 'Unknown Author'}</div>
-                                {g.category && (
-                                  <div>
-                                    <span className="acq-meta-chip">{g.category}</span>
-                                  </div>
-                                )}
+                                <span className="acq-meta-chip">{g.category}</span>
                               </div>
-                            </div>
+                            )}
                           </td>
                           <td>
                             {g.isbn_norm ? (

@@ -2,9 +2,20 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { api } from '../../../lib/api'
 import { supabase } from '../../../lib/supabase'
 import { formatDate, formatDateTime } from '../../../lib/dateFormat'
-import { AdminFilterSelect, AdminSearchBar, AdminTablePagination, AdminTableToolbar, formatTableCount } from '../components/AdminTableControls'
+import {
+  AdminFilterSelect,
+  AdminSearchBar,
+  AdminTablePagination,
+  AdminTableToolbar,
+  formatTableCount,
+} from '../components/AdminTableControls'
 
 const STUDENT_PAGE_SIZE = 15
+const MEMBERSHIP_PRICE_VND = 150000
+const MEMBERSHIP_DAYS = 365
+const STANDARD_MAX_ITEMS = 3
+const PREMIUM_MAX_ITEMS = 7
+const DAY_MS = 24 * 3600 * 1000
 
 const STATUS_BADGE = {
   active: { cls: 'admin-badge-success', label: 'Active' },
@@ -13,15 +24,52 @@ const STATUS_BADGE = {
   pending_verification: { cls: 'admin-badge-indigo', label: 'Pending' },
 }
 
+const LOAN_STATUS_BADGE = {
+  awaiting_payment: { cls: 'admin-badge-ready', label: 'Awaiting Payment' },
+  payment_failed: { cls: 'admin-badge-danger', label: 'Payment Failed' },
+  ready_for_pickup: { cls: 'admin-badge-ready', label: 'Ready for Pickup' },
+  borrowed: { cls: 'admin-badge-success', label: 'On Loan' },
+  overdue: { cls: 'admin-badge-danger', label: 'Overdue' },
+  lost: { cls: 'admin-badge-danger', label: 'Lost' },
+  returned: { cls: 'admin-badge-muted', label: 'Returned' },
+  cancelled: { cls: 'admin-badge-muted', label: 'Cancelled' },
+  expired: { cls: 'admin-badge-muted', label: 'Expired' },
+}
+
+const DEACTIVATION_REASONS = [
+  'Student graduated',
+  'Withdrew from university',
+  'Academic suspension / expulsion',
+  'Duplicate account',
+  'Other',
+]
+
 const OPEN_LOAN_STATUSES = ['awaiting_payment', 'payment_failed', 'ready_for_pickup', 'borrowed', 'overdue', 'lost']
 
 function StatusBadge({ status }) {
   const entry = STATUS_BADGE[status] || { cls: 'admin-badge-muted', label: status }
-  return (
-    <span className={`admin-badge ${entry.cls}`}>
-      {entry.label}
-    </span>
-  )
+  return <span className={`admin-badge ${entry.cls}`}>{entry.label}</span>
+}
+
+function LoanBadge({ status }) {
+  const entry = LOAN_STATUS_BADGE[status] || { cls: 'admin-badge-muted', label: status }
+  return <span className={`admin-badge ${entry.cls}`}>{entry.label}</span>
+}
+
+function initialsOf(name) {
+  const parts = String(name || 'ST').trim().split(/\s+/)
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase()
+}
+
+function csvCell(value) {
+  let str = String(value ?? '')
+  if (/^[=+\-@\t\r]/.test(str)) str = `'${str}`
+  return `"${str.replaceAll('"', '""')}"`
+}
+
+function formatVnd(amount) {
+  return `${(Number(amount) || 0).toLocaleString('vi-VN')} đ`
 }
 
 export function PeoplePage({ initialStudentId = null }) {
@@ -30,15 +78,20 @@ export function PeoplePage({ initialStudentId = null }) {
   const [loading, setLoading] = useState(true)
   const [errorMessage, setErrorMessage] = useState(null)
   const [feedback, setFeedback] = useState(null)
+  const [nowMs, setNowMs] = useState(() => Date.now())
 
+  // Filters & sorting
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
   const [tierFilter, setTierFilter] = useState('all')
   const [debtFilter, setDebtFilter] = useState('all') // all | has_debt | clear
-  const [studentSort, setStudentSort] = useState('name_asc') // name_asc | debt_desc | id_asc
+  const [strikesFilter, setStrikesFilter] = useState('all') // all | has_strikes | clear
+  const [studentSort, setStudentSort] = useState('name_asc') // name_asc | debt_desc | loans_desc | id_asc
   const [studentPage, setStudentPage] = useState(1)
 
+  // Selected student & detail drawer
   const [selectedId, setSelectedId] = useState(initialStudentId)
+  const [detailTab, setDetailTab] = useState('loans') // loans | charges | holds | history
   const [detailLoading, setDetailLoading] = useState(false)
   const [detail, setDetail] = useState({
     memberships: [],
@@ -49,28 +102,39 @@ export function PeoplePage({ initialStudentId = null }) {
     auditHistory: [],
   })
 
-  // Modals
+  // Action Modals
   const [modal, setModal] = useState(null) // 'inactive' | 'restore' | 'membership' | 'refund_membership'
+  const [inactivePreset, setInactivePreset] = useState(DEACTIVATION_REASONS[0])
   const [reasonText, setReasonText] = useState('')
+  const [restoreAttested, setRestoreAttested] = useState(false)
   const [memberMethod, setMemberMethod] = useState('cash')
   const [memberNotes, setMemberNotes] = useState('')
   const [refundReasonCode, setRefundReasonCode] = useState('cancellation')
   const [submitting, setSubmitting] = useState(false)
 
+  useEffect(() => {
+    if (!feedback) return undefined
+    const timer = window.setTimeout(() => setFeedback(null), 4500)
+    return () => window.clearTimeout(timer)
+  }, [feedback])
+
   const loadDirectory = useCallback(async () => {
     setLoading(true)
     setErrorMessage(null)
     try {
-      const nowIso = new Date().toISOString()
+      const currentNow = Date.now()
+      const nowIso = new Date(currentNow).toISOString()
       const [{ data: profData, error: profErr }, { data: memData, error: memErr }] = await Promise.all([
         supabase
           .from('profiles')
-          .select('id, role, status, full_name, email, student_id, faculty, phone, debt_outstanding, active_items, reservation_ban_until, created_at')
+          .select(
+            'id, role, status, full_name, email, student_id, faculty, phone, debt_outstanding, active_items, reservation_ban_until, reservation_strikes, created_at',
+          )
           .eq('role', 'student')
           .order('full_name', { ascending: true }),
         supabase
           .from('memberships')
-          .select('id, uid, plan_name, price_paid, receipt_id, start_date, end_date, terminated_at')
+          .select('id, uid, plan_name, price_paid, receipt_id, max_items, start_date, end_date, terminated_at')
           .is('terminated_at', null)
           .gt('end_date', nowIso)
           .order('end_date', { ascending: false }),
@@ -84,6 +148,7 @@ export function PeoplePage({ initialStudentId = null }) {
         if (!memMap[m.uid]) memMap[m.uid] = m
       }
 
+      setNowMs(currentNow)
       setStudents(profData || [])
       setActiveMembershipByUid(memMap)
     } catch (err) {
@@ -102,7 +167,6 @@ export function PeoplePage({ initialStudentId = null }) {
     setDetailLoading(true)
     try {
       if (logView) {
-        // FR-SET-03: Audit-on-open student detail view
         api.invoke('log-student-view', { student_id: studentId }).catch(() => {})
       }
 
@@ -121,7 +185,7 @@ export function PeoplePage({ initialStudentId = null }) {
           .order('end_date', { ascending: false }),
         supabase
           .from('loan_items')
-          .select('id, status, due_at, handover_at, returned_at, lost_resolved_at, books ( title ), copies ( barcode )')
+          .select('id, status, due_at, handover_at, returned_at, lost_resolved_at, created_at, books ( title ), copies ( barcode )')
           .eq('uid', studentId)
           .order('created_at', { ascending: false })
           .limit(30),
@@ -152,6 +216,7 @@ export function PeoplePage({ initialStudentId = null }) {
           .limit(15),
       ])
 
+      setNowMs(Date.now())
       setDetail({
         memberships: memberships || [],
         loans: loans || [],
@@ -169,6 +234,7 @@ export function PeoplePage({ initialStudentId = null }) {
 
   const handleSelectStudent = (studentId) => {
     setSelectedId(studentId)
+    setDetailTab('loans')
     setFeedback(null)
     loadStudentDetail(studentId, true)
   }
@@ -180,6 +246,14 @@ export function PeoplePage({ initialStudentId = null }) {
     }
   }, [initialStudentId, loadStudentDetail])
 
+  // Directory KPI counts
+  const activeCount = students.filter((s) => s.status === 'active').length
+  const restrictedCount = students.filter((s) => s.status === 'restricted').length
+  const inactiveCount = students.filter((s) => s.status === 'inactive').length
+  const pendingCount = students.filter((s) => s.status === 'pending_verification').length
+  const activeMembershipsCount = students.filter((s) => Boolean(activeMembershipByUid[s.id])).length
+  const withDebtCount = students.filter((s) => Number(s.debt_outstanding || 0) > 0).length
+
   const filteredStudents = useMemo(() => {
     const q = search.trim().toLowerCase()
     const list = students.filter((s) => {
@@ -190,6 +264,9 @@ export function PeoplePage({ initialStudentId = null }) {
       const debt = Number(s.debt_outstanding || 0)
       if (debtFilter === 'has_debt' && debt <= 0) return false
       if (debtFilter === 'clear' && debt > 0) return false
+      const strikes = Number(s.reservation_strikes || 0)
+      if (strikesFilter === 'has_strikes' && strikes <= 0) return false
+      if (strikesFilter === 'clear' && strikes > 0) return false
       if (!q) return true
       return (
         s.full_name?.toLowerCase().includes(q) ||
@@ -200,10 +277,11 @@ export function PeoplePage({ initialStudentId = null }) {
     })
     return [...list].sort((a, b) => {
       if (studentSort === 'debt_desc') return Number(b.debt_outstanding || 0) - Number(a.debt_outstanding || 0)
+      if (studentSort === 'loans_desc') return Number(b.active_items || 0) - Number(a.active_items || 0)
       if (studentSort === 'id_asc') return String(a.student_id || '').localeCompare(String(b.student_id || ''))
       return String(a.full_name || '').localeCompare(String(b.full_name || ''))
     })
-  }, [students, activeMembershipByUid, search, statusFilter, tierFilter, debtFilter, studentSort])
+  }, [students, activeMembershipByUid, search, statusFilter, tierFilter, debtFilter, strikesFilter, studentSort])
 
   const studentTotalPages = Math.max(1, Math.ceil(filteredStudents.length / STUDENT_PAGE_SIZE))
   const safeStudentPage = Math.min(studentPage, studentTotalPages)
@@ -217,52 +295,155 @@ export function PeoplePage({ initialStudentId = null }) {
     [students, selectedId],
   )
 
-  const currentMembership = useMemo(() => {
-    const now = Date.now()
-    return detail.memberships.find((m) => !m.terminated_at && new Date(m.end_date).getTime() > now) || null
-  }, [detail.memberships])
+  const currentMembership = useMemo(
+    () => detail.memberships.find((m) => !m.terminated_at && new Date(m.end_date).getTime() > nowMs) || null,
+    [detail.memberships, nowMs],
+  )
 
-  // Auto-evaluated POL-02 checklists
-  const openLoansCount = detail.loans.filter((l) => OPEN_LOAN_STATUSES.includes(l.status)).length
+  const activeLoans = useMemo(
+    () => detail.loans.filter((l) => OPEN_LOAN_STATUSES.includes(l.status)),
+    [detail.loans],
+  )
+
+  const openLoansCount = activeLoans.length
   const readyReservationsCount = detail.reservations.filter((r) => r.status === 'ready_for_pickup').length
+  const waitingReservationsCount = detail.reservations.filter((r) => r.status === 'waiting').length
   const unpaidDebtTotal = detail.charges.reduce((sum, c) => sum + (Number(c.amount) || 0), 0)
   const unresolvedLostCount = detail.loans.filter((l) => l.status === 'lost' && !l.lost_resolved_at).length
 
+  const maxItems = currentMembership?.max_items || (currentMembership ? PREMIUM_MAX_ITEMS : STANDARD_MAX_ITEMS)
+  const quotaUsed = Number(selectedStudent?.active_items ?? openLoansCount)
+  const quotaRemaining = Math.max(0, maxItems - quotaUsed)
+  const isBanned = Boolean(
+    selectedStudent?.reservation_ban_until && new Date(selectedStudent.reservation_ban_until).getTime() > nowMs,
+  )
+  const membershipDaysLeft = currentMembership
+    ? Math.max(0, Math.ceil((new Date(currentMembership.end_date).getTime() - nowMs) / DAY_MS))
+    : 0
+
+  // Chronological account history (tier changes, status actions, strikes)
+  const timelineEvents = useMemo(() => {
+    const items = []
+    for (const m of detail.memberships) {
+      items.push({
+        id: `m-start-${m.id}`,
+        at: m.created_at || m.start_date,
+        tone: 'info',
+        title: `${m.plan_name} activated`,
+        detail: `${formatVnd(m.price_paid)} · ${formatDate(m.start_date)} → ${formatDate(m.end_date)}`,
+      })
+      if (m.terminated_at) {
+        items.push({
+          id: `m-term-${m.id}`,
+          at: m.terminated_at,
+          tone: 'danger',
+          title: `${m.plan_name} terminated & refunded`,
+          detail: `Reverted to Standard tier`,
+        })
+      }
+    }
+    for (const ev of detail.auditHistory) {
+      const labelMap = {
+        set_student_inactive: 'Account set to Inactive',
+        restore_student: 'Account restored to Active',
+        counter_membership: 'Counter membership recorded',
+      }
+      items.push({
+        id: `a-${ev.id}`,
+        at: ev.at,
+        tone: ev.action === 'set_student_inactive' ? 'danger' : ev.action === 'restore_student' ? 'success' : 'neutral',
+        title: labelMap[ev.action] || ev.action.replaceAll('_', ' '),
+        detail: ev.after?.reason || ev.after?.note || '',
+      })
+    }
+    for (const st of detail.strikes) {
+      items.push({
+        id: `s-${st.id}`,
+        at: st.occurred_at,
+        tone: 'warn',
+        title: 'Reservation no-show strike',
+        detail: st.reason,
+      })
+    }
+    return items.sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime())
+  }, [detail.memberships, detail.auditHistory, detail.strikes])
+
   const canDeactivate = Boolean(
     selectedStudent &&
-    selectedStudent.status !== 'inactive' &&
-    openLoansCount === 0 &&
-    readyReservationsCount === 0 &&
-    unpaidDebtTotal === 0
+      selectedStudent.status !== 'inactive' &&
+      openLoansCount === 0 &&
+      readyReservationsCount === 0 &&
+      unpaidDebtTotal === 0,
   )
 
   const canRestore = Boolean(
     selectedStudent &&
-    (selectedStudent.status === 'inactive' ||
-      (selectedStudent.status === 'restricted' && unpaidDebtTotal === 0 && unresolvedLostCount === 0))
+      (selectedStudent.status === 'inactive' ||
+        (selectedStudent.status === 'restricted' && unpaidDebtTotal === 0 && unresolvedLostCount === 0)),
   )
 
-  const canRenewOrPurchaseMembership = useMemo(() => {
-    if (!selectedStudent || selectedStudent.status !== 'active') return false
-    if (!currentMembership) return true
-    const daysLeft = (new Date(currentMembership.end_date).getTime() - Date.now()) / (24 * 3600 * 1000)
-    return daysLeft <= 30
-  }, [selectedStudent, currentMembership])
+  const canRenewOrPurchaseMembership = Boolean(
+    selectedStudent &&
+      selectedStudent.status === 'active' &&
+      (!currentMembership || membershipDaysLeft <= 30),
+  )
 
   const refreshAll = async (studentId) => {
     await loadDirectory()
     if (studentId) await loadStudentDetail(studentId, false)
   }
 
+  const handleExportCsv = () => {
+    const headers = ['Full Name', 'Student ID', 'Email', 'Faculty', 'Phone', 'Tier', 'Active Loans', 'Debt (VND)', 'Strikes', 'Status']
+    const rows = filteredStudents.map((s) => {
+      const mem = activeMembershipByUid[s.id]
+      const limit = mem?.max_items || (mem ? PREMIUM_MAX_ITEMS : STANDARD_MAX_ITEMS)
+      return [
+        s.full_name || '',
+        s.student_id || '',
+        s.email || '',
+        s.faculty || '',
+        s.phone || '',
+        mem ? 'Premium' : 'Standard',
+        `${Number(s.active_items || 0)}/${limit}`,
+        Number(s.debt_outstanding || 0),
+        Number(s.reservation_strikes || 0),
+        s.status || '',
+      ]
+        .map(csvCell)
+        .join(',')
+    })
+    const content = `\uFEFF${[headers.map(csvCell).join(','), ...rows].join('\n')}`
+    const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `shelfhelp-students-${new Date().toISOString().slice(0, 10)}.csv`
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    URL.revokeObjectURL(url)
+    setFeedback({ type: 'success', message: `Exported ${filteredStudents.length} student records to CSV.` })
+  }
+
   const handleSetInactive = async (e) => {
     e.preventDefault()
-    if (!selectedStudent) return
+    if (!selectedStudent || !canDeactivate) return
+    const trimmedNotes = reasonText.trim()
+    const combinedReason =
+      inactivePreset === 'Other'
+        ? trimmedNotes
+        : trimmedNotes
+          ? `${inactivePreset}: ${trimmedNotes}`
+          : inactivePreset
+    if (!combinedReason) return
+
     setSubmitting(true)
     setFeedback(null)
     try {
       const res = await api.invoke('set-student-inactive', {
         student_id: selectedStudent.id,
-        reason: reasonText.trim(),
+        reason: combinedReason,
       })
       setModal(null)
       setReasonText('')
@@ -277,7 +458,7 @@ export function PeoplePage({ initialStudentId = null }) {
 
   const handleRestore = async (e) => {
     e.preventDefault()
-    if (!selectedStudent) return
+    if (!selectedStudent || !canRestore || !restoreAttested || !reasonText.trim()) return
     setSubmitting(true)
     setFeedback(null)
     try {
@@ -287,6 +468,7 @@ export function PeoplePage({ initialStudentId = null }) {
       })
       setModal(null)
       setReasonText('')
+      setRestoreAttested(false)
       setFeedback({ type: 'success', message: res.message || 'Student account restored to Active.' })
       await refreshAll(selectedStudent.id)
     } catch (err) {
@@ -320,7 +502,7 @@ export function PeoplePage({ initialStudentId = null }) {
 
   const handleRefundMembership = async (e) => {
     e.preventDefault()
-    if (!selectedStudent || !currentMembership?.receipt_id) return
+    if (!selectedStudent || !currentMembership?.receipt_id || !reasonText.trim()) return
     setSubmitting(true)
     setFeedback(null)
     try {
@@ -340,42 +522,84 @@ export function PeoplePage({ initialStudentId = null }) {
     }
   }
 
+  const inactiveBlockersCount =
+    (openLoansCount > 0 ? 1 : 0) + (unpaidDebtTotal > 0 ? 1 : 0) + (readyReservationsCount > 0 ? 1 : 0)
+  const restoreBlockersCount =
+    (unresolvedLostCount > 0 ? 1 : 0) + (unpaidDebtTotal > 0 ? 1 : 0)
+
   return (
     <div className="admin-ledger-page">
       <div className="admin-page-title-row">
         <div>
-          <h1 className="admin-page-title">People & Student Accounts</h1>
+          <h1 className="admin-page-title">Student Accounts</h1>
           <div className="admin-page-desc">
-            Inspect student records (audit-logged), manage account standing (Set Inactive / Restore), and process counter memberships & refunds.
+            Patron directory, borrowing quotas, memberships, and account standing.
           </div>
         </div>
       </div>
 
-      {(errorMessage || feedback) && (
+      {errorMessage && (
         <div
           role="alert"
           style={{
             padding: '10px 14px',
             borderRadius: '8px',
-            background: (errorMessage || feedback?.type === 'error') ? '#fee2e2' : '#dcfce7',
-            color: (errorMessage || feedback?.type === 'error') ? '#991b1b' : '#166534',
+            background: '#fee2e2',
+            color: '#991b1b',
             fontWeight: 600,
-            fontSize: '14px',
+            fontSize: '13.5px',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
           }}
         >
-          <span>{errorMessage || feedback?.message}</span>
+          <span>{errorMessage}</span>
           <button
             type="button"
-            onClick={() => { setErrorMessage(null); setFeedback(null) }}
-            style={{ border: 'none', background: 'transparent', cursor: 'pointer', fontWeight: 700, color: 'inherit' }}
+            className="admin-drawer-close"
+            aria-label="Dismiss error"
+            onClick={() => setErrorMessage(null)}
           >
-            ✕
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
           </button>
         </div>
       )}
+
+      {/* 3 Summary KPI Cards (synced with Dashboard / Circulation / Queues) */}
+      <div className="admin-kpi-grid admin-kpi-grid-3">
+        <div className="admin-kpi-card">
+          <div className="admin-kpi-top">
+            <div className="admin-kpi-label">Total Patrons</div>
+            <span className="admin-kpi-meta">{activeCount} active</span>
+          </div>
+          <div className="admin-kpi-value">{students.length.toLocaleString('vi-VN')}</div>
+        </div>
+
+        <div className="admin-kpi-card">
+          <div className="admin-kpi-top">
+            <div className="admin-kpi-label">Active Memberships</div>
+            <span className="admin-kpi-meta">
+              {students.length > 0 ? `${Math.round((activeMembershipsCount / students.length) * 100)}% of patrons` : '0% of patrons'}
+            </span>
+          </div>
+          <div className="admin-kpi-value">{activeMembershipsCount.toLocaleString('vi-VN')}</div>
+        </div>
+
+        <div className="admin-kpi-card">
+          <div className="admin-kpi-top">
+            <div className="admin-kpi-label">Restricted Accounts</div>
+            <span className={`admin-kpi-meta ${withDebtCount > 0 ? 'is-danger' : ''}`}>
+              {withDebtCount > 0 ? `${withDebtCount} with debt` : 'All clear'}
+            </span>
+          </div>
+          <div className="admin-kpi-value" style={{ color: restrictedCount > 0 ? '#dc2626' : '#241e19' }}>
+            {restrictedCount.toLocaleString('vi-VN')}
+          </div>
+        </div>
+      </div>
 
       <AdminSearchBar
         value={search}
@@ -383,523 +607,1096 @@ export function PeoplePage({ initialStudentId = null }) {
         onLookup={loadDirectory}
         onClear={() => { setSearch(''); setStudentPage(1) }}
         onScan={(code) => { setSearch(code); setStudentPage(1) }}
+        onExport={handleExportCsv}
+        exportLabel="Batch Export"
         placeholder="Search name, student ID, email, faculty..."
         scanTitle="Scan student ID barcode"
       />
 
       <div className="admin-filter-row">
+        <div className="admin-filter-tabs">
+          {[
+            ['all', 'All', students.length],
+            ['active', 'Active', activeCount],
+            ['restricted', 'Restricted', restrictedCount],
+            ['inactive', 'Inactive', inactiveCount],
+            ['pending_verification', 'Pending', pendingCount],
+          ].map(([key, label, count]) => (
+            <button
+              key={key}
+              type="button"
+              className={`admin-pill-btn ${statusFilter === key ? 'active' : ''}`}
+              onClick={() => { setStatusFilter(key); setStudentPage(1) }}
+            >
+              {label} <span className="admin-pill-count">{count}</span>
+            </button>
+          ))}
+        </div>
+
         <div className="admin-filter-row-group">
-          <AdminFilterSelect value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setStudentPage(1) }} ariaLabel="Filter status">
-            <option value="all">Status: All statuses</option>
-            <option value="active">Active</option>
-            <option value="restricted">Restricted</option>
-            <option value="inactive">Inactive</option>
-            <option value="pending_verification">Pending Verification</option>
-          </AdminFilterSelect>
           <AdminFilterSelect value={tierFilter} onChange={(e) => { setTierFilter(e.target.value); setStudentPage(1) }} ariaLabel="Filter tier">
-            <option value="all">Tier: All tiers</option>
-            <option value="member">Yearly Premium</option>
+            <option value="all">Tier: All</option>
+            <option value="member">Premium</option>
             <option value="standard">Standard</option>
           </AdminFilterSelect>
           <AdminFilterSelect value={debtFilter} onChange={(e) => { setDebtFilter(e.target.value); setStudentPage(1) }} ariaLabel="Filter debt">
-            <option value="all">Debt: All states</option>
+            <option value="all">Debt: All</option>
             <option value="has_debt">Has Debt</option>
             <option value="clear">No Debt</option>
+          </AdminFilterSelect>
+          <AdminFilterSelect value={strikesFilter} onChange={(e) => { setStrikesFilter(e.target.value); setStudentPage(1) }} ariaLabel="Filter strikes">
+            <option value="all">Strikes: All</option>
+            <option value="has_strikes">Has Strikes</option>
+            <option value="clear">0 Strikes</option>
           </AdminFilterSelect>
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: selectedStudent ? 'minmax(320px, 1.05fr) minmax(380px, 1.25fr)' : '1fr', gap: '16px', alignItems: 'start' }}>
-        {/* Left: Student Directory */}
-        <div className="admin-ledger-receipts">
-          <div className="admin-ledger-table-wrap">
-            <AdminTableToolbar
-              meta={formatTableCount(filteredStudents.length, 'student', 'students', students.length)}
-              sort={{
-                type: 'select',
-                value: studentSort,
-                onChange: (e) => { setStudentSort(e.target.value); setStudentPage(1) },
-                ariaLabel: 'Sort students',
-                options: [
-                  { value: 'name_asc', label: 'Sort: Name A→Z' },
-                  { value: 'debt_desc', label: 'Sort: Highest Debt' },
-                  { value: 'id_asc', label: 'Sort: Student ID' },
-                ],
-              }}
-              onRefresh={loadDirectory}
-              refreshDisabled={loading}
-            />
-            {loading ? (
-              <p style={{ padding: '20px', color: '#6e665e' }}>Loading students...</p>
-            ) : (
-              <table className="admin-ledger-table">
-                <thead>
-                  <tr style={{ background: '#faf6f0', borderBottom: '1px solid #ede6db', color: '#52473f', fontSize: '13px' }}>
-                    <th style={{ padding: '11px 14px' }}>Student &amp; ID</th>
-                    <th style={{ padding: '11px 14px' }}>Email &amp; Faculty</th>
-                    <th style={{ padding: '11px 14px' }}>Status</th>
-                    <th style={{ padding: '11px 14px' }}>Tier</th>
-                    <th style={{ padding: '11px 14px' }}>Debt</th>
+      <div className={`admin-work-layout ${selectedStudent ? '' : 'admin-work-layout-single'}`}>
+        {/* Left: Student Directory Table */}
+        <div className="admin-table-container">
+          <AdminTableToolbar
+            meta={formatTableCount(filteredStudents.length, 'student', 'students', students.length)}
+            sort={{
+              type: 'select',
+              value: studentSort,
+              onChange: (e) => { setStudentSort(e.target.value); setStudentPage(1) },
+              ariaLabel: 'Sort students',
+              options: [
+                { value: 'name_asc', label: 'Sort: Name A→Z' },
+                { value: 'debt_desc', label: 'Sort: Highest Debt' },
+                { value: 'loans_desc', label: 'Sort: Active Loans' },
+                { value: 'id_asc', label: 'Sort: Student ID' },
+              ],
+            }}
+            onRefresh={loadDirectory}
+            refreshDisabled={loading}
+          />
+
+          {loading ? (
+            <p style={{ padding: '24px', color: '#6e665e', margin: 0 }}>Loading student directory…</p>
+          ) : (
+            <table className="admin-table">
+              <thead>
+                <tr>
+                  <th>Student &amp; ID</th>
+                  <th>Email &amp; Faculty</th>
+                  <th>Tier</th>
+                  <th>Active Loans</th>
+                  <th>Debt</th>
+                  <th>Strikes</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredStudents.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} style={{ padding: '28px', textAlign: 'center', color: '#6e665e' }}>
+                      No student accounts match your filters.
+                    </td>
                   </tr>
-                </thead>
-                <tbody>
-                  {filteredStudents.length === 0 ? (
-                    <tr>
-                      <td colSpan={5} style={{ padding: '24px', textAlign: 'center', color: '#6e665e' }}>
-                        No student accounts match your filters.
-                      </td>
-                    </tr>
-                  ) : (
-                    visibleStudents.map((s) => {
-                      const mem = activeMembershipByUid[s.id]
-                      const isSel = selectedId === s.id
-                      return (
-                        <tr
-                          key={s.id}
-                          onClick={() => handleSelectStudent(s.id)}
-                          style={{
-                            borderBottom: '1px solid #f3eee6',
-                            cursor: 'pointer',
-                            background: isSel ? '#faf3eb' : 'transparent',
-                          }}
-                        >
-                          <td style={{ padding: '11px 14px' }}>
-                            <div style={{ fontWeight: 600, color: '#241e19' }}>{s.full_name}</div>
-                            <div style={{ fontSize: '12px', color: '#8c827a' }}>
-                              {s.student_id || 'No ID'}
-                            </div>
-                          </td>
-                          <td style={{ padding: '11px 14px' }}>
-                            <div style={{ fontSize: '13px', color: '#241e19' }}>{s.email || '—'}</div>
-                            {s.faculty && (
-                              <div style={{ fontSize: '12px', color: '#8c827a' }}>{s.faculty}</div>
-                            )}
-                          </td>
-                          <td style={{ padding: '11px 14px' }}>
-                            <StatusBadge status={s.status} />
-                          </td>
-                          <td style={{ padding: '11px 14px' }}>
-                            <span className={mem ? 'admin-badge-premium' : 'admin-badge admin-badge-indigo'}>
-                              {mem ? 'Premium' : 'Standard'}
-                            </span>
-                          </td>
-                          <td style={{ padding: '11px 14px', fontSize: '13px', fontWeight: 700, color: Number(s.debt_outstanding) > 0 ? '#b3261e' : '#2e7d32', whiteSpace: 'nowrap' }}>
-                            {Number(s.debt_outstanding || 0).toLocaleString('vi-VN')} đ
-                          </td>
-                        </tr>
-                      )
-                    })
-                  )}
-                </tbody>
-              </table>
-            )}
-            {!loading && (
-              <AdminTablePagination
-                page={safeStudentPage}
-                total={filteredStudents.length}
-                pageSize={STUDENT_PAGE_SIZE}
-                noun="student"
-                pluralNoun="students"
-                onPageChange={setStudentPage}
-              />
-            )}
-          </div>
+                ) : (
+                  visibleStudents.map((s) => {
+                    const mem = activeMembershipByUid[s.id]
+                    const isSel = selectedId === s.id
+                    const limit = mem?.max_items || (mem ? PREMIUM_MAX_ITEMS : STANDARD_MAX_ITEMS)
+                    const activeItems = Number(s.active_items || 0)
+                    const strikes = Number(s.reservation_strikes || 0)
+                    const rowBanned = Boolean(
+                      s.reservation_ban_until && new Date(s.reservation_ban_until).getTime() > nowMs,
+                    )
+                    return (
+                      <tr
+                        key={s.id}
+                        className={isSel ? 'selected' : ''}
+                        onClick={() => handleSelectStudent(s.id)}
+                        style={{ cursor: 'pointer' }}
+                      >
+                        <td>
+                          <div style={{ fontWeight: 700, color: '#241e19' }}>{s.full_name}</div>
+                          <div style={{ fontSize: '12px', color: '#72685e' }}>
+                            {s.student_id || 'No ID'}
+                          </div>
+                        </td>
+                        <td>
+                          <div style={{ fontSize: '13px', color: '#241e19' }}>{s.email || '—'}</div>
+                          {s.faculty && (
+                            <div style={{ fontSize: '12px', color: '#72685e' }}>{s.faculty}</div>
+                          )}
+                        </td>
+                        <td>
+                          <span className={mem ? 'admin-badge-premium' : 'admin-badge admin-badge-indigo'}>
+                            {mem ? 'Premium' : 'Standard'}
+                          </span>
+                        </td>
+                        <td style={{ fontWeight: 700, fontVariantNumeric: 'tabular-nums', color: activeItems >= limit ? '#b45309' : '#241e19', whiteSpace: 'nowrap' }}>
+                          {activeItems} / {limit}
+                        </td>
+                        <td style={{ fontWeight: 700, fontVariantNumeric: 'tabular-nums', color: Number(s.debt_outstanding) > 0 ? '#b91c1c' : '#241e19', whiteSpace: 'nowrap' }}>
+                          {formatVnd(s.debt_outstanding)}
+                        </td>
+                        <td style={{ fontVariantNumeric: 'tabular-nums' }}>
+                          <div style={{ fontWeight: 700, color: rowBanned || strikes >= 3 ? '#b91c1c' : strikes > 0 ? '#92400e' : '#72685e' }}>
+                            {strikes}
+                          </div>
+                          {rowBanned && (
+                            <div style={{ fontSize: '12px', fontWeight: 600, color: '#b91c1c' }}>Banned</div>
+                          )}
+                        </td>
+                        <td>
+                          <StatusBadge status={s.status} />
+                        </td>
+                      </tr>
+                    )
+                  })
+                )}
+              </tbody>
+            </table>
+          )}
+
+          {!loading && (
+            <AdminTablePagination
+              page={safeStudentPage}
+              total={filteredStudents.length}
+              pageSize={STUDENT_PAGE_SIZE}
+              noun="student"
+              pluralNoun="students"
+              onPageChange={setStudentPage}
+            />
+          )}
         </div>
 
-        {/* Right: Student Detail Pane */}
+        {/* Right: Student Detail Drawer */}
         {selectedStudent && (
-          <aside
-            aria-label="Student detail"
-            style={{
-              background: '#fff',
-              border: '1px solid #ede6db',
-              borderRadius: '12px',
-              padding: '20px',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '16px',
-            }}
-          >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}>
-              <div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <h2 style={{ margin: 0, fontSize: '18px', color: '#241e19' }}>{selectedStudent.full_name}</h2>
-                  <StatusBadge status={selectedStudent.status} />
+          <aside className="admin-drawer" aria-label="Student detail">
+            {/* Unified Header */}
+            <div className="people-detail-header">
+              <div className="people-detail-top">
+                <div className="people-detail-identity">
+                  <span className="people-avatar" aria-hidden="true">{initialsOf(selectedStudent.full_name)}</span>
+                  <div style={{ minWidth: 0 }}>
+                    <h2 className="people-detail-name">{selectedStudent.full_name}</h2>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', marginTop: '4px' }}>
+                      {selectedStudent.student_id && (
+                        <span className="admin-table-barcode">{selectedStudent.student_id}</span>
+                      )}
+                      <StatusBadge status={selectedStudent.status} />
+                    </div>
+                  </div>
                 </div>
-                <div style={{ fontSize: '13px', color: '#6e665e', marginTop: '4px' }}>
-                  ID: <strong>{selectedStudent.student_id || '—'}</strong> · {selectedStudent.email}
+                <button
+                  type="button"
+                  className="admin-drawer-close"
+                  title="Close panel"
+                  aria-label="Close detail panel"
+                  onClick={() => setSelectedId(null)}
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                  </svg>
+                </button>
+              </div>
+
+              <div className="people-contact-grid">
+                <div className="people-contact-item">
+                  <span className="people-contact-label">Email</span>
+                  <span className="people-contact-val" title={selectedStudent.email || ''}>{selectedStudent.email || '—'}</span>
                 </div>
-                <div style={{ fontSize: '12px', color: '#8c827a', marginTop: '2px' }}>
-                  Faculty: {selectedStudent.faculty || '—'} · Phone: {selectedStudent.phone || '—'}
+                <div className="people-contact-item">
+                  <span className="people-contact-label">Phone</span>
+                  <span className="people-contact-val">{selectedStudent.phone || '—'}</span>
+                </div>
+                <div className="people-contact-item">
+                  <span className="people-contact-label">Faculty</span>
+                  <span className="people-contact-val" title={selectedStudent.faculty || ''}>{selectedStudent.faculty || '—'}</span>
+                </div>
+                <div className="people-contact-item">
+                  <span className="people-contact-label">Joined</span>
+                  <span className="people-contact-val">{selectedStudent.created_at ? formatDate(selectedStudent.created_at) : '—'}</span>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => setSelectedId(null)}
-                style={{ border: 'none', background: 'transparent', cursor: 'pointer', fontSize: '16px', color: '#6e665e' }}
-                aria-label="Close detail"
-              >
-                ✕
-              </button>
             </div>
 
             {detailLoading ? (
-              <p style={{ color: '#6e665e', margin: 0 }}>Loading student history...</p>
+              <p style={{ color: '#6e665e', margin: 0, fontSize: '13px' }}>Loading student record…</p>
             ) : (
               <>
-                {/* Counter Membership Section (FR-MEM-10, FR-MEM-07) */}
-                <section style={{ padding: '14px', borderRadius: '10px', background: '#faf6f0', border: '1px solid #ede6db' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                {/* Borrowing Quota Allocation */}
+                <div className="admin-drawer-box">
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '8px' }}>
+                    <span style={{ fontSize: '13.5px', fontWeight: 700, color: '#241e19' }}>Borrowing quota</span>
+                    <span style={{ fontSize: '12.5px', fontWeight: 700, fontVariantNumeric: 'tabular-nums', color: selectedStudent.status === 'restricted' ? '#b91c1c' : '#6e472a' }}>
+                      {quotaUsed} of {maxItems} on loan
+                    </span>
+                  </div>
+                  <div
+                    className="people-quota-segments"
+                    style={{ gridTemplateColumns: `repeat(${maxItems}, minmax(0, 1fr))` }}
+                  >
+                    {Array.from({ length: maxItems }, (_, i) => (
+                      <span
+                        key={i}
+                        className={`people-quota-seg ${
+                          selectedStudent.status === 'restricted'
+                            ? 'restricted'
+                            : i < quotaUsed
+                              ? 'filled'
+                              : ''
+                        }`}
+                      />
+                    ))}
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: '#72685e' }}>
+                    <span>Loan period: {currentMembership ? '7 or 14 days' : '7 days'}</span>
+                    <span>
+                      {selectedStudent.status === 'restricted'
+                        ? 'Borrowing paused'
+                        : `${quotaRemaining} ${quotaRemaining === 1 ? 'slot' : 'slots'} remaining`}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Membership Status Card */}
+                <div className="admin-drawer-box">
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px' }}>
                     <div>
-                      <div className="admin-drawer-box-title" style={{ borderBottom: 0, paddingBottom: 0, marginBottom: '4px' }}>
-                        Membership &amp; Counter Desk
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
+                        <span className={currentMembership ? 'admin-badge-premium' : 'admin-badge admin-badge-indigo'}>
+                          {currentMembership ? 'Premium' : 'Standard'}
+                        </span>
+                        {currentMembership && (
+                          <span style={{ fontSize: '12px', fontWeight: 600, color: '#72685e' }}>
+                            {membershipDaysLeft}d left
+                          </span>
+                        )}
                       </div>
-                      {currentMembership ? (
-                        <div style={{ fontSize: '14px', fontWeight: 600, color: '#241e19', marginTop: '2px' }}>
-                          {currentMembership.plan_name} · Valid until {formatDate(currentMembership.end_date)}
-                        </div>
-                      ) : (
-                        <div style={{ fontSize: '14px', color: '#52473f', marginTop: '2px' }}>
-                          Standard Tier (3 items, 7 days, no reservations)
-                        </div>
-                      )}
-                    </div>
-                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                      <button
-                        type="button"
-                        className="admin-btn-primary"
-                        disabled={!canRenewOrPurchaseMembership}
-                        title={
-                          selectedStudent.status !== 'active'
-                            ? 'Account must be Active to register membership'
-                            : !canRenewOrPurchaseMembership
-                              ? 'Renewal opens within 30 days of current expiry'
-                              : 'Register or renew Yearly Premium at counter'
-                        }
-                        onClick={() => {
-                          setMemberMethod('cash')
-                          setMemberNotes('')
-                          setModal('membership')
-                        }}
-                      >
-                        {currentMembership ? 'Renew at Counter (150k)' : 'Register Premium (150k)'}
-                      </button>
-                      {currentMembership?.receipt_id && (
-                        <button
-                          type="button"
-                          className="admin-btn-outline"
-                          style={{ borderColor: '#dc2626', color: '#b91c1c' }}
-                          onClick={() => {
-                            setRefundReasonCode('cancellation')
-                            setReasonText('')
-                            setModal('refund_membership')
-                          }}
-                        >
-                          Refund & Terminate
-                        </button>
-                      )}
+                      <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#241e19' }}>
+                        {currentMembership ? currentMembership.plan_name : 'Standard Reader Tier'}
+                      </div>
+                      <div style={{ fontSize: '12px', color: '#72685e', marginTop: '2px' }}>
+                        {currentMembership
+                          ? `Valid until ${formatDate(currentMembership.end_date)} · 2 renewals · reservations enabled`
+                          : '3 concurrent loans · 7 days · 1 renewal'}
+                      </div>
                     </div>
                   </div>
-                </section>
-
-                {/* Account Lifecycle Checklists (FR-AUTH-07, FR-AUTH-08) */}
-                <section style={{ padding: '14px', borderRadius: '10px', border: '1px solid #ede6db' }}>
-                  <div className="admin-drawer-box-title">
-                    Account Lifecycle Controls
-                  </div>
-
-                  {selectedStudent.status !== 'inactive' && (
-                    <div style={{ marginBottom: selectedStudent.status === 'restricted' ? '12px' : 0 }}>
-                      <div style={{ fontSize: '13px', fontWeight: 600, marginBottom: '6px' }}>Set Inactive Checklist:</div>
-                      <ul style={{ margin: '0 0 10px', paddingLeft: '18px', fontSize: '12px', color: '#52473f', lineHeight: 1.7 }}>
-                        <li style={{ color: openLoansCount === 0 ? '#166534' : '#991b1b' }}>
-                          {openLoansCount === 0 ? '✓' : '✕'} Open loans/requests: {openLoansCount}
-                        </li>
-                        <li style={{ color: readyReservationsCount === 0 ? '#166534' : '#991b1b' }}>
-                          {readyReservationsCount === 0 ? '✓' : '✕'} Ready-for-pickup reservations: {readyReservationsCount}
-                        </li>
-                        <li style={{ color: unpaidDebtTotal === 0 ? '#166534' : '#991b1b' }}>
-                          {unpaidDebtTotal === 0 ? '✓' : '✕'} Unpaid balance: {unpaidDebtTotal.toLocaleString('vi-VN')} đ
-                        </li>
-                      </ul>
+                  <div style={{ display: 'flex', gap: '8px', marginTop: '10px', flexWrap: 'wrap' }}>
+                    <button
+                      type="button"
+                      className="admin-btn-primary"
+                      style={{ flex: 1, justifyContent: 'center' }}
+                      disabled={!canRenewOrPurchaseMembership}
+                      title={
+                        selectedStudent.status !== 'active'
+                          ? 'Account must be Active to register membership'
+                          : !canRenewOrPurchaseMembership
+                            ? 'Renewal opens within 30 days of current expiry'
+                            : 'Register or renew Academic Year Premium at counter'
+                      }
+                      onClick={() => {
+                        setMemberMethod('cash')
+                        setMemberNotes('')
+                        setModal('membership')
+                      }}
+                    >
+                      {currentMembership ? 'Renew Membership' : 'Register Premium'}
+                    </button>
+                    {currentMembership?.receipt_id && (
                       <button
                         type="button"
                         className="admin-btn-outline"
-                        style={{ borderColor: canDeactivate ? '#dc2626' : '#d6cec3', color: canDeactivate ? '#b91c1c' : '#9d9388' }}
-                        disabled={!canDeactivate}
-                        onClick={() => { setReasonText(''); setModal('inactive') }}
+                        style={{ borderColor: '#f0b8b8', color: '#b91c1c' }}
+                        onClick={() => {
+                          setRefundReasonCode('cancellation')
+                          setReasonText('')
+                          setModal('refund_membership')
+                        }}
                       >
-                        Set Account Inactive
+                        Refund &amp; Terminate
                       </button>
-                    </div>
-                  )}
-
-                  {(selectedStudent.status === 'restricted' || selectedStudent.status === 'inactive') && (
-                    <div style={{ paddingTop: selectedStudent.status === 'restricted' ? '10px' : 0, borderTop: selectedStudent.status === 'restricted' ? '1px solid #f3eee6' : 'none' }}>
-                      <div style={{ fontSize: '13px', fontWeight: 600, marginBottom: '6px' }}>Restore Account Checklist:</div>
-                      {selectedStudent.status === 'restricted' && (
-                        <ul style={{ margin: '0 0 10px', paddingLeft: '18px', fontSize: '12px', color: '#52473f', lineHeight: 1.7 }}>
-                          <li style={{ color: unpaidDebtTotal === 0 ? '#166534' : '#991b1b' }}>
-                            {unpaidDebtTotal === 0 ? '✓' : '✕'} Unpaid debt settled: {unpaidDebtTotal.toLocaleString('vi-VN')} đ
-                          </li>
-                          <li style={{ color: unresolvedLostCount === 0 ? '#166534' : '#991b1b' }}>
-                            {unresolvedLostCount === 0 ? '✓' : '✕'} Unresolved lost loans: {unresolvedLostCount}
-                          </li>
-                        </ul>
-                      )}
-                      <button
-                        type="button"
-                        className="admin-btn-primary"
-                        disabled={!canRestore}
-                        onClick={() => { setReasonText(''); setModal('restore') }}
-                      >
-                        Restore to Active
-                      </button>
-                    </div>
-                  )}
-                </section>
-
-                {/* Loans, Reservations, Unpaid Charges & Strikes summary */}
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                  <div style={{ padding: '12px', borderRadius: '8px', border: '1px solid #ede6db' }}>
-                    <div className="admin-drawer-box-title">
-                      Loans ({detail.loans.length})
-                    </div>
-                    {detail.loans.length === 0 ? (
-                      <div style={{ fontSize: '12px', color: '#8c827a' }}>No loan history.</div>
-                    ) : (
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', maxHeight: '160px', overflowY: 'auto' }}>
-                        {detail.loans.slice(0, 8).map((l) => (
-                          <div key={l.id} style={{ fontSize: '12px', borderBottom: '1px solid #f3eee6', paddingBottom: '4px' }}>
-                            <div style={{ fontWeight: 600, color: '#241e19' }}>{l.books?.title || 'Book'}</div>
-                            <div style={{ color: '#6e665e' }}>
-                              {l.copies?.barcode || '—'} · <strong>{l.status}</strong> {l.due_at ? `· Due ${formatDate(l.due_at)}` : ''}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-
-                  <div style={{ padding: '12px', borderRadius: '8px', border: '1px solid #ede6db' }}>
-                    <div className="admin-drawer-box-title">
-                      Active Holds ({detail.reservations.length}) &amp; Unpaid Debt ({detail.charges.length})
-                    </div>
-                    {detail.reservations.length === 0 && detail.charges.length === 0 ? (
-                      <div style={{ fontSize: '12px', color: '#8c827a' }}>No active holds or unpaid charges.</div>
-                    ) : (
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', maxHeight: '160px', overflowY: 'auto' }}>
-                        {detail.reservations.map((r) => (
-                          <div key={r.id} style={{ fontSize: '12px', color: '#1d4ed8' }}>
-                            Hold: <strong>{r.books?.title || 'Book'}</strong> ({r.status}{r.queue_position ? ` #${r.queue_position}` : ''})
-                          </div>
-                        ))}
-                        {detail.charges.map((c) => (
-                          <div key={c.id} style={{ fontSize: '12px', color: '#991b1b' }}>
-                            Debt: <strong>{Number(c.amount).toLocaleString('vi-VN')} đ</strong> ({c.type}) — {c.notes || 'Unpaid'}
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                    {detail.strikes.length > 0 && (
-                      <div style={{ marginTop: '8px', paddingTop: '6px', borderTop: '1px solid #f3eee6', fontSize: '12px', color: '#92400e' }}>
-                        Recent no-show strikes: {detail.strikes.length} (latest: {formatDateTime(detail.strikes[0].occurred_at)})
-                      </div>
                     )}
                   </div>
                 </div>
 
-                {/* Simplified Account, Tier & Strike History (UC-31 §2.1 Step 5) */}
-                <section style={{ padding: '12px', borderRadius: '8px', border: '1px solid #ede6db' }}>
-                  <div className="admin-drawer-box-title">
-                    Account, Membership &amp; Strike History
+                {/* Current Debt + Strikes tiles */}
+                <div className="people-stat-pair">
+                  <div className="people-stat-tile">
+                    <span className="people-stat-label">Current Debt</span>
+                    <span className="people-stat-val" style={{ color: unpaidDebtTotal > 0 ? '#b91c1c' : '#166534' }}>
+                      {formatVnd(unpaidDebtTotal)}
+                    </span>
+                    <span style={{ fontSize: '12px', color: '#72685e' }}>
+                      {detail.charges.length === 0 ? 'All settled' : `${detail.charges.length} unpaid ${detail.charges.length === 1 ? 'charge' : 'charges'}`}
+                    </span>
                   </div>
-                  {detail.memberships.length === 0 && detail.auditHistory.length === 0 && detail.strikes.length === 0 ? (
-                    <div style={{ fontSize: '12px', color: '#8c827a' }}>No tier changes, status updates, or strikes recorded yet.</div>
-                  ) : (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', maxHeight: '165px', overflowY: 'auto', fontSize: '12px' }}>
-                      {detail.memberships.map((m) => (
-                        <div key={`m-${m.id}`} style={{ padding: '6px 8px', borderRadius: '6px', background: '#faf6f0' }}>
-                          <strong>{m.plan_name}</strong> ({Number(m.price_paid || 0).toLocaleString('vi-VN')} đ) · {formatDate(m.start_date)} → {formatDate(m.end_date)}
-                          {m.terminated_at && (
-                            <span style={{ color: '#991b1b', fontWeight: 600 }}> · Terminated {formatDateTime(m.terminated_at)}</span>
-                          )}
+                  <div className="people-stat-tile">
+                    <span className="people-stat-label">Strikes</span>
+                    <span className="people-stat-val" style={{ color: isBanned || Number(selectedStudent.reservation_strikes || 0) >= 3 ? '#b91c1c' : '#241e19' }}>
+                      {Number(selectedStudent.reservation_strikes || 0)}
+                    </span>
+                    <span style={{ fontSize: '12px', color: isBanned ? '#b91c1c' : '#72685e', fontWeight: isBanned ? 600 : 400 }}>
+                      {isBanned ? `Banned until ${formatDate(selectedStudent.reservation_ban_until)}` : 'No active ban'}
+                    </span>
+                  </div>
+                </div>
+
+                {/* 4-Tab Activity Section */}
+                <div>
+                  <div className="people-detail-tabs" role="tablist">
+                    {[
+                      ['loans', `Loans (${activeLoans.length})`],
+                      ['charges', `Fines (${detail.charges.length})`],
+                      ['holds', `Holds (${detail.reservations.length})`],
+                      ['history', `History (${timelineEvents.length})`],
+                    ].map(([key, label]) => (
+                      <button
+                        key={key}
+                        type="button"
+                        role="tab"
+                        aria-selected={detailTab === key}
+                        className={`people-detail-tab ${detailTab === key ? 'active' : ''}`}
+                        onClick={() => setDetailTab(key)}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="people-activity-list">
+                    {detailTab === 'loans' && (
+                      detail.loans.length === 0 ? (
+                        <div style={{ fontSize: '12.5px', color: '#8c827a', padding: '6px 2px' }}>No loans on record.</div>
+                      ) : (
+                        detail.loans.slice(0, 10).map((l) => (
+                          <div key={l.id} className="people-activity-card">
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px' }}>
+                              <strong style={{ color: '#241e19', lineHeight: 1.35 }}>{l.books?.title || 'Book'}</strong>
+                              <LoanBadge status={l.status} />
+                            </div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', fontSize: '12px', color: '#72685e' }}>
+                              {l.copies?.barcode && <span className="admin-table-barcode">{l.copies.barcode}</span>}
+                              {l.due_at && <span>Due {formatDate(l.due_at)}</span>}
+                              {l.returned_at && <span>· Returned {formatDate(l.returned_at)}</span>}
+                            </div>
+                          </div>
+                        ))
+                      )
+                    )}
+
+                    {detailTab === 'charges' && (
+                      detail.charges.length === 0 ? (
+                        <div style={{ fontSize: '12.5px', color: '#8c827a', padding: '6px 2px' }}>No unpaid charges or fines.</div>
+                      ) : (
+                        detail.charges.map((c) => (
+                          <div key={c.id} className="people-activity-card">
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+                              <strong style={{ color: '#b91c1c' }}>{formatVnd(c.amount)}</strong>
+                              <span className="admin-badge admin-badge-danger">{c.type}</span>
+                            </div>
+                            <div style={{ fontSize: '12px', color: '#52473f' }}>{c.notes || 'Unpaid balance'}</div>
+                            <div style={{ fontSize: '12px', color: '#8c827a' }}>{formatDateTime(c.created_at)}</div>
+                          </div>
+                        ))
+                      )
+                    )}
+
+                    {detailTab === 'holds' && (
+                      detail.reservations.length === 0 ? (
+                        <div style={{ fontSize: '12.5px', color: '#8c827a', padding: '6px 2px' }}>No active queue reservations or pickup holds.</div>
+                      ) : (
+                        detail.reservations.map((r) => (
+                          <div key={r.id} className="people-activity-card">
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px' }}>
+                              <strong style={{ color: '#241e19' }}>{r.books?.title || 'Book'}</strong>
+                              <span className={`admin-badge ${r.status === 'ready_for_pickup' ? 'admin-badge-ready' : 'admin-badge-info'}`}>
+                                {r.status === 'ready_for_pickup' ? 'Ready for Pickup' : `Waiting #${r.queue_position || 1}`}
+                              </span>
+                            </div>
+                            <div style={{ fontSize: '12px', color: '#72685e' }}>
+                              {r.hold_until ? `Hold expires ${formatDateTime(r.hold_until)}` : `Joined ${formatDate(r.created_at)}`}
+                            </div>
+                          </div>
+                        ))
+                      )
+                    )}
+
+                    {detailTab === 'history' && (
+                      timelineEvents.length === 0 ? (
+                        <div style={{ fontSize: '12.5px', color: '#8c827a', padding: '6px 2px' }}>
+                          No tier changes, status updates, or strikes recorded yet.
                         </div>
-                      ))}
-                      {detail.auditHistory.map((ev) => (
-                        <div key={`a-${ev.id}`} style={{ padding: '6px 8px', borderRadius: '6px', background: '#f8fafc' }}>
-                          <strong>{ev.action.replaceAll('_', ' ')}</strong> · {formatDateTime(ev.at)}
-                          {ev.after?.reason || ev.after?.note ? ` — ${ev.after.reason || ev.after.note}` : ''}
-                        </div>
-                      ))}
-                      {detail.strikes.map((st) => (
-                        <div key={`s-${st.id}`} style={{ padding: '6px 8px', borderRadius: '6px', background: '#fef3c7', color: '#92400e' }}>
-                          <strong>Strike:</strong> {st.reason} · {formatDateTime(st.occurred_at)}
-                        </div>
-                      ))}
-                    </div>
+                      ) : (
+                        timelineEvents.map((ev) => (
+                          <div key={ev.id} className="people-activity-card">
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+                              <strong style={{ color: ev.tone === 'danger' ? '#991b1b' : ev.tone === 'warn' ? '#92400e' : '#241e19' }}>
+                                {ev.title}
+                              </strong>
+                              <span style={{ fontSize: '12px', color: '#8c827a', whiteSpace: 'nowrap' }}>
+                                {formatDate(ev.at)}
+                              </span>
+                            </div>
+                            {ev.detail && (
+                              <div style={{ fontSize: '12px', color: '#52473f' }}>{ev.detail}</div>
+                            )}
+                          </div>
+                        ))
+                      )
+                    )}
+                  </div>
+                </div>
+
+                {/* Account Status Lifecycle Actions (open structured checklist modals) */}
+                <div className="people-drawer-actions">
+                  {(selectedStudent.status === 'restricted' || selectedStudent.status === 'inactive') && (
+                    <button
+                      type="button"
+                      className="admin-btn-primary"
+                      onClick={() => {
+                        setReasonText('')
+                        setRestoreAttested(false)
+                        setModal('restore')
+                      }}
+                    >
+                      Restore Account to Active
+                    </button>
                   )}
-                </section>
+                  {selectedStudent.status !== 'inactive' && (
+                    <button
+                      type="button"
+                      className="admin-btn-outline"
+                      style={{ borderColor: '#f0b8b8', color: '#b91c1c' }}
+                      onClick={() => {
+                        setInactivePreset(DEACTIVATION_REASONS[0])
+                        setReasonText('')
+                        setModal('inactive')
+                      }}
+                    >
+                      Set Account Inactive
+                    </button>
+                  )}
+                </div>
               </>
             )}
           </aside>
         )}
       </div>
 
-      {/* Modals */}
+      {/* ===================================================================== */}
+      {/* 4 Structured Action Modals                                            */}
+      {/* ===================================================================== */}
       {modal && selectedStudent && (
         <div
+          className="people-modal-backdrop"
           role="dialog"
           aria-modal="true"
-          style={{
-            position: 'fixed', inset: 0, background: 'rgba(36,30,25,0.45)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 400, padding: '16px',
-          }}
+          onClick={() => !submitting && setModal(null)}
         >
+          {/* Modal 1: Set Account Inactive */}
           {modal === 'inactive' && (
-            <form
-              onSubmit={handleSetInactive}
-              style={{ background: '#fff', borderRadius: '12px', padding: '22px', width: '100%', maxWidth: '440px', display: 'flex', flexDirection: 'column', gap: '12px' }}
-            >
-              <h2 style={{ margin: 0, fontSize: '18px', color: '#991b1b' }}>Set Inactive: {selectedStudent.full_name}</h2>
-              <p style={{ margin: 0, fontSize: '13px', color: '#52473f' }}>
-                This revokes sign-in access, cancels waiting reservations, clears wishlists, and ends active membership.
-              </p>
-              <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '13px', fontWeight: 600 }}>
-                Mandatory Reason *
-                <textarea
-                  required
-                  rows={3}
-                  placeholder="e.g., Student graduated / withdrew from university..."
-                  value={reasonText}
-                  onChange={(e) => setReasonText(e.target.value)}
-                  style={{ padding: '8px 10px', borderRadius: '8px', border: '1px solid #d6cec3' }}
-                />
-              </label>
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
-                <button type="button" className="admin-btn-outline" onClick={() => setModal(null)} disabled={submitting}>Cancel</button>
-                <button type="submit" className="admin-btn-primary" style={{ backgroundColor: '#b91c1c' }} disabled={submitting}>
-                  {submitting ? 'Deactivating...' : 'Confirm Set Inactive'}
+            <form className="people-modal" onSubmit={handleSetInactive} onClick={(e) => e.stopPropagation()}>
+              <div className="people-modal-header">
+                <div>
+                  <h2 className="people-modal-title">Set Account Inactive</h2>
+                  <p className="people-modal-sub">
+                    Patron: <strong>{selectedStudent.full_name}</strong>{selectedStudent.student_id ? ` (${selectedStudent.student_id})` : ''}
+                  </p>
+                </div>
+                <button type="button" className="admin-drawer-close" aria-label="Close" onClick={() => setModal(null)}>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                  </svg>
                 </button>
               </div>
-            </form>
-          )}
 
-          {modal === 'restore' && (
-            <form
-              onSubmit={handleRestore}
-              style={{ background: '#fff', borderRadius: '12px', padding: '22px', width: '100%', maxWidth: '440px', display: 'flex', flexDirection: 'column', gap: '12px' }}
-            >
-              <h2 style={{ margin: 0, fontSize: '18px', color: '#166534' }}>Restore Account: {selectedStudent.full_name}</h2>
-              <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '13px', fontWeight: 600 }}>
-                Mandatory Restore Note *
-                <textarea
-                  required
-                  rows={3}
-                  placeholder="Confirm standing verified and explain restoration..."
-                  value={reasonText}
-                  onChange={(e) => setReasonText(e.target.value)}
-                  style={{ padding: '8px 10px', borderRadius: '8px', border: '1px solid #d6cec3' }}
-                />
-              </label>
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
-                <button type="button" className="admin-btn-outline" onClick={() => setModal(null)} disabled={submitting}>Cancel</button>
-                <button type="submit" className="admin-btn-primary" disabled={submitting}>
-                  {submitting ? 'Restoring...' : 'Confirm Restore'}
+              <div className="people-modal-body">
+                <div className="people-modal-step">
+                  <div className="people-modal-step-head">
+                    <span className="people-modal-step-label">
+                      <span className="people-step-num">1</span>
+                      Prerequisite Policy Checklist
+                    </span>
+                    <span className={`admin-badge ${inactiveBlockersCount === 0 ? 'admin-badge-success' : 'admin-badge-danger'}`}>
+                      {inactiveBlockersCount === 0
+                        ? '3 / 3 Passed'
+                        : `${inactiveBlockersCount} Blocking ${inactiveBlockersCount === 1 ? 'Issue' : 'Issues'}`}
+                    </span>
+                  </div>
+
+                  <div className="people-check-grid">
+                    <div className={`people-check-card ${openLoansCount === 0 ? 'is-pass' : 'is-fail'}`}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <span className="people-check-title">Physical Inventory Clearance</span>
+                        <span className={`admin-badge ${openLoansCount === 0 ? 'admin-badge-success' : 'admin-badge-danger'}`}>
+                          {openLoansCount === 0 ? 'Passed' : 'Blocked'}
+                        </span>
+                      </div>
+                      <div className="people-check-desc">
+                        {openLoansCount === 0
+                          ? 'Zero unreturned or pending loan items.'
+                          : `${openLoansCount} open ${openLoansCount === 1 ? 'loan' : 'loans'}: ${activeLoans.slice(0, 2).map((l) => l.copies?.barcode || l.books?.title).filter(Boolean).join(', ')}${openLoansCount > 2 ? ` (+${openLoansCount - 2})` : ''}`}
+                      </div>
+                    </div>
+
+                    <div className={`people-check-card ${unpaidDebtTotal === 0 ? 'is-pass' : 'is-fail'}`}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <span className="people-check-title">Fiscal Liability Zero-Balance</span>
+                        <span className={`admin-badge ${unpaidDebtTotal === 0 ? 'admin-badge-success' : 'admin-badge-danger'}`}>
+                          {unpaidDebtTotal === 0 ? 'Passed' : 'Blocked'}
+                        </span>
+                      </div>
+                      <div className="people-check-desc">
+                        {unpaidDebtTotal === 0
+                          ? 'Zero outstanding fines or fees.'
+                          : `Outstanding unpaid balance: ${formatVnd(unpaidDebtTotal)}.`}
+                      </div>
+                    </div>
+
+                    <div className={`people-check-card ${readyReservationsCount === 0 ? 'is-pass' : 'is-fail'}`} style={{ gridColumn: '1 / -1' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <span className="people-check-title">Ready-for-Pickup Holds</span>
+                        <span className={`admin-badge ${readyReservationsCount === 0 ? 'admin-badge-success' : 'admin-badge-danger'}`}>
+                          {readyReservationsCount === 0 ? 'Passed' : 'Blocked'}
+                        </span>
+                      </div>
+                      <div className="people-check-desc">
+                        {readyReservationsCount === 0
+                          ? waitingReservationsCount > 0
+                            ? `Zero pickup holds. ${waitingReservationsCount} waiting queue ${waitingReservationsCount === 1 ? 'entry' : 'entries'} will be automatically cancelled.`
+                            : 'Zero active pickup holds.'
+                          : `${readyReservationsCount} held ${readyReservationsCount === 1 ? 'copy is' : 'copies are'} currently waiting on the pickup shelf and must be released first.`}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="people-modal-step">
+                  <div className="people-modal-step-head">
+                    <span className="people-modal-step-label">
+                      <span className="people-step-num">2</span>
+                      Deactivation Reason &amp; Audit Justification
+                    </span>
+                  </div>
+                  <div className="people-modal-panel-white">
+                    <div className="people-modal-field">
+                      <label htmlFor="inactive-reason-select">Deactivation Reason *</label>
+                      <select
+                        id="inactive-reason-select"
+                        value={inactivePreset}
+                        onChange={(e) => setInactivePreset(e.target.value)}
+                      >
+                        {DEACTIVATION_REASONS.map((r) => (
+                          <option key={r} value={r}>{r}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="people-modal-field">
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <label htmlFor="inactive-notes">
+                          Staff Notes {inactivePreset === 'Other' ? '*' : '(optional)'}
+                        </label>
+                        <span style={{ fontSize: '12px', color: '#8c827a' }}>{reasonText.length} / 280</span>
+                      </div>
+                      <textarea
+                        id="inactive-notes"
+                        rows={3}
+                        maxLength={280}
+                        required={inactivePreset === 'Other'}
+                        placeholder="Add registrar notice reference, graduation clearance memo, or deactivation details…"
+                        value={reasonText}
+                        onChange={(e) => setReasonText(e.target.value)}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="people-modal-step">
+                  <div className="people-modal-step-head">
+                    <span className="people-modal-step-label">
+                      <span className="people-step-num">3</span>
+                      Policy Safeguard
+                    </span>
+                  </div>
+                  <div className={`people-safeguard-box ${canDeactivate ? 'is-ready' : ''}`}>
+                    {canDeactivate ? (
+                      <>
+                        <strong>Ready to deactivate:</strong> Sign-in access will be revoked immediately, waiting reservations cancelled, wishlists cleared, and any active membership terminated.
+                      </>
+                    ) : (
+                      <>
+                        <strong>Account deactivation is locked:</strong> A student account cannot transition to Inactive while open loans, ready-for-pickup holds, or unpaid balances remain.
+                      </>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <div className="people-modal-footer">
+                <button type="button" className="admin-btn-outline" onClick={() => setModal(null)} disabled={submitting}>
+                  Cancel
                 </button>
-              </div>
-            </form>
-          )}
-
-          {modal === 'membership' && (() => {
-            const effStart = currentMembership ? new Date(currentMembership.end_date) : new Date()
-            const effEnd = new Date(effStart.getTime() + 365 * 24 * 3600 * 1000)
-            return (
-            <form
-              onSubmit={handleCounterMembership}
-              style={{ background: '#fff', borderRadius: '12px', padding: '22px', width: '100%', maxWidth: '440px', display: 'flex', flexDirection: 'column', gap: '12px' }}
-            >
-              <h2 style={{ margin: 0, fontSize: '18px', color: '#241e19' }}>Counter Membership Registration</h2>
-              <p style={{ margin: 0, fontSize: '13px', color: '#52473f' }}>
-                Activating <strong>Academic Year Premium (150,000 đ / 365 days)</strong> for <strong>{selectedStudent.full_name}</strong>.
-              </p>
-              <div style={{ padding: '10px 12px', borderRadius: '8px', background: '#faf6f0', border: '1px solid #ede6db', fontSize: '12px', color: '#52473f' }}>
-                <div><strong>Effective Start:</strong> {formatDate(effStart.toISOString())} {currentMembership ? '(stacked onto current expiry)' : '(immediate)'}</div>
-                <div style={{ marginTop: '3px' }}><strong>Effective End:</strong> {formatDate(effEnd.toISOString())}</div>
-                <div style={{ marginTop: '3px' }}><strong>Entitlements:</strong> 7 concurrent loans · 7/14-day durations · 2 renewals · reservations enabled</div>
-              </div>
-              <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '13px', fontWeight: 600 }}>
-                Payment Method *
-                <select
-                  value={memberMethod}
-                  onChange={(e) => setMemberMethod(e.target.value)}
-                  style={{ padding: '8px 10px', borderRadius: '8px', border: '1px solid #d6cec3' }}
+                <button
+                  type="submit"
+                  className="admin-btn-primary"
+                  style={{ backgroundColor: canDeactivate ? '#b91c1c' : undefined }}
+                  disabled={submitting || !canDeactivate || (inactivePreset === 'Other' && !reasonText.trim())}
                 >
-                  <option value="cash">Cash at Counter</option>
-                  <option value="transfer">Bank Transfer / QR</option>
-                  <option value="card">Card Terminal</option>
-                </select>
-              </label>
-              <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '13px', fontWeight: 600 }}>
-                Notes (optional)
-                <input
-                  type="text"
-                  placeholder="Counter receipt memo..."
-                  value={memberNotes}
-                  onChange={(e) => setMemberNotes(e.target.value)}
-                  style={{ padding: '8px 10px', borderRadius: '8px', border: '1px solid #d6cec3' }}
-                />
-              </label>
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
-                <button type="button" className="admin-btn-outline" onClick={() => setModal(null)} disabled={submitting}>Cancel</button>
-                <button type="submit" className="admin-btn-primary" disabled={submitting}>
-                  {submitting ? 'Processing...' : 'Confirm & Issue Receipt'}
+                  {submitting ? 'Deactivating…' : 'Confirm Account Deactivation'}
                 </button>
               </div>
             </form>
+          )}
+
+          {/* Modal 2: Restore Restricted / Inactive Account */}
+          {modal === 'restore' && (
+            <form className="people-modal" onSubmit={handleRestore} onClick={(e) => e.stopPropagation()}>
+              <div className="people-modal-header">
+                <div>
+                  <h2 className="people-modal-title">
+                    {selectedStudent.status === 'restricted' ? 'Restore Restricted Account' : 'Reactivate Inactive Account'}
+                  </h2>
+                  <p className="people-modal-sub">
+                    Patron: <strong>{selectedStudent.full_name}</strong>{selectedStudent.student_id ? ` (${selectedStudent.student_id})` : ''}
+                  </p>
+                </div>
+                <button type="button" className="admin-drawer-close" aria-label="Close" onClick={() => setModal(null)}>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                  </svg>
+                </button>
+              </div>
+
+              <div className="people-modal-body">
+                <div className="people-modal-step">
+                  <div className="people-modal-step-head">
+                    <span className="people-modal-step-label">
+                      <span className="people-step-num">1</span>
+                      Restoration Audit Checklist
+                    </span>
+                    {selectedStudent.status === 'restricted' && (
+                      <span className={`admin-badge ${restoreBlockersCount === 0 ? 'admin-badge-success' : 'admin-badge-danger'}`}>
+                        {restoreBlockersCount === 0
+                          ? '2 / 2 Conditions Verified'
+                          : `${restoreBlockersCount} Blocking ${restoreBlockersCount === 1 ? 'Issue' : 'Issues'}`}
+                      </span>
+                    )}
+                  </div>
+
+                  {selectedStudent.status === 'restricted' ? (
+                    <div className="people-check-grid">
+                      <div className={`people-check-card ${unresolvedLostCount === 0 ? 'is-pass' : 'is-fail'}`}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <span className="people-check-title">Lost Book Resolution</span>
+                          <span className={`admin-badge ${unresolvedLostCount === 0 ? 'admin-badge-success' : 'admin-badge-danger'}`}>
+                            {unresolvedLostCount === 0 ? 'Passed' : 'Blocked'}
+                          </span>
+                        </div>
+                        <div className="people-check-desc">
+                          {unresolvedLostCount === 0
+                            ? 'All lost book cases are resolved.'
+                            : `${unresolvedLostCount} unresolved lost ${unresolvedLostCount === 1 ? 'item' : 'items'} must be recovered or settled first.`}
+                        </div>
+                      </div>
+
+                      <div className={`people-check-card ${unpaidDebtTotal === 0 ? 'is-pass' : 'is-fail'}`}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <span className="people-check-title">Fiscal Liability Zero-Balance</span>
+                          <span className={`admin-badge ${unpaidDebtTotal === 0 ? 'admin-badge-success' : 'admin-badge-danger'}`}>
+                            {unpaidDebtTotal === 0 ? 'Passed' : 'Blocked'}
+                          </span>
+                        </div>
+                        <div className="people-check-desc">
+                          {unpaidDebtTotal === 0
+                            ? 'Zero outstanding fines or replacement fees.'
+                            : `Unpaid balance of ${formatVnd(unpaidDebtTotal)} must be settled at counter or online.`}
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="people-safeguard-box is-ready">
+                      Reactivating this Inactive account will clear the sign-in ban and restore the patron to <strong>Active</strong> status.
+                    </div>
+                  )}
+                </div>
+
+                <div className="people-modal-step">
+                  <div className="people-modal-step-head">
+                    <span className="people-modal-step-label">
+                      <span className="people-step-num">2</span>
+                      Audit Attestation &amp; Verification Note
+                    </span>
+                  </div>
+                  <div className="people-modal-panel-white">
+                    <label className="people-attest-box">
+                      <input
+                        type="checkbox"
+                        checked={restoreAttested}
+                        onChange={(e) => setRestoreAttested(e.target.checked)}
+                      />
+                      <span>
+                        <strong>Staff Verification *</strong> — I confirm all restoration criteria have been verified and recorded for the audit trail.
+                      </span>
+                    </label>
+                    <div className="people-modal-field">
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <label htmlFor="restore-note">Verification Note *</label>
+                        <span style={{ fontSize: '12px', color: '#8c827a' }}>{reasonText.length} / 280</span>
+                      </div>
+                      <textarea
+                        id="restore-note"
+                        required
+                        rows={3}
+                        maxLength={280}
+                        placeholder="Confirm standing verified, receipt reference, or re-enrollment details…"
+                        value={reasonText}
+                        onChange={(e) => setReasonText(e.target.value)}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="people-modal-step">
+                  <div className="people-modal-step-head">
+                    <span className="people-modal-step-label">
+                      <span className="people-step-num">3</span>
+                      Reinstatement Scope
+                    </span>
+                  </div>
+                  <div className="people-privilege-grid">
+                    <div className="people-privilege-card">
+                      <span className="people-privilege-kicker">Account Status</span>
+                      <span className="people-privilege-val" style={{ color: '#166534' }}>Active</span>
+                      <span className="people-privilege-sub">Sign-in &amp; checkout restored</span>
+                    </div>
+                    <div className="people-privilege-card">
+                      <span className="people-privilege-kicker">Active Tier</span>
+                      <span className="people-privilege-val">{currentMembership ? 'Premium' : 'Standard'}</span>
+                      <span className="people-privilege-sub">{currentMembership ? `Until ${formatDate(currentMembership.end_date)}` : 'Default reader plan'}</span>
+                    </div>
+                    <div className="people-privilege-card">
+                      <span className="people-privilege-kicker">Borrowing Quota</span>
+                      <span className="people-privilege-val">{maxItems} Books</span>
+                      <span className="people-privilege-sub">{currentMembership ? '7 or 14-day loans' : '7-day loans'}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="people-modal-footer">
+                <button type="button" className="admin-btn-outline" onClick={() => setModal(null)} disabled={submitting}>
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="admin-btn-primary"
+                  disabled={submitting || !canRestore || !restoreAttested || !reasonText.trim()}
+                >
+                  {submitting ? 'Restoring…' : 'Restore Account'}
+                </button>
+              </div>
+            </form>
+          )}
+
+          {/* Modal 3: Register / Renew Membership */}
+          {modal === 'membership' && (() => {
+            const effStart = currentMembership ? new Date(currentMembership.end_date) : new Date(nowMs)
+            const effEnd = new Date(effStart.getTime() + MEMBERSHIP_DAYS * DAY_MS)
+            return (
+              <form className="people-modal" onSubmit={handleCounterMembership} onClick={(e) => e.stopPropagation()}>
+                <div className="people-modal-header">
+                  <div>
+                    <h2 className="people-modal-title">
+                      {currentMembership ? 'Renew Membership Plan' : 'Register Membership Plan'}
+                    </h2>
+                    <p className="people-modal-sub">
+                      Patron: <strong>{selectedStudent.full_name}</strong>{selectedStudent.student_id ? ` (${selectedStudent.student_id})` : ''}
+                    </p>
+                  </div>
+                  <button type="button" className="admin-drawer-close" aria-label="Close" onClick={() => setModal(null)}>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <line x1="18" y1="6" x2="6" y2="18" />
+                      <line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
+                  </button>
+                </div>
+
+                <div className="people-modal-body">
+                  <div className="people-modal-step">
+                    <div className="people-modal-step-head">
+                      <span className="people-modal-step-label">
+                        <span className="people-step-num">1</span>
+                        Membership Plan &amp; Effective Period
+                      </span>
+                    </div>
+                    <div className="people-modal-panel" style={{ borderColor: '#6e472a' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+                        <div>
+                          <span className="admin-badge-premium">Premium</span>
+                          <div style={{ fontSize: '15px', fontWeight: 700, color: '#241e19', marginTop: '6px' }}>
+                            {formatVnd(MEMBERSHIP_PRICE_VND)} <span style={{ fontSize: '12.5px', fontWeight: 500, color: '#72685e' }}>/ {MEMBERSHIP_DAYS} days</span>
+                          </div>
+                        </div>
+                        <div style={{ textAlign: 'right', fontSize: '12.5px', color: '#52473f' }}>
+                          <div style={{ fontWeight: 700, color: '#241e19' }}>
+                            {formatDate(effStart.toISOString())} → {formatDate(effEnd.toISOString())}
+                          </div>
+                          <div style={{ fontSize: '12px', color: '#72685e', marginTop: '2px' }}>
+                            {currentMembership ? '+365 days stacked onto current expiry' : '+365 days'}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="people-modal-step">
+                    <div className="people-modal-step-head">
+                      <span className="people-modal-step-label">
+                        <span className="people-step-num">2</span>
+                        Resulting Privilege Summary
+                      </span>
+                    </div>
+                    <div className="people-privilege-grid">
+                      <div className="people-privilege-card">
+                        <span className="people-privilege-kicker">Concurrent Quota</span>
+                        <span className="people-privilege-val">3 → 7 Books</span>
+                        <span className="people-privilege-sub">Maximum items on loan</span>
+                      </div>
+                      <div className="people-privilege-card">
+                        <span className="people-privilege-kicker">Loan Duration</span>
+                        <span className="people-privilege-val">7 or 14 Days</span>
+                        <span className="people-privilege-sub">Extended borrowing window</span>
+                      </div>
+                      <div className="people-privilege-card">
+                        <span className="people-privilege-kicker">Holds &amp; Renewals</span>
+                        <span className="people-privilege-val">3 Holds · 2 Renewals</span>
+                        <span className="people-privilege-sub">Queue reservations enabled</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="people-modal-step">
+                    <div className="people-modal-step-head">
+                      <span className="people-modal-step-label">
+                        <span className="people-step-num">3</span>
+                        Counter Payment
+                      </span>
+                    </div>
+                    <div className="people-modal-panel-white">
+                      <div>
+                        <div style={{ fontSize: '12px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.4px', color: '#72685e' }}>
+                          Fee to Collect
+                        </div>
+                        <div className="people-modal-amount">{formatVnd(MEMBERSHIP_PRICE_VND)}</div>
+                      </div>
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                        <div className="people-modal-field">
+                          <label htmlFor="member-method">Payment Method *</label>
+                          <select
+                            id="member-method"
+                            value={memberMethod}
+                            onChange={(e) => setMemberMethod(e.target.value)}
+                          >
+                            <option value="cash">Cash at Counter</option>
+                            <option value="transfer">Bank Transfer / QR</option>
+                            <option value="card">Card Terminal</option>
+                          </select>
+                        </div>
+                        <div className="people-modal-field">
+                          <label htmlFor="member-notes">Receipt Memo (optional)</label>
+                          <input
+                            id="member-notes"
+                            type="text"
+                            placeholder="Counter receipt memo…"
+                            value={memberNotes}
+                            onChange={(e) => setMemberNotes(e.target.value)}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="people-modal-footer">
+                  <button type="button" className="admin-btn-outline" onClick={() => setModal(null)} disabled={submitting}>
+                    Cancel
+                  </button>
+                  <button type="submit" className="admin-btn-primary" disabled={submitting}>
+                    {submitting ? 'Processing…' : 'Confirm & Issue Receipt'}
+                  </button>
+                </div>
+              </form>
             )
           })()}
 
+          {/* Modal 4: Membership Refund & Termination */}
           {modal === 'refund_membership' && currentMembership && (
-            <form
-              onSubmit={handleRefundMembership}
-              style={{ background: '#fff', borderRadius: '12px', padding: '22px', width: '100%', maxWidth: '440px', display: 'flex', flexDirection: 'column', gap: '12px' }}
-            >
-              <h2 style={{ margin: 0, fontSize: '18px', color: '#991b1b' }}>Refund & Terminate Membership</h2>
-              <p style={{ margin: 0, fontSize: '13px', color: '#52473f' }}>
-                Issues a negative reversal receipt for <strong>-{Number(currentMembership.price_paid).toLocaleString('vi-VN')} đ</strong> and terminates membership immediately. Existing loans keep their due dates.
-              </p>
-              <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '13px', fontWeight: 600 }}>
-                Reason Code *
-                <select
-                  value={refundReasonCode}
-                  onChange={(e) => setRefundReasonCode(e.target.value)}
-                  style={{ padding: '8px 10px', borderRadius: '8px', border: '1px solid #d6cec3' }}
+            <form className="people-modal" onSubmit={handleRefundMembership} onClick={(e) => e.stopPropagation()}>
+              <div className="people-modal-header">
+                <div>
+                  <h2 className="people-modal-title">Membership Refund &amp; Termination</h2>
+                  <p className="people-modal-sub">
+                    Patron: <strong>{selectedStudent.full_name}</strong>{selectedStudent.student_id ? ` (${selectedStudent.student_id})` : ''}
+                  </p>
+                </div>
+                <button type="button" className="admin-drawer-close" aria-label="Close" onClick={() => setModal(null)}>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                  </svg>
+                </button>
+              </div>
+
+              <div className="people-modal-body">
+                <div className="people-modal-step">
+                  <div className="people-modal-step-head">
+                    <span className="people-modal-step-label">
+                      <span className="people-step-num">1</span>
+                      Active Membership &amp; Reversal Audit
+                    </span>
+                  </div>
+                  <div className="people-modal-panel" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                    <div>
+                      <div style={{ fontSize: '12px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.4px', color: '#72685e' }}>
+                        Plan &amp; Paid Amount
+                      </div>
+                      <div style={{ fontSize: '14px', fontWeight: 700, color: '#241e19', marginTop: '3px' }}>
+                        {currentMembership.plan_name}
+                      </div>
+                      <div style={{ fontSize: '12.5px', color: '#6e472a', fontWeight: 600 }}>
+                        {formatVnd(currentMembership.price_paid)}
+                      </div>
+                    </div>
+                    <div>
+                      <div style={{ fontSize: '12px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.4px', color: '#72685e' }}>
+                        Remaining Validity
+                      </div>
+                      <div style={{ fontSize: '14px', fontWeight: 700, color: '#166534', marginTop: '3px' }}>
+                        {membershipDaysLeft} {membershipDaysLeft === 1 ? 'day' : 'days'} left
+                      </div>
+                      <div style={{ fontSize: '12px', color: '#72685e' }}>
+                        Expires {formatDate(currentMembership.end_date)}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="people-modal-step">
+                  <div className="people-modal-step-head">
+                    <span className="people-modal-step-label">
+                      <span className="people-step-num">2</span>
+                      Reversal Reason &amp; Mandatory Audit Justification
+                    </span>
+                  </div>
+                  <div className="people-modal-panel-white">
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                      <div className="people-modal-field">
+                        <label htmlFor="refund-reason-code">Mandatory Reason *</label>
+                        <select
+                          id="refund-reason-code"
+                          value={refundReasonCode}
+                          onChange={(e) => setRefundReasonCode(e.target.value)}
+                        >
+                          <option value="cancellation">Cancellation</option>
+                          <option value="refund_exception">Refund Exception</option>
+                          <option value="entry_error">Entry Error</option>
+                        </select>
+                      </div>
+                      <div className="people-modal-field">
+                        <label>Refund Payout Method</label>
+                        <input type="text" disabled value="Counter Refund / Ledger Reversal" style={{ background: '#f5f1ea' }} />
+                      </div>
+                    </div>
+                    <div className="people-modal-field">
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <label htmlFor="refund-notes">Staff Audit Justification *</label>
+                        <span style={{ fontSize: '12px', color: '#8c827a' }}>{reasonText.length} / 280</span>
+                      </div>
+                      <textarea
+                        id="refund-notes"
+                        required
+                        rows={3}
+                        maxLength={280}
+                        placeholder="Explain why this membership is being refunded and terminated…"
+                        value={reasonText}
+                        onChange={(e) => setReasonText(e.target.value)}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="people-modal-step">
+                  <div className="people-modal-step-head">
+                    <span className="people-modal-step-label">
+                      <span className="people-step-num">3</span>
+                      Disbursement Summary &amp; Account Impact
+                    </span>
+                  </div>
+                  <div className="people-modal-panel-white">
+                    <div style={{ fontSize: '12px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.4px', color: '#72685e' }}>
+                      Total Disbursement Due to Patron
+                    </div>
+                    <div className="people-modal-amount" style={{ color: '#b91c1c' }}>
+                      {formatVnd(currentMembership.price_paid)}
+                    </div>
+                    <div style={{ fontSize: '12px', color: '#72685e', lineHeight: 1.45 }}>
+                      Issues a negative reversal receipt and reverts patron to Standard tier immediately. Existing loans keep their due dates; memberships cannot be transferred.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="people-modal-footer">
+                <button type="button" className="admin-btn-outline" onClick={() => setModal(null)} disabled={submitting}>
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="admin-btn-primary"
+                  style={{ backgroundColor: '#b91c1c' }}
+                  disabled={submitting || !reasonText.trim()}
                 >
-                  <option value="cancellation">Cancellation</option>
-                  <option value="refund_exception">Refund Exception</option>
-                  <option value="entry_error">Entry Error</option>
-                </select>
-              </label>
-              <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '13px', fontWeight: 600 }}>
-                Mandatory Audit Notes *
-                <textarea
-                  required
-                  rows={3}
-                  placeholder="Reason for refunding and terminating membership..."
-                  value={reasonText}
-                  onChange={(e) => setReasonText(e.target.value)}
-                  style={{ padding: '8px 10px', borderRadius: '8px', border: '1px solid #d6cec3' }}
-                />
-              </label>
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
-                <button type="button" className="admin-btn-outline" onClick={() => setModal(null)} disabled={submitting}>Cancel</button>
-                <button type="submit" className="admin-btn-primary" style={{ backgroundColor: '#b91c1c' }} disabled={submitting}>
-                  {submitting ? 'Refunding...' : 'Confirm Refund & Terminate'}
+                  {submitting ? 'Refunding…' : 'Confirm Membership Termination'}
                 </button>
               </div>
             </form>
           )}
+        </div>
+      )}
+
+      {/* Ephemeral Floating Toast */}
+      {feedback && (
+        <div className="admin-floating-toast-wrap" role="status" aria-live="polite">
+          <div className={`admin-floating-toast ${feedback.type === 'error' ? 'is-error' : 'is-success'}`}>
+            <span className="admin-floating-toast-copy">
+              {feedback.type === 'error' ? (
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="12" y1="8" x2="12" y2="12" />
+                  <line x1="12" y1="16" x2="12.01" y2="16" />
+                </svg>
+              ) : (
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                  <polyline points="22 4 12 14.01 9 11.01" />
+                </svg>
+              )}
+              <span>{feedback.message}</span>
+            </span>
+            <button
+              type="button"
+              className="admin-floating-toast-close"
+              aria-label="Dismiss notification"
+              onClick={() => setFeedback(null)}
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+          </div>
         </div>
       )}
     </div>
