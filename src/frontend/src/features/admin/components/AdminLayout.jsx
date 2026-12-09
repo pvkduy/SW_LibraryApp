@@ -23,10 +23,35 @@ function SidebarToggleIcon({ size = 17 }) {
   )
 }
 
+function DesktopMonitorIcon({ size = 28 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="2" y="3" width="20" height="14" rx="2.5" />
+      <path d="M8 21h8" />
+      <path d="M12 17v4" />
+    </svg>
+  )
+}
+
+const MOBILE_GATE_MEDIA = '(max-width: 767px)'
+const MOBILE_GATE_STORAGE_KEY = 'shelfhelp.admin.mobileGateDismissed'
+
 export function AdminLayout({ activePage = 'circulation', onNavigate, user, profile, onLogout, children }) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
     try {
       return window.localStorage.getItem('shelfhelp.admin.sidebarCollapsed') === '1'
+    } catch {
+      return false
+    }
+  })
+  const [isMobileViewport, setIsMobileViewport] = useState(() => (
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia(MOBILE_GATE_MEDIA).matches
+      : false
+  ))
+  const [mobileGateDismissed, setMobileGateDismissed] = useState(() => {
+    try {
+      return window.sessionStorage.getItem(MOBILE_GATE_STORAGE_KEY) === '1'
     } catch {
       return false
     }
@@ -175,6 +200,23 @@ export function AdminLayout({ activePage = 'circulation', onNavigate, user, prof
   const openNotificationCenter = () => {
     setNotifOpen(false)
     onNavigate?.('notifications')
+  }
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined
+    const mql = window.matchMedia(MOBILE_GATE_MEDIA)
+    const onChange = (event) => setIsMobileViewport(event.matches)
+    mql.addEventListener('change', onChange)
+    return () => mql.removeEventListener('change', onChange)
+  }, [])
+
+  const dismissMobileGate = () => {
+    setMobileGateDismissed(true)
+    try {
+      window.sessionStorage.setItem(MOBILE_GATE_STORAGE_KEY, '1')
+    } catch {
+      // Ignore storage errors in restricted contexts
+    }
   }
 
   const toggleSidebar = () => {
@@ -408,6 +450,48 @@ export function AdminLayout({ activePage = 'circulation', onNavigate, user, prof
 
         <main className="admin-page-content">{children}</main>
       </div>
+
+      {isMobileViewport && !mobileGateDismissed && (
+        <div
+          className="admin-mobile-gate"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="admin-mobile-gate-title"
+        >
+          <div className="admin-mobile-gate-card">
+            <div className="admin-mobile-gate-icon">
+              <DesktopMonitorIcon size={28} />
+            </div>
+            <div className="admin-mobile-gate-eyebrow">ShelfHelp Admin</div>
+            <h2 id="admin-mobile-gate-title" className="admin-mobile-gate-title">
+              Best experienced on a desktop screen
+            </h2>
+            <p className="admin-mobile-gate-desc">
+              The Archival &amp; Circulation Desk includes multi-column tables, barcode inspection
+              drawers, and financial ledgers designed for wider screens. Switch to a desktop
+              browser or rotate your tablet to landscape for the best experience.
+            </p>
+            <div className="admin-mobile-gate-actions">
+              <button
+                type="button"
+                className="admin-btn-primary admin-mobile-gate-continue"
+                onClick={dismissMobileGate}
+              >
+                Continue anyway
+              </button>
+              {onLogout && (
+                <button
+                  type="button"
+                  className="admin-btn-outline admin-mobile-gate-logout"
+                  onClick={onLogout}
+                >
+                  Sign Out
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

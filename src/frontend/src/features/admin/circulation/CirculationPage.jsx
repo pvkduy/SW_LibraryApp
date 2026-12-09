@@ -1184,10 +1184,11 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                 onRefresh={loadData}
               />
 
-              <table className="admin-table">
-                <thead>
-                  <tr>
-                    <th style={{ width: '32px' }} aria-label="Select for partial handover" />
+              <div className="admin-table-scroll">
+                <table className="admin-table">
+                  <thead>
+                    <tr>
+                      <th style={{ width: '32px' }} aria-label="Select for partial handover" />
                     <th>Student &amp; ID</th>
                     <th>Book &amp; Shelf</th>
                     <th>Barcode / Code</th>
@@ -1309,6 +1310,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                   )}
                 </tbody>
               </table>
+              </div>
               <AdminTablePagination
                 page={activeHandoverPage}
                 total={filteredItems.length}
@@ -2379,11 +2381,12 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                 onRefresh={loadData}
               />
 
-              <table className="admin-table">
-                <thead>
-                  <tr>
-                    <th>Student &amp; ID</th>
-                    <th>Charge &amp; Reason</th>
+              <div className="admin-table-scroll">
+                <table className="admin-table">
+                  <thead>
+                    <tr>
+                      <th>Student &amp; ID</th>
+                      <th>Charge &amp; Reason</th>
                     <th>Book &amp; Reference</th>
                     <th>Amount</th>
                     <th>Created &amp; Status</th>
@@ -2451,6 +2454,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                   )}
                 </tbody>
               </table>
+              </div>
               <AdminTablePagination
                 page={activePaymentPage}
                 total={visibleCharges.length}

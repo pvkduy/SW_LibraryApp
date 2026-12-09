@@ -11,6 +11,13 @@ import { VerifyOtpPage } from '../features/auth/VerifyOtpPage.jsx'
 import { ResetPasswordPage } from '../features/auth/ResetPasswordPage.jsx'
 import { AuthSuccessModal, AuthErrorModal, AuthConfirmModal } from '../features/auth/components/AuthModals.jsx'
 import { ReaderLayout } from '../features/reader/components/ReaderLayout.jsx'
+import {
+  BookDetailSkeleton,
+  FinesSkeleton,
+  LoansSkeleton,
+  NotificationsSkeleton,
+  ReceiptListSkeleton,
+} from '../features/reader/components/ReaderSkeletons.jsx'
 import { CartProvider } from '../features/reader/catalog/CartProvider.jsx'
 import { useCart } from '../features/reader/catalog/useCart.js'
 import { CataloguePage } from '../features/reader/catalog/CataloguePage.jsx'
@@ -60,12 +67,39 @@ function isUnknownAppPath(pathname) {
   return !KNOWN_TOP_PATHS.has(parts[0])
 }
 
-function RouteFallback() {
+function ReaderScreenFallback({ children }) {
   return (
-    <div className="auth-viewport" style={{ alignItems: 'center', justifyContent: 'center', minHeight: '40vh' }}>
-      <p style={{ color: '#6e665e', fontWeight: 500 }}>Loading…</p>
+    <div style={{ minHeight: '100vh', background: 'var(--bg-page, #faf6f0)', padding: '20px 16px' }}>
+      <div className="sh-container" style={{ maxWidth: '760px', margin: '0 auto', display: 'grid', gap: '16px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', paddingBottom: '6px' }}>
+          <span className="sh-skeleton" style={{ width: '36px', height: '36px', borderRadius: '10px', flexShrink: 0 }} />
+          <span className="sh-skeleton" style={{ width: '160px', height: '20px' }} />
+        </div>
+        {children || <LoansSkeleton count={2} />}
+      </div>
     </div>
   )
+}
+
+function AdminPageFallback() {
+  return (
+    <div style={{ display: 'grid', gap: '16px', padding: '4px 0' }} aria-busy="true" aria-label="Loading view">
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
+        <span className="sh-skeleton" style={{ width: '210px', height: '26px', borderRadius: '8px' }} />
+        <span className="sh-skeleton" style={{ width: '120px', height: '36px', borderRadius: '10px' }} />
+      </div>
+      <div className="sh-skeleton-card" style={{ display: 'grid', gap: '12px', padding: '20px' }}>
+        <span className="sh-skeleton" style={{ width: '100%', height: '38px', borderRadius: '10px' }} />
+        <span className="sh-skeleton" style={{ width: '100%', height: '48px', borderRadius: '8px' }} />
+        <span className="sh-skeleton" style={{ width: '100%', height: '48px', borderRadius: '8px' }} />
+        <span className="sh-skeleton" style={{ width: '82%', height: '48px', borderRadius: '8px' }} />
+      </div>
+    </div>
+  )
+}
+
+function RouteFallback() {
+  return <ReaderScreenFallback />
 }
 
 const VALID_ADMIN_PAGES = ['dashboard', 'circulation', 'books', 'acquisitions', 'queues', 'people', 'money', 'reports', 'notifications', 'profile']
@@ -263,131 +297,147 @@ function ReaderWorkspace({ user, profile, onRequestLogout, onRefreshProfile }) {
 
   if (readerScreen === 'assistant') {
     return (
-      <AssistantPage
-        user={user}
-        profile={profile}
-        initialChatId={assistantChatId}
-        onActiveChatChange={setAssistantChatId}
-        initialPrompt={assistantInitialPrompt}
-        onConsumeInitialPrompt={() => setAssistantInitialPrompt('')}
-        onBack={() => openMainTab('books')}
-        onOpenBook={(bookId) => openBook(bookId, 'assistant')}
-        onOpenCart={openCart}
-        onSuggestBook={(prefill) => openSuggestions(prefill)}
-      />
+      <Suspense fallback={<ReaderScreenFallback />}>
+        <AssistantPage
+          user={user}
+          profile={profile}
+          initialChatId={assistantChatId}
+          onActiveChatChange={setAssistantChatId}
+          initialPrompt={assistantInitialPrompt}
+          onConsumeInitialPrompt={() => setAssistantInitialPrompt('')}
+          onBack={() => openMainTab('books')}
+          onOpenBook={(bookId) => openBook(bookId, 'assistant')}
+          onOpenCart={openCart}
+          onSuggestBook={(prefill) => openSuggestions(prefill)}
+        />
+      </Suspense>
     )
   }
 
   if (readerScreen === 'suggestions') {
     return (
-      <SuggestionsPage
-        user={user}
-        profile={profile}
-        initialPrefill={suggestionPrefill}
-        onBack={() => openMainTab('books')}
-        onOpenBook={(bookId) => openBook(bookId, 'suggestions')}
-      />
+      <Suspense fallback={<ReaderScreenFallback />}>
+        <SuggestionsPage
+          user={user}
+          profile={profile}
+          initialPrefill={suggestionPrefill}
+          onBack={() => openMainTab('books')}
+          onOpenBook={(bookId) => openBook(bookId, 'suggestions')}
+        />
+      </Suspense>
     )
   }
 
   if (readerScreen === 'scan') {
     return (
-      <ScanIsbnPage
-        onBack={() => setReaderScreen('main')}
-        onBookFound={(bookId) => openBook(bookId)}
-        onSuggestIsbn={(isbn) => openSuggestions({ isbn, reason: `Scanned ISBN ${isbn} which is not currently in the library catalog.` })}
-      />
+      <Suspense fallback={<ReaderScreenFallback />}>
+        <ScanIsbnPage
+          onBack={() => setReaderScreen('main')}
+          onBookFound={(bookId) => openBook(bookId)}
+          onSuggestIsbn={(isbn) => openSuggestions({ isbn, reason: `Scanned ISBN ${isbn} which is not currently in the library catalog.` })}
+        />
+      </Suspense>
     )
   }
 
   if (readerScreen === 'queue-detail' && queueDetailBook) {
     return (
-      <ReservationQueueDetailPage
-        bookInfo={queueDetailBook}
-        profile={profile}
-        onBack={() => setReaderScreen(queueReturnScreen)}
-      />
+      <Suspense fallback={<ReaderScreenFallback><LoansSkeleton count={2} /></ReaderScreenFallback>}>
+        <ReservationQueueDetailPage
+          bookInfo={queueDetailBook}
+          profile={profile}
+          onBack={() => setReaderScreen(queueReturnScreen)}
+        />
+      </Suspense>
     )
   }
 
   if (readerScreen === 'book-detail' && selectedBookId) {
     return (
-      <BookDetailPage
-        bookId={selectedBookId}
-        profile={profile}
-        onBack={() => setReaderScreen(bookReturnScreen)}
-        onOpenCart={openCart}
-        onNavigateLoans={() => openMainTab('loans')}
-        onNavigateFines={() => {
-          setLoansInitialTab('fines')
-          openMainTab('loans')
-        }}
-        onNavigateWishlist={() => openWishlistSection('wishlist')}
-        onNavigateReservations={() => openWishlistSection('reservations')}
-        onNavigateMembership={openMembershipPlans}
-        onOpenQueueDetail={(info) => openQueueDetail(info, 'book-detail')}
-        onSuggestBook={(prefill) => openSuggestions(prefill)}
-      />
+      <Suspense fallback={<ReaderScreenFallback><BookDetailSkeleton /></ReaderScreenFallback>}>
+        <BookDetailPage
+          bookId={selectedBookId}
+          profile={profile}
+          onBack={() => setReaderScreen(bookReturnScreen)}
+          onOpenCart={openCart}
+          onNavigateLoans={() => openMainTab('loans')}
+          onNavigateFines={() => {
+            setLoansInitialTab('fines')
+            openMainTab('loans')
+          }}
+          onNavigateWishlist={() => openWishlistSection('wishlist')}
+          onNavigateReservations={() => openWishlistSection('reservations')}
+          onNavigateMembership={openMembershipPlans}
+          onOpenQueueDetail={(info) => openQueueDetail(info, 'book-detail')}
+          onSuggestBook={(prefill) => openSuggestions(prefill)}
+        />
+      </Suspense>
     )
   }
 
   if (readerScreen === 'payment-history') {
     return (
-      <PaymentHistoryPage
-        profile={profile}
-        user={user}
-        onBack={() => {
-          setReaderTab('loans')
-          setReaderScreen('main')
-          window.scrollTo({ top: 0, behavior: 'smooth' })
-        }}
-      />
+      <Suspense fallback={<ReaderScreenFallback><ReceiptListSkeleton /></ReaderScreenFallback>}>
+        <PaymentHistoryPage
+          profile={profile}
+          user={user}
+          onBack={() => {
+            setReaderTab('loans')
+            setReaderScreen('main')
+            window.scrollTo({ top: 0, behavior: 'smooth' })
+          }}
+        />
+      </Suspense>
     )
   }
 
   if (readerScreen === 'fine-checkout') {
     return (
-      <FineCheckoutPage
-        charges={pendingFineCharges}
-        profile={profile}
-        user={user}
-        onBack={() => {
-          setLoansInitialTab('fines')
-          setFinesInitialTab('unpaid')
-          setReaderTab('loans')
-          setReaderScreen('main')
-          window.scrollTo({ top: 0, behavior: 'smooth' })
-        }}
-        onProfileRefresh={onRefreshProfile}
-        onViewPaidReceipts={() => {
-          setPendingFineCharges([])
-          setLoansInitialTab('fines')
-          setFinesInitialTab('history')
-          setReaderTab('loans')
-          setReaderScreen('main')
-          window.scrollTo({ top: 0, behavior: 'smooth' })
-        }}
-        onBackToHome={() => {
-          setPendingFineCharges([])
-          openMainTab('books')
-        }}
-      />
+      <Suspense fallback={<ReaderScreenFallback><FinesSkeleton count={2} /></ReaderScreenFallback>}>
+        <FineCheckoutPage
+          charges={pendingFineCharges}
+          profile={profile}
+          user={user}
+          onBack={() => {
+            setLoansInitialTab('fines')
+            setFinesInitialTab('unpaid')
+            setReaderTab('loans')
+            setReaderScreen('main')
+            window.scrollTo({ top: 0, behavior: 'smooth' })
+          }}
+          onProfileRefresh={onRefreshProfile}
+          onViewPaidReceipts={() => {
+            setPendingFineCharges([])
+            setLoansInitialTab('fines')
+            setFinesInitialTab('history')
+            setReaderTab('loans')
+            setReaderScreen('main')
+            window.scrollTo({ top: 0, behavior: 'smooth' })
+          }}
+          onBackToHome={() => {
+            setPendingFineCharges([])
+            openMainTab('books')
+          }}
+        />
+      </Suspense>
     )
   }
 
   if (readerScreen === 'checkout') {
     return (
-      <CheckoutFlowPage
-        profile={profile}
-        user={user}
-        onBack={popNavStack}
-        onBackToCatalog={() => openMainTab('books')}
-        onGoToLoans={() => openMainTab('loans')}
-        onGoToFines={() => {
-          setLoansInitialTab('fines')
-          openMainTab('loans')
-        }}
-      />
+      <Suspense fallback={<ReaderScreenFallback><LoansSkeleton count={2} /></ReaderScreenFallback>}>
+        <CheckoutFlowPage
+          profile={profile}
+          user={user}
+          onBack={popNavStack}
+          onBackToCatalog={() => openMainTab('books')}
+          onGoToLoans={() => openMainTab('loans')}
+          onGoToFines={() => {
+            setLoansInitialTab('fines')
+            openMainTab('loans')
+          }}
+        />
+      </Suspense>
     )
   }
 
@@ -416,7 +466,13 @@ function ReaderWorkspace({ user, profile, onRequestLogout, onRefreshProfile }) {
 
       {(readerTab === 'wishlist' || readerTab === 'reservations') && (
         <div className="sh-container sh-wr-page">
-          <div className="sh-wr-segmented" role="tablist" aria-label="Wishlist and Reservation sections">
+          <div
+            className="sh-wr-segmented"
+            data-active={wishlistSubTab}
+            role="tablist"
+            aria-label="Wishlist and Reservation sections"
+          >
+            <span className="sh-wr-seg-thumb" aria-hidden="true" />
             <button
               type="button"
               role="tab"
@@ -446,65 +502,75 @@ function ReaderWorkspace({ user, profile, onRequestLogout, onRefreshProfile }) {
               onOpenScan={() => setReaderScreen('scan')}
             />
           ) : (
-            <ReservationsPage
-              profile={profile}
-              onOpenBook={openBook}
-              onOpenQueue={(info) => openQueueDetail(info, 'main')}
-              onOpenMembership={openMembershipPlans}
-              onSwitchToWishlist={() => setWishlistSubTab('wishlist')}
-              onBrowseCatalog={() => openMainTab('books')}
-            />
+            <Suspense fallback={<LoansSkeleton count={2} />}>
+              <ReservationsPage
+                profile={profile}
+                onOpenBook={openBook}
+                onOpenQueue={(info) => openQueueDetail(info, 'main')}
+                onOpenMembership={openMembershipPlans}
+                onSwitchToWishlist={() => setWishlistSubTab('wishlist')}
+                onBrowseCatalog={() => openMainTab('books')}
+              />
+            </Suspense>
           )}
         </div>
       )}
 
       {readerTab === 'loans' && (
         <div className="sh-container my-loans-container">
-          <LoansPage
-            key={loansInitialTab}
-            maxItems={maxItems}
-            renewalsPerLoan={renewalsPerLoan}
-            renewalDays={Math.max(...(loanDayOptions || [7]))}
-            initialTab={loansInitialTab}
-            finesInitialTab={finesInitialTab}
-            onTabChange={setLoansInitialTab}
-            onFinesTabChange={setFinesInitialTab}
-            profile={profile}
-            user={user}
-            onProfileRefresh={onRefreshProfile}
-            onStartFineCheckout={openFineCheckout}
-          />
+          <Suspense fallback={<LoansSkeleton count={2} />}>
+            <LoansPage
+              key={loansInitialTab}
+              maxItems={maxItems}
+              renewalsPerLoan={renewalsPerLoan}
+              renewalDays={Math.max(...(loanDayOptions || [7]))}
+              initialTab={loansInitialTab}
+              finesInitialTab={finesInitialTab}
+              onTabChange={setLoansInitialTab}
+              onFinesTabChange={setFinesInitialTab}
+              profile={profile}
+              user={user}
+              onProfileRefresh={onRefreshProfile}
+              onStartFineCheckout={openFineCheckout}
+            />
+          </Suspense>
         </div>
       )}
 
       {readerTab === 'fines' && (
         <div className="sh-container">
-          <FinesPage
-            profile={profile}
-            user={user}
-            onProfileRefresh={onRefreshProfile}
-            onStartFineCheckout={openFineCheckout}
-          />
+          <Suspense fallback={<FinesSkeleton count={3} />}>
+            <FinesPage
+              profile={profile}
+              user={user}
+              onProfileRefresh={onRefreshProfile}
+              onStartFineCheckout={openFineCheckout}
+            />
+          </Suspense>
         </div>
       )}
 
       {readerTab === 'notifications' && (
-        <ReaderNotificationsPage
-          user={user}
-          initialFilter={notificationFilter}
-          onFilterChange={setNotificationFilter}
-        />
+        <Suspense fallback={<div className="sh-container my-loans-container"><NotificationsSkeleton count={4} /></div>}>
+          <ReaderNotificationsPage
+            user={user}
+            initialFilter={notificationFilter}
+            onFilterChange={setNotificationFilter}
+          />
+        </Suspense>
       )}
 
       {readerTab === 'profile' && (
-        <ProfilePage
-          key={profileInitialScreen}
-          user={user}
-          profile={profile}
-          initialScreen={profileInitialScreen}
-          onRefreshProfile={onRefreshProfile}
-          onLogout={onRequestLogout}
-        />
+        <Suspense fallback={<div className="sh-container my-loans-container"><LoansSkeleton count={2} /></div>}>
+          <ProfilePage
+            key={profileInitialScreen}
+            user={user}
+            profile={profile}
+            initialScreen={profileInitialScreen}
+            onRefreshProfile={onRefreshProfile}
+            onLogout={onRequestLogout}
+          />
+        </Suspense>
       )}
     </ReaderLayout>
   )
@@ -656,7 +722,7 @@ function App() {
             profile={profile}
             onLogout={() => setShowLogoutConfirm(true)}
           >
-            <Suspense fallback={<RouteFallback />}>
+            <Suspense fallback={<AdminPageFallback />}>
               {adminPage === 'dashboard' && <DashboardPage onNavigate={navigateAdmin} />}
               {adminPage === 'circulation' && (
                 <CirculationPage

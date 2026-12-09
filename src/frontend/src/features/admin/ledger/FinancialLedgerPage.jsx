@@ -1067,10 +1067,11 @@ export function FinancialLedgerPage({ profile }) {
                 onRefresh={loadFinancialData}
               />
 
-              <table className="admin-table">
-                <thead>
-                  <tr>
-                    <th>Receipt #</th>
+              <div className="admin-table-scroll">
+                <table className="admin-table">
+                  <thead>
+                    <tr>
+                      <th>Receipt #</th>
                     <th>Date &amp; Time</th>
                     <th>Student &amp; ID</th>
                     <th>Type</th>
@@ -1153,6 +1154,7 @@ export function FinancialLedgerPage({ profile }) {
                   )}
                 </tbody>
               </table>
+              </div>
 
               <AdminTablePagination
                 page={safeReceiptPage}

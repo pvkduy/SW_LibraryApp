@@ -131,14 +131,20 @@ jobs:
           # Probing the function itself (not just the REST API) is what makes this
           # reliable: a cold worker boot takes ~30s, and the REST gateway is up
           # long before the worker can serve a request.
+          ready=0
           for _ in $(seq 1 60); do
             if curl -sf -o /dev/null -X POST \
                  http://127.0.0.1:55321/functions/v1/hello \
                  -H 'Content-Type: application/json' -d '{"name":"ping"}'; then
-              echo "functions ready"; break
+              echo "functions ready"; ready=1; break
             fi
             sleep 2
           done
+          if [ "$ready" -ne 1 ]; then
+            echo "Edge Functions failed to become ready"
+            cat /tmp/functions.log
+            exit 1
+          fi
 
       - name: hello returns 200 and the success envelope
         run: |
@@ -189,6 +195,27 @@ jobs:
       - name: Reset database and seed
         run: npx supabase db reset --workdir src
 
+      # Auth (`sign-in`) and mutations (`toggle-wishlist`, `change-copy-status`,
+      # `save-writeoff-slip`, etc.) all run through local Edge Functions.
+      - name: Serve functions
+        run: |
+          npx supabase functions serve --workdir src --no-verify-jwt \
+            > /tmp/e2e-functions.log 2>&1 &
+          ready=0
+          for _ in $(seq 1 60); do
+            if curl -sf -o /dev/null -X POST \
+                 http://127.0.0.1:55321/functions/v1/hello \
+                 -H 'Content-Type: application/json' -d '{"name":"ping"}'; then
+              echo "functions ready"; ready=1; break
+            fi
+            sleep 2
+          done
+          if [ "$ready" -ne 1 ]; then
+            echo "Edge Functions failed to become ready"
+            cat /tmp/e2e-functions.log
+            exit 1
+          fi
+
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
 
@@ -199,6 +226,10 @@ jobs:
 
       - name: Playwright
         run: npm run e2e
+
+      - name: Function logs on failure
+        if: failure()
+        run: cat /tmp/e2e-functions.log
 
       - name: Upload report
         if: failure()

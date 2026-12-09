@@ -383,6 +383,7 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
+  min-width: 0;
 }
 
 .admin-notification-page {
@@ -1171,6 +1172,17 @@
   flex-wrap: wrap;
 }
 
+.admin-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-gutter: stable;
+}
+
+.admin-table-scroll > .admin-table {
+  min-width: 640px;
+}
+
 .admin-table {
   width: 100%;
   border-collapse: collapse;
@@ -1186,6 +1198,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.35px;
+  white-space: nowrap;
   border-bottom: 1px solid var(--admin-border);
 }
 
@@ -3620,12 +3633,8 @@ button.admin-badge:hover {
     padding: 12px;
   }
 
-  .admin-table-container {
-    overflow-x: auto;
-  }
-
-  .admin-table {
-    min-width: 850px;
+  .admin-table-scroll > .admin-table {
+    min-width: 680px;
   }
 
   .admin-work-layout {
@@ -3667,4 +3676,77 @@ button.admin-badge:hover {
     justify-content: center;
     padding: 9px 5px;
   }
+}
+
+/* Soft-gate overlay encouraging desktop use for Admin Mode on phone viewports (< 768px) */
+.admin-mobile-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(250, 246, 240, 0.96);
+  backdrop-filter: blur(6px);
+}
+
+.admin-mobile-gate-card {
+  width: 100%;
+  max-width: 390px;
+  background: #ffffff;
+  border: 1px solid #ede6db;
+  border-radius: 18px;
+  padding: 28px 24px 24px;
+  text-align: center;
+  box-shadow: 0 18px 40px rgba(36, 30, 25, 0.12);
+}
+
+.admin-mobile-gate-icon {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 14px;
+  border-radius: 16px;
+  background: #f5eee4;
+  color: #6e472a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.admin-mobile-gate-eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8c6b4f;
+  margin-bottom: 6px;
+}
+
+.admin-mobile-gate-title {
+  margin: 0 0 10px;
+  font-size: 19px;
+  line-height: 1.28;
+  font-weight: 700;
+  color: #241e19;
+}
+
+.admin-mobile-gate-desc {
+  margin: 0 0 22px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #6e665e;
+}
+
+.admin-mobile-gate-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.admin-mobile-gate-continue,
+.admin-mobile-gate-logout {
+  width: 100%;
+  justify-content: center;
+  min-height: 40px;
 }

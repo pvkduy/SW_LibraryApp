@@ -676,11 +676,12 @@ export function PeoplePage({ initialStudentId = null }) {
           {loading ? (
             <p style={{ padding: '24px', color: '#6e665e', margin: 0 }}>Loading student directory…</p>
           ) : (
-            <table className="admin-table">
-              <thead>
-                <tr>
-                  <th>Student &amp; ID</th>
-                  <th>Email &amp; Faculty</th>
+            <div className="admin-table-scroll">
+              <table className="admin-table">
+                <thead>
+                  <tr>
+                    <th>Student &amp; ID</th>
+                    <th>Email &amp; Faculty</th>
                   <th>Tier</th>
                   <th>Active Loans</th>
                   <th>Debt</th>
@@ -752,6 +753,7 @@ export function PeoplePage({ initialStudentId = null }) {
                 )}
               </tbody>
             </table>
+            </div>
           )}
 
           {!loading && (

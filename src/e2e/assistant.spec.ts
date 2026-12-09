@@ -278,9 +278,9 @@ test('TS-56 & TS-57: char limit, grounded recommendations, fallback, no-match su
   // 5. No-match redirects to /suggestions with prefilled title
   await textarea.fill('Quantum underwater basket weaving')
   await sendBtn.click()
-  await page.getByRole('button', { name: /Suggest this book to the library/i }).click()
-  await expect(page.getByRole('heading', { name: /Suggest a Book to the Library/i })).toBeVisible()
-  await expect(page.getByLabel('Book Title / Topic')).toHaveValue('Quantum underwater basket weaving')
+  await page.getByRole('button', { name: /Suggest a new book to the library/i }).click()
+  await expect(page.getByRole('heading', { name: /Procurement Suggestion/i })).toBeVisible()
+  await expect(page.getByLabel(/Book Title/i)).toHaveValue('Quantum underwater basket weaving')
 
   expect(problems).toEqual([])
 })

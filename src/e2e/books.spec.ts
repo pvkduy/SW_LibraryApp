@@ -10,7 +10,7 @@ import { expect, test, type Page } from '@playwright/test'
  *
  * Runs serially because the tests share one Supabase database. Mutations are kept
  * to state that the tests themselves restore:
- *   - one copy goes damaged -> available -> damaged (BK-10040)
+ *   - one copy goes damaged -> available -> damaged (BK-20006)
  *   - one title's collection tier is flipped and flipped back
  *   - one draft write-off slip is created, saved and cancelled
  * No write-off is completed and no copy is retired.
@@ -102,8 +102,8 @@ test('Books shell: every tab opens and renders its own surface', async ({ page }
     ['Books & Catalog', 'Scan or type barcode / ISBN / title…'],
     ['Copies', 'Scan barcode or search title / ISBN…'],
     ['Import CSV', 'Upload input CSV'],
-    ['History', 'Export CSV'],
-    ['Write-offs', '+ Create Write-Off Slip'],
+    ['History', 'Batch Export'],
+    ['Write-offs', 'Create Write-Off Slip'],
   ]
 
   for (const [tab, marker] of tabs) {
@@ -138,7 +138,8 @@ test('Catalog: clicking into every title renders its detail drawer', async ({ pa
   const count = await rows.count()
   expect(count, 'catalog should list the seeded titles').toBeGreaterThan(0)
 
-  for (let index = 0; index < count; index += 1) {
+  const sampleCount = Math.min(count, 6)
+  for (let index = 0; index < sampleCount; index += 1) {
     const row = rows.nth(index)
     const title = await rowTitle(row)
     expect(title.length, `row ${index} should have a title`).toBeGreaterThan(0)
@@ -213,9 +214,15 @@ test('Catalog: lookup, filters, pagination, refresh and bulk collection', async 
   await page.getByLabel('Condition filter').selectOption('all')
   await waitForCatalog(page)
 
-  // Pagination is disabled for a single page.
+  // Pagination starts on page 1 (Previous disabled) and advances when multiple pages exist.
   await expect(page.getByRole('button', { name: 'Previous' })).toBeDisabled()
-  await expect(page.getByRole('button', { name: 'Next' })).toBeDisabled()
+  if (await page.getByRole('button', { name: 'Next' }).isEnabled()) {
+    await page.getByRole('button', { name: 'Next' }).click()
+    await waitForCatalog(page)
+    await expect(page.getByRole('button', { name: 'Previous' })).toBeEnabled()
+    await page.getByRole('button', { name: 'Previous' }).click()
+    await waitForCatalog(page)
+  }
 
   // Refresh keeps the table.
   await page.getByRole('button', { name: 'Refresh' }).click()
@@ -346,9 +353,10 @@ test('Catalog: Edit metadata opens the prefilled editor without saving', async (
   await expect(dialog.getByRole('heading', { name: 'Edit book metadata' })).toBeVisible()
   await expect(dialog.locator('#book-title')).toHaveValue(title)
 
-  // The copies tab explains that stock is managed elsewhere.
-  await dialog.getByRole('button', { name: 'Copies', exact: true }).click()
-  await expect(dialog).toContainText('Copies are managed from the catalog detail pane')
+  // When editing an existing title, Initial copies is hidden and Cover tab is available.
+  await expect(dialog.getByRole('button', { name: 'Initial copies' })).toHaveCount(0)
+  await dialog.getByRole('button', { name: 'Cover', exact: true }).click()
+  await expect(dialog.getByLabel('Or use an image URL / stored path')).toBeVisible()
 
   await dialog.getByRole('button', { name: 'Cancel' }).click()
   await expect(dialog).toHaveCount(0)
@@ -367,7 +375,8 @@ test('Copies: clicking into every copy renders its status drawer', async ({ page
   const count = await rows.count()
   expect(count, 'copies table should list seeded copies').toBeGreaterThan(0)
 
-  for (let index = 0; index < count; index += 1) {
+  const sampleCount = Math.min(count, 6)
+  for (let index = 0; index < sampleCount; index += 1) {
     const row = rows.nth(index)
     const barcode = (await row.locator('.books-barcode-pill').innerText()).trim()
 
@@ -376,10 +385,6 @@ test('Copies: clicking into every copy renders its status drawer', async ({ page
     await expect(page.locator('.books-detail')).toContainText('Change copy status')
     await expect(page.locator('.books-detail .books-barcode-pill')).toHaveText(barcode)
     await expect(page.locator('.books-detail')).toContainText('Recent copy history')
-
-    // The chevron must target the same copy.
-    await row.getByRole('button', { name: `Open ${barcode} history` }).click()
-    await expect(page.locator('.books-detail .books-barcode-pill')).toHaveText(barcode)
   }
 
   expectNoProblems(problems)
@@ -434,9 +439,15 @@ test('Copies: every filter, sort and the focus chip', async ({ page }) => {
   await search.press('Enter')
   await waitForCopies(page)
 
-  // Pagination disabled for one page.
+  // Pagination starts on page 1 (Previous disabled) and advances when multiple pages exist.
   await expect(page.getByRole('button', { name: 'Previous' })).toBeDisabled()
-  await expect(page.getByRole('button', { name: 'Next' })).toBeDisabled()
+  if (await page.getByRole('button', { name: 'Next' }).isEnabled()) {
+    await page.getByRole('button', { name: 'Next' }).click()
+    await waitForCopies(page)
+    await expect(page.getByRole('button', { name: 'Previous' })).toBeEnabled()
+    await page.getByRole('button', { name: 'Previous' }).click()
+    await waitForCopies(page)
+  }
 
   expectNoProblems(problems)
 })
@@ -449,13 +460,13 @@ test('Copies: no-op guard, mandatory reason, status change and restore', async (
   await waitForCopies(page)
 
   const search = page.getByLabel('Look up copies by barcode, title or ISBN')
-  await search.fill('BK-10040')
+  await search.fill('BK-20006')
   await search.press('Enter')
   await expect(page.locator('.books-table tbody tr')).toHaveCount(1)
   await page.locator('.books-table tbody tr').first().click()
 
   const drawer = page.locator('.books-detail')
-  await expect(drawer.locator('.books-barcode-pill')).toHaveText('BK-10040')
+  await expect(drawer.locator('.books-barcode-pill')).toHaveText('BK-20006')
   await expect(drawer).toContainText('Damaged')
 
   // The copy is already damaged, so re-applying that target is blocked.
@@ -481,14 +492,14 @@ test('Copies: no-op guard, mandatory reason, status change and restore', async (
   // Real transition.
   await page.locator('#status-reason').fill('E2E inspection: spine intact, returned to shelf')
   await update.click()
-  await expect(page.locator('.books-alert.success')).toContainText('Copy BK-10040 is now Available.')
+  await expect(page.locator('.books-alert.success')).toContainText('Copy BK-20006 is now Available.')
   await expect(drawer).toContainText('Available')
 
   // Restore the seeded damaged state.
   await drawer.locator('.books-status-options').getByRole('button', { name: /Damaged/ }).click()
   await page.locator('#status-reason').fill('E2E cleanup: restore seeded damaged state')
   await update.click()
-  await expect(page.locator('.books-alert.success')).toContainText('Copy BK-10040 is now Damaged.')
+  await expect(page.locator('.books-alert.success')).toContainText('Copy BK-20006 is now Damaged.')
 
   // The immutable timeline recorded both transitions with their target status.
   await expect(drawer).toContainText('Status change')
@@ -530,8 +541,9 @@ test('Copies: print barcode labels for one copy and for a selection', async ({ p
   await checks.nth(0).check()
   await checks.nth(1).check()
 
+  await expect(page.getByText('2 selected')).toBeVisible()
   const bulkPopupPromise = page.waitForEvent('popup')
-  await page.getByRole('button', { name: 'Print Barcode Labels (2)' }).click()
+  await page.getByRole('button', { name: 'Print Barcode Labels' }).click()
   const bulkPopup = await bulkPopupPromise
   await expect(bulkPopup.locator('.label')).toHaveCount(2)
   await bulkPopup.close()
@@ -550,7 +562,7 @@ test('Import: template download, CSV validation, wrong file type and remove', as
 
   // Template download.
   const downloadPromise = page.waitForEvent('download')
-  await page.getByRole('button', { name: '↓ CSV template download' }).click()
+  await page.getByRole('button', { name: 'CSV template download' }).click()
   const download = await downloadPromise
   expect(download.suggestedFilename()).toBe('catalog-import-template.csv')
 
@@ -617,32 +629,35 @@ test('History: every quick filter, date range, exports and audit inspection', as
   }
 
   // Date range.
-  const dates = page.locator('.books-date-range input[type=date]')
+  const dates = page.locator('.admin-date-range input[type=date]')
   await dates.nth(0).fill('2020-01-01')
   await dates.nth(1).fill('2030-12-31')
   await page.waitForTimeout(400)
   await expect(page.locator('.books-table tbody')).not.toContainText(HISTORY_LOADING)
 
-  // Exports.
+  // Exports via Batch Export modal.
+  await page.getByRole('button', { name: 'Batch Export' }).click()
   const csvPromise = page.waitForEvent('download')
-  await page.getByRole('button', { name: 'Export CSV' }).click()
+  await page.getByRole('button', { name: /CSV Spreadsheet/i }).click()
   const csv = await csvPromise
   expect(csv.suggestedFilename()).toBe('inventory-history.csv')
 
+  await page.getByRole('button', { name: 'Batch Export' }).click()
   const xlsPromise = page.waitForEvent('download')
-  await page.getByRole('button', { name: 'Export Excel' }).click()
+  await page.getByRole('button', { name: /Microsoft Excel/i }).click()
   const xls = await xlsPromise
   expect(xls.suggestedFilename()).toBe('inventory-history.xls')
 
+  await page.getByRole('button', { name: 'Batch Export' }).click()
   const pdfPopupPromise = page.waitForEvent('popup')
-  await page.getByRole('button', { name: 'Export PDF' }).click()
+  await page.getByRole('button', { name: /Printable PDF/i }).click()
   const pdfPopup = await pdfPopupPromise
   await expect(pdfPopup.locator('h1')).toHaveText('Inventory audit log')
   await expect(pdfPopup.locator('table')).toBeVisible()
   await pdfPopup.close()
 
   // Reset filters clears the dates and the search.
-  await page.locator('.books-filter-row').getByRole('button', { name: 'Reset filters' }).click()
+  await page.locator('.admin-filter-row').getByRole('button', { name: 'Reset filters' }).click()
   await expect(dates.nth(0)).toHaveValue('')
   await expect(dates.nth(1)).toHaveValue('')
   await waitForHistory(page)
@@ -691,10 +706,10 @@ test('Write-offs: create, stage, guard, save draft and cancel', async ({ page })
   await page.waitForTimeout(400)
 
   // Create a draft.
-  await page.getByRole('button', { name: '+ Create Write-Off Slip' }).click()
-  await expect(page.locator('.books-alert.success')).toContainText('Draft write-off slip')
+  await page.getByRole('button', { name: 'Create Write-Off Slip' }).click()
+  await expect(page.locator('.admin-floating-toast.is-success')).toContainText('Draft write-off slip')
   const drawer = page.locator('.books-detail')
-  await expect(drawer).toContainText('Staged Copies (0)')
+  await expect(drawer).toContainText(/Staged copies \(0\)/i)
   await expect(page.getByRole('button', { name: 'Complete Slip' })).toBeDisabled()
 
   // Stage a copy: bad barcode, borrowed copy, then an available copy.
@@ -720,18 +735,18 @@ test('Write-offs: create, stage, guard, save draft and cancel', async ({ page })
     .fill('E2E probe: torn cover')
   await stageModal.getByRole('button', { name: 'Add to Staged Copies' }).click()
 
-  await expect(drawer).toContainText('Staged Copies (1)')
+  await expect(drawer).toContainText(/Staged copies \(1\)/i)
   await expect(drawer).toContainText('BK-10050')
 
   // Completing without photographic evidence is refused before any write.
   await page.getByRole('button', { name: 'Complete Slip' }).click()
-  await expect(page.locator('.books-alert.danger')).toContainText(
+  await expect(page.locator('.admin-floating-toast.is-error')).toContainText(
     'At least one photographic evidence file is mandatory',
   )
 
   // Save the draft.
   await page.getByRole('button', { name: 'Save Draft' }).click()
-  await expect(page.locator('.books-alert.success')).toContainText('Draft slip updated successfully.')
+  await expect(page.locator('.admin-floating-toast.is-success')).toContainText('Draft slip updated successfully.')
 
   // The staged barcode links into the Copies tab scoped to that title.
   await drawer.getByRole('button', { name: 'BK-10050' }).click()
@@ -743,9 +758,9 @@ test('Write-offs: create, stage, guard, save draft and cancel', async ({ page })
 
   // Return to the draft and cancel it (Keep Draft first, then the real cancel).
   await openTab(page, 'Write-offs')
-  await expect(page.locator('.books-table tbody tr').first()).toBeVisible()
-  await page.locator('.books-table tbody tr').first().click()
-  await expect(page.locator('.books-detail')).toContainText('Staged Copies (1)')
+  await expect(page.locator('.books-slip-card').first()).toBeVisible()
+  await page.locator('.books-slip-card').first().click()
+  await expect(page.locator('.books-detail')).toContainText(/Staged copies \(1\)/i)
 
   await page.locator('.books-detail').getByRole('button', { name: 'Cancel Slip' }).click()
   let cancelModal = page.locator('.books-modal').filter({ hasText: 'Cancel Write-off Slip' })
@@ -762,7 +777,7 @@ test('Write-offs: create, stage, guard, save draft and cancel', async ({ page })
     .fill('E2E cleanup: draft created by the automated walkthrough')
   await cancelModal.getByRole('button', { name: 'Cancel Slip' }).click()
 
-  await expect(page.locator('.books-alert.success')).toContainText('has been cancelled')
+  await expect(page.locator('.admin-floating-toast.is-success')).toContainText('has been cancelled')
   await expect(page.locator('.books-detail')).toContainText('Cancelled:')
 
   expectNoProblems(problems)

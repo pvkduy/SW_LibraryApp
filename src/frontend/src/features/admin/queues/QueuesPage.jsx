@@ -638,11 +638,12 @@ export function QueuesPage({ onOpenStudent }) {
                 onRefresh={loadAll}
               />
 
-              <table className="admin-table">
-                <thead>
-                  <tr>
-                    <th>Title &amp; Author</th>
-                    <th>ISBN</th>
+              <div className="admin-table-scroll">
+                <table className="admin-table">
+                  <thead>
+                    <tr>
+                      <th>Title &amp; Author</th>
+                      <th>ISBN</th>
                     <th>In Queue</th>
                     <th>Stock</th>
                     <th>State</th>
@@ -717,6 +718,7 @@ export function QueuesPage({ onOpenStudent }) {
                   )}
                 </tbody>
               </table>
+              </div>
 
               <AdminTablePagination
                 page={safeQueuePage}
@@ -1077,11 +1079,12 @@ export function QueuesPage({ onOpenStudent }) {
                     </div>
 
                     {!collapsed && (
-                      <table className="admin-table">
-                        <thead>
-                          <tr>
-                            <th>Student &amp; ID</th>
-                            <th>Book &amp; Barcode</th>
+                      <div className="admin-table-scroll">
+                        <table className="admin-table">
+                          <thead>
+                            <tr>
+                              <th>Student &amp; ID</th>
+                              <th>Book &amp; Barcode</th>
                             <th>Due Date</th>
                             <th>Accrued Fine</th>
                             <th>Last Reminded</th>
@@ -1152,6 +1155,7 @@ export function QueuesPage({ onOpenStudent }) {
                           ))}
                         </tbody>
                       </table>
+                      </div>
                     )}
                   </div>
                 )
