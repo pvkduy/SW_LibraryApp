@@ -86,10 +86,16 @@ export function ReservationsPage({
         .select(`
           id,
           book_id,
+          copy_id,
           queue_position,
           status,
           hold_until,
+          pickup_code,
           created_at,
+          copies (
+            id,
+            barcode
+          ),
           books (
             id,
             title,
@@ -305,7 +311,7 @@ export function ReservationsPage({
             const authorText = Array.isArray(book?.authors) && book.authors.length > 0
               ? book.authors.join(', ')
               : 'Library Collection'
-            const shelfLabel = book?.shelf_location || 'Main Library Shelf'
+            const copyBarcode = res.copies?.barcode || book?.shelf_location || 'Main Library Desk'
 
             return (
               <article key={res.id} className="sh-res-card">
@@ -351,7 +357,14 @@ export function ReservationsPage({
 
                   {isReady ? (
                     <div className="sh-res-shelf-row">
-                      <span className="sh-res-shelf-chip">{shelfLabel}</span>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                        <span className="sh-res-shelf-chip" title="Assigned copy barcode">{copyBarcode}</span>
+                        {res.pickup_code && (
+                          <span className="sh-res-shelf-chip" title="Counter pickup code">
+                            Pickup: {res.pickup_code}
+                          </span>
+                        )}
+                      </div>
                       <button
                         type="button"
                         className="sh-res-link-cancel"

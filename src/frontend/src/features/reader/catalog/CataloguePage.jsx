@@ -436,7 +436,6 @@ export function CataloguePage({ profile, mode = 'discover', embedded = false, on
           <span>
             <strong>{wishlistIds.length}</strong> of {WISHLIST_MAX} saved titles
           </span>
-          <span>Notify-me alerts active</span>
         </div>
       ) : (
         <>
