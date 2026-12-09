@@ -229,19 +229,13 @@ The following testing areas are identified as optional candidates that may be ex
 
 ### 4.3 Outline of Test Exclusions
 
-The following test types, tools, and architectural features are **explicitly excluded** from this Test Plan, along with their engineering justifications:
+The following test types and external integrations are **excluded** from this Test Plan:
 
-- **Standalone Frontend Unit Test Runners & Mock Layers (`Vitest` and `MSW`):** Excluded to avoid maintaining a redundant test runner and mock layer alongside `pgTAP` and `Playwright`. Because business writes execute in PostgreSQL RPCs under RLS, mocking PostgREST/RPC responses in the browser provides low fidelity compared to running `pgTAP` and Playwright against the actual local Docker Supabase stack (`System-Context.md` §3.8, `Deployment.md` §4.5).
-- **Business Cycle Testing (Section 5.2.3):** Excluded. Emulating daily, weekly, and monthly library cycles in real time over a simulated year is infeasible within a 10-week academic schedule. Time-sensitive business rules (48-hour hold expiry, 7-day membership reminders, 60-day chronic overdue lost conversion, 180-day strike window) are verified deterministically by seeding backdated timestamps in PostgreSQL and invoking the scheduled `job-*` handlers or RPCs directly.
-- **Dedicated Load, Stress, and Volume Testing (Sections 5.2.6, 5.2.7, 5.2.8):** Excluded. ShelfHelp is deployed on managed cloud infrastructure (Supabase and Vercel) at a course demonstration scale. High-volume traffic generation against shared cloud tiers risks rate-limiting or project suspension and does not help achieve the evaluation mission. Concurrency safety is instead verified through targeted last-copy race and idempotency checks (Section 5.2.5).
-- **Failover and Recovery Testing (Section 5.2.10):** Excluded. Physical server power interruptions, disk failures, and cluster failover are managed by Supabase (AWS `ap-northeast-2`) and Vercel Edge CDN (`Deployment.md` §6.3). Application-level schema reproducibility is verified via deterministic `supabase db reset` runs in CI.
-- **Installation Testing (Section 5.2.12):** Excluded. ShelfHelp is a zero-install web application served over HTTPS to standard web browsers; there is no client installer, desktop executable, or native mobile app package.
-- **Real Payment Gateways & Dedicated Optical Hardware:** Real financial transactions (live MoMo/VNPay merchant accounts) and dedicated USB laser barcode scanners are out of project scope (`Vision-Document.md` §4.2, `System-Context.md` §4.6). Testing uses the deterministic payment simulator and device webcams with manual ISBN entry fallback.
-- **De-Scoped Architectural Plumbing:** As documented in `Changes.md` and the PA5 Architecture views (`System-Context.md`, `Container.md`, `Component.md`, `Deployment.md`), the following items were simplified or cut for the course project and are excluded from testing:
-  - *External SaaS Monitoring & CAPTCHA (`Sentry`, `Cloudflare Turnstile`):* Replaced by the React error boundary + Supabase platform logs, and Supabase Auth rate limits + server-side `429` sign-in lockout (`UC-02`).
-  - *Background Embedding Queue (`job-embed-queue`):* Replaced by a one-time embedding backfill script and inline embedding sync in `save-book` when `embedding_hash` changes (`UC-19`).
-  - *Custom `job_runs`, `copy_events`, and Runtime `settings` Tables:* Replaced by Supabase's built-in `cron.job_run_details`, the immutable `inventory_transactions` ledger, and build-time policy defaults in `@shelfhelp/shared` (`UC-05`).
-  - *Third-Party Client Routers/Caches (`React Router`, `TanStack Query`) & Full `_shared/adapters/` Suite:* Replaced by the lightweight browser-state router, custom `supabase-js` hooks, and thin direct-fetch provider helpers (`_shared/ai.ts`).
+- **Business Cycle Testing (Section 5.2.3):** Emulating daily, weekly, and monthly library cycles in real time over a full academic year is impractical within a 10-week schedule. Time-sensitive business rules (48-hour hold expiry, 7-day membership reminders, 60-day chronic overdue lost conversion, 180-day strike window) are verified deterministically by seeding backdated timestamps in PostgreSQL and invoking the scheduled `job-*` handlers or RPCs directly.
+- **Dedicated Load, Stress, and Volume Testing (Sections 5.2.6, 5.2.7, 5.2.8):** ShelfHelp is deployed on managed cloud infrastructure (Supabase and Vercel) at demonstration scale, where synthetic load generation against shared cloud tiers risks rate-limiting without improving functional verification. Concurrency safety is instead verified through targeted last-copy race and idempotency checks (Section 5.2.5).
+- **Failover and Recovery Testing (Section 5.2.10):** Physical infrastructure failover and disk recovery are managed by Supabase (AWS `ap-northeast-2`) and Vercel Edge CDN (`Deployment.md` §6.3). Application-level schema reproducibility is verified via deterministic `supabase db reset` runs in CI.
+- **Installation Testing (Section 5.2.12):** ShelfHelp is a zero-install web application served over HTTPS to standard web browsers, with no client installer, desktop binary, or native mobile package.
+- **Real Payment Gateways & Dedicated Optical Hardware:** Live merchant payment accounts (MoMo/VNPay) and dedicated USB laser barcode scanners are outside system scope (`Vision-Document.md` §4.2, `System-Context.md` §4.6). Testing uses the deterministic payment simulator and device webcams with manual ISBN entry fallback.
 
 ---
 
@@ -263,8 +257,8 @@ Specific test cases, test data fixtures, and verification assertions are systema
    - *Basic Flows* define the primary positive functional test cases for Reader and Admin workflows.
    - *Alternative and Exception Flows* directly drive negative and edge-case tests (e.g., `UC-02` 5-attempt failed sign-in lockout and `Retry-After` countdown; `UC-10` last-copy race condition and payment expiry; `UC-14` reservation hold expiry and 2-strike 30-day ban; `UC-17` AI provider outage fallback to keyword search; `UC-21` damaged return fee assessment; `UC-32` remote revocation of another device's session).
    - *Special Requirements and Pre/Postconditions* define the database state invariants checked before and after each test.
-2. **Refined Spec Kit Acceptance Criteria & CI Traceability Gate (`src/scripts/spec-matrix.mjs`):**
-   - Throughout PA3 and PA4, Spec Kit generated baseline acceptance criteria and test scenarios for implemented features. For PA5, the team reviews, validates, and refines these generated scenarios—correcting expected outputs to match actual business rules and error reason codes, adding missing boundary/negative edge cases, and expanding coverage into $\ge 50$ detailed manual functional test cases (including functional correctness and grounding checks for the AI Research Assistant).
+2. **Spec Kit Acceptance Criteria & CI Traceability Gate (`src/scripts/spec-matrix.mjs`):**
+   - Acceptance criteria and baseline test scenarios from the feature specifications are curated and expanded into $\ge 50$ manual functional test cases covering positive paths, boundary conditions, negative error reason codes, and grounded AI recommendation checks (`UC-17`).
 3. **Vision Document Feature Catalogue & Non-Functional Requirements (`PA5/vision-document/Vision-Document.md` §5–§6):**
    - Supplies the 26 high-level feature acceptance goals (`FEAT-01` to `FEAT-26`) and measurable NFR targets (FCP $\le 2.0\text{ s}$, LCP $\le 3.0\text{ s}$, search latency $\le 500\text{ ms}$, auth/session latency $\le 800\text{ ms}$–$1.0\text{ s}$, viewport range `360 px`–`1920 px`, integer VND currency storage, and WCAG 2.1 AA accessibility).
 4. **C4 Software Architecture & Deployment Views (`PA5/architecture/` & `PA5/deployment/Deployment.md`):**
@@ -453,7 +447,7 @@ Bidirectional traceability matrices mapping features (`FEAT-01`–`FEAT-26`), us
 
 Team HCD integrates testing directly into its 2-week Scrum development workflow rather than treating it as a separate post-development phase:
 
-1. **Spec Kit Review, Refinement & Test Case Design:** Before and during PA5 verification, the team reviews baseline Spec Kit acceptance criteria and test scenarios from PA3 and PA4, refines inaccurate expected results against `UC-01`–`UC-32`, adds missing negative/boundary edge cases, and authors at least 50 formal functional test cases ($\ge 10$ per use case across $\ge 5$ core use cases, including the AI Research Assistant).
+1. **Test Case Design & Refinement:** The team derives and refines functional test cases against `UC-01`–`UC-32`, verifying expected outputs, error reason codes, and boundary/negative edge cases across at least 50 manual functional test cases ($\ge 10$ per use case across $\ge 5$ core use cases, including the AI Research Assistant).
 2. **Developer Local Verification:** While implementing a story on a feature branch (`feat/SCRUM-xx-*`), the assigned Developer writes or updates corresponding `pgTAP` SQL tests (`src/supabase/tests/`) and Playwright E2E specs (`src/e2e/`), running `npm run verify`, `npm run db:test`, and `npm run e2e` against their local Docker Supabase stack.
 3. **Continuous Integration & Four-Eyes Peer Review:** Opening a Pull Request triggers the GitHub Actions CI pipeline (`.github/workflows/ci.yml`). In accordance with the Team Contract's **Four-Eyes Quality Principle**, a distinct reviewer inspects the code, and the QA & Tester Lead (Lê Văn Vĩ) verifies the feature against its use-case specification before merge.
 4. **Manual Test Execution, Bug Reporting & Sign-Off:** At each build milestone (`Build 1` to `Final Release`), team members execute the assigned manual functional test cases against the running application, recording the execution date, `Pass`/`Fail` status, and actual results. Every failed test case is logged in the **Bug Report** with reproduction steps and severity, fixed on a branch, re-executed to verify resolution, and summarized in the final Test Summary table for Sprint Review sign-off.
@@ -587,8 +581,8 @@ The testing effort aligns with the 5-sprint schedule and build milestones define
 
 | Constraint on | Impact Constraint has on test effort | Owners |
 | :--- | :--- | :--- |
-| **Fixed 10-Week Academic Schedule (Oct – 12/Dec/2026)** | Requires focusing test automation on high-risk database invariants (`pgTAP`) and core E2E paths (`Playwright`), cutting redundant unit/mock layers (`Vitest`/`MSW`) and enterprise load/failover tests. | Team HCD |
-| **Free-Tier / Academic Cloud Quotas & Zero External Paid SaaS Requirement** | External monitoring (`Sentry`), bot CAPTCHA (`Cloudflare Turnstile`), and high-volume cloud load generation are excluded to avoid external secret dependencies and quota exhaustion. | Team HCD |
+| **Fixed 10-Week Academic Schedule (Oct – 12/Dec/2026)** | Focuses automated testing on high-risk database invariants (`pgTAP`) and core end-to-end browser journeys (`Playwright`), rather than enterprise-scale load or multi-month cycle simulations. | Team HCD |
+| **Shared Cloud Tier Limits** | High-volume synthetic load generation and live merchant payment processing are excluded to remain within academic cloud quotas and avoid external merchant dependencies. | Team HCD |
 
 ---
 

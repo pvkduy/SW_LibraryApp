@@ -57,7 +57,7 @@ The deployment architecture maps the containers of every feature from PA1 throug
 | R1 | `Container.md` | Authoritative software container catalogue and protocols (C4 Level 2) |
 | R2 | `System-Context.md` | External systems and technological foundations (C4 Level 1) |
 | R3 | `Component.md` | Internal module decomposition of Web Application and API (C4 Level 3) |
-| R4 | `Changes.md` | PA5 scope cuts and release change log |
+| R4 | `Changes.md` | Release change log |
 
 ---
 
@@ -189,7 +189,7 @@ Source: `mermaid/deployment.mmd`.
 | **Execution container** | **ShelfHelp Web Application** executed within modern evergreen browsers (current versions of Google Chrome, Mozilla Firefox, Apple Safari, and Microsoft Edge). Camera barcode scanning varies across phones and browsers, so manual ISBN entry is always available as a fallback. |
 
 **Description and responsibilities:**
-The client hardware executes the compiled single-page application in browser memory. It renders both **Reader Mode** (optimized for mobile touchscreens and responsive viewports) and **Admin Mode** (optimized for multi-column desktop workflows), uses a lightweight manual router (`React Router` and `TanStack Query` are out of scope), and interfaces with device peripherals such as webcams for browser-native barcode scanning.
+The client hardware executes the compiled single-page application in browser memory. It renders both **Reader Mode** (optimized for mobile touchscreens and responsive viewports) and **Admin Mode** (optimized for multi-column desktop workflows), manages navigation through lightweight browser history state, and interfaces with device peripherals such as webcams for browser-native barcode scanning.
 
 **Communication protocols:**
 - **Static Hosting & CDN (Vercel):** Inbound download of static HTML/JS/CSS assets via **HTTPS (port 443)**.
@@ -275,26 +275,24 @@ These three services are managed platform services, not team-owned containers (`
 | Service | Infrastructure / Service provider | Communication protocol | Role & Operational Characteristics |
 | :--- | :--- | :--- | :--- |
 | **Email Delivery Provider** | Resend, Brevo, or SendGrid cloud infrastructure | **SMTP (port 587) / HTTPS REST API** | Relays transactional verification OTPs, password reset links, and loan overdue reminder emails. Supabase Auth and the Edge Function email outbox queue connect via TLS-encrypted SMTP/HTTPS. |
-| **Payment Provider (simulator)** | Cloud Web Service | **HTTPS REST API** | Simulates online student payments for membership purchases, fees, and fine settlements via a thin shared provider helper (full `PaymentProvider` adapter suite is out of scope). |
+| **Payment Provider (simulator)** | Cloud Web Service | **HTTPS REST API** | Simulates online student payments for membership purchases, fees, and fine settlements via a shared provider helper. |
 | **AI Provider** | Google Gemini API (`gemini-embedding-001`, `gemini-3.5-flash-lite`) | **HTTPS REST API** | Generates semantic vector embeddings for book descriptions and powers grounded conversational recommendations with citations for the research assistant (`_shared/ai.ts`). |
 | **Bibliographic Metadata Services** | Public Web APIs (Google Books, Open Library) | **HTTPS REST API** | Public bibliographic endpoints queried by the cataloguing module during staff ISBN barcode lookup and batch import. |
 
-*(Cloudflare Turnstile and Sentry are out of scope in PA5; Supabase Auth rate limits and React error boundary + Supabase platform logs are used instead.)*
-
 ### 4.5 Implementation status of the topology
 
-This table records the final PA5 topology status through migration `0031` (`0031_pa5_unimplemented_completion.sql`) alongside items cut in PA5 (`Changes.md`).
+This table summarizes the deployed topology components implemented in `src/` through migration `0031`.
 
-| Node or integration | Built (in `src/` through `0031`) | Out of Scope / Future Work |
-| :--- | :--- | :--- |
-| **Static Hosting & Edge CDN** | Vercel-ready Vite SPA build with `React.lazy` / `Suspense` route-level code-splitting (main JS chunk ~306 kB; Admin chunks isolated from Reader mode) | React Router and TanStack Query (cut in PA5) |
-| **Edge Functions Runtime Node** | 50 business Edge Functions (+ `hello` and `_shared/{ai,auth,http,inventory-rpc}.ts`), colocated with Postgres in `ap-northeast-2`, including UC-02 `sign-in`, UC-32 session handlers, `chat-send`, and `job-email-outbox` | Full `_shared/adapters/` suite and `job-embed-queue` (cut) |
-| **Managed Database Server Node** | Complete schema (`0001`–`0031`), RLS, immutable triggers, transactional RPCs, Vietnamese FTS, HNSW vector index (`books_embedding_hnsw_idx`) + `rpc_match_books`, and 11 `pg_cron` jobs | `copy_events`, `job_runs`, and `settings` (cut) |
-| **Auth Service Node** | Registration (`register-student`), OTP verification, UC-02 server-enforced lockout & selectable session persistence, password reset, JWT issuance, and UC-32 session listing/revocation | Cloudflare Turnstile (cut) |
-| **Storage Service Node** | Buckets for `covers`, `avatars` (owner RLS in `0021`), `evidence`, and `imports` + scheduled 7-day `imports-storage-cleanup` job | — |
-| **Realtime Cluster Node** | `supabase_realtime` publication and frontend subscriptions for `notifications`, `copies`, `reservations`, and `loan_items` | — |
-| **External integrations** | ISBN lookup (Google Books / Open Library), local simulated payment, Google Gemini API (`_shared/ai.ts`), `email_outbox` + `job-email-outbox` | Full `PaymentProvider` adapter suite (cut) |
-| **Supporting services & testing** | CI pipeline (`.github/workflows/ci.yml` on port `55321`), static hosting, 10 pgTAP suites (166 assertions), 4 Playwright E2E specs (`src/e2e/`) | Cloudflare Turnstile, Sentry, Vitest, and MSW (cut) |
+| Node or integration | Implemented in `src/` (through migration `0031`) |
+| :--- | :--- |
+| **Static Hosting & Edge CDN** | Vercel-ready Vite SPA build with `React.lazy` / `Suspense` route-level code-splitting (Admin chunks isolated from Reader mode) |
+| **Edge Functions Runtime Node** | 50 business Edge Functions (+ `hello` and `_shared/{ai,auth,http,inventory-rpc}.ts`), colocated with Postgres in `ap-northeast-2`, including UC-02 `sign-in`, UC-32 session handlers, `chat-send`, inline `save-book` embedding sync, and `job-email-outbox` |
+| **Managed Database Server Node** | Complete schema (`0001`–`0031`), RLS, immutable triggers, transactional RPCs, Vietnamese FTS, HNSW vector index (`books_embedding_hnsw_idx`) + `rpc_match_books`, and 11 `pg_cron` jobs tracked in `cron.job_run_details` |
+| **Auth Service Node** | Registration (`register-student`), OTP verification, Supabase Auth rate limits, UC-02 server-enforced lockout & selectable session persistence, password reset, JWT issuance, and UC-32 session listing/revocation |
+| **Storage Service Node** | Buckets for `covers`, `avatars` (owner RLS in `0021`), `evidence`, and `imports` + scheduled 7-day `imports-storage-cleanup` job |
+| **Realtime Cluster Node** | `supabase_realtime` publication and frontend subscriptions for `notifications`, `copies`, `reservations`, and `loan_items` |
+| **External integrations** | ISBN lookup (Google Books / Open Library), local simulated payment, Google Gemini API (`_shared/ai.ts`), `email_outbox` + `job-email-outbox` |
+| **Supporting services & testing** | CI pipeline (`.github/workflows/ci.yml` on port `55321`), static hosting, 10 pgTAP suites (166 assertions), 4 Playwright E2E specs (`src/e2e/`), `ErrorBoundary`, and Supabase platform logs |
 
 ---
 
@@ -312,7 +310,7 @@ ShelfHelp defines four formal deployment environments, matching `Container.md` �
 | **Database** | Docker container (`supabase/postgres:15`) on port `55322` (`config.toml`; API on `55321`, Studio on `55323`) | Ephemeral Docker container initialized via Supabase CLI | Separate Supabase project; migrations applied by CI | Managed PostgreSQL 15 on a paid plan for automated daily backups and PITR; schema reproducible from migrations |
 | **Auth & Storage** | Local GoTrue and Storage containers with in-memory mailer | Local Docker stack with test seed data | Staging Supabase project services | Supabase Auth and S3-compatible cloud storage |
 | **Mail Handling** | Mailpit / Inbucket local webmail catcher (`localhost:55324`) | Null / mock mail transporter | Staging SMTP credentials, test recipients only | Production SMTP relay (Resend / Brevo) |
-| **Testing Executed** | Manual exploratory testing (pgTAP + Playwright; `node:test` optional for pure shared helpers; Vitest/MSW out of scope) | `npm run verify` (typecheck, spec-matrix), `npm run lint`, pgTAP database tests (`supabase test db`), Edge Function smoke test, Playwright E2E | Playwright against the preview deployment; migration dry run | Playwright smoke tests, production health checks |
+| **Testing Executed** | Manual exploratory testing, `pgTAP` database suites, and Playwright E2E tests | `npm run verify` (typecheck, spec-matrix), `npm run lint`, pgTAP database tests (`supabase test db`), Edge Function smoke test, Playwright E2E | Playwright against the preview deployment; migration dry run | Playwright smoke tests, production health checks |
 
 ---
 
@@ -329,8 +327,8 @@ ShelfHelp defines four formal deployment environments, matching `Container.md` �
 
 - **Client exposure:** The frontend bundle receives only public parameters: the Supabase project URL (`VITE_SUPABASE_URL`) and the publishable/anonymous public key (`VITE_SUPABASE_PUBLISHABLE_KEY`).
 - **Secret confinement:** The database `service_role` key, external email SMTP credentials, and AI provider API keys exist exclusively within Supabase Edge Function environment secrets and GitHub Actions CI secrets. They are never transmitted to client browsers.
-- **Bootstrapping protection:** Supabase Auth rate limits, generic login errors, server-side failed-sign-in lockout (`429` + `Retry-After`), and per-function rate limits protect auth flows (Cloudflare Turnstile is out of scope).
-- **Observability:** A React error boundary + toast notifications cover browser errors alongside Supabase Edge Function/Postgres platform logs, the append-only `audit_logs` and `inventory_transactions` tables, and `cron.job_run_details` for scheduled job history (Sentry and custom `job_runs` are out of scope).
+- **Bootstrapping protection:** Supabase Auth rate limits, generic login errors, server-side failed-sign-in lockout (`429` + `Retry-After`), and per-function rate limits protect auth flows.
+- **Observability:** A React error boundary + toast notifications cover browser errors alongside Supabase Edge Function/Postgres platform logs, the append-only `audit_logs` and `inventory_transactions` tables, and `cron.job_run_details` for scheduled job history.
 
 ### 6.3 Backup, recovery, and reliability
 

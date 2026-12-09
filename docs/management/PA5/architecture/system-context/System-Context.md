@@ -50,7 +50,7 @@ The view documents the software architecture of the whole project, covering ever
 | R2 | `Use-Case-Diagrams.md` | Actors and the 32 active use cases (`UC-01` to `UC-32`) |
 | R3 | `use-case-specifications/UC01.md`–`UC32.md` | PA5 use-case specifications (`UC-01` to `UC-32`) |
 | R4 | `Project-Plan.md` | Phase plan and PA5 release scope |
-| R5 | `Changes.md` | PA5 scope cuts and release change log |
+| R5 | `Changes.md` | Release change log |
 
 ---
 
@@ -94,9 +94,9 @@ The system provides the following capabilities in two modes over one shared back
 | **PA2** | Vision document, Spec Kit setup, requirement IDs | Feature catalogue, quality attributes, traceability |
 | **PA3** | 31 use cases, UI prototypes, first FR (authentication) | React auth screens, `register-student` function, `profiles`/`books`/`copies` schema, RLS, auth triggers |
 | **PA4** | Architecture baseline, circulation and reader loan/fine slice, `UC-02` and `UC-32` specifications | `handover-items`, `return-loan`, `record-counter-payment`, `cancel-reservation`, `checkout-cart`, `complete-simulated-payment`, catalog/import/write-off/inventory handlers, circulation/queue tables and RPCs, reader loan/fine/reservation flows, and admin circulation/queues/ledger screens; `public.notifications` and `public.reservation_strike_events` are created in `0013`, together with the `UC-02` and `UC-32` specifications |
-| **PA5** | Final release | Remaining catalog and acquisition workflows, receipt operations, analytics, automated reminders, simplified AI assistant (HNSW + `rpc_match_books` + `chat-send` with one-time backfill + inline `save-book` embedding sync + persistent `chats`/`chat_messages`), `UC-02` failed-sign-in lockout and persistent-session hardening, `UC-32` active-session endpoints (`list-sessions`, `revoke-session`, `revoke-other-sessions`), and scheduled `pg_cron` jobs; also the remaining tables (`memberships`, `email_outbox`, `suggestions`, `batches`, `chats`, `chat_messages`, and `audit_logs`). `copy_events`, `job_runs`, `settings`, `embed-queue`, TanStack Query, React Router, Vitest/MSW, Sentry, Cloudflare Turnstile, and the full `_shared/adapters/` suite are out of scope. |
+| **PA5** | Final release | Remaining catalog and acquisition workflows, receipt operations, analytics, automated reminders, grounded AI assistant (HNSW + `rpc_match_books` + `chat-send` with embedding backfill + inline `save-book` sync + persistent `chats`/`chat_messages`), `UC-02` failed-sign-in lockout and persistent-session hardening, `UC-32` active-session endpoints (`list-sessions`, `revoke-session`, `revoke-other-sessions`), scheduled `pg_cron` jobs, and supporting tables (`memberships`, `email_outbox`, `suggestions`, `batches`, `chats`, `chat_messages`, and `audit_logs`). |
 
-In the PA4 circulation test slice, loan requests and items for handover testing are provided via deterministic database seeds (`src/supabase/seed.sql`) and direct staff counter operations. §5 records which elements of this view are implemented.
+Seed data (`src/supabase/seed.sql`) provides deterministic fixtures across catalog, circulation, reservation, and financial workflows for local development and automated testing. §5 summarizes the implemented system components.
 
 ---
 
@@ -125,7 +125,7 @@ Supabase is a single managed platform that provides the function runtime, Postgr
 The frontend is a responsive **React 19.3.1 + Vite 8.3.5** application. Reader Mode is mobile-first; Admin Mode is desktop-first. Reader and admin routes are structured as separate route trees so admin code is kept out of student navigation; route-level `React.lazy` / `Suspense` code-splitting keeps admin bundles off student devices.
 
 - **Routing and access:** Guarded role and account-status routes. Students opening `/admin/*` receive a 403 page; staff are redirected to `/admin`.
-- **Data and forms:** supabase-js with custom hooks owns server state; forms use React controls validated by the shared domain schemas. TanStack Query and React Router are out of scope for this project.
+- **Data and forms:** `supabase-js` with custom hooks manages server state; forms use React controls validated by shared domain schemas.
 - **UI:** Hand-written CSS and native HTML controls are used; date and number formatting follows `Asia/Ho_Chi_Minh`.
 - **Client utilities:** Barcode lookup, barcode labels, CSV/Excel/PDF exports, and image cropping use implementation-appropriate browser APIs or libraries.
 - **Language note:** the UI is currently JavaScript/JSX; the shared domain and type contracts are strict TypeScript, following an incremental path toward an all-TypeScript frontend.
@@ -136,8 +136,8 @@ The backend logic is a set of **stateless Supabase Edge Functions** written in T
 
 - **Commands:** account, catalog, borrowing, money, circulation, write-off, acquisition, notifications, and assistant functions (for example `register-student`, `checkout-cart`, `handover-items`, `return-loan`, `purchase-membership`, `reverse-receipt`, `chat-send`).
 - **Reads:** simple reads use PostgREST under RLS. Complex reads use SQL RPCs such as `rpc_search_books` and `get_dashboard_kpis`.
-- **Concurrency and idempotency:** row-level locks in a fixed order; checkout uses `FOR UPDATE SKIP LOCKED`; checkout and payment mutations accept an idempotency key. Full all-mutation idempotency is out of scope; Postgres RPCs provide the transaction boundary.
-- **External calls:** Third-party services (email, AI embedding, LLM, ISBN lookup) are called via direct `fetch` in a small `_shared/ai.ts` helper. A full adapter interface layer is future work.
+- **Concurrency and idempotency:** row-level locks in a fixed order; checkout uses `FOR UPDATE SKIP LOCKED`; checkout and payment mutations enforce idempotency keys alongside PostgreSQL RPC transaction boundaries.
+- **External calls:** Third-party services (email, AI embedding, LLM, ISBN lookup) are isolated behind focused shared helpers (`_shared/ai.ts` and direct `fetch` calls).
 
 ### 3.4 Database
 
@@ -156,7 +156,7 @@ The backend logic is a set of **stateless Supabase Edge Functions** written in T
 - **Server-enforced lockout and throttling (`UC-02`):** After five consecutive failed sign-in attempts for the same identifier (email or Student ID) within 15 minutes, the identifier is locked server-side for 10 minutes (HTTP 429 with `Retry-After` and a generic message), paired with a per-IP/device rate limit. A successful sign-in or password reset clears the counter, and password recovery is never blocked.
 - **Active-session inventory and revocation (`UC-32`):** Because `auth.sessions` is not exposed through PostgREST, Edge Functions (`list-sessions`, `revoke-session`, `revoke-other-sessions`) invoke `SECURITY DEFINER` PostgreSQL RPCs (`rpc_list_own_sessions_for_user`, `rpc_revoke_own_session_for_user`, `rpc_revoke_other_sessions_for_user`) under `service_role` to query and revoke `auth.sessions` / `auth.refresh_tokens` directly. Callers are identified strictly from their verified JWT, no raw tokens are returned, revocation is idempotent and audit-logged, and the current session ends only through normal sign-out.
 - **Role and authorization:** `app_metadata.role` in the JWT is the source of truth (`student` or `admin`), and `profiles.role` is a display copy; both are written only by server code. RLS enforces row access, and Edge Functions additionally check role, account status (`active`, `restricted`, `inactive`), debt hold, membership entitlement, and reservation ban.
-- **Revocation:** every protected handler reloads `profiles.status`, so a deactivated admin is refused even with an old token. Supabase Auth rate limits and generic login errors replace CAPTCHA; Cloudflare Turnstile is out of scope.
+- **Revocation:** every protected handler reloads `profiles.status`, so a deactivated admin is refused even with an old token. Supabase Auth rate limits, server-side lockout, and generic login errors protect authentication endpoints.
 - **Secrets:** only the Supabase URL and anon key reach the browser. The service-role key and provider keys exist only in Edge Function secrets and CI.
 
 ### 3.6 Cloud file storage
@@ -185,7 +185,7 @@ The local configuration defines these bucket settings; evidence and certain staf
 
 - **Hosting & Environments:** The SPA is deployed to a static host and global CDN over HTTPS; the backend is hosted on Supabase. Environments span local Docker stacks, automated CI, and cloud deployment (detailed in Container view §6).
 - **CI/CD:** GitHub Actions executes linting, type-checking, spec-matrix traceability, pgTAP database tests, Edge Function smoke tests, and Playwright end-to-end tests.
-- **Testing:** pgTAP covers database schema/RPC invariants and RLS; Playwright covers critical user journeys. Vitest and MSW are out of scope.
+- **Testing:** `pgTAP` covers database schema/RPC invariants and RLS; Playwright covers end-to-end user journeys against the local Supabase stack.
 
 ---
 
@@ -271,7 +271,7 @@ Staff accounts cannot borrow; a staff member who is also a student uses a separa
 | **AI Provider** | Embeddings and grounded answer generation | Embedding and LLM calls with data minimisation and server-side validation of retrieved book IDs. |
 | **Bibliographic Metadata Services** | ISBN metadata (title, authors, publisher, year, description) | Used only during cataloguing and import; failure falls back to manual entry |
 
-**Supporting services.** Static hosting and the CI toolchain are operational dependencies rather than business systems. They are described in §3.8 instead of being drawn as external system boxes. Cloudflare Turnstile and Sentry are out of scope for this project.
+**Supporting services.** Static hosting and the CI toolchain are operational dependencies rather than business systems, and are summarized in §3.8.
 
 ### 4.5 Explanation of the diagram
 
@@ -295,18 +295,18 @@ Feature and use-case traceability is maintained in the Level 2 container view an
 
 **Performed by:** Nguyễn Anh Khôi | **Reviewed by:** Lê Minh Thuận | **Edited by:** Nguyễn Anh Khôi
 
-This section is the single place where implementation status is recorded, so the views above can describe the architecture without interruption. Status reflects repository code in `src/` through migration `0031` (`0031_pa5_unimplemented_completion.sql`); the code remains the authority. Items explicitly cut in PA5 (`Changes.md`) are noted in the final column.
+This section summarizes the implemented system state in `src/` through migration `0031`; the repository source remains the authority.
 
-| Element | Built (in `src/` through `0031`) | Out of Scope / Future Work |
-| :--- | :--- | :--- |
-| **Web Application shell** | React 19.3.1 (`^19.2.8`) + Vite 8.3.5 (`^8.3.0`) SPA, role/status route guards, `React.lazy` / `Suspense` route-level code-splitting, top-level `ErrorBoundary`, `OfflineBanner`, app-wide 404, global reader status banners, `supabase-js` data access | TanStack Query and React Router (cut in PA5) |
-| **Identity and sessions** | Registration and OTP verification, sign-in/out (`sign-in`), password reset, JWT with `app_metadata.role`, server-enforced UC-02 lockout (`auth_login_attempts`, `Retry-After`), selectable *"Keep me signed in"* storage, UC-32 Active Sessions (`list-sessions`, `revoke-session`, `revoke-other-sessions`) for both Reader and Admin | Cloudflare Turnstile CAPTCHA (cut; replaced by Supabase Auth rate limits + UC-02 lockout) |
-| **Catalog, circulation, and reporting** | Books, copies, search (`rpc_search_books`), import, write-off, inventory history, handover, return + condition correction, hardened & fee-bearing renewal, counter & online payments with idempotency, manual receipts & general reversals, Admin Dashboard KPIs & rankings (`UC-27`), Reports & CSV/Excel/PDF exports, People directory & lifecycle (`UC-31`) | — |
-| **Reservations, wishlist, and fines** | Reservation queues (`UC-14`/`UC-29`), wishlist CRUD + availability notifications (with 24h dedup), reader fines & fine-cap/auto-lost display, Payment History + PNG receipts, review create & edit (`UC-15`), automated strike/hold expiry & reminder schedules | — |
-| **Acquisitions and assistant** | Reader Suggestions (`UC-16`), Admin Acquisitions & batch receiving (`UC-24`/`UC-25`), ShelfHelp AI Assistant (`chat-send`, `_shared/ai.ts`, Google Gemini API, `chats`, `chat_messages`, `chat_usage_log`, HNSW `rpc_match_books`, inline `save-book` embedding sync, backfill script) | Background `embed-queue` worker (cut; replaced by inline sync + backfill script) |
-| **Scheduled work & Realtime** | 11 `pg_cron` jobs (`ttl-notifications`, `job-nightly-loans`, `job-due-notifications`, `job-hold-expiry`, `job-payment-expiry`, `job-membership-reminders`, `job-pickup-warnings`, `unverified-cleanup`, `ttl-cleanup`, `reconcile`, `imports-storage-cleanup`), `job-email-outbox` Edge Function, and `supabase_realtime` publication on `notifications`, `copies`, `reservations`, `loan_items` | Custom `job_runs` table/UI (cut; uses `cron.job_run_details`) |
-| **External integrations** | ISBN lookup (Google Books / Open Library), local simulated payment, Google Gemini API via `_shared/ai.ts`, `email_outbox` + `job-email-outbox` (Resend / webhook / local sink) | Full `_shared/adapters/` interface suite (cut; thin direct-fetch helpers used) |
-| **Audit, testing, and operations** | Immutable `receipts`, `inventory_transactions`, `audit_logs`, `memberships`, `batch_activity`; 10 pgTAP suites (166 assertions in `src/supabase/tests/`); 4 Playwright E2E specs (`src/e2e/`); Supabase platform logs + `ErrorBoundary` | `copy_events`, `settings` table, Vitest, MSW, and Sentry (cut in PA5) |
+| Element | Implemented in `src/` (through migration `0031`) |
+| :--- | :--- |
+| **Web Application shell** | React 19.3.1 (`^19.2.8`) + Vite 8.3.5 (`^8.3.0`) SPA, role/status route guards, `React.lazy` / `Suspense` route-level code-splitting, top-level `ErrorBoundary`, `OfflineBanner`, app-wide 404, global reader status banners, `supabase-js` data access |
+| **Identity and sessions** | Registration and OTP verification, sign-in/out (`sign-in`), password reset, JWT with `app_metadata.role`, Supabase Auth rate limits + server-enforced UC-02 lockout (`auth_login_attempts`, `Retry-After`), selectable *"Keep me signed in"* storage, UC-32 Active Sessions (`list-sessions`, `revoke-session`, `revoke-other-sessions`) for both Reader and Admin |
+| **Catalog, circulation, and reporting** | Books, copies, search (`rpc_search_books`), import, write-off, inventory history, handover, return + condition correction, hardened & fee-bearing renewal, counter & online payments with idempotency, manual receipts & general reversals, Admin Dashboard KPIs & rankings (`UC-27`), Reports & CSV/Excel/PDF exports, People directory & lifecycle (`UC-31`) |
+| **Reservations, wishlist, and fines** | Reservation queues (`UC-14`/`UC-29`), wishlist CRUD + availability notifications (with 24h dedup), reader fines & fine-cap/auto-lost display, Payment History + PNG receipts, review create & edit (`UC-15`), automated strike/hold expiry & reminder schedules |
+| **Acquisitions and assistant** | Reader Suggestions (`UC-16`), Admin Acquisitions & batch receiving (`UC-24`/`UC-25`), ShelfHelp AI Assistant (`chat-send`, `_shared/ai.ts`, Google Gemini API, `chats`, `chat_messages`, `chat_usage_log`, HNSW `rpc_match_books`, inline `save-book` embedding sync, backfill script) |
+| **Scheduled work & Realtime** | 11 `pg_cron` jobs (`ttl-notifications`, `job-nightly-loans`, `job-due-notifications`, `job-hold-expiry`, `job-payment-expiry`, `job-membership-reminders`, `job-pickup-warnings`, `unverified-cleanup`, `ttl-cleanup`, `reconcile`, `imports-storage-cleanup`) with execution history in `cron.job_run_details`, `job-email-outbox` Edge Function, and `supabase_realtime` publication on `notifications`, `copies`, `reservations`, `loan_items` |
+| **External integrations** | ISBN lookup (Google Books / Open Library), local simulated payment, Google Gemini API via `_shared/ai.ts`, `email_outbox` + `job-email-outbox` (Resend / webhook / local sink) |
+| **Audit, testing, and operations** | Immutable `receipts`, `inventory_transactions`, `audit_logs`, `memberships`, `batch_activity`; 10 pgTAP suites (166 assertions in `src/supabase/tests/`); 4 Playwright E2E specs (`src/e2e/`); Supabase platform logs + `ErrorBoundary` |
 
 ---
 

@@ -38,7 +38,7 @@ async function signInAsStudent(page: Page) {
   await page.getByPlaceholder('e.g. reader@campus.edu or 80921').fill(STUDENT_EMAIL)
   await page.getByPlaceholder('••••••••••••').fill(STUDENT_PASSWORD)
   await page.getByRole('button', { name: 'Sign In' }).click()
-  await expect(page.locator('.sh-book-grid')).toBeVisible({ timeout: 30_000 })
+  await expect(page.locator('.sh-book-card .sh-book-title').first()).toBeVisible({ timeout: 30_000 })
 }
 
 /** Open one catalogue card by title and wait for its detail page. */

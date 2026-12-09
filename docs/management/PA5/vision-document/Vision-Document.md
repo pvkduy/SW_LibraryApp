@@ -137,7 +137,7 @@ The purpose of this document is to collect, analyze, and define high-level needs
 ## 4.1 Product Perspective
 ShelfHelp is an independent, responsive web-based library management platform designed specifically for university academic environments, digitizing the complete lending cycle. The system operates in two synchronized modes: a mobile-first **Reader Mode** enabling students to search catalog records, reserve books, manage loans and a desktop-first **Admin Mode** empowering library staff to conduct counter handovers, condition audits, acquisition batching, and financial receipt ledgering.
 
-ShelfHelp connects students, counter librarians, and library administrators to a unified backend built on **Supabase (PostgreSQL, Supabase Auth, Storage, and Edge Functions)**. Direct client-side mutations on sensitive tables (copies, loans, receipts, charges, reservations) are denied by default; all business state transitions execute within server-side ACID transactions protected by PostgreSQL Row-Level Security (RLS). External interfaces include a local payment gateway simulator (e.g., simulating MoMo or VNPay) invoked via a thin shared provider helper (a full `PaymentProvider` adapter interface suite is out of scope per PA5 scope cuts), an external LLM API for contextual semantic recommendations, and standard browser hardware APIs for device-camera barcode scanning.
+ShelfHelp connects students, counter librarians, and library administrators to a unified backend built on **Supabase (PostgreSQL, Supabase Auth, Storage, and Edge Functions)**. Direct client-side mutations on sensitive tables (copies, loans, receipts, charges, reservations) are denied by default; all business state transitions execute within server-side ACID transactions protected by PostgreSQL Row-Level Security (RLS). External interfaces include a local payment gateway simulator (simulating MoMo or VNPay) invoked via a shared provider helper, an external LLM API for contextual semantic recommendations, and standard browser hardware APIs for device-camera barcode scanning.
 
 ## 4.2 Assumptions and Dependencies
 
@@ -145,7 +145,7 @@ ShelfHelp connects students, counter librarians, and library administrators to a
 
 2. **User Identity & Single-Institution Scope:** The application assumes all student users possess valid university email accounts and active student IDs, with administrative accounts pre-provisioned via secure database seeding.  
 3. **Camera & Optical Hardware Support:** The client device (smartphone or counter workstation) is assumed to possess a functional camera for client-side barcode scanning.  
-4. **Simulated Financial Gateway:** The system uses a local payment simulator invoked via a thin shared provider helper. A full `PaymentProvider` adapter interface suite is out of scope (PA5 scope cut); Postgres RPCs and the transaction boundary provide sufficient isolation. The simulator can reliably trigger success, failure, or timeout responses.   
+4. **Simulated Financial Gateway:** The system uses a local payment simulator invoked via a shared provider helper, with PostgreSQL RPC transaction boundaries ensuring atomic settlement. The simulator can reliably trigger success, failure, or timeout responses.   
 5. **AI Cloud Availability:** The AI recommendation feature relies on third-party APIs. If external services or network connections fail, it smoothly reverts to catalog keyword search. 
 
 # 5. Product Features

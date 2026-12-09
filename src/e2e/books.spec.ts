@@ -173,6 +173,7 @@ test('Catalog: lookup, filters, pagination, refresh and bulk collection', async 
   await search.press('Enter')
   await expect(page.locator('.books-table tbody tr')).toHaveCount(1)
   await expect(page.locator('.books-table tbody')).toContainText('Dune')
+  await page.locator('.books-table tbody tr').first().click()
   await expect(page.locator('.books-detail h2')).toHaveText('Dune')
 
   // The Lookup button repeats the same query.
@@ -312,6 +313,10 @@ test('Catalog: Add copies modal opens from both entry points and validates', asy
   await openBooks(page)
   await waitForCatalog(page)
 
+  // Open the first title's detail drawer before clicking its actions.
+  await page.locator('.books-table tbody tr').first().click()
+  await expect(page.locator('.books-detail h2')).toBeVisible()
+
   // Footer action.
   await page.locator('.books-detail').getByRole('button', { name: 'Add copies', exact: true }).click()
   let dialog = page.getByRole('dialog', { name: 'Add copies' })
@@ -345,6 +350,8 @@ test('Catalog: Edit metadata opens the prefilled editor without saving', async (
   await openBooks(page)
   await waitForCatalog(page)
 
+  await page.locator('.books-table tbody tr').first().click()
+  await expect(page.locator('.books-detail h2')).toBeVisible()
   const title = await page.locator('.books-detail h2').innerText()
   await page.locator('.books-detail').getByRole('button', { name: 'Edit metadata' }).click()
 

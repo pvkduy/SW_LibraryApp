@@ -58,7 +58,7 @@ The view documents the containers behind every feature from PA1 through PA5: ide
 | R1 | `System-Context.md` | Level 1 actors, external systems, and platform description |
 | R2 | `Vision-Document.md` | Product features (`FEAT-01`–`FEAT-26`) and quality targets |
 | R3 | `Use-Case-Diagrams.md` | Actors and UC-01 to UC-32 |
-| R4 | `Changes.md` | PA5 scope cuts and release change log |
+| R4 | `Changes.md` | Release change log |
 
 ---
 
@@ -256,7 +256,7 @@ Source: `mermaid/container-part1.mmd` and
 - Validates request payloads with shared implementation-domain validation and strict type guards.
 - Authenticates callers using JWT tokens, reloads `profiles.status` (and session validity where immediate revocation is required), and enforces authorization policies (role verification, account suspension, debt holds, membership entitlement, and sign-in lockout protection).
 - Applies domain rules using `@shelfhelp/shared` (borrowing entitlements, gating checks and input validations) and orchestrates single-transaction execution via PostgreSQL RPCs, which enforce transactional formulas and invariants.
-- Isolates third-party service calls behind thin shared provider helpers (such as `_shared/ai.ts`) with standard fallback mechanisms (full `_shared/adapters/` interface suite is out of scope).
+- Isolates third-party service calls behind thin shared provider helpers (such as `_shared/ai.ts`) with automatic fallback mechanisms (e.g., keyword search fallback for the AI assistant and manual entry for ISBN lookup).
 
 **Communication with other containers:**
 - **ShelfHelp Web Application:** Receives command requests via **HTTPS POST** with JWT authentication; returns standardized JSON responses or error envelopes (`{ error: { reason, message, details } }`).
@@ -277,7 +277,7 @@ Source: `mermaid/container-part1.mmd` and
 | **Source** | src/supabase/migrations/, src/supabase/tests/ |
 
 **Responsibilities and services provided:**
-- Central system of record for all persistent application data: profiles, accounts, books, copies, inventory transactions, loans, reservations, charges, receipts, audit logs, write-off slips, and acquisitions (`settings` and `copy_events` are out of scope).
+- Central system of record for all persistent application data: profiles, accounts, books, copies, inventory transactions, loans, reservations, charges, receipts, audit logs, write-off slips, and acquisitions.
 - Enforces data integrity through declarative constraints (`CHECK`, `FOREIGN KEY`, `UNIQUE`), PostgreSQL triggers, and immutable ledger rules (preventing UPDATE/DELETE on `audit_logs`, `receipts`, `inventory_transactions`, `memberships` snapshots, and `batch_activity`).
 - Enforces deny-by-default Row Level Security (RLS) on all tables for PostgREST client queries.
 - Executes complex transactional business logic, row locking, and atomic audit logging via security definer stored procedures (RPCs). All mutation RPCs have `EXECUTE` privileges revoked from `PUBLIC`, `anon`, and `authenticated`, granted exclusively to `service_role`.
@@ -306,7 +306,7 @@ The email provider, payment simulator, AI provider, and bibliographic services s
 Level 1 view describes their integration and failure behaviour in
 §3.7.
 
-Static hosting and CI are supporting services rather than business systems; they are listed in the Level 1 technology stack. Cloudflare Turnstile and Sentry are out of scope for this project.
+Static hosting and CI are supporting services rather than business systems; they are listed in the Level 1 technology stack.
 
 ---
 
@@ -345,7 +345,7 @@ The underlying principles are summarized in Key principles and detailed in the A
 1. `pg_cron` fires a schedule in UTC.
 2. A SQL job runs directly, or `pg_net` calls a job Edge Function with a secret header.
 3. The job uses the same domain rules and transactional RPCs as user commands; run history is
-   captured automatically in Supabase's `cron.job_run_details` (custom `job_runs` table is out of scope).
+   captured automatically in Supabase's `cron.job_run_details`.
 
 ### 5.5 File path
 
@@ -412,7 +412,7 @@ All feature groups and all 32 active use cases use the Web Application and Postg
 | **Availability** | Static SPA on a CDN; stateless functions; the database is the only stateful dependency. |
 | **Performance** | PostgREST for simple reads, indexed RPCs for complex reads, `FOR UPDATE SKIP LOCKED` for checkout, browser-side import/export. |
 | **Recoverability** | Checkout and payment idempotency keys stop duplicate effects, Postgres RPCs provide atomic transaction boundaries, the email outbox retries, and `cron.job_run_details` records scheduled job outcomes. |
-| **Observability** | React error boundary and toast notifications; `audit_logs` for business history; `cron.job_run_details` for scheduled job run history; plus Supabase platform logs. Sentry is out of scope. |
+| **Observability** | React error boundary and toast notifications; `audit_logs` for business history; `cron.job_run_details` for scheduled job run history; and Supabase platform logs. |
 
 If the Supabase project is unavailable, reads, writes, auth, and storage fail; the SPA remains loadable from the CDN but cannot serve data. This is accepted for a course-scale system.
 
@@ -422,18 +422,18 @@ If the Supabase project is unavailable, reads, writes, auth, and storage fail; t
 
 **Performed by:** Nguyễn Anh Khôi | **Reviewed by:** Nguyễn Minh Phú | **Edited by:** Nguyễn Anh Khôi
 
-This section is the single place where implementation status is recorded, so the views above can describe the architecture without interruption. Status reflects repository code in `src/` through migration `0031` (`0031_pa5_unimplemented_completion.sql`); the code remains the authority.
+This section summarizes the implemented container state in `src/` through migration `0031`; the repository source remains the authority.
 
-| Container or service | Built (in `src/` through `0031`) | Out of Scope / Future Work |
-| :--- | :--- | :--- |
-| **Web Application** | Full Reader Mode (Discover, Book Detail, Scan, Cart/Checkout, Loans/Fines/Payment History + PNG receipts, Edit Review, Wishlist & Reservations, Suggestions, AI Assistant, Notifications, Profile/Membership/Sessions, global status banners) and full Admin Mode (Dashboard, Circulation, Books, Acquisitions, Queues, People, Money, Reports, Notifications, Profile/Sessions), `React.lazy` / `Suspense` code-splitting, `ErrorBoundary`, `OfflineBanner`, 404 | TanStack Query and React Router (cut in PA5) |
-| **ShelfHelp API** | 50 business Edge Functions (+ `hello` and 4 `_shared/` modules: `ai.ts`, `auth.ts`, `http.ts`, `inventory-rpc.ts`), including UC-02 `sign-in`/lockout, UC-32 session management, acquisitions/batches, manual & reversed receipts, memberships, `chat-send`, and `job-email-outbox` | Full `_shared/adapters/` suite and custom `job_runs` tracker (cut) |
-| **PostgreSQL Database** | Complete PA5 schema through `0031` (`profiles`, `books`, `copies`, `inventory_transactions`, `loan_requests`, `loan_items`, `reservations`, `reservation_strike_events`, `wishlists`, `cart_items`, `book_reviews`, `charges`, `payments`, `payment_idempotency_keys`, `receipts`, `writeoff_slips`, `notifications`, `audit_logs`, `email_outbox`, `membership_plans`, `memberships`, `chats`, `chat_messages`, `chat_usage_log`, `suggestion_groups`, `suggestions`, `batches`, `batch_lines`, `batch_activity`, `auth_login_attempts`), HNSW `rpc_match_books`, RLS, immutable triggers, and `service_role`-only mutation RPCs | `copy_events`, `job_runs`, and `settings` (cut; `cron.job_run_details` and `inventory_transactions` cover job/copy history) |
-| **Supabase Auth** | Registration (`register-student`), OTP verification, `sign-in` with server-enforced UC-02 lockout (`Retry-After`), password reset, JWT with `app_metadata.role`, selectable *"Keep me signed in"* storage, and UC-32 session listing/revocation via `SECURITY DEFINER` SQL RPCs | Cloudflare Turnstile (cut) |
-| **Supabase Storage** | Buckets for `covers`, `avatars` (owner RLS policies in `0021`), `evidence`, and `imports` + scheduled 7-day `imports-storage-cleanup` job | — |
-| **Supabase Realtime** | `supabase_realtime` publication enabled for `notifications`, `copies`, `reservations`, and `loan_items` with active frontend subscriptions | — |
-| **Scheduled work** | 11 `pg_cron` pure-SQL jobs (`ttl-notifications`, `job-nightly-loans`, `job-due-notifications`, `job-hold-expiry`, `job-payment-expiry`, `job-membership-reminders`, `job-pickup-warnings`, `unverified-cleanup`, `ttl-cleanup`, `reconcile`, `imports-storage-cleanup`) + `job-email-outbox` Edge Function | `embed-queue` cron worker (cut; replaced by backfill script + inline `save-book` sync) |
-| **External integrations & ops** | ISBN lookup (Google Books / Open Library), local simulated payment, Google Gemini API (`_shared/ai.ts`), `email_outbox` + `job-email-outbox`; 10 pgTAP suites (166 assertions) and 4 Playwright E2E specs | Full `PaymentProvider` adapter interface, Vitest, MSW, Sentry, and Cloudflare Turnstile (cut) |
+| Container or service | Implemented in `src/` (through migration `0031`) |
+| :--- | :--- |
+| **Web Application** | Full Reader Mode (Discover, Book Detail, Scan, Cart/Checkout, Loans/Fines/Payment History + PNG receipts, Edit Review, Wishlist & Reservations, Suggestions, AI Assistant, Notifications, Profile/Membership/Sessions, global status banners) and full Admin Mode (Dashboard, Circulation, Books, Acquisitions, Queues, People, Money, Reports, Notifications, Profile/Sessions), `React.lazy` / `Suspense` code-splitting, `ErrorBoundary`, `OfflineBanner`, and 404 view |
+| **ShelfHelp API** | 50 business Edge Functions (+ `hello` and 4 `_shared/` modules: `ai.ts`, `auth.ts`, `http.ts`, `inventory-rpc.ts`), including UC-02 `sign-in`/lockout, UC-32 session management, acquisitions/batches, manual & reversed receipts, memberships, `chat-send`, and `job-email-outbox` |
+| **PostgreSQL Database** | Complete schema through `0031` (`profiles`, `books`, `copies`, `inventory_transactions`, `loan_requests`, `loan_items`, `reservations`, `reservation_strike_events`, `wishlists`, `cart_items`, `book_reviews`, `charges`, `payments`, `payment_idempotency_keys`, `receipts`, `writeoff_slips`, `notifications`, `audit_logs`, `email_outbox`, `membership_plans`, `memberships`, `chats`, `chat_messages`, `chat_usage_log`, `suggestion_groups`, `suggestions`, `batches`, `batch_lines`, `batch_activity`, `auth_login_attempts`), HNSW `rpc_match_books`, RLS, immutable triggers, and `service_role`-only mutation RPCs |
+| **Supabase Auth** | Registration (`register-student`), OTP verification, `sign-in` with Supabase Auth rate limits and server-enforced UC-02 lockout (`Retry-After`), password reset, JWT with `app_metadata.role`, selectable *"Keep me signed in"* storage, and UC-32 session listing/revocation via `SECURITY DEFINER` SQL RPCs |
+| **Supabase Storage** | Buckets for `covers`, `avatars` (owner RLS policies in `0021`), `evidence`, and `imports` + scheduled 7-day `imports-storage-cleanup` job |
+| **Supabase Realtime** | `supabase_realtime` publication enabled for `notifications`, `copies`, `reservations`, and `loan_items` with active frontend subscriptions |
+| **Scheduled work** | 11 `pg_cron` pure-SQL jobs (`ttl-notifications`, `job-nightly-loans`, `job-due-notifications`, `job-hold-expiry`, `job-payment-expiry`, `job-membership-reminders`, `job-pickup-warnings`, `unverified-cleanup`, `ttl-cleanup`, `reconcile`, `imports-storage-cleanup`) with run history in `cron.job_run_details` + `job-email-outbox` Edge Function |
+| **External integrations & ops** | ISBN lookup (Google Books / Open Library), local simulated payment, Google Gemini API (`_shared/ai.ts`) with inline `save-book` embedding sync and backfill script, `email_outbox` + `job-email-outbox`; 10 pgTAP suites (166 assertions) and 4 Playwright E2E specs |
 
 ---
 

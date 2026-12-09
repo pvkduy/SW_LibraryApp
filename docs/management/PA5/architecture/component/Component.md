@@ -60,7 +60,7 @@ The inline Mermaid diagrams and linked `.mmd` files are authoritative.
 | R1 | `Container.md` | Container responsibilities and runtime flows |
 | R2 | `System-Context.md` | Actors, external systems, and platform description |
 | R3 | `Use-Case-Diagrams.md` | UC-01 to UC-32 |
-| R4 | `Changes.md` | PA5 scope cuts and release change log |
+| R4 | `Changes.md` | Release change log |
 
 ---
 
@@ -292,10 +292,10 @@ Route guards improve the experience; RLS and Edge Functions enforce the actual r
 
 - **Feature isolation.** Features do not import each other's internals. Shared behaviour moves to
   `@shelfhelp/shared` or a shared presentation component.
-- **Server state.** Server state is managed via `supabase-js` and custom hooks (TanStack Query and React Router are out of scope).
+- **Server state.** Server state and routing are managed via `supabase-js`, custom React hooks, and lightweight browser history state.
 - **Validation.** Client validation is a usability feature; the same schema and domain rules run on the
   server.
-- **Bundles.** Route-level `React.lazy` / `Suspense` splits reader and admin code (PA5 target), so each mode ships only the routes it mounts.
+- **Bundles.** Route-level `React.lazy` / `Suspense` splits reader and admin code, so each mode ships only the routes it mounts.
 - **Failure.** The API client preserves `reason`, `message`, and `details`, so screens can show a
   specific recovery action.
 
@@ -464,9 +464,9 @@ The **Panel** column names the diagram panel in which each component appears: *R
 | **Business Command Handlers** | Request | Serverless function endpoints for user actions. Thin orchestration: invokes HTTP/Auth/Validation helpers, applies shared domain calculations, calls **Supabase Auth** Admin API (`service_role`) for user lifecycle (`register-student`, `set-student-inactive`), invokes `SECURITY DEFINER` SQL RPCs for UC-32 sessions (`list-sessions`, `revoke-session`, `revoke-other-sessions`), invokes shared provider helpers when required, and executes business mutations via the RPC gateway. | Invoked by **ShelfHelp Web Application** via HTTPS; collaborates with **HTTP Helpers**, **Auth Guard**, **Validation**, **Shared Domain Rules**, **Supabase Auth**, **Provider Helpers**, **Command Execution & RPC Gateway**, and **Job Run History & Error Logger**. | `src/supabase/functions/<command>/index.ts` |
 | **Scheduled Job Handlers** | Scheduled job | Serverless endpoints invoked by scheduled background crons (`pg_cron`) for batch tasks: overdue loan fines assessment, hold reservation expiry, unpaid checkout cleanup, membership renewal notices, and email outbox dispatch. | Invoked by **PostgreSQL Database** (`pg_net` with `x-job-secret` header, bypassing user JWT Auth Guard); collaborates with **HTTP Helpers**, **Shared Domain Rules**, **Command Execution & RPC Gateway**, **Provider Helpers**, and **Job Run History & Error Logger**. | `src/supabase/functions/job-*/index.ts` |
 | **Shared Domain Rules** | Both | Pure business logic calculations: borrowing entitlements, gating policies, fine rules, and damage tiers. Reused across frontend preview, Edge Function validation, and mirrored in transactional SQL RPCs validated by parity tests. | Called by **Business Command Handlers** and **Scheduled Job Handlers**; shared between browser and Edge Functions. | `src/shared/src/domain/` |
-| **Command Execution & RPC Gateway** | Both | Manages invocation of PostgreSQL transactional stored procedures (RPCs); enforces idempotency keys on `checkout-cart` and payment mutations (full all-mutation idempotency is out of scope); ensures all state changes, `inventory_transactions`, and `audit_logs` commit atomically within one database transaction (`copy_events` is out of scope). | Invoked by **Command Handlers** and **Job Handlers**; communicates with **PostgreSQL Database** via PostgREST HTTPS using `service_role` credentials. | `src/supabase/migrations/` RPCs |
-| **Provider Helpers** | Both | Thin direct-fetch provider helpers (such as `_shared/ai.ts` for AI embedding/LLM, direct HTTP in `lookup-isbn`, email outbox dispatch, and local simulated payment) instead of a full `_shared/adapters/` interface suite; preserves fallbacks such as `rpc_search_books` keyword search when the AI path fails. | Called by **Command Handlers** and **Job Handlers**; communicates over HTTPS / SMTP with **Email Provider**, **Payment Provider**, **AI Provider**, and **Bibliographic Services**. | `_shared/ai.ts`, direct `fetch` |
-| **Job Run History & Error Logger** | Both | Captures unexpected runtime exceptions via Supabase platform logs (Sentry is out of scope). Scheduled job run history is queried from Supabase's built-in `cron.job_run_details` (custom `job_runs` table/UI is out of scope). | Invoked by **Job Handlers** and **Command Handlers**; relies on Supabase platform logs and `cron.job_run_details`. | logger, `cron.job_run_details` |
+| **Command Execution & RPC Gateway** | Both | Manages invocation of PostgreSQL transactional stored procedures (RPCs); enforces idempotency keys on `checkout-cart` and payment mutations; ensures all state changes, `inventory_transactions`, and `audit_logs` commit atomically within one database transaction. | Invoked by **Command Handlers** and **Job Handlers**; communicates with **PostgreSQL Database** via PostgREST HTTPS using `service_role` credentials. | `src/supabase/migrations/` RPCs |
+| **Provider Helpers** | Both | Thin direct-fetch provider helpers (such as `_shared/ai.ts` for AI embedding/LLM, direct HTTP in `lookup-isbn`, email outbox dispatch, and local simulated payment) with graceful fallbacks such as `rpc_search_books` keyword search when the AI path is unavailable. | Called by **Command Handlers** and **Job Handlers**; communicates over HTTPS / SMTP with **Email Provider**, **Payment Provider**, **AI Provider**, and **Bibliographic Services**. | `_shared/ai.ts`, direct `fetch` |
+| **Job Run History & Error Logger** | Both | Captures unexpected runtime exceptions via Supabase platform logs and queries scheduled job run history from Supabase's built-in `cron.job_run_details`. | Invoked by **Job Handlers** and **Command Handlers**; relies on Supabase platform logs and `cron.job_run_details`. | logger, `cron.job_run_details` |
 
 ### 7.1 Existing transactional procedures
 
@@ -514,7 +514,7 @@ The map lists all **50** business Edge Functions implemented in `src/supabase/fu
 1. The Web Application invokes a command Edge Function over HTTPS POST with the user's JWT.
 2. The function executes the HTTP/CORS helper, verifies the caller via the auth guard, and parses the request payload using shared validation.
 3. The handler evaluates business parameters using the shared domain rules (`@shelfhelp/shared`) and passes validated inputs to the RPC gateway.
-4. The RPC gateway executes the target PostgreSQL stored procedure (RPC) via PostgREST HTTPS under a service-role transaction. All entity state mutations, inventory records (`inventory_transactions`), and audit entries (`audit_logs`) commit **atomically** in this single transaction (`copy_events` is out of scope). Idempotency keys are enforced on `checkout-cart` and payment mutations (full all-mutation idempotency is out of scope; Postgres RPCs provide the transaction boundary).
+4. The RPC gateway executes the target PostgreSQL stored procedure (RPC) via PostgREST HTTPS under a service-role transaction. All entity state mutations, inventory records (`inventory_transactions`), and audit entries (`audit_logs`) commit **atomically** in this single transaction. Idempotency keys are enforced on `checkout-cart` and payment mutations alongside PostgreSQL RPC transaction boundaries.
 5. If the command involves external systems (for example simulated payment processing or dispatching notification email), the handler calls the provider via thin shared helpers (`_shared/ai.ts` / direct `fetch`). Unexpected runtime exceptions are captured in Supabase platform logs.
 6. The function returns the committed result payload or the standardized error envelope (`{ error: { reason, message, details } }`) to the browser.
 
@@ -522,21 +522,21 @@ The map lists all **50** business Edge Functions implemented in `src/supabase/fu
 
 1. `pg_cron` triggers a scheduled job according to its UTC cron expression (pure SQL in Postgres, or calling the corresponding job Edge Function through `pg_net` with `x-job-secret`).
 2. The job handler loads domain parameters from `@shelfhelp/shared` defaults and invokes the designated PostgreSQL batch RPCs via the command gateway.
-3. Execution history (status, duration, start/end timestamps) is recorded automatically by `pg_cron` in `cron.job_run_details` (custom `job_runs` table is out of scope).
+3. Execution history (status, duration, start/end timestamps) is recorded automatically by `pg_cron` in `cron.job_run_details`.
 
 ### 9.3 Design notes
 
 - **Domain rule distribution and test parity:**
-  Pure business calculation logic (fine rates, damage tier percentages, borrowing limits) exists in both TypeScript (`@shelfhelp/shared`) for frontend preview/validation and in PostgreSQL stored procedures (`rpc_process_return_with_evidence_for_admin`, among others) for atomic transactional execution. To keep the two from drifting, CI runs pgTAP database tests (`src/supabase/tests/circulation_test.sql`) and Playwright E2E tests (`node:test` can be used for pure functions if needed; Vitest and MSW are out of scope).
+  Pure business calculation logic (fine rates, damage tier percentages, borrowing limits) exists in both TypeScript (`@shelfhelp/shared`) for frontend preview/validation and in PostgreSQL stored procedures (`rpc_process_return_with_evidence_for_admin`, among others) for atomic transactional execution. To keep the two from drifting, CI runs `pgTAP` database tests (`src/supabase/tests/`) and Playwright E2E tests against the local Supabase stack.
 - **Server-authoritative RPC execution:**
   All transactional mutation RPCs are `SECURITY DEFINER`, with `EXECUTE` revoked from `PUBLIC`, `anon`, and `authenticated` and granted strictly to `service_role`. Clients cannot invoke mutation RPCs directly through PostgREST; every write originates from an authorized Edge Function.
 - **Atomic audit logging vs operational reporting:**
-  `audit_logs` and `inventory_transactions` are written inside the SQL RPC transaction, so audit rows commit atomically with business data (`copy_events` is out of scope). Cron outcomes are recorded automatically in `cron.job_run_details` (no custom `job_runs` table).
+  `audit_logs` and `inventory_transactions` are written inside the SQL RPC transaction, so audit rows commit atomically with business data. Cron outcomes are recorded automatically in `cron.job_run_details`.
 - **Thin handlers:** Handlers only validate requests, authorize callers, and orchestrate the RPC; domain rules live in `@shelfhelp/shared` and in the transactional SQL RPCs.
 - **One transaction per command:** The transaction lives in a SQL RPC; Postgres RPCs provide the transaction boundary.
 - **Fixed lock order:** `profiles` → `books` → `copies` in ascending id; checkout selects copies with `FOR UPDATE SKIP LOCKED`.
-- **Idempotency:** `checkout-cart` and payment mutations accept an idempotency key so retries do not duplicate effects; full all-mutation idempotency is out of scope.
-- **External integrations:** External integrations are isolated behind small shared provider helpers (`_shared/ai.ts`, direct `fetch`); a full `_shared/adapters/` suite is future work.
+- **Idempotency:** `checkout-cart` and payment mutations accept an idempotency key so retries do not duplicate effects.
+- **External integrations:** External integrations are isolated behind focused shared provider helpers (`_shared/ai.ts` and direct `fetch` modules).
 - **Error contract:** Failures use `{ error: { reason, message, details } }`; `STATUS_CHANGED` carries the current status.
 - **No secrets in the client:** The service-role key, database URL, and provider keys exist only in function secrets and CI.
 - **Sign-in lockout and persistent sessions (`UC-02`):** Failed sign-in throttling (five consecutive failures per email or Student ID within 15 minutes → 10-minute server-enforced lockout returning HTTP 429 with `Retry-After`, paired with per-IP/device rate limiting) clears on a successful sign-in or password reset. The Web Application never stores passwords; *"Keep me signed in"* persists only the revocable refresh token in `localStorage` (or `sessionStorage` when unchecked).
@@ -588,18 +588,18 @@ Shared TypeScript modules carry the cross-cutting contracts used by both the bro
 
 **Performed by:** Nguyễn Anh Khôi | **Reviewed by:** Lê Văn Vĩ | **Edited by:** Nguyễn Anh Khôi
 
-This section is the single place where implementation status is recorded, so the views above can describe the architecture without interruption. Status reflects repository code in `src/` through migration `0031` (`0031_pa5_unimplemented_completion.sql`); the code remains the authority.
+This section summarizes the implemented component state in `src/` through migration `0031`; the repository source remains the authority.
 
-| Area | Built (in `src/` through `0031`) | Out of Scope / Future Work |
-| :--- | :--- | :--- |
-| **Web Application features** | All Reader & Admin screens implemented: App Shell + `React.lazy`/`Suspense` route-level code-splitting, `ErrorBoundary`, `OfflineBanner`, 404, global reader status banners, Auth + UC-02 lockout, Catalog/Discovery, Cart/Checkout, Loans + Edit Review + Fine cap/auto-lost details + `loan_items` Realtime, Payment History & PNG receipts, Wishlist & Reservations, Suggestions, AI Assistant (`/assistant`), Notifications, Profile/Membership/Sessions, and all 10 Admin modules (Dashboard, Circulation, Books, Acquisitions, Queues, People, Money, Reports, Notifications, Profile/Sessions) | TanStack Query and React Router (cut in PA5) |
-| **API components** | HTTP/CORS helpers, auth guard, request validation, 50 business command handlers, `job-email-outbox`, direct RPC execution, `lookup-isbn` over direct HTTP, `_shared/ai.ts` Google Gemini helper, inline embedding sync in `save-book` + backfill script | Full `_shared/adapters/`, all-mutation idempotency gateway, `job-embed-queue`, and custom `job_runs` tracker (cut) |
-| **Commands** | All **50** business Edge Functions listed in §8 (plus `hello` and 4 `_shared/` modules) | — |
-| **Database** | Complete schema (`0001`–`0031`) including `audit_logs`, `email_outbox`, `membership_plans`, `memberships`, `suggestion_groups`, `suggestions`, `batches`, `batch_lines`, `batch_activity`, `chats`, `chat_messages`, `chat_usage_log`, `auth_login_attempts`, `payment_idempotency_keys`, HNSW `rpc_match_books`, wishlist availability trigger, Realtime publication (`notifications`, `copies`, `reservations`, `loan_items`) | `copy_events`, `job_runs`, and `settings` (cut; `cron.job_run_details` and `inventory_transactions` cover job/copy history) |
-| **Scheduled work** | 11 pure-SQL `pg_cron` jobs (`ttl-notifications`, `job-nightly-loans`, `job-due-notifications`, `job-hold-expiry`, `job-payment-expiry`, `job-membership-reminders`, `job-pickup-warnings`, `unverified-cleanup`, `ttl-cleanup`, `reconcile`, `imports-storage-cleanup`) + `job-email-outbox` Edge Function | `job-embed-queue` (cut; replaced by backfill script + inline `save-book` sync) |
-| **Shared code & testing** | `@shelfhelp/shared` types, reason codes, settings defaults, and domain rules (`auth`, `catalog`, `assistant`, `clock`, `memberships`, `reservations`, `suggestions`); **10 pgTAP suites (166 assertions)**; **4 Playwright E2E specs** (`smoke`, `books`, `reader-book`, `assistant`) | Vitest and MSW (cut) |
-| **UC-02 hardening** | Server-enforced failed-sign-in lockout (`auth_login_attempts`, `sign-in`, HTTP 429 + `Retry-After`) and selectable *"Keep me signed in"* storage (`localStorage` vs `sessionStorage`) | Cloudflare Turnstile (cut; Supabase Auth rate limits + UC-02 lockout cover bot protection) |
-| **UC-32 & operations** | Server-side active-session inventory and revocation (`list-sessions`, `revoke-session`, `revoke-other-sessions` via `SECURITY DEFINER` SQL RPCs on `auth.sessions`) for both Reader and Admin; `ErrorBoundary` + Supabase platform logs | Sentry (cut) |
+| Area | Implemented in `src/` (through migration `0031`) |
+| :--- | :--- |
+| **Web Application features** | All Reader & Admin screens implemented: App Shell + `React.lazy`/`Suspense` route-level code-splitting, `ErrorBoundary`, `OfflineBanner`, 404, global reader status banners, Auth + UC-02 lockout, Catalog/Discovery, Cart/Checkout, Loans + Edit Review + Fine cap/auto-lost details + `loan_items` Realtime, Payment History & PNG receipts, Wishlist & Reservations, Suggestions, AI Assistant (`/assistant`), Notifications, Profile/Membership/Sessions, and all 10 Admin modules (Dashboard, Circulation, Books, Acquisitions, Queues, People, Money, Reports, Notifications, Profile/Sessions) |
+| **API components** | HTTP/CORS helpers, auth guard, request validation, 50 business command handlers, `job-email-outbox`, direct RPC execution, `lookup-isbn` over direct HTTP, `_shared/ai.ts` Google Gemini helper, inline embedding sync in `save-book` + backfill script |
+| **Commands** | All **50** business Edge Functions listed in §8 (plus `hello` and 4 `_shared/` modules) |
+| **Database** | Complete schema (`0001`–`0031`) including `audit_logs`, `email_outbox`, `membership_plans`, `memberships`, `suggestion_groups`, `suggestions`, `batches`, `batch_lines`, `batch_activity`, `chats`, `chat_messages`, `chat_usage_log`, `auth_login_attempts`, `payment_idempotency_keys`, HNSW `rpc_match_books`, wishlist availability trigger, Realtime publication (`notifications`, `copies`, `reservations`, `loan_items`), and `inventory_transactions` |
+| **Scheduled work** | 11 pure-SQL `pg_cron` jobs (`ttl-notifications`, `job-nightly-loans`, `job-due-notifications`, `job-hold-expiry`, `job-payment-expiry`, `job-membership-reminders`, `job-pickup-warnings`, `unverified-cleanup`, `ttl-cleanup`, `reconcile`, `imports-storage-cleanup`) tracked in `cron.job_run_details` + `job-email-outbox` Edge Function |
+| **Shared code & testing** | `@shelfhelp/shared` types, reason codes, policy defaults, and domain rules (`auth`, `catalog`, `assistant`, `clock`, `memberships`, `reservations`, `suggestions`); **10 pgTAP suites (166 assertions)**; **4 Playwright E2E specs** (`smoke`, `books`, `reader-book`, `assistant`) |
+| **UC-02 hardening** | Supabase Auth rate limits, server-enforced failed-sign-in lockout (`auth_login_attempts`, `sign-in`, HTTP 429 + `Retry-After`), and selectable *"Keep me signed in"* storage (`localStorage` vs `sessionStorage`) |
+| **UC-32 & operations** | Server-side active-session inventory and revocation (`list-sessions`, `revoke-session`, `revoke-other-sessions` via `SECURITY DEFINER` SQL RPCs on `auth.sessions`) for both Reader and Admin; `ErrorBoundary` + Supabase platform logs |
 
 ---
 

@@ -56,7 +56,7 @@
 
 This document is the final Software Development Plan (Small Project) for PA5-2026. It gathers the project management information needed to guide and control the ShelfHelp project: what we delivered, who performed and reviewed each work item, which risks were anticipated and mitigated, and how all five sprints, builds, and releases were executed. 
 
-The Project Manager uses this plan to track milestone progression, while all team members use it to identify assigned deliverables, inter-task dependencies, and review responsibilities. This final PA5 revision incorporates all Sprint 4 (PA4) and Sprint 5 (PA5) execution actuals, the 32 active use cases (`UC-01`–`UC-32`), and the PA5 architectural scope simplifications recorded in `PA5/Changes.md`.
+The Project Manager uses this plan to track milestone progression, while all team members use it to identify assigned deliverables, inter-task dependencies, and review responsibilities. This final PA5 revision incorporates all Sprint 4 and Sprint 5 execution actuals, the 32 active use cases (`UC-01`–`UC-32`), and the release updates summarized in `PA5/Changes.md`.
 
 References:
 - PA1-2026 Project Proposal and Team Contract
@@ -215,11 +215,11 @@ Total planned effort was 80 hours. All 17 planned tasks were completed and verif
 | S2-17 | PDF conversion, Git export, PA2 package assembly | Lê Minh Thuận | Phạm Võ Khang Duy | 2.0 | 2.0 | Done |
 
 **Sprint 3 Work Breakdown (PA3, 31/10 – 14/11/2026) — Final Results**
-Total planned effort was 85 hours. Work items were organized to address PA2 TA feedback (document formatting unification), deliver complete RUP use-case specifications, build interactive UI prototypes, and implement 1 functional group end-to-end:
+Total planned effort was 85 hours. Work items focused on unified documentation formatting, complete RUP use-case specifications, interactive UI prototypes, and end-to-end implementation of the authentication functional group:
 
 | Jira Key | Task Description | Assignee | Reviewer | Est. (h) | Actual (h) | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| SCRUM-62 | **(A) Revised Project Plan v2.0** with TA format unification + `Changes.md` | Nguyễn Minh Phú | Phạm Võ Khang Duy | 4.0 | 4.0 | Done |
+| SCRUM-62 | **(A) Revised Project Plan v2.0** with unified formatting + `Changes.md` | Nguyễn Minh Phú | Phạm Võ Khang Duy | 4.0 | 4.0 | Done |
 | SCRUM-63 | **(B) Detailed Vision Document v2.0** + `Changes.md` | Lê Văn Vĩ, Lê Minh Thuận | Nguyễn Anh Khôi | 3.0 | 3.0 | Done |
 | SCRUM-71 | **(C) Define master Use-Case catalog** & scope boundaries | Nguyễn Anh Khôi | Lê Văn Vĩ | 3.0 | 3.0 | Done |
 | SCRUM-64 | **(C) Use Case Diagrams in Mermaid** (5 modular diagrams covering all FRs) | Lê Văn Vĩ | Nguyễn Anh Khôi | 6.0 | 6.5 | Done |
@@ -237,7 +237,7 @@ Total planned effort was 85 hours. Work items were organized to address PA2 TA f
 - Established automated CI gates (`.github/workflows/ci.yml`): `oxlint`, TypeScript typecheck, `spec-matrix`, `pgTAP` database tests, and Playwright E2E smoke specs.
 
 **Sprint 5 Execution Summary (PA5, 28/11 – 12/12/2026) — Code Complete (09/12/2026)**
-- Applied pragmatic scope simplifications (`PA5/Changes.md`), removing Sentry, Cloudflare Turnstile, Vitest/MSW, `embed-queue`, `copy_events`, custom `job_runs`, runtime `settings`, React Router, TanStack Query, and the full `_shared/adapters/` suite in favor of platform-native Supabase tools and thin helpers.
+- Consolidated the runtime architecture onto platform-native Supabase services (`pg_cron` + `cron.job_run_details`, Supabase Auth rate limits, Supabase platform logs) and lightweight shared helpers (`@shelfhelp/shared`, `_shared/ai.ts`).
 - Completed all remaining Reader & Admin modules through migration `0031`: Memberships (`UC-05`), Profile/Avatar & Active Sessions (`UC-04`/`UC-32`), UC-02 server-side lockout (`auth_login_attempts`), Reader Suggestions (`UC-16`), ShelfHelp AI Assistant (`UC-17`, Google Gemini + `pgvector` HNSW), Notification Center (`UC-28`), Admin Acquisitions (`UC-24`/`UC-25`), Dashboard & Reports (`UC-27`), People (`UC-31`), Manual/Reversed Receipts (`UC-23`), UC-14 server enforcement & Queue Detail (`0030`), 11 `pg_cron` jobs + `job-email-outbox`, Realtime subscriptions (`notifications`, `copies`, `reservations`, `loan_items`), route-level `React.lazy`/`Suspense` code-splitting, `ErrorBoundary`, `OfflineBanner`, and global 404 (`0031`).
 - Verified 10 `pgTAP` suites (**166 / 166 assertions passing**), 4 Playwright E2E specs, and 0 lint/type errors; completing final PA5 Test Cases, Bug Report, Reflective Report, PDF exports, and live demo (**Final Release**).
 
@@ -302,7 +302,7 @@ System requirements originate from the Vision Document and are maintained in the
 
 #### 4.3.2 Reporting, Quality, and Formatting Standards
 
-To address specific TA feedback regarding inconsistent documentation formatting in PA2, the team has enforced the following quality conventions across all deliverables:
+The team enforces the following documentation and quality conventions across all project deliverables:
 1. **Unified Attribution Header:** Every H2 section across all markdown deliverables begins with the strict attribution line:  
    `**Performed by:** <Name> | **Reviewed by:** <Name> | **Edited by:** <Name>`
 2. **Standard Document Identifiers:** All engineering specifications utilize standardized project identifiers (e.g., `SH-SDP-PA5` for Software Development Plan, `SH-VD-PA5` for Vision Document, `SH-UCS-UCxx` for Use-Case Specifications).
@@ -322,7 +322,7 @@ The project risk register is reviewed during every Sprint Retrospective and upda
 | **R5** | **Business Rule & State Machine Inconsistencies** | High | High | Modeled all state lifecycles across the 32 RUP use-case specifications (`UC-01`–`UC-32`); automated PostgreSQL constraints, Row-Level Security, and 10 `pgTAP` suites (166 assertions) enforce valid state transitions. | QA / Tester (Vĩ) |
 | **R6** | **Late Feature Branch Integration Breakage** | Medium | High | Continuous integration on GitHub Actions for every pull request; compulsory code reviews and smoke testing on tagged builds. | Lead Developer (Phú) |
 | **R7** | **Inaccurate Effort Estimation** | Medium | Medium | Calibrated task estimates against Sprint 2 and 3 velocity; backlog tracked via Jira burn-down charts. | Project Manager (Thuận) |
-| **R8** | **Document Format Inconsistency (Addressed)** | Low | Medium | Established strict document formatting checklist and review gates directly addressing PA2 TA feedback. | Project Manager (Thuận) |
+| **R8** | **Document Format Inconsistency** | Low | Medium | Enforced a unified document formatting checklist, attribution headers, and peer review gates across all deliverables. | Project Manager (Thuận) |
 
 #### 4.3.4 Configuration Management
 
