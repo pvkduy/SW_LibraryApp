@@ -1,7 +1,7 @@
 # ShelfHelp: Smart Library Management System
 # PA5 Software Architecture — Technology Stack and System Context (C4 Level 1)
 
-**Version:** 1.5 (PA5 final implementation sync)
+**Version:** 2.0 (PA5 final release)
 
 ---
 
@@ -9,12 +9,8 @@
 
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
-| 23/Nov/2026 | 1.0 | Initial draft: technology stack, System Context diagram, actors, external systems, and key principles | Nguyễn Anh Khôi |
-| 24/Nov/2026 | 1.1 | Completed architecture sections: Supabase modelled as external platform, RPC EXECUTE restrictions, React 19.3.1 / Vite 8.3.5 versions locked, diagrams as rendered images | Nguyễn Anh Khôi |
-| 27/Nov/2026 | 1.2 | PA4 alignment: UC-02 and UC-32 specifications integrated into §3.5 (sign-in lockout, persistent sessions, active-session revocation) and use-case traceability updated to UC-01–UC-32 | Nguyễn Anh Khôi |
-| 28/Nov/2026 | 1.3 | PA4 submission polish: implementation status (§5) promoted to top-level heading with PA5-planned items and `PA4/src/` scope notes; Related views (§6) added; formatting standardized across all C4 views | Nguyễn Anh Khôi |
-| 30/Nov/2026 | 1.4 | PA5 scope cuts: removed Sentry, Cloudflare Turnstile, Vitest/MSW, `embed-queue` worker, `copy_events`, `job_runs` (replaced by `cron.job_run_details`), TanStack Query, React Router, `settings` table/feature flags, all-mutation idempotency gateway, and full `_shared/adapters/` suite per `PA5-Scope-Cuts.md` | Nguyễn Anh Khôi |
-| 09/Dec/2026 | 1.5 | PA5 final sync through migration `0031`: updated §5 Implementation Status to PA5 completion, clarified UC-32 `SECURITY DEFINER` SQL RPC session access, and added `memberships` & `batch_activity` to immutable tables | Nguyễn Anh Khôi |
+| 28/Nov/2026 | 1.3 | PA4 submission baseline: tech stack, C4 Level 1 diagram, UC-02/UC-32 alignment, and PA4 implementation status | Nguyễn Anh Khôi |
+| 09/Dec/2026 | 2.0 | PA5 final release: applied PA5 scope cuts (`Changes.md`), synced completed PA5 status through migration `0031`, updated UC-32 to `SECURITY DEFINER` SQL RPCs, and added `memberships` & `batch_activity` immutability | Nguyễn Anh Khôi |
 
 ---
 
@@ -50,12 +46,11 @@ The view documents the software architecture of the whole project, covering ever
 
 | ID | Document | Use in this document |
 | :--- | :--- | :--- |
-| R1 | `SHELFHELP_FULLSPEC.md` | Authoritative requirements specification |
-| R2 | `DECISIONS.md` | Recorded architectural decisions |
-| R3 | `Vision-Document.md` | Stakeholders, quality targets, and feature catalogue (`FEAT-01`–`FEAT-26`, v2.2) |
-| R4 | `Use-Case-Diagrams.md` | Actors and the 32 active use cases (`UC-01` to `UC-32`) |
-| R5 | `use-case-specifications/UC01.md`–`UC32.md` | PA5 use-case specifications (`UC-01` to `UC-32`) |
-| R6 | `project-plan` | Phase plan and Build 2 scope |
+| R1 | `Vision-Document.md` | Stakeholders, quality targets, and feature catalogue (`FEAT-01`–`FEAT-26`, v2.2) |
+| R2 | `Use-Case-Diagrams.md` | Actors and the 32 active use cases (`UC-01` to `UC-32`) |
+| R3 | `use-case-specifications/UC01.md`–`UC32.md` | PA5 use-case specifications (`UC-01` to `UC-32`) |
+| R4 | `Project-Plan.md` | Phase plan and PA5 release scope |
+| R5 | `Changes.md` | PA5 scope cuts and release change log |
 
 ---
 
@@ -300,18 +295,18 @@ Feature and use-case traceability is maintained in the Level 2 container view an
 
 **Performed by:** Nguyễn Anh Khôi | **Reviewed by:** Lê Minh Thuận | **Edited by:** Nguyễn Anh Khôi
 
-This section is the single place where implementation status is recorded, so the views above can describe the architecture without interruption. Status reflects repository code in `src/` through migration `0031` (`0031_pa5_unimplemented_completion.sql`); the code remains the authority. Items explicitly cut per `PA5-Scope-Cuts.md` are noted in the final column.
+This section is the single place where implementation status is recorded, so the views above can describe the architecture without interruption. Status reflects repository code in `src/` through migration `0031` (`0031_pa5_unimplemented_completion.sql`); the code remains the authority. Items explicitly cut in PA5 (`Changes.md`) are noted in the final column.
 
 | Element | Built (in `src/` through `0031`) | Out of Scope / Future Work |
 | :--- | :--- | :--- |
-| **Web Application shell** | React 19.3.1 (`^19.2.8`) + Vite 8.3.5 (`^8.3.0`) SPA, role/status route guards, `React.lazy` / `Suspense` route-level code-splitting, top-level `ErrorBoundary`, `OfflineBanner`, app-wide 404, global reader status banners, `supabase-js` data access | TanStack Query and React Router (cut per `PA5-Scope-Cuts.md`) |
+| **Web Application shell** | React 19.3.1 (`^19.2.8`) + Vite 8.3.5 (`^8.3.0`) SPA, role/status route guards, `React.lazy` / `Suspense` route-level code-splitting, top-level `ErrorBoundary`, `OfflineBanner`, app-wide 404, global reader status banners, `supabase-js` data access | TanStack Query and React Router (cut in PA5) |
 | **Identity and sessions** | Registration and OTP verification, sign-in/out (`sign-in`), password reset, JWT with `app_metadata.role`, server-enforced UC-02 lockout (`auth_login_attempts`, `Retry-After`), selectable *"Keep me signed in"* storage, UC-32 Active Sessions (`list-sessions`, `revoke-session`, `revoke-other-sessions`) for both Reader and Admin | Cloudflare Turnstile CAPTCHA (cut; replaced by Supabase Auth rate limits + UC-02 lockout) |
-| **Catalog, circulation, and reporting** | Books, copies, search (`rpc_search_books`), import, write-off, inventory history, handover, return + condition correction, hardened & fee-bearing renewal (`DEC-52`), counter & online payments with idempotency, manual receipts & general reversals, Admin Dashboard KPIs & rankings (`UC-27`), Reports & CSV/Excel/PDF exports, People directory & lifecycle (`UC-31`) | — |
-| **Reservations, wishlist, and fines** | Reservation queues (`UC-14`/`UC-29`), wishlist CRUD + availability notifications (`FR-SRCH-06` with 24h dedup), reader fines & fine-cap/auto-lost display, Payment History + PNG receipts, review create & edit (`FR-LOAN-04`), automated strike/hold expiry & reminder schedules | — |
+| **Catalog, circulation, and reporting** | Books, copies, search (`rpc_search_books`), import, write-off, inventory history, handover, return + condition correction, hardened & fee-bearing renewal, counter & online payments with idempotency, manual receipts & general reversals, Admin Dashboard KPIs & rankings (`UC-27`), Reports & CSV/Excel/PDF exports, People directory & lifecycle (`UC-31`) | — |
+| **Reservations, wishlist, and fines** | Reservation queues (`UC-14`/`UC-29`), wishlist CRUD + availability notifications (with 24h dedup), reader fines & fine-cap/auto-lost display, Payment History + PNG receipts, review create & edit (`UC-15`), automated strike/hold expiry & reminder schedules | — |
 | **Acquisitions and assistant** | Reader Suggestions (`UC-16`), Admin Acquisitions & batch receiving (`UC-24`/`UC-25`), ShelfHelp AI Assistant (`chat-send`, `_shared/ai.ts`, Google Gemini API, `chats`, `chat_messages`, `chat_usage_log`, HNSW `rpc_match_books`, inline `save-book` embedding sync, backfill script) | Background `embed-queue` worker (cut; replaced by inline sync + backfill script) |
 | **Scheduled work & Realtime** | 11 `pg_cron` jobs (`ttl-notifications`, `job-nightly-loans`, `job-due-notifications`, `job-hold-expiry`, `job-payment-expiry`, `job-membership-reminders`, `job-pickup-warnings`, `unverified-cleanup`, `ttl-cleanup`, `reconcile`, `imports-storage-cleanup`), `job-email-outbox` Edge Function, and `supabase_realtime` publication on `notifications`, `copies`, `reservations`, `loan_items` | Custom `job_runs` table/UI (cut; uses `cron.job_run_details`) |
 | **External integrations** | ISBN lookup (Google Books / Open Library), local simulated payment, Google Gemini API via `_shared/ai.ts`, `email_outbox` + `job-email-outbox` (Resend / webhook / local sink) | Full `_shared/adapters/` interface suite (cut; thin direct-fetch helpers used) |
-| **Audit, testing, and operations** | Immutable `receipts`, `inventory_transactions`, `audit_logs`, `memberships`, `batch_activity`; 10 pgTAP suites (166 assertions in `src/supabase/tests/`); 4 Playwright E2E specs (`src/e2e/`); Supabase platform logs + `ErrorBoundary` | `copy_events`, `settings` table, Vitest, MSW, and Sentry (cut per `PA5-Scope-Cuts.md`) |
+| **Audit, testing, and operations** | Immutable `receipts`, `inventory_transactions`, `audit_logs`, `memberships`, `batch_activity`; 10 pgTAP suites (166 assertions in `src/supabase/tests/`); 4 Playwright E2E specs (`src/e2e/`); Supabase platform logs + `ErrorBoundary` | `copy_events`, `settings` table, Vitest, MSW, and Sentry (cut in PA5) |
 
 ---
 

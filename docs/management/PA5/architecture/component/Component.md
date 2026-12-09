@@ -1,7 +1,7 @@
 # ShelfHelp: Smart Library Management System
 # PA5 Software Architecture — C4 Level 3 (Component Diagrams)
 
-**Version:** 1.6 (PA5 final implementation sync)
+**Version:** 2.0 (PA5 final release)
 
 ---
 
@@ -9,13 +9,8 @@
 
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
-| 24/Nov/2026 | 1.0 | Initial draft: Web Application and ShelfHelp API component diagrams, catalogues, command map, and design notes | Nguyễn Anh Khôi |
-| 24/Nov/2026 | 1.1 | Completed component view: two-panel diagrams per container, Panel column in catalogues, TypeScript/SQL rule-parity documentation, atomic audit logging clarified | Nguyễn Anh Khôi |
-| 27/Nov/2026 | 1.2 | PA4 alignment: UC-02 and UC-32 integrated into Auth & Profile component and API command map (`list-sessions`, `revoke-session`, `revoke-other-sessions`); traceability updated to UC-01–UC-32 | Nguyễn Anh Khôi |
-| 28/Nov/2026 | 1.3 | PA4 submission polish: Edge Function count corrected to 24, command names aligned with `src/supabase/functions/`; implementation status (§12) updated with PA5-planned items and `PA4/src/` scope notes; Related views (§14) added | Nguyễn Anh Khôi |
-| 30/Nov/2026 | 1.4 | PA5 scope cuts: removed Sentry, Cloudflare Turnstile, Vitest/MSW, `embed-queue`, `copy_events`, `job_runs` (replaced by `cron.job_run_details`), `settings`, TanStack Query, React Router, all-mutation idempotency gateway, and full `_shared/adapters/` suite per `PA5-Scope-Cuts.md` | Nguyễn Anh Khôi |
-| 05/Dec/2026 | 1.5 | Updated **My Library** component catalogue and §12 notes to include reader Payment History (`src/frontend/src/features/reader/payments/`), merging `receipts` and `loan_requests` under RLS with conditional pickup QR display and client-side PNG receipt export | Nguyễn Anh Khôi |
-| 09/Dec/2026 | 1.6 | PA5 final sync through migration `0031`: updated Edge Function count to 50 and aligned all handler/table names in §7.1 & §8, aligned inline API Mermaid blocks with updated `.mmd`/`.png` diagrams, updated UC-32 SQL RPC session mechanism, and refreshed §12 Implementation Status | Nguyễn Anh Khôi |
+| 28/Nov/2026 | 1.3 | PA4 submission baseline: Web App and API component diagrams, catalogues, 24 Edge Functions, UC-02/UC-32 alignment, and PA4 status | Nguyễn Anh Khôi |
+| 09/Dec/2026 | 2.0 | PA5 final release: applied PA5 scope cuts (`Changes.md`), added reader Payment History & PNG receipts, synced all 50 Edge Functions / 11 `pg_cron` jobs and API Mermaid diagrams through migration `0031`, updated UC-32 SQL RPCs, and refreshed §12 status | Nguyễn Anh Khôi |
 
 ---
 
@@ -64,8 +59,8 @@ The inline Mermaid diagrams and linked `.mmd` files are authoritative.
 | :--- | :--- | :--- |
 | R1 | `Container.md` | Container responsibilities and runtime flows |
 | R2 | `System-Context.md` | Actors, external systems, and platform description |
-| R3 | `SHELFHELP_FULLSPEC.md` | Screens, functions, RPCs, and data model |
-| R4 | `Use-Case-Diagrams.md` | UC-01 to UC-32 |
+| R3 | `Use-Case-Diagrams.md` | UC-01 to UC-32 |
+| R4 | `Changes.md` | PA5 scope cuts and release change log |
 
 ---
 
@@ -270,7 +265,7 @@ The **Panel** column names the diagram panel in which each component appears: *R
 | **Authentication & Profile** | Both | Self-registration and email OTP verification (students), password login/logout, password reset, personal profile and avatar cropping. UC-02 server lockout/countdown and optional *"Keep me signed in"* refresh-token persistence (never storing passwords), plus UC-32 own active-session inventory and remote revocation (`/profile/sessions`, `/admin/profile/sessions`). | Rendered by **App Shell** in both modes; invokes auth and avatar actions via **Data Access Client** to **Supabase Auth** and **Storage**. For session management it calls **ShelfHelp API** for `list-sessions`, `revoke-session`, and `revoke-other-sessions`. | `src/frontend/src/features/auth/` | UC-01–UC-04, UC-32 |
 | **Catalog & Discovery** | Reader | Catalog browsing, diacritic-insensitive search, genre/department filtering, book detail view, ISBN camera barcode scanning, reading wishlist, and community review display. | Rendered by **App Shell**; queries catalog and book reviews via **Data Access Client** (PostgREST); issues wishlist mutations via API (`toggle-wishlist`). | `src/frontend/src/features/reader/` | UC-06–UC-08, UC-15 |
 | **Cart & Checkout** | Reader | Borrowing cart persistence in `cart_items` table (own rows under RLS), copy availability check, checkout review, pickup window confirmation (48 hours), and simulated payment for fees. | Rendered by **App Shell**; sends checkout and payment commands through **Data Access Client** to ShelfHelp API functions (`checkout-cart`, `complete-simulated-payment`). | `src/frontend/src/features/reader/catalog/` | UC-09, UC-10 |
-| **My Library** | Reader | Active loans display, self-service & fee-bearing loan renewal (`DEC-52`), review create/edit (`FR-LOAN-04`), reservation queue tracking/cancellation, outstanding fines/charges ledger with cap & auto-lost details (`FR-LOAN-05`), unified Payment History & Receipt Details (merging own `receipts` with `loan_requests`/`payments`, conditional pickup QR display, and client-side PNG receipt export), and membership tier upgrade. | Rendered by **App Shell**; queries own rows (`loan_items`, `loan_requests`, `payments`, `charges`, `receipts`) under RLS and invokes loan renewal, reservation cancellation, and fee payment via **Data Access Client** to API (`cancel-reservation`, `renew-loan`, `pay-reader-charges`, `purchase-membership`). | `src/frontend/src/features/reader/loans/`, `fines/`, `payments/`, `reservations/`, `membership/`, `profile/` | UC-05, UC-11–UC-14, UC-18 |
+| **My Library** | Reader | Active loans display, self-service & fee-bearing loan renewal, review create/edit, reservation queue tracking/cancellation, outstanding fines/charges ledger with cap & auto-lost details, unified Payment History & Receipt Details (merging own `receipts` with `loan_requests`/`payments`, conditional pickup QR display, and client-side PNG receipt export), and membership tier upgrade. | Rendered by **App Shell**; queries own rows (`loan_items`, `loan_requests`, `payments`, `charges`, `receipts`) under RLS and invokes loan renewal, reservation cancellation, and fee payment via **Data Access Client** to API (`cancel-reservation`, `renew-loan`, `pay-reader-charges`, `purchase-membership`). | `src/frontend/src/features/reader/loans/`, `fines/`, `payments/`, `reservations/`, `membership/`, `profile/` | UC-05, UC-11–UC-14, UC-18 |
 | **Notifications & Assistant** | Reader | In-app notification centre, book acquisition suggestions submission, and grounded conversational AI assistant with citation links. | Rendered by **App Shell**; listens to real-time notification events and sends suggestion/assistant requests via **Data Access Client** to API (`chat-send`, `submit-suggestion`, `withdraw-suggestion`). | `src/frontend/src/features/reader/notifications/`, `suggestions/`, `assistant/` | UC-16, UC-17, UC-28 |
 | **Admin Circulation & Queues** | Admin | Circulation desk pickup handover, book returns with condition grading and damage tier fee assessment, due/overdue loans monitoring, and reservation queue management. | Rendered by **App Shell**; sends physical circulation commands via **Data Access Client** to ShelfHelp API (`handover-items`, `return-loan`, `correct-return-condition`, `record-counter-payment`). | `src/frontend/src/features/admin/circulation/`, `queues/` | UC-20, UC-21, UC-29, UC-30 |
 | **Admin Catalog & Inventory** | Admin | Book cataloguing, physical copy barcode generation and tracking, bulk CSV import, inventory condition history, and write-off slip creation with photo evidence. | Rendered by **App Shell**; uploads evidence to Storage and issues catalog management commands via **Data Access Client** to API and PostgREST. | `src/frontend/src/features/admin/books/` | UC-07, UC-19, UC-22, UC-26 |
@@ -481,7 +476,7 @@ The **Panel** column names the diagram panel in which each component appears: *R
 | `rpc_process_return_with_evidence_for_admin` | Processes a physical return, assesses condition, records the resulting charges, updates copy status, and promotes the next reservation in one atomic transaction. |
 | `rpc_settle_counter_charge_for_admin` / `rpc_settle_counter_charge_idempotent` | Records counter cash payment (with optional idempotency key) and marks the associated charge settled. |
 | `rpc_cancel_reservation_staff_for_user` | Cancels a reservation from the admin queue and promotes the next waiting student. |
-| `rpc_renew_loan_for_user` / `rpc_pay_and_renew_loan_for_user` | Applies hardened renewal eligibility rules (active, zero debt, non-overdue, `FOR UPDATE`, `DEC-52` fee-bearing renewal) and extends the loan due date atomically. |
+| `rpc_renew_loan_for_user` / `rpc_pay_and_renew_loan_for_user` | Applies hardened renewal eligibility rules (active, zero debt, non-overdue, `FOR UPDATE`, fee-bearing renewal) and extends the loan due date atomically. |
 | `rpc_pay_reader_charges_for_user` / `rpc_pay_reader_charges_idempotent` | Settles reader charges (with optional idempotency key) and records the receipt. |
 | `rpc_submit_book_review_for_user` | Validates loan history and creates or updates book rating and review text. |
 
@@ -597,7 +592,7 @@ This section is the single place where implementation status is recorded, so the
 
 | Area | Built (in `src/` through `0031`) | Out of Scope / Future Work |
 | :--- | :--- | :--- |
-| **Web Application features** | All Reader & Admin screens implemented: App Shell + `React.lazy`/`Suspense` route-level code-splitting, `ErrorBoundary`, `OfflineBanner`, 404, global reader status banners, Auth + UC-02 lockout, Catalog/Discovery, Cart/Checkout, Loans + Edit Review + Fine cap/auto-lost details + `loan_items` Realtime, Payment History & PNG receipts, Wishlist & Reservations, Suggestions, AI Assistant (`/assistant`), Notifications, Profile/Membership/Sessions, and all 10 Admin modules (Dashboard, Circulation, Books, Acquisitions, Queues, People, Money, Reports, Notifications, Profile/Sessions) | TanStack Query and React Router (cut per `PA5-Scope-Cuts.md`) |
+| **Web Application features** | All Reader & Admin screens implemented: App Shell + `React.lazy`/`Suspense` route-level code-splitting, `ErrorBoundary`, `OfflineBanner`, 404, global reader status banners, Auth + UC-02 lockout, Catalog/Discovery, Cart/Checkout, Loans + Edit Review + Fine cap/auto-lost details + `loan_items` Realtime, Payment History & PNG receipts, Wishlist & Reservations, Suggestions, AI Assistant (`/assistant`), Notifications, Profile/Membership/Sessions, and all 10 Admin modules (Dashboard, Circulation, Books, Acquisitions, Queues, People, Money, Reports, Notifications, Profile/Sessions) | TanStack Query and React Router (cut in PA5) |
 | **API components** | HTTP/CORS helpers, auth guard, request validation, 50 business command handlers, `job-email-outbox`, direct RPC execution, `lookup-isbn` over direct HTTP, `_shared/ai.ts` Google Gemini helper, inline embedding sync in `save-book` + backfill script | Full `_shared/adapters/`, all-mutation idempotency gateway, `job-embed-queue`, and custom `job_runs` tracker (cut) |
 | **Commands** | All **50** business Edge Functions listed in §8 (plus `hello` and 4 `_shared/` modules) | — |
 | **Database** | Complete schema (`0001`–`0031`) including `audit_logs`, `email_outbox`, `membership_plans`, `memberships`, `suggestion_groups`, `suggestions`, `batches`, `batch_lines`, `batch_activity`, `chats`, `chat_messages`, `chat_usage_log`, `auth_login_attempts`, `payment_idempotency_keys`, HNSW `rpc_match_books`, wishlist availability trigger, Realtime publication (`notifications`, `copies`, `reservations`, `loan_items`) | `copy_events`, `job_runs`, and `settings` (cut; `cron.job_run_details` and `inventory_transactions` cover job/copy history) |

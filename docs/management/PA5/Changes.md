@@ -2,118 +2,68 @@
 
 # ShelfHelp: Smart Library Management System
 
-## PA5 Use-Case Change Log
+## PA5 Change Log
 
-**Version:** 1.1  
-**Date:** 05/Dec/2026  
+**Version:** 1.0  
+**Date:** 10/Dec/2026  
 **Performed by:** Nguyễn Anh Khôi | **Reviewed by:** Team HCD
 
 ---
 
 ## Revision History
 
-| Date        | Version | Description                                | Author          |
-| :---------- | :------ | :----------------------------------------- | :-------------- |
-| 30/Nov/2026 | 1.0     | Initial PA5 change log recording all scope-cut impacts on use-case documents | Nguyễn Anh Khôi |
-| 05/Dec/2026 | 1.1     | Recorded UC-11, spec (`FR-LOAN-10` / `TS-64`), and C4 Component updates for reader Payment History and PNG receipt export | Nguyễn Anh Khôi |
+| Date        | Version | Description                                                                                                              | Author          |
+| :---------- | :------ | :----------------------------------------------------------------------------------------------------------------------- | :-------------- |
+| 10/Dec/2026 | 1.0     | Consolidated PA5 change log relative to PA3/PA4 baselines: scope cuts, feature alignments, and final sync (`0031`)       | Nguyễn Anh Khôi |
 
 ---
 
 ## Overview
 
-This document records all changes made in the **PA5 use-case directory** relative to the PA4 baseline. Changes stem from the PA5 scope cuts defined in `docs/analysis-and-design/PA5-Scope-Cuts.md`. PA3 and PA4 originals remain untouched; all edits live exclusively in `docs/management/PA5/use-case/`.
+This document summarizes all changes in `docs/management/PA5/` relative to the PA3/PA4 baselines, covering PA5 scope cuts, feature alignments, and the final PA5 implementation sync through migration `0031`. PA3 and PA4 originals remain untouched.
 
 ---
 
-## 1. UC-02 — Sign in and sign out (v1.3)
+## 1. Use-Case Specifications, Diagrams & Vision
 
-**Section:** §3.5 Failed-Attempt Throttling and Lockout  
-**Change:** The sentence "the system should also consider a CAPTCHA challenge before the lockout threshold" has been updated to reflect that **Cloudflare Turnstile is out of scope**. Supabase Auth's built-in rate limiting and 429 responses serve as the bot-protection layer alongside the per-identifier lockout. (Minor rewording in §2.1 step 8 also clarifies the student landing screen as the Catalog / Discover view.)
+| Document | Version | Summary of PA5 Changes |
+| :--- | :--- | :--- |
+| **UC-02** (Sign in / sign out) | `1.1 → 1.2` | Replaced Cloudflare Turnstile/CAPTCHA note (§3.5) with Supabase Auth rate limiting + `429` handling alongside server lockout; removed stale PA4 status banner. |
+| **UC-05** (Manage membership) | `1.0 → 1.1` | Replaced runtime `settings`/`settings_history` table reference (§3.1) with `@shelfhelp/shared` build-time defaults and env vars; snapshot immutability retained. |
+| **UC-10** (Check out books) | PA5 note | Corrected placeholder cron job `expire-held-items` (§3.3) to `job-hold-expiry` and `job-payment-expiry`. |
+| **UC-11** (Loans, charges & receipts) | `1.0 → 1.1` | Corrected cron job `accrue-overdue-fines` → `job-nightly-loans` (§3.1); aligned Payment History (§1.1, §2.1.3) to merge `receipts` with non-cancelled `loan_requests`/`payments` (without inserting zero-amount receipt rows), show pickup QR conditionally, and export PNG via **Save Receipt**. |
+| **UC-17** (AI research assistant) | `1.0 → 1.1` | Locked Google Gemini API; standardized `chats`/`chat_messages` + service-role `chat_usage_log` (tamper-proof `20/hr`, `100/day` limits); added chat **Rename** (≤80 chars); removed prompt chips & `level` badges; clarified study-nudge vs. refusal behavior. |
+| **UC-19** (Catalog & copies) | `1.1 → 1.2` | Replaced async `embed-queue` worker and `book_embeddings` (§2.1, §3.3) with inline `save-book` sync via `embedding_hash` on `books.embedding` + one-time backfill script. |
+| **UC-32** (Manage active sessions) | `1.0` | Removed stale PA4 "not implemented" status banner (implemented in PA5). |
+| **Terminology alignment** | — | Reworded generic "Home dashboard" / `/search` / `/browse` references in UC-01, UC-02, UC-06, UC-07, UC-11, and UC-17 to **Catalog / Discover view (`/`)**. |
+| **Use-Case Diagrams** | `1.1 → 1.2` | Bumped to PA5 title/version; diagram topology unchanged across all 32 use cases (`UC-01`–`UC-32`). |
+| **Vision Document** | `2.1 → 2.2` | Replaced full `PaymentProvider` adapter suite (§4.1, §4.2) with local payment simulator invoked via a thin shared provider helper. |
 
-> **Scope cut referenced:** Cloudflare Turnstile → Supabase Auth rate limits + 429 handling.
-
----
-
-## 2. UC-05 — Manage membership (v1.1)
-
-**Section:** §3.1 Membership Snapshot Immutability  
-**Change:** The reference to "global system policies or plan parameters in the `settings` table" has been updated. Policy defaults now live in `@shelfhelp/shared` and environment variables. The runtime `settings` table (and `settings_history`) are out of scope. Membership snapshot immutability still applies because defaults are fixed at build time.
-
-> **Scope cut referenced:** `settings`/`settings_history` tables → `@shelfhelp/shared` defaults + env vars.
-
----
-
-## 3. UC-10 — Check out books (PA5 annotation)
-
-**Section:** §3.3 Pickup Deadlines and Automated Expiration  
-**Change:** Cron job name corrected from the placeholder `expire-held-items` to the canonical names defined in FR-SYS-01:
-- `job-hold-expiry` — transitions overdue reservation holds to `expired`
-- `job-payment-expiry` — transitions overdue payment windows to `expired`
-
-> **Spec reference:** FR-SYS-01 in FULLSPEC §9.6.
+> **Note:** Business-level idempotency (e.g., preventing double payment), `audit_logs`, and `inventory_transactions` immutability are **not** scope cuts and remain in force.
 
 ---
 
-## 4. UC-11 — View loans, charges, and payment history (PA5 → v1.1)
+## 2. Software Architecture & Deployment Views (`v1.3 → v2.0`)
 
-**Sections affected:** §1.1, §2.1.3, §3.1  
-**Changes:**
+All four C4 documents (`System-Context.md`, `Container.md`, `Component.md`, `Deployment.md`) share these PA5 updates relative to the PA4 `v1.3` baseline:
 
-- **PA5 annotation (30/Nov/2026, §3.1):** Cron job name corrected from the placeholder `accrue-overdue-fines` to the canonical name `job-nightly-loans` per FR-SYS-01.
-- **v1.1 (05/Dec/2026, §1.1 & §2.1.3):** Aligned Payment History & Receipt Details with the PA5 reader implementation:
-  - Accessed from **My Loans** via the top-bar **Payment History** button (compacting to **Receipts** on narrow screens), alongside paid fine receipts under **My Loans → Fines → Paid**.
-  - Merges immutable `public.receipts` with non-cancelled `public.loan_requests` (joined with `loan_items` and `payments`, deduplicating online-paid `borrow_fee` receipts against their parent request) so **free standard loans (`0₫`) and counter-pending borrow checkouts** also appear with their `RSH-XXXXXX` pickup code without inserting zero-amount rows into `public.receipts` (preserving `DEC-09`).
-  - Uses a simple chronological card list (matching `Payment History.png`) and opens a checkout-style **Receipt Details** view that conditionally displays the pickup QR code only for loan/pickup transactions (omitted for fine and membership receipts) and replaces browser printing (`Print / Save PDF`) with client-side PNG image export (**Save Receipt**).
-  - Corresponding updates applied to `FR-LOAN-10` / `TS-64` in `src/speckit/specs/005a-loans-reader/spec.md` and `src/speckit/specs/SHELFHELP_FULLSPEC.md`, and the **My Library** component in `docs/management/PA5/architecture/component/Component.md` (v1.5).
+- **PA5 scope cuts applied:** Removed Sentry, Cloudflare Turnstile, Vitest/MSW, `job-embed-queue`, `copy_events`, custom `job_runs` (uses `cron.job_run_details`), runtime `settings`, TanStack Query, React Router, all-mutation idempotency gateway, and full `_shared/adapters/` suite.
+- **Completed PA5 status through migration `0031`:** Transitioned implementation-status sections from PA4/planned splits to the completed PA5 state (route-level `React.lazy`/`Suspense` code-splitting, `ErrorBoundary`, `OfflineBanner`, 404, global status banners, UC-02 lockout, UC-32 sessions, 10 `pgTAP` suites / 166 assertions, and 4 Playwright E2E specs).
+- **UC-32 session mechanism:** Updated `list-sessions`, `revoke-session`, and `revoke-other-sessions` from GoTrue Auth Admin API calls to `SECURITY DEFINER` SQL RPCs (`rpc_list_own_sessions_for_user`, `rpc_revoke_own_session_for_user`, `rpc_revoke_other_sessions_for_user`) against `auth.sessions` / `auth.refresh_tokens`.
+- **Ledger immutability:** Added `memberships` (snapshot fields) and `batch_activity` alongside `receipts`, `inventory_transactions`, and `audit_logs`.
 
-> **Spec reference:** `FR-LOAN-10`, `FR-SYS-01`, `DEC-09` in FULLSPEC §4.6, §9.6 & `000-core/spec.md`.
+### View-Specific Updates
 
----
-
-## 5. UC-17 — Get research recommendations (v1.1 → v1.2)
-
-**Sections affected:** §1.1, §1.2, §2.1 steps 2–9, §2.2.2, §2.2.4, §3.1, §5.1  
-**Changes:**
-
-- **v1.1 (30/Nov/2026):** Standardized persistent storage table names from `ai_conversations` / `ai_messages` to `chats` / `chat_messages`, removed generated follow-up prompt chips, clarified global per-student rate limiting (`20/hour`, `100/day`), and added length-limited **Rename** (up to 80 chars) alongside **New Chat** and **Delete**.
-- **v1.2 (03/Dec/2026):** Locked Google Gemini API as supporting AI provider, removed starter prompt chips and book `level` badges (no concrete `level` column in `books`), added `chat_usage_log` (service-role only, storing token counts and latency without message text) so chat deletion cannot reset rate limits, and documented gentle study-nudge vs. refusal behavior.
-
-> **Spec reference:** `FR-AI-01`..`07`, `POL-15` in FULLSPEC §4.15 & §7 R-20.
+| Document | View-Specific Changes |
+| :--- | :--- |
+| **`System-Context.md`** (`v2.0`) | Updated scope/framing to PA1–PA5 completion (§1, §2, §4, §5). |
+| **`Container.md`** (`v2.0`) | Renamed `set-account-inactive` → `set-student-inactive` (§4); updated `supabase_realtime` publication tables to `notifications`, `copies`, `reservations`, `loan_items` (§4, §9); documented `avatars` owner RLS and `imports-storage-cleanup` (§9). |
+| **`Component.md`** (`v2.0`) & API Mermaid diagrams | Updated Web App catalogue (§5.1–§5.2) with reader Payment History + PNG export, fee-bearing renewal, review edit, fine cap/auto-lost display, and `App.jsx` code-splitting; expanded command surface (§7.1, §8) from 24 to **50 business Edge Functions** (+ `hello` and 4 `_shared/` helpers) and **11 pure-SQL `pg_cron` jobs** + `job-email-outbox`; aligned RPC names; regenerated `component-api-request.{mmd,png}` (removed obsolete `jobLogger → db` edge) and `component-api-scheduled-job.{mmd,png}` (updated to `pg_cron SQL jobs + job-email-outbox`, removed `AI Provider` node/edge). |
+| **`Deployment.md`** (`v2.0`) | Locked AI Provider to **Google Gemini API** (`gemini-embedding-001`, `gemini-3.5-flash-lite`); added direct PostgREST RLS writes on own `chats` rows (§4.2); aligned local Docker/Supabase ports with `config.toml` (`55321` API, `55322` Postgres, `55323` Studio, `55324` Mailpit/Inbucket); noted ~306 kB main Vite JS bundle with isolated Admin chunks (§4.5, §5). |
 
 ---
 
-## 6. UC-19 — Maintain catalog and copies (v1.2)
+## 3. Project Management & Testing
 
-**Sections affected:** §2.1 step 7, §3.3  
-**Changes:**
-
-- **§2.1 step 7:** The bullet "Enqueues an asynchronous re-embedding task…" has been replaced with inline embedding sync: `save-book` updates `books.embedding` when any embedded field changes (detected via `embedding_hash`). A one-time backfill script covers books without an existing embedding. There is no background embed-queue worker.
-- **§3.3 Search Vector and AI Re-embedding Pipeline:** Updated to reflect the inline sync approach. The reference to `book_embeddings` table has been corrected to `books.embedding` column. The phrase "automatically marks the book for background re-embedding" is replaced with an accurate description of the `embedding_hash`-based inline update.
-
-> **Scope cut referenced:** `embed-queue` cron worker → inline `save-book` embedding sync + one-time backfill script.
-
----
-
-## 7. Vision Document (v2.2)
-
-**Sections affected:** §4.1 Product Perspective, §4.2 Assumption 4  
-**Changes:**
-
-- **§4.1:** "External interfaces include an abstract **PaymentProvider** adapter…" updated to: local payment gateway simulator invoked via a thin shared provider helper (full `PaymentProvider` adapter interface suite is out of scope per PA5 scope cuts).
-- **§4.2 Assumption 4:** Updated to reflect that the system uses a thin provider helper rather than a full adapter interface suite. Postgres RPCs and the transaction boundary provide sufficient isolation.
-
-> **Scope cut referenced:** full `_shared/adapters/` suite → direct `fetch` / thin provider helpers.
-
----
-
-## 8. Use-Case Diagrams (v1.2)
-
-**Change:** Version bumped from 1.1 (PA4) to 1.2 (PA5) and document title updated. Diagram content and use-case topology are unchanged — PA5 scope cuts remove implementation details but do not add or remove any use cases.
-
----
-
-## 9. Terminology Alignment (Catalog / Discover View Rewording)
-
-Minor screen-name phrasing in **UC-01** (§2.1 step 9), **UC-02** (§2.1 step 8), **UC-06** (§1.1, §2.1, §2.2.4), **UC-07** (§2.1, §2.2.4), **UC-11** (§2.1.2 step 1), and **UC-17** (§2.1 step 1) was reworded so that generic references to a reader "Home dashboard" or separate `/search` and `/browse` screens consistently refer to the **Catalog / Discover view (`/`)**.
-
-> **Note:** Idempotency references in UC text that describe business logic (e.g., "prevent double payment"), `audit_logs` table references, and `inventory_transactions` immutability references are **not** scope-cut items and remain valid.
+- **`Project-Plan.md` (`v2.0 → v3.0`, `SH-SDP-PA5`):** Updated scope to 32 active use cases (`UC-01`–`UC-32`), recorded Sprint 4 (`Build 2`, `0018`) and Sprint 5 (`Code Complete`, `0031`, 166/166 `pgTAP`, 4 Playwright specs, 108/108 FR coverage) execution summaries and Gantt statuses, aligned Risks **R4** (inline/backfill embeddings + `_shared/ai.ts` Gemini fallback) and **R5** (32 UCs + `pgTAP`), and updated submission target to `PA5-Group07.zip`.
+- **`Test-Plan.md` (`v1.0`, new in PA5):** Established the PA5 Master Test Plan synced through migration `0031`—covering all 50 Edge Functions, full schema & immutability checks, 10 `pgTAP` suites (166 assertions), 4 Playwright E2E specs (incl. `assistant.spec.ts`), local test ports (`55321`/`55324`), Sprint 5 actuals, and explicit PA5 scope exclusions.

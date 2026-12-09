@@ -15,7 +15,7 @@
 | :--- | :--- | :--- | :--- |
 | 29/10/2026 | 1.0 | Initial draft for PA2-2026 | Team HCD |
 | 13/11/2026 | 2.0 | Revised for PA3-2026: address TA feedback on document formatting unification, update completed Sprint 2 tasks, update Sprint 3 schedule and backlog, refine admin scope, and add Changes.md | Nguyễn Minh Phú, Phạm Võ Khang Duy |
-| 09/12/2026 | 3.0 | Final PA5-2026 update: updated scope to 32 active use cases (`UC-01`–`UC-32`), recorded Sprint 4 (PA4) completion and Sprint 5 (PA5) actuals through migration `0031`, aligned Risk R4 and tooling with `PA5-Scope-Cuts.md`, and updated packaging target to `PA5-Group07.zip` | Nguyễn Minh Phú, Phạm Võ Khang Duy |
+| 09/12/2026 | 3.0 | Final PA5 update: 32 use cases (`UC-01`–`UC-32`), Sprint 4–5 actuals through migration `0031`, Risk R4/R5 alignment with PA5 scope cuts, and `PA5-Group07.zip` packaging | Nguyễn Anh Khôi, Lê Văn Vĩ |
 
 ---
 
@@ -56,15 +56,15 @@
 
 This document is the final Software Development Plan (Small Project) for PA5-2026. It gathers the project management information needed to guide and control the ShelfHelp project: what we delivered, who performed and reviewed each work item, which risks were anticipated and mitigated, and how all five sprints, builds, and releases were executed. 
 
-The Project Manager uses this plan to track milestone progression, while all team members use it to identify assigned deliverables, inter-task dependencies, and review responsibilities. This final PA5 revision incorporates all Sprint 4 (PA4) and Sprint 5 (PA5) execution actuals, the 32 active use cases (`UC-01`–`UC-32`), and the PA5 architectural scope simplifications recorded in `PA5-Scope-Cuts.md` and `PA5/Changes.md`.
+The Project Manager uses this plan to track milestone progression, while all team members use it to identify assigned deliverables, inter-task dependencies, and review responsibilities. This final PA5 revision incorporates all Sprint 4 (PA4) and Sprint 5 (PA5) execution actuals, the 32 active use cases (`UC-01`–`UC-32`), and the PA5 architectural scope simplifications recorded in `PA5/Changes.md`.
 
 References:
 - PA1-2026 Project Proposal and Team Contract
 - PA2-2026 through PA5-2026 Course Assignment Guidelines
 - ShelfHelp Vision Document (Version 2.2, PA5-2026)
-- ShelfHelp Full Specification (`SHELFHELP_FULLSPEC.md`)
+- PA5 Use-Case Diagrams and Specifications (`UC-01`–`UC-32`)
 - PA5 Software Architecture Views (`System-Context.md`, `Container.md`, `Component.md`, `Deployment.md`) & `PA5/Changes.md`
-- Team Jira Board and Spec Kit `constitution.md`
+- Team Jira Board
 
 ### 1.2 Scope
 
@@ -117,7 +117,7 @@ This document is organized into four main sections:
 | D4 | Use-Case Model (Mermaid) & 32 Use-Case Specifications (`UC-01`–`UC-32`) | PA3 / PA4 / PA5 | 14/11, 28/11, 05/12/2026 (**Completed**) |
 | D5 | UI Prototypes for all Use Cases | PA3 / Sprint 3 | 14/11/2026 (**Completed**) |
 | D6 | End-to-End Functional Group Implementation & Demo Video | PA3 / Sprint 3 | 14/11/2026 (**Completed**) |
-| D7 | Architecture and Component Design Document (C4 L1–L3 + Deployment) | PA4 (v1.3), PA5 (v1.5–1.6) | 28/11, 09/12/2026 (**Completed**) |
+| D7 | Architecture and Component Design Document (C4 L1–L3 + Deployment) | PA4 (v1.3), PA5 (v2.0) | 28/11, 09/12/2026 (**Completed**) |
 | D8 | Testable Builds (Build 1 to Build 3) and Final Release Build | Sprints 3 to 5 | 14/11, 28/11, 05/12, and 09/12/2026 (**Completed**) |
 | D9 | Weekly Meeting Minutes, Test Plan/Cases/Bug Report, Reflective Report & AI Usage Reports | Sprints 2 to 5 | 31/10, 14/11, 28/11, and 12/12/2026 |
 | D10 | Final Comprehensive Package (`PA5-Group07.zip`) and Live Demo | PA5 / Sprint 5 | 12/12/2026 |
@@ -237,9 +237,9 @@ Total planned effort was 85 hours. Work items were organized to address PA2 TA f
 - Established automated CI gates (`.github/workflows/ci.yml`): `oxlint`, TypeScript typecheck, `spec-matrix`, `pgTAP` database tests, and Playwright E2E smoke specs.
 
 **Sprint 5 Execution Summary (PA5, 28/11 – 12/12/2026) — Code Complete (09/12/2026)**
-- Applied pragmatic scope simplifications (`PA5-Scope-Cuts.md`, `PA5/Changes.md`), removing Sentry, Cloudflare Turnstile, Vitest/MSW, `embed-queue`, `copy_events`, custom `job_runs`, runtime `settings`, React Router, TanStack Query, and the full `_shared/adapters/` suite in favor of platform-native Supabase tools and thin helpers.
+- Applied pragmatic scope simplifications (`PA5/Changes.md`), removing Sentry, Cloudflare Turnstile, Vitest/MSW, `embed-queue`, `copy_events`, custom `job_runs`, runtime `settings`, React Router, TanStack Query, and the full `_shared/adapters/` suite in favor of platform-native Supabase tools and thin helpers.
 - Completed all remaining Reader & Admin modules through migration `0031`: Memberships (`UC-05`), Profile/Avatar & Active Sessions (`UC-04`/`UC-32`), UC-02 server-side lockout (`auth_login_attempts`), Reader Suggestions (`UC-16`), ShelfHelp AI Assistant (`UC-17`, Google Gemini + `pgvector` HNSW), Notification Center (`UC-28`), Admin Acquisitions (`UC-24`/`UC-25`), Dashboard & Reports (`UC-27`), People (`UC-31`), Manual/Reversed Receipts (`UC-23`), UC-14 server enforcement & Queue Detail (`0030`), 11 `pg_cron` jobs + `job-email-outbox`, Realtime subscriptions (`notifications`, `copies`, `reservations`, `loan_items`), route-level `React.lazy`/`Suspense` code-splitting, `ErrorBoundary`, `OfflineBanner`, and global 404 (`0031`).
-- Verified 10 `pgTAP` suites (**166 / 166 assertions passing**), 4 Playwright E2E specs, 0 lint/type errors, and 108/108 FR spec-matrix coverage; completing final PA5 Test Cases, Bug Report, Reflective Report, PDF exports, and live demo (**Final Release**).
+- Verified 10 `pgTAP` suites (**166 / 166 assertions passing**), 4 Playwright E2E specs, and 0 lint/type errors; completing final PA5 Test Cases, Bug Report, Reflective Report, PDF exports, and live demo (**Final Release**).
 
 #### 4.2.3 Releases
 
@@ -306,7 +306,7 @@ To address specific TA feedback regarding inconsistent documentation formatting 
 1. **Unified Attribution Header:** Every H2 section across all markdown deliverables begins with the strict attribution line:  
    `**Performed by:** <Name> | **Reviewed by:** <Name> | **Edited by:** <Name>`
 2. **Standard Document Identifiers:** All engineering specifications utilize standardized project identifiers (e.g., `SH-SDP-PA5` for Software Development Plan, `SH-VD-PA5` for Vision Document, `SH-UCS-UCxx` for Use-Case Specifications).
-3. **Traceability Matrix:** Every user story and use-case specification explicitly traces back to functional requirements (`FEAT-xx`, `FR-xx`) and architectural policies (`POL-xx`).
+3. **Traceability Matrix:** Every user story and use-case specification explicitly traces back to product features (`FEAT-01`–`FEAT-26`) and active use cases (`UC-01`–`UC-32`).
 4. **Scrum Monitoring:** Two Scrum meetings are held per sprint with formal minutes; individual AI tool usage is tracked in compliant AI Usage Reports; sprint retrospectives capture lessons learned and carry-over backlog items.
 
 #### 4.3.3 Risk Management

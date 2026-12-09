@@ -1,7 +1,7 @@
 # ShelfHelp: Smart Library Management System
 # PA5 Software Architecture — Deployment View (C4 Deployment)
 
-**Version:** 1.5 (PA5 final implementation sync)
+**Version:** 2.0 (PA5 final release)
 
 ---
 
@@ -9,12 +9,8 @@
 
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
-| 24/Nov/2026 | 1.0 | Initial draft: container-to-infrastructure mapping, production C4 deployment diagram, node catalogue, and environment topologies | Nguyễn Anh Khôi |
-| 24/Nov/2026 | 1.1 | Completed deployment view: Vercel/Supabase topology finalized, region pinned to AWS `ap-northeast-2`, platform services separated, supporting-service rows added | Nguyễn Anh Khôi |
-| 27/Nov/2026 | 1.2 | PA4 alignment: Auth service and Edge Functions session-management descriptions updated for UC-02 and UC-32 | Nguyễn Anh Khôi |
-| 28/Nov/2026 | 1.3 | PA4 submission polish: implementation status (§4.5) updated with PA5-planned items and `PA4/src/` scope notes; Related views (§7) standardized; non-submission reference removed | Nguyễn Anh Khôi |
-| 30/Nov/2026 | 1.4 | PA5 scope cuts: removed Sentry, Cloudflare Turnstile, Vitest/MSW, `copy_events`, `job_runs` (replaced by `cron.job_run_details`), `settings`, TanStack Query, React Router, and full `_shared/adapters/` suite per `PA5-Scope-Cuts.md` | Nguyễn Anh Khôi |
-| 09/Dec/2026 | 1.5 | PA5 final sync through migration `0031`: locked AI provider to Google Gemini API, updated local ports to `55321–55324` (`config.toml`), added `chats` to direct client writes, updated UC-32 SQL RPC mechanism, and refreshed §4.5 topology status | Nguyễn Anh Khôi |
+| 28/Nov/2026 | 1.3 | PA4 submission baseline: Vercel/Supabase (`ap-northeast-2`) topology, node catalogue, UC-02/UC-32 auth notes, and PA4 status | Nguyễn Anh Khôi |
+| 09/Dec/2026 | 2.0 | PA5 final release: applied PA5 scope cuts (`Changes.md`), locked Google Gemini API, aligned local ports (`55321–55324`), added `chats` RLS writes, updated UC-32 SQL RPCs, and refreshed §4.5 topology status through migration `0031` | Nguyễn Anh Khôi |
 
 ---
 
@@ -61,8 +57,7 @@ The deployment architecture maps the containers of every feature from PA1 throug
 | R1 | `Container.md` | Authoritative software container catalogue and protocols (C4 Level 2) |
 | R2 | `System-Context.md` | External systems and technological foundations (C4 Level 1) |
 | R3 | `Component.md` | Internal module decomposition of Web Application and API (C4 Level 3) |
-| R4 | `SHELFHELP_FULLSPEC.md` | System requirements, operational parameters, and deployment baseline |
-| R5 | `DECISIONS.md` | Recorded architectural decisions |
+| R4 | `Changes.md` | PA5 scope cuts and release change log |
 
 ---
 
@@ -284,15 +279,15 @@ These three services are managed platform services, not team-owned containers (`
 | **AI Provider** | Google Gemini API (`gemini-embedding-001`, `gemini-3.5-flash-lite`) | **HTTPS REST API** | Generates semantic vector embeddings for book descriptions and powers grounded conversational recommendations with citations for the research assistant (`_shared/ai.ts`). |
 | **Bibliographic Metadata Services** | Public Web APIs (Google Books, Open Library) | **HTTPS REST API** | Public bibliographic endpoints queried by the cataloguing module during staff ISBN barcode lookup and batch import. |
 
-*(Cloudflare Turnstile and Sentry are out of scope per `PA5-Scope-Cuts.md`; Supabase Auth rate limits and React error boundary + Supabase platform logs are used instead.)*
+*(Cloudflare Turnstile and Sentry are out of scope in PA5; Supabase Auth rate limits and React error boundary + Supabase platform logs are used instead.)*
 
 ### 4.5 Implementation status of the topology
 
-This table records the final PA5 topology status through migration `0031` (`0031_pa5_unimplemented_completion.sql`) alongside items cut per `PA5-Scope-Cuts.md`.
+This table records the final PA5 topology status through migration `0031` (`0031_pa5_unimplemented_completion.sql`) alongside items cut in PA5 (`Changes.md`).
 
 | Node or integration | Built (in `src/` through `0031`) | Out of Scope / Future Work |
 | :--- | :--- | :--- |
-| **Static Hosting & Edge CDN** | Vercel-ready Vite SPA build with `React.lazy` / `Suspense` route-level code-splitting (main JS chunk ~306 kB; Admin chunks isolated from Reader mode) | React Router and TanStack Query (cut per `PA5-Scope-Cuts.md`) |
+| **Static Hosting & Edge CDN** | Vercel-ready Vite SPA build with `React.lazy` / `Suspense` route-level code-splitting (main JS chunk ~306 kB; Admin chunks isolated from Reader mode) | React Router and TanStack Query (cut in PA5) |
 | **Edge Functions Runtime Node** | 50 business Edge Functions (+ `hello` and `_shared/{ai,auth,http,inventory-rpc}.ts`), colocated with Postgres in `ap-northeast-2`, including UC-02 `sign-in`, UC-32 session handlers, `chat-send`, and `job-email-outbox` | Full `_shared/adapters/` suite and `job-embed-queue` (cut) |
 | **Managed Database Server Node** | Complete schema (`0001`–`0031`), RLS, immutable triggers, transactional RPCs, Vietnamese FTS, HNSW vector index (`books_embedding_hnsw_idx`) + `rpc_match_books`, and 11 `pg_cron` jobs | `copy_events`, `job_runs`, and `settings` (cut) |
 | **Auth Service Node** | Registration (`register-student`), OTP verification, UC-02 server-enforced lockout & selectable session persistence, password reset, JWT issuance, and UC-32 session listing/revocation | Cloudflare Turnstile (cut) |

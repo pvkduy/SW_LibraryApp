@@ -1,7 +1,7 @@
 # ShelfHelp: Smart Library Management System
 # PA5 Software Architecture — C4 Level 2 (Container Diagram)
 
-**Version:** 1.5 (PA5 final implementation sync)
+**Version:** 2.0 (PA5 final release)
 
 ---
 
@@ -9,12 +9,8 @@
 
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
-| 24/Nov/2026 | 1.0 | Initial draft: container catalogue, communication protocols, runtime interactions, deployment environments, traceability, and quality characteristics | Nguyễn Anh Khôi |
-| 24/Nov/2026 | 1.1 | Completed container view: Supabase boundary clarified, two-panel diagram layout, API-DB protocol corrected to PostgREST HTTPS, React 19.3.1 / Vite 8.3.5 locked | Nguyễn Anh Khôi |
-| 27/Nov/2026 | 1.2 | PA4 alignment: UC-02 and UC-32 integrated into authentication path (§5.3) and API-to-Auth session relationship; traceability updated to UC-01–UC-32 | Nguyễn Anh Khôi |
-| 28/Nov/2026 | 1.3 | PA4 submission polish: implementation status (§9) updated with PA5-planned items and `PA4/src/` scope notes; Related views (§11) standardized across all C4 views | Nguyễn Anh Khôi |
-| 30/Nov/2026 | 1.4 | PA5 scope cuts: removed Sentry, Cloudflare Turnstile, Vitest/MSW, `copy_events`, `job_runs` (replaced by `cron.job_run_details`), `settings`, TanStack Query, React Router, all-mutation idempotency gateway, and full `_shared/adapters/` suite per `PA5-Scope-Cuts.md` | Nguyễn Anh Khôi |
-| 09/Dec/2026 | 1.5 | PA5 final sync through migration `0031`: updated §9 Implementation Status, clarified UC-32 `SECURITY DEFINER` SQL RPC session access, updated Realtime publication tables (`notifications`, `copies`, `reservations`, `loan_items`), and added `memberships` & `batch_activity` immutability | Nguyễn Anh Khôi |
+| 28/Nov/2026 | 1.3 | PA4 submission baseline: container diagrams, protocols, UC-02/UC-32 auth flows, and PA4 implementation status | Nguyễn Anh Khôi |
+| 09/Dec/2026 | 2.0 | PA5 final release: applied PA5 scope cuts (`Changes.md`), synced completed PA5 status through migration `0031`, updated UC-32 SQL RPCs, Realtime tables (`notifications`, `copies`, `reservations`, `loan_items`), and `memberships`/`batch_activity` immutability | Nguyễn Anh Khôi |
 
 ---
 
@@ -60,9 +56,9 @@ The view documents the containers behind every feature from PA1 through PA5: ide
 | ID | Document | Use in this document |
 | :--- | :--- | :--- |
 | R1 | `System-Context.md` | Level 1 actors, external systems, and platform description |
-| R2 | `SHELFHELP_FULLSPEC.md` | Technology stack, data model, functions, and RPCs |
-| R3 | `DECISIONS.md` | Supabase and project-layout decisions |
-| R4 | `Use-Case-Diagrams.md` | Actors and UC-01 to UC-32 |
+| R2 | `Vision-Document.md` | Product features (`FEAT-01`–`FEAT-26`) and quality targets |
+| R3 | `Use-Case-Diagrams.md` | Actors and UC-01 to UC-32 |
+| R4 | `Changes.md` | PA5 scope cuts and release change log |
 
 ---
 
@@ -430,7 +426,7 @@ This section is the single place where implementation status is recorded, so the
 
 | Container or service | Built (in `src/` through `0031`) | Out of Scope / Future Work |
 | :--- | :--- | :--- |
-| **Web Application** | Full Reader Mode (Discover, Book Detail, Scan, Cart/Checkout, Loans/Fines/Payment History + PNG receipts, Edit Review, Wishlist & Reservations, Suggestions, AI Assistant, Notifications, Profile/Membership/Sessions, global status banners) and full Admin Mode (Dashboard, Circulation, Books, Acquisitions, Queues, People, Money, Reports, Notifications, Profile/Sessions), `React.lazy` / `Suspense` code-splitting, `ErrorBoundary`, `OfflineBanner`, 404 | TanStack Query and React Router (cut per `PA5-Scope-Cuts.md`) |
+| **Web Application** | Full Reader Mode (Discover, Book Detail, Scan, Cart/Checkout, Loans/Fines/Payment History + PNG receipts, Edit Review, Wishlist & Reservations, Suggestions, AI Assistant, Notifications, Profile/Membership/Sessions, global status banners) and full Admin Mode (Dashboard, Circulation, Books, Acquisitions, Queues, People, Money, Reports, Notifications, Profile/Sessions), `React.lazy` / `Suspense` code-splitting, `ErrorBoundary`, `OfflineBanner`, 404 | TanStack Query and React Router (cut in PA5) |
 | **ShelfHelp API** | 50 business Edge Functions (+ `hello` and 4 `_shared/` modules: `ai.ts`, `auth.ts`, `http.ts`, `inventory-rpc.ts`), including UC-02 `sign-in`/lockout, UC-32 session management, acquisitions/batches, manual & reversed receipts, memberships, `chat-send`, and `job-email-outbox` | Full `_shared/adapters/` suite and custom `job_runs` tracker (cut) |
 | **PostgreSQL Database** | Complete PA5 schema through `0031` (`profiles`, `books`, `copies`, `inventory_transactions`, `loan_requests`, `loan_items`, `reservations`, `reservation_strike_events`, `wishlists`, `cart_items`, `book_reviews`, `charges`, `payments`, `payment_idempotency_keys`, `receipts`, `writeoff_slips`, `notifications`, `audit_logs`, `email_outbox`, `membership_plans`, `memberships`, `chats`, `chat_messages`, `chat_usage_log`, `suggestion_groups`, `suggestions`, `batches`, `batch_lines`, `batch_activity`, `auth_login_attempts`), HNSW `rpc_match_books`, RLS, immutable triggers, and `service_role`-only mutation RPCs | `copy_events`, `job_runs`, and `settings` (cut; `cron.job_run_details` and `inventory_transactions` cover job/copy history) |
 | **Supabase Auth** | Registration (`register-student`), OTP verification, `sign-in` with server-enforced UC-02 lockout (`Retry-After`), password reset, JWT with `app_metadata.role`, selectable *"Keep me signed in"* storage, and UC-32 session listing/revocation via `SECURITY DEFINER` SQL RPCs | Cloudflare Turnstile (cut) |
