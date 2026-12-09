@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { api } from '../../../lib/api'
 import { supabase } from '../../../lib/supabase'
 import { formatDate, formatDateTime } from '../../../lib/dateFormat'
+import { formatVndInput, handleVndInputChange } from '../../../lib/currencyFormat'
 import { AdminFilterSelect, AdminSearchBar, AdminTablePagination, AdminTableToolbar, formatTableCount } from '../components/AdminTableControls'
 import './acquisitions.css'
 
@@ -912,7 +913,14 @@ export function AcquisitionsPage({ initialBatchId = null }) {
                 </label>
                 <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '12.5px', fontWeight: 600 }}>
                   Replacement Price (VND)
-                  <input type="number" min={0} className="acq-input" value={catalogBookForm.replacement_price} onChange={(e) => setCatalogBookForm((f) => ({ ...f, replacement_price: e.target.value }))} />
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    className="acq-input"
+                    placeholder="e.g. 150.000"
+                    value={formatVndInput(catalogBookForm.replacement_price)}
+                    onChange={(e) => handleVndInputChange(e, (digits) => setCatalogBookForm((f) => ({ ...f, replacement_price: digits })))}
+                  />
                 </label>
               </div>
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '4px' }}>

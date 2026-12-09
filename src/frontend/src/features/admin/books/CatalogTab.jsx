@@ -120,7 +120,7 @@ export function CatalogTab({ focusBookId, onClearFocusBook, onOpenCopies }) {
       setTotal(count ?? rows.length)
       setSelectedId((current) => {
         if (focusBookId && rows.some((book) => book.id === focusBookId)) return focusBookId
-        return rows.some((book) => book.id === current) ? current : rows[0]?.id ?? null
+        return current && rows.some((book) => book.id === current) ? current : null
       })
       if (focusBookId && rows.some((book) => book.id === focusBookId)) {
         onClearFocusBook?.()
@@ -276,7 +276,7 @@ export function CatalogTab({ focusBookId, onClearFocusBook, onOpenCopies }) {
         )}
       </div>
 
-      <div className="admin-work-layout">
+      <div className={`admin-work-layout ${selectedBook ? '' : 'admin-work-layout-single'}`}>
         <div className="admin-table-container">
           <AdminTableToolbar
             meta={(
@@ -371,15 +371,27 @@ export function CatalogTab({ focusBookId, onClearFocusBook, onOpenCopies }) {
           />
         </div>
 
-        <aside className="admin-drawer books-detail">
-          {selectedBook ? (
-            <>
+        {selectedBook && (
+          <aside className="admin-drawer books-detail">
               <div className="books-detail-hero">
                 <Cover book={selectedBook} size="lg" />
-                <div>
-                  <div className="books-detail-badges">
-                    <span className={`books-badge ${selectedBook.collection}`}>{statusLabel(selectedBook.collection)}</span>
-                    <span className={`books-badge tone-${softTone(selectedBook.available_copies)}`}>{selectedBook.available_copies ?? 0} available</span>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+                    <div className="books-detail-badges">
+                      <span className={`books-badge ${selectedBook.collection}`}>{statusLabel(selectedBook.collection)}</span>
+                    </div>
+                    <button
+                      type="button"
+                      className="admin-drawer-close"
+                      title="Close panel"
+                      aria-label="Close detail panel"
+                      onClick={() => setSelectedId(null)}
+                    >
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                        <line x1="6" y1="6" x2="18" y2="18" />
+                      </svg>
+                    </button>
                   </div>
                   <h2>{selectedBook.title}</h2>
                   <div className="books-muted">{selectedBook.authors?.join(', ') || 'Unknown author'}</div>
@@ -390,7 +402,6 @@ export function CatalogTab({ focusBookId, onClearFocusBook, onOpenCopies }) {
               <div className="books-detail-box">
                 <div className="books-box-head">
                   <span>Title metadata</span>
-                  <span className="books-muted mono">#{String(selectedBook.id).slice(0, 8)}</span>
                 </div>
                 <dl className="books-meta-grid">
                   <div><dt>Publisher & year</dt><dd>{selectedBook.publisher || '—'}{selectedBook.year ? ` · ${selectedBook.year}` : ''}</dd></div>
@@ -457,11 +468,8 @@ export function CatalogTab({ focusBookId, onClearFocusBook, onOpenCopies }) {
                 <button type="button" className="admin-btn-outline" onClick={() => setEditorBook(selectedBook)}>Edit metadata</button>
                 <button type="button" className="admin-btn-primary" onClick={() => setAddCopiesBook(selectedBook)}>Add copies</button>
               </div>
-            </>
-          ) : (
-            <div className="books-empty-note">Select a title to inspect its metadata and physical copies.</div>
-          )}
-        </aside>
+          </aside>
+        )}
       </div>
 
       {editorBook !== undefined && (
@@ -480,8 +488,4 @@ export function CatalogTab({ focusBookId, onClearFocusBook, onOpenCopies }) {
       )}
     </div>
   )
-}
-
-function softTone(available) {
-  return Number(available) > 0 ? 'success' : 'muted'
 }

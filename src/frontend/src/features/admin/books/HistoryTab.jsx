@@ -60,7 +60,7 @@ export function HistoryTab({ onOpenWriteoff, onOpenCatalog, onOpenBatch }) {
   const [busy, setBusy] = useState(false)
   const [feedback, setFeedback] = useState(null)
 
-  const selected = useMemo(() => rows.find((row) => row.id === selectedId) ?? rows[0] ?? null, [rows, selectedId])
+  const selected = useMemo(() => rows.find((row) => row.id === selectedId) ?? null, [rows, selectedId])
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -76,7 +76,7 @@ export function HistoryTab({ onOpenWriteoff, onOpenCatalog, onOpenBatch }) {
       const data = response.data ?? {}
       setRows(data.rows ?? [])
       setTotal(Number(data.total ?? 0))
-      setSelectedId((current) => ((data.rows ?? []).some((row) => row.id === current) ? current : (data.rows ?? [])[0]?.id ?? null))
+      setSelectedId((current) => (current && (data.rows ?? []).some((row) => row.id === current) ? current : null))
     } catch (error) {
       setFeedback({ type: 'error', message: error.message })
     } finally {
@@ -240,7 +240,7 @@ export function HistoryTab({ onOpenWriteoff, onOpenCatalog, onOpenBatch }) {
         </div>
       </div>
 
-      <div className="admin-work-layout">
+      <div className={`admin-work-layout ${selected ? '' : 'admin-work-layout-single'}`}>
         <div className="admin-table-container">
           <AdminTableToolbar
             meta={(
@@ -330,14 +330,23 @@ export function HistoryTab({ onOpenWriteoff, onOpenCatalog, onOpenBatch }) {
           />
         </div>
 
-        <aside className="admin-drawer books-detail">
-          <div className="books-box-head">
-            <span>Audit inspection</span>
-            <span className="books-badge tone-neutral">Immutable log</span>
-          </div>
-
-          {selected ? (
-            <>
+        {selected && (
+          <aside className="admin-drawer books-detail">
+            <div className="books-box-head">
+              <span>Audit inspection</span>
+              <button
+                type="button"
+                className="admin-drawer-close"
+                title="Close panel"
+                aria-label="Close detail panel"
+                onClick={() => setSelectedId(null)}
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
+            </div>
               <div>
                 <div className="books-eyebrow">Transaction detail</div>
                 <h2 className="books-detail-id">TX-{String(selected.id).slice(0, 8).toUpperCase()}</h2>
@@ -388,11 +397,8 @@ export function HistoryTab({ onOpenWriteoff, onOpenCatalog, onOpenBatch }) {
                   <button type="button" className="admin-btn-outline" onClick={() => onOpenWriteoff(selected.ref_id)}>Open {selected.writeoff_number} →</button>
                 )}
               </div>
-            </>
-          ) : (
-            <div className="books-empty-note">Select a transaction to inspect its immutable audit detail.</div>
-          )}
-        </aside>
+          </aside>
+        )}
       </div>
     </div>
   )

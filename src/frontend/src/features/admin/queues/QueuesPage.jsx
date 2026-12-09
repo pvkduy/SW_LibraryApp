@@ -171,6 +171,9 @@ export function QueuesPage({ onOpenStudent }) {
   // ---------------- UC-29 Derived State ----------------
   const readyHoldsCount = reservations.filter((r) => r.status === 'ready_for_pickup').length
   const waitingBacklogCount = reservations.filter((r) => r.status === 'waiting').length
+  const waitingTitlesCount = new Set(
+    reservations.filter((r) => r.status === 'waiting').map((r) => r.book_id),
+  ).size
   const expiringSoonCount = reservations.filter(
     (r) => r.status === 'ready_for_pickup' && r.hold_until && (new Date(r.hold_until).getTime() - nowMs) <= 12 * HOURS_MS,
   ).length
@@ -469,37 +472,47 @@ export function QueuesPage({ onOpenStudent }) {
         <>
           <div className="admin-kpi-grid">
             <div className="admin-kpi-card">
-              <div>
+              <div className="admin-kpi-top">
                 <div className="admin-kpi-label">Active Backlog</div>
-                <div className="admin-kpi-value">{waitingBacklogCount}</div>
+                <span className="admin-kpi-meta">
+                  {waitingTitlesCount} {waitingTitlesCount === 1 ? 'title' : 'titles'}
+                </span>
               </div>
-              <div className="admin-kpi-badge" style={{ backgroundColor: '#f3f4f6', color: '#374151' }}>👥</div>
+              <div className="admin-kpi-value">{waitingBacklogCount}</div>
             </div>
 
             <div className="admin-kpi-card">
-              <div>
+              <div className="admin-kpi-top">
                 <div className="admin-kpi-label">Ready for Pickup</div>
-                <div className="admin-kpi-value" style={{ color: '#d97706' }}>{readyHoldsCount}</div>
+                <span className="admin-kpi-meta">
+                  {(readyHoldsCount + waitingBacklogCount) > 0
+                    ? `${Math.round((readyHoldsCount / (readyHoldsCount + waitingBacklogCount)) * 100)}% of queue`
+                    : '0% of queue'}
+                </span>
               </div>
-              <div className="admin-kpi-badge" style={{ backgroundColor: '#fef3c7', color: '#92400e' }}>📦</div>
+              <div className="admin-kpi-value" style={{ color: '#d97706' }}>{readyHoldsCount}</div>
             </div>
 
             <div className="admin-kpi-card">
-              <div>
+              <div className="admin-kpi-top">
                 <div className="admin-kpi-label">Expiring &lt; 12h</div>
-                <div className="admin-kpi-value" style={{ color: expiringSoonCount > 0 ? '#dc2626' : '#241e19' }}>
-                  {expiringSoonCount}
-                </div>
+                <span className={`admin-kpi-meta ${expiringSoonCount > 0 ? 'is-danger' : ''}`}>
+                  {readyHoldsCount > 0
+                    ? `${Math.round((expiringSoonCount / readyHoldsCount) * 100)}% of holds`
+                    : 'No holds'}
+                </span>
               </div>
-              <div className="admin-kpi-badge" style={{ backgroundColor: '#fee2e2', color: '#dc2626' }}>⏱️</div>
+              <div className="admin-kpi-value" style={{ color: expiringSoonCount > 0 ? '#dc2626' : '#241e19' }}>
+                {expiringSoonCount}
+              </div>
             </div>
 
             <div className="admin-kpi-card">
-              <div>
+              <div className="admin-kpi-top">
                 <div className="admin-kpi-label">Queue Policy</div>
-                <div className="admin-kpi-value" style={{ fontSize: '18px' }}>Strict FIFO · 48h</div>
+                <span className="admin-kpi-meta">Auto-promote</span>
               </div>
-              <div className="admin-kpi-badge" style={{ backgroundColor: '#e0e7ff', color: '#3730a3' }}>🔒</div>
+              <div className="admin-kpi-value" style={{ fontSize: '18px' }}>Strict FIFO · 48h</div>
             </div>
           </div>
 
@@ -551,7 +564,7 @@ export function QueuesPage({ onOpenStudent }) {
             </div>
           </div>
 
-          <div className="admin-work-layout">
+          <div className={`admin-work-layout ${selectedRes ? '' : 'admin-work-layout-single'}`}>
             {/* Left Panel: Grouped by Book (UC-29 §2.1) or Flat Table */}
             <div className="admin-table-container">
               <AdminTableToolbar
@@ -804,11 +817,23 @@ export function QueuesPage({ onOpenStudent }) {
             </div>
 
             {/* Right Drawer: Queue Detail Allocation */}
-            <div className="admin-drawer">
-              <div style={{ fontSize: '18px', fontWeight: 700, color: '#241e19' }}>Queue Detail Allocation</div>
-
-              {selectedRes ? (
-                <>
+            {selectedRes && (
+              <div className="admin-drawer">
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+                  <div style={{ fontSize: '18px', fontWeight: 700, color: '#241e19' }}>Queue Detail Allocation</div>
+                  <button
+                    type="button"
+                    className="admin-drawer-close"
+                    title="Close panel"
+                    aria-label="Close detail panel"
+                    onClick={() => setSelectedRes(null)}
+                  >
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <line x1="18" y1="6" x2="6" y2="18" />
+                      <line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
+                  </button>
+                </div>
                   <div className="admin-drawer-box">
                     <div style={{ fontWeight: 700, fontSize: '16px' }}>{selectedRes.books?.title}</div>
                     <div style={{ fontSize: '12px', color: '#72685e', marginBottom: '8px' }}>
@@ -899,13 +924,8 @@ export function QueuesPage({ onOpenStudent }) {
                       </div>
                     </div>
                   )}
-                </>
-              ) : (
-                <div style={{ textAlign: 'center', color: '#72685e', padding: '40px 0' }}>
-                  Select a queue entry to view details.
-                </div>
-              )}
-            </div>
+              </div>
+            )}
           </div>
         </>
       )}

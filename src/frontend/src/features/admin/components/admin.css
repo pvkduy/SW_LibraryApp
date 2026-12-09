@@ -670,8 +670,16 @@
   border-radius: 10px;
   padding: 12px 14px;
   display: flex;
+  flex-direction: column;
   justify-content: space-between;
+  gap: 6px;
+}
+
+.admin-kpi-top {
+  display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
 .admin-kpi-label {
@@ -680,22 +688,40 @@
   font-weight: 700;
   letter-spacing: 0.4px;
   color: var(--admin-text-muted);
-  margin-bottom: 3px;
+  line-height: 1.35;
+}
+
+.admin-kpi-meta {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(110, 71, 42, 0.07);
+  color: var(--admin-text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.admin-kpi-meta.is-danger {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.admin-kpi-meta.is-warn {
+  background: #fef3c7;
+  color: #92400e;
 }
 
 .admin-kpi-value {
   font-size: 24px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
   color: var(--admin-text-main);
-}
-
-.admin-kpi-badge {
-  width: 30px;
-  height: 30px;
-  border-radius: 6px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  line-height: 1.15;
 }
 
 /* Barcode Scanner Bar */
@@ -1365,6 +1391,11 @@ button.admin-badge:hover {
   box-shadow: none;
 }
 
+.admin-drawer-tab-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
 .admin-drawer-box {
   background-color: #faf7f2;
   border: 1px solid var(--admin-border);
@@ -1385,8 +1416,74 @@ button.admin-badge:hover {
 }
 
 .admin-patron-heading {
-  padding: 2px 0 8px;
+  padding: 2px 0 10px;
   border-bottom: 1px solid var(--admin-border);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.admin-patron-heading-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.admin-inline-barcode-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 4px 10px 4px 5px;
+  background: #ffffff;
+  border: 1.5px solid var(--admin-border-dark);
+  border-radius: 7px;
+  box-sizing: border-box;
+  margin-top: 4px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.admin-inline-barcode-field:focus-within {
+  border-color: var(--admin-primary);
+  box-shadow: 0 0 0 3px rgba(110, 71, 42, 0.08);
+}
+
+.admin-inline-barcode-field.is-verified {
+  border-color: #16a34a;
+  background: #f7fdf9;
+}
+
+.admin-inline-barcode-field.is-mismatch {
+  border-color: #dc2626;
+  background: #fef7f7;
+}
+
+.admin-inline-barcode-field input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--admin-text-main);
+  padding: 0;
+}
+
+.admin-inline-barcode-field input::placeholder {
+  color: #9b8f84;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.admin-inline-barcode-field .admin-barcode-icon {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
 }
 
 .admin-loan-quota-track {
@@ -1854,20 +1951,52 @@ button.admin-badge:hover {
 
 .admin-damage-tier-control {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 5px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+  margin-bottom: 8px;
   color: var(--admin-text-muted);
   font-size: 12px;
+  font-weight: 600;
 }
 
 .admin-damage-tier-control select {
-  max-width: 65%;
-  padding: 5px 7px;
-  border: 1px solid var(--admin-border);
-  border-radius: 4px;
-  font-size: 12px;
+  width: 100%;
+  min-height: 36px;
+  padding: 7px 34px 7px 10px;
+  border: 1px solid var(--admin-border-dark);
+  border-radius: 7px;
+  background-color: #ffffff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2372685e' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 11px center;
+  background-size: 13px 13px;
+  color: var(--admin-text-main);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+  appearance: none;
+  -webkit-appearance: none;
+  box-sizing: border-box;
+  cursor: pointer;
+}
+
+.admin-damage-tier-control select:focus {
+  outline: none;
+  border-color: var(--admin-primary);
+  box-shadow: 0 0 0 3px rgba(110, 71, 42, 0.08);
+}
+
+.admin-damage-tier-control input {
+  width: 100%;
+  min-height: 36px;
+  box-sizing: border-box;
+  font-family: inherit;
+  font-size: 12.5px;
 }
 
 .admin-payment-patron {
@@ -2376,7 +2505,7 @@ button.admin-badge:hover {
 .admin-scanner-overlay {
   position: fixed;
   inset: 0;
-  z-index: 120;
+  z-index: 1100;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2535,6 +2664,87 @@ button.admin-badge:hover {
   border-radius: 8px;
   font-size: 13px;
   box-sizing: border-box;
+}
+
+/* Floating Toast (matches Reader .sh-floating-toast behavior) */
+.admin-floating-toast-wrap {
+  position: fixed;
+  left: calc(var(--admin-sidebar-w) + (100vw - var(--admin-sidebar-w)) / 2);
+  bottom: 24px;
+  transform: translateX(-50%);
+  width: min(520px, calc(100vw - var(--admin-sidebar-w) - 32px));
+  z-index: 320;
+  pointer-events: none;
+}
+
+.admin-floating-toast {
+  width: 100%;
+  box-sizing: border-box;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 8px 24px rgba(45, 28, 15, 0.14);
+  animation: adminToastEnter 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.admin-floating-toast.is-success {
+  background: #e6f4ea;
+  border: 1px solid #c6e6cc;
+  color: #2e6930;
+}
+
+.admin-floating-toast.is-error {
+  background: #f9ece7;
+  border: 1px solid #dfb9aa;
+  color: #8c3f23;
+}
+
+.admin-floating-toast-copy {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+  line-height: 1.4;
+}
+
+.admin-floating-toast-close {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  opacity: 0.75;
+  transition: opacity 0.15s ease, background-color 0.15s ease;
+}
+
+.admin-floating-toast-close:hover {
+  opacity: 1;
+  background: rgba(36, 30, 25, 0.08);
+}
+
+@keyframes adminToastEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @media (max-width: 1050px) {

@@ -115,7 +115,7 @@ export function CopiesTab({ focusBookId, onClearFocus }) {
       if (error) throw error
       setRows(data ?? [])
       setTotal(count ?? 0)
-      setSelectedId((current) => ((data ?? []).some((row) => row.id === current) ? current : (data ?? [])[0]?.id ?? null))
+      setSelectedId((current) => (current && (data ?? []).some((row) => row.id === current) ? current : null))
     } catch (error) {
       setFeedback({ type: 'error', message: error.message })
     } finally {
@@ -320,7 +320,7 @@ export function CopiesTab({ focusBookId, onClearFocus }) {
         )}
       </div>
 
-      <div className="admin-work-layout">
+      <div className={`admin-work-layout ${selected ? '' : 'admin-work-layout-single'}`}>
         <div className="admin-table-container">
           <AdminTableToolbar
             meta={formatTableCount(total, 'copy', 'copies')}
@@ -384,31 +384,50 @@ export function CopiesTab({ focusBookId, onClearFocus }) {
           />
         </div>
 
-        <aside className="admin-drawer books-detail">
-          {selected ? (
-            <>
-              <div className="books-box-head">
-                <span>Change copy status</span>
-                <span className="books-barcode-pill">{selected.barcode}</span>
-              </div>
-
-              <div className="books-detail-box status-summary">
-                <div>
-                  <strong>{selected.books?.title}</strong>
-                  <div className="books-subline">{selected.books?.authors?.join(', ') || 'Unknown author'}</div>
-                  <div className="books-subline">◉ Current location: {copyShelf(selected, selected.books)}</div>
+        {selected && (
+          <aside className="admin-drawer books-detail">
+            <div className="books-detail-header">
+              <div className="books-detail-header-top">
+                <div style={{ minWidth: 0 }}>
+                  <div className="books-detail-badges" style={{ marginBottom: '6px' }}>
+                    <span className={`books-badge tone-${statusTone(selected.status)}`}>{statusLabel(selected.status)}</span>
+                    <span className="books-barcode-pill">{selected.barcode}</span>
+                  </div>
+                  <h2 className="books-detail-title">{selected.books?.title || 'Untitled copy'}</h2>
                 </div>
-                <span className={`books-badge tone-${statusTone(selected.status)}`}>{statusLabel(selected.status)}</span>
+                <button
+                  type="button"
+                  className="admin-drawer-close"
+                  title="Close panel"
+                  aria-label="Close detail panel"
+                  onClick={() => setSelectedId(null)}
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                  </svg>
+                </button>
+              </div>
+              <div className="books-detail-sub">
+                <span>{selected.books?.authors?.join(', ') || 'Unknown author'}</span>
+                <span>·</span>
+                <span>Shelf: {copyShelf(selected, selected.books)}</span>
+              </div>
+            </div>
+
+            <div className="books-detail-box" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              <div className="books-box-head" style={{ marginBottom: 0 }}>
+                <span>Change copy status</span>
               </div>
 
               {selected.status === 'retired' && (
-                <div className="books-empty-note">A retired copy is terminal. It cannot be changed; add a new copy to the title instead.</div>
+                <div className="books-hint">A retired copy is terminal. It cannot be changed; add a new copy to the title instead.</div>
               )}
               {selected.status === 'borrowed' && (
-                <div className="books-empty-note">This copy is on loan. Process its return or mark it lost from the Circulation Desk.</div>
+                <div className="books-hint">This copy is on loan. Process its return or mark it lost from the Circulation Desk.</div>
               )}
               {selected.status === 'held' && (
-                <div className="books-empty-note">This copy is held for a waiting reservation. Damaged / Under repair releases the hold (EC-12); it cannot be set lost directly.</div>
+                <div className="books-hint">Held for a waiting reservation. Marking Damaged or Under repair releases the hold.</div>
               )}
 
               <div className="books-status-options">
@@ -432,7 +451,7 @@ export function CopiesTab({ focusBookId, onClearFocus }) {
                   <div className="books-hint">Resolving a lost copy writes a <code>found</code> transaction and resolves any associated lost-book balance.</div>
                 )}
                 {statusOptions.length === 0 && selected.status !== 'retired' && (
-                  <div className="books-empty-note">No manual transition is available from the current state.</div>
+                  <div className="books-hint">No manual transition is available from the current state.</div>
                 )}
               </div>
 
@@ -453,8 +472,18 @@ export function CopiesTab({ focusBookId, onClearFocus }) {
                 <div className="books-hint">{reason.length}/280 characters</div>
               </div>
 
-              <div className="books-detail-actions">
-                <button type="button" className="admin-btn-outline books-btn-ghost" onClick={() => { setReason(''); setTargetStatus(selected.status === 'lost' ? 'found' : selected.status) }}>Reset</button>
+              <div className="books-detail-actions-stacked">
+                <button
+                  type="button"
+                  className="admin-btn-outline"
+                  onClick={() => {
+                    setReason('')
+                    setTargetStatus(selected.status === 'lost' ? 'found' : selected.status)
+                    setDestinationShelf(copyShelf(selected, selected.books))
+                  }}
+                >
+                  Reset
+                </button>
                 <button type="button" className="admin-btn-outline" onClick={handlePrint}>Print barcode</button>
                 <button
                   type="button"
@@ -466,9 +495,10 @@ export function CopiesTab({ focusBookId, onClearFocus }) {
                   {saving ? 'Updating…' : 'Update status'}
                 </button>
               </div>
+            </div>
 
               <div className="books-detail-box">
-                <div className="books-box-head"><span>Recent copy history</span><span className="books-muted">Immutable</span></div>
+                <div className="books-box-head"><span>Recent copy history</span></div>
                 <div className="books-timeline">
                   {history.map((entry) => (
                     <div key={entry.id} className="books-timeline-row">
@@ -490,11 +520,8 @@ export function CopiesTab({ focusBookId, onClearFocus }) {
                   {history.length === 0 && <div className="books-empty-note">No transactions recorded for this copy yet.</div>}
                 </div>
               </div>
-            </>
-          ) : (
-            <div className="books-empty-note">Select a copy row to inspect its state and change its status.</div>
-          )}
-        </aside>
+          </aside>
+        )}
       </div>
     </div>
   )

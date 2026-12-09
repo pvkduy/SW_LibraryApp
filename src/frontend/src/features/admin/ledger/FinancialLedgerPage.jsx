@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { api } from '../../../lib/api'
 import { supabase } from '../../../lib/supabase'
 import { formatDate, formatDateTime } from '../../../lib/dateFormat'
+import { formatVndInput, handleVndInputChange } from '../../../lib/currencyFormat'
 import { IconCalendar } from '../components/AdminIcons'
 import { AdminFilterSelect, AdminSearchBar, AdminTablePagination, AdminTableToolbar, formatTableCount } from '../components/AdminTableControls'
 
@@ -1041,13 +1042,12 @@ export function FinancialLedgerPage() {
               <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '13px', fontWeight: 600 }}>
                 Amount (VND) *
                 <input
-                  type="number"
+                  type="text"
+                  inputMode="numeric"
                   required
-                  min="1"
-                  step="1000"
-                  placeholder="e.g. 25000"
-                  value={manualForm.amount}
-                  onChange={(e) => setManualForm((f) => ({ ...f, amount: e.target.value }))}
+                  placeholder="e.g. 25.000"
+                  value={formatVndInput(manualForm.amount)}
+                  onChange={(e) => handleVndInputChange(e, (digits) => setManualForm((f) => ({ ...f, amount: digits })))}
                   style={{ padding: '8px 10px', borderRadius: '8px', border: '1px solid #d6cec3' }}
                 />
               </label>

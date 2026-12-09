@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../../../lib/supabase'
 import { formatDate } from '../../../lib/dateFormat'
 import { IconBell, IconBooks, IconCalendar, IconQueues, IconCheck } from '../components/AdminIcons'
+import { AdminTablePagination } from '../components/AdminTableControls'
 import '../components/admin.css'
 
 const PAGE_SIZE = 30
@@ -118,10 +119,6 @@ export function NotificationsPage({ user, profile }) {
     await loadNotifications()
   }
 
-  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE))
-  const firstItem = total === 0 ? 0 : (page - 1) * PAGE_SIZE + 1
-  const lastItem = Math.min(page * PAGE_SIZE, total)
-
   return (
     <section className="admin-notification-page">
       <div className="admin-notification-heading">
@@ -182,14 +179,16 @@ export function NotificationsPage({ user, profile }) {
         })}
       </div>
 
-      <footer className="admin-notification-pagination">
-        <span>Showing {firstItem}–{lastItem} of {total} notifications · {unreadCount} unread</span>
-        <div>
-          <button type="button" onClick={() => setPage((value) => Math.max(1, value - 1))} disabled={page === 1}>Previous</button>
-          <span className="admin-notification-page-number">{page}</span>
-          <button type="button" onClick={() => setPage((value) => Math.min(pageCount, value + 1))} disabled={page >= pageCount}>Next</button>
-        </div>
-      </footer>
+      <div className="admin-table-container">
+        <AdminTablePagination
+          page={page}
+          total={total}
+          pageSize={PAGE_SIZE}
+          noun="notification"
+          pluralNoun="notifications"
+          onPageChange={setPage}
+        />
+      </div>
     </section>
   )
 }
