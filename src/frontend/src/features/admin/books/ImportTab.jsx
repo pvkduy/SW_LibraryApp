@@ -235,7 +235,13 @@ export function ImportTab({ onImported }) {
                 {preview.errors.map((error) => (
                   <tr key={`${error.row}-${error.reason}`}>
                     <td className="mono danger-text">{String(error.row).padStart(3, '0')}</td>
-                    <td className="mono danger-text">{error.data?.isbn13 || '—'}</td>
+                    <td>
+                      {error.data?.isbn13 ? (
+                        <span className="books-barcode-pill danger-text">{error.data.isbn13}</span>
+                      ) : (
+                        '—'
+                      )}
+                    </td>
                     <td>
                       <div className="books-title-line">{error.data?.title || 'Untitled'}</div>
                       <div className="books-subline">{error.data?.authors?.join(', ') || 'Unknown author'}</div>
@@ -267,7 +273,13 @@ export function ImportTab({ onImported }) {
                       <tr key={row.row}>
                         <td className="mono">{row.row}</td>
                         <td>{row.title}</td>
-                        <td className="mono">{row.isbn13 || '—'}</td>
+                        <td>
+                          {row.isbn13 ? (
+                            <span className="books-barcode-pill">{row.isbn13}</span>
+                          ) : (
+                            '—'
+                          )}
+                        </td>
                         <td><span className={`books-badge ${row.collection}`}>{row.collection}</span></td>
                         <td className="mono">+{row.copies}</td>
                         <td>{formatVnd(row.replacement_price)}</td>

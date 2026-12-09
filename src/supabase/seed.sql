@@ -186,8 +186,10 @@ from public.books b
 where b.isbn13 in ('9780132350884', '9786040000001', '9786040000002', '9786040000003')
 on conflict (barcode) do nothing;
 
+-- Copy -02 is under repair so Clean Code has 0/2 available copies while copy -01 is held,
+-- keeping the seeded waiting reservation (#1) consistent with the 0-available-copy queue rule.
 insert into public.copies (book_id, barcode, status, shelf_location, condition)
-select b.id, b.isbn13 || '-02', 'available', b.shelf_location, 'good'
+select b.id, b.isbn13 || '-02', 'under_repair', b.shelf_location, 'fair'
 from public.books b
 where b.isbn13 = '9780132350884'
 on conflict (barcode) do nothing;
@@ -375,6 +377,14 @@ select
 from public.books b
 where b.isbn13 = '9780132350884'
 on conflict (id) do nothing;
+
+update public.books
+set queue_length = (
+  select count(*)::integer
+  from public.reservations r
+  where r.book_id = public.books.id and r.status = 'waiting'
+)
+where isbn13 = '9780132350884';
 
 
 -- -----------------------------------------------------------------------------

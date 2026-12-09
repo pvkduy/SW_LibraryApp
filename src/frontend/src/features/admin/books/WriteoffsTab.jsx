@@ -18,13 +18,14 @@ import {
   IconCheckCircle,
   IconClose,
   IconLock,
-  IconPen,
   IconPlus,
   IconPrinter,
-  IconRefresh,
   IconSearch,
 } from './booksIcons'
 import { EvidenceThumb } from './EvidenceThumb'
+import { AdminSearchBar, AdminTablePagination, AdminTableToolbar, formatTableCount } from '../components/AdminTableControls'
+import { IconBarcode } from '../components/AdminIcons'
+import { DeskScannerModal } from '../circulation/DeskScannerModal'
 
 const PAGE_SIZE = 25
 
@@ -86,8 +87,15 @@ export function WriteoffsTab({ focusSlipId, onClearFocusSlip, onOpenCopies }) {
 
   // Modals state
   const [showStageModal, setShowStageModal] = useState(false)
+  const [stageScannerOpen, setStageScannerOpen] = useState(false)
   const [showCancelPrompt, setShowCancelPrompt] = useState(false)
   const [cancelReason, setCancelReason] = useState('')
+
+  useEffect(() => {
+    if (!feedback || feedback.type === 'error') return undefined
+    const timer = window.setTimeout(() => setFeedback(null), 4500)
+    return () => window.clearTimeout(timer)
+  }, [feedback])
 
   // Search in staging modal
   const [stageBarcodeQuery, setStageBarcodeQuery] = useState('')
@@ -397,8 +405,8 @@ export function WriteoffsTab({ focusSlipId, onClearFocusSlip, onOpenCopies }) {
   }
 
   // Stage-copy lookup
-  const handleLookupCopyForStage = async () => {
-    const q = stageBarcodeQuery.trim()
+  const handleLookupCopyForStage = async (overrideBarcode = null) => {
+    const q = String(overrideBarcode ?? stageBarcodeQuery).trim()
     if (!q) return
     setStageSearching(true)
     setStageCandidate(null)
@@ -591,46 +599,39 @@ export function WriteoffsTab({ focusSlipId, onClearFocusSlip, onOpenCopies }) {
   const isDraft = selectedSlip?.status === 'draft'
   const isCompleted = selectedSlip?.status === 'completed'
   const isCancelled = selectedSlip?.status === 'cancelled'
-  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
   const stagedTotalValue = stagedCopies.reduce((sum, c) => sum + (Number(c.replacement_price) || 0), 0)
   const liveBlocked = stagedCopies.filter((c) => c.blocked || BLOCKING_STATUSES[c.current_status]).length
-  const hasEvidence = draftPhotos.length > 0 || stagedCopies.some((c) => (c.photo_paths || []).length > 0)
 
   return (
     <div className="books-tab">
       {/* Search & primary action */}
-      <div className="admin-search-bar-wrap books-lookup-bar">
-        <div className="admin-barcode-input">
-          <span className="books-search-icon" aria-hidden="true"><IconSearch size={15} /></span>
-          <input
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value)
-              setPage(1)
-            }}
-            placeholder="Search write-off slip number, reason, or notes…"
-          />
-        </div>
-        <button type="button" className="admin-btn-primary" onClick={handleCreateNewSlip} disabled={saving}>
-          <IconPlus size={13} aria-hidden="true" />
-          <span>+ Create Write-Off Slip</span>
-        </button>
-      </div>
-
-      {feedback && (
-        <div className={`books-alert ${feedback.type === 'error' ? 'danger' : 'success'}`}>
-          <span className="books-alert-icon" aria-hidden="true">
-            {feedback.type === 'error' ? <IconAlert size={15} /> : <IconCheckCircle size={15} />}
-          </span>
-          <span className="books-alert-text">{feedback.message}</span>
-          <button type="button" className="books-alert-dismiss" aria-label="Dismiss message" onClick={() => setFeedback(null)}>
-            <IconClose size={12} />
+      <AdminSearchBar
+        value={search}
+        onChange={(val) => {
+          setSearch(val)
+          setPage(1)
+        }}
+        onLookup={() => loadSlips()}
+        onClear={() => {
+          setSearch('')
+          setPage(1)
+        }}
+        onScan={(code) => {
+          setSearch(code)
+          setPage(1)
+        }}
+        placeholder="Search write-off slip number, reason, or notes…"
+        scanTitle="Scan write-off slip or copy barcode"
+        actions={(
+          <button type="button" className="admin-btn-outline" onClick={handleCreateNewSlip} disabled={saving}>
+            <IconPlus size={13} aria-hidden="true" />
+            <span>Create Write-Off Slip</span>
           </button>
-        </div>
-      )}
+        )}
+      />
 
       {/* Filter pills */}
-      <div className="books-filter-row books-filter-strip">
+      <div className="admin-filter-row">
         <div className="admin-filter-tabs">
           {STATUS_FILTERS.map((filter) => (
             <button
@@ -643,25 +644,17 @@ export function WriteoffsTab({ focusSlipId, onClearFocusSlip, onOpenCopies }) {
             </button>
           ))}
         </div>
-        <div className="books-filter-meta">
-          <span>Total: <strong>{total}</strong> slip{total === 1 ? '' : 's'}</span>
-          <button type="button" className="books-icon-text-btn" onClick={loadSlips} disabled={loading}>
-            <IconRefresh size={12} aria-hidden="true" /> Refresh
-          </button>
-        </div>
       </div>
 
       {/* Work layout: slip register cards + inspection drawer */}
-      <div className="admin-work-layout books-writeoff-layout">
+      <div className={`admin-work-layout books-writeoff-layout ${(selectedSlipId || slipLoading) ? '' : 'admin-work-layout-single'}`}>
         <div className="books-slip-list-wrap">
-          <div className="books-slip-list-head">
-            <div>
-              <div className="books-slip-list-title">Write-off register</div>
-              <p className="books-slip-list-sub">
-                Showing <strong>{slips.length}</strong> of <strong>{total}</strong> slip{total === 1 ? '' : 's'}
-              </p>
-            </div>
-            <span className="books-slip-list-count">Page {page} / {totalPages}</span>
+          <div className="admin-table-container">
+            <AdminTableToolbar
+              meta={formatTableCount(total, 'write-off slip', 'write-off slips')}
+              onRefresh={loadSlips}
+              refreshDisabled={loading}
+            />
           </div>
 
           <div className="books-table-scroll" role="list" aria-label="Write-off slips">
@@ -750,18 +743,7 @@ export function WriteoffsTab({ focusSlipId, onClearFocusSlip, onOpenCopies }) {
                   <div className="books-slip-card-foot">
                     <span className="books-slip-curator">
                       <span className="books-avatar" aria-hidden="true">{initialsOf(curator)}</span>
-                      <span><strong>{curator}</strong> · curator{isSelected && <span className="books-slip-flag"> · Open in inspector</span>}</span>
-                    </span>
-                    <span className="books-slip-card-actions">
-                      {slip.status === 'draft' ? (
-                        <span className={`books-btn-pill ${isSelected ? '' : 'muted'}`}>
-                          <IconPen size={11} aria-hidden="true" /> Edit draft
-                        </span>
-                      ) : (
-                        <span className={`books-btn-pill ${isSelected ? '' : 'muted'}`}>
-                          View slip
-                        </span>
-                      )}
+                      <span><strong>{curator}</strong></span>
                     </span>
                   </div>
                 </div>
@@ -779,56 +761,52 @@ export function WriteoffsTab({ focusSlipId, onClearFocusSlip, onOpenCopies }) {
             )}
           </div>
 
-          {totalPages > 1 && (
-            <div className="books-pagination">
-              <span>Page {page} of {totalPages}</span>
-              <div className="books-page-pills">
-                <button
-                  type="button"
-                  className="books-page-pill"
-                  aria-label="Previous page"
-                  disabled={page <= 1}
-                  onClick={() => setPage((p) => p - 1)}
-                >
-                  ←
-                </button>
-                <button
-                  type="button"
-                  className="books-page-pill"
-                  aria-label="Next page"
-                  disabled={page >= totalPages}
-                  onClick={() => setPage((p) => p + 1)}
-                >
-                  →
-                </button>
-              </div>
-            </div>
-          )}
+          <div className="admin-table-container">
+            <AdminTablePagination
+              page={page}
+              total={total}
+              pageSize={PAGE_SIZE}
+              noun="write-off slip"
+              pluralNoun="write-off slips"
+              onPageChange={setPage}
+            />
+          </div>
         </div>
-        <aside className="admin-drawer books-detail books-inspector">
-          {slipLoading ? (
-            <div className="books-empty-note">Loading slip details…</div>
-          ) : selectedSlip ? (
-            <>
-              <div className="books-inspector-head">
-                <div className="books-inspector-title">
-                  <span className="books-inspector-icon" aria-hidden="true"><IconArchive size={15} /></span>
-                  <div>
-                    <h3 className="books-inspector-number">{selectedSlip.number}</h3>
-                    <div className="books-inspector-kicker">
-                      {isDraft ? 'Draft inspection & validation' : 'Write-off record'}
+        {(selectedSlipId || slipLoading) && (
+          <aside className="admin-drawer books-detail books-inspector">
+            {slipLoading ? (
+              <div className="books-empty-note">Loading slip details…</div>
+            ) : selectedSlip ? (
+              <>
+                <div className="books-detail-header">
+                  <div className="books-detail-header-top">
+                    <div style={{ minWidth: 0 }}>
+                      <div className="books-detail-badges" style={{ marginBottom: '6px' }}>
+                        <span className={`books-badge tone-${statusTone(selectedSlip.status)}`}>
+                          {statusLabel(selectedSlip.status)}
+                        </span>
+                      </div>
+                      <h2 className="books-detail-title">{selectedSlip.number}</h2>
                     </div>
+                    <button
+                      type="button"
+                      className="admin-drawer-close"
+                      title="Close panel"
+                      aria-label="Close detail panel"
+                      onClick={() => setSelectedSlipId(null)}
+                    >
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                        <line x1="6" y1="6" x2="18" y2="18" />
+                      </svg>
+                    </button>
+                  </div>
+                  <div className="books-detail-sub">
+                    <span>Created {formatDateTime(selectedSlip.created_at)}</span>
+                    <span>·</span>
+                    <span>by {selectedSlip.profiles?.full_name || 'Staff'}</span>
                   </div>
                 </div>
-                <span className={`books-badge tone-${statusTone(selectedSlip.status)}`}>
-                  {statusLabel(selectedSlip.status)}
-                </span>
-              </div>
-
-              <div className="books-inspector-meta">
-                <span>Created {formatDateTime(selectedSlip.created_at)}</span>
-                <span>by {selectedSlip.profiles?.full_name || 'Staff'}</span>
-              </div>
 
               {isCompleted && (
                 <div className="books-note success">
@@ -851,8 +829,8 @@ export function WriteoffsTab({ focusSlipId, onClearFocusSlip, onOpenCopies }) {
               )}
 
               {/* 1. Reason code */}
-              <div className="books-inspector-section">
-                <div className="books-section-label">
+              <div className="books-detail-box books-inspector-section">
+                <div className="books-box-head">
                   <span>1 · Mandatory reason code</span>
                   <span className={`books-req ${draftReason ? 'met' : ''}`}>{draftReason ? 'Required · Met' : 'Required'}</span>
                 </div>
@@ -881,13 +859,13 @@ export function WriteoffsTab({ focusSlipId, onClearFocusSlip, onOpenCopies }) {
               </div>
 
               {/* 2. Staged copies */}
-              <div className="books-inspector-section">
-                <div className="books-section-label">
-                  <span>2 · Staged Copies ({stagedCopies.length})</span>
+              <div className="books-detail-box books-inspector-section">
+                <div className="books-box-head">
+                  <span>2 · Staged copies ({stagedCopies.length})</span>
                   {isDraft && (
                     <button
                       type="button"
-                      className="books-section-action"
+                      className="books-link"
                       onClick={() => {
                         setStageCandidate(null)
                         setStageCandidateError(null)
@@ -895,7 +873,7 @@ export function WriteoffsTab({ focusSlipId, onClearFocusSlip, onOpenCopies }) {
                         setShowStageModal(true)
                       }}
                     >
-                      <IconPlus size={11} aria-hidden="true" /> + Stage Copies
+                      + Stage Copies
                     </button>
                   )}
                 </div>
@@ -1007,14 +985,9 @@ export function WriteoffsTab({ focusSlipId, onClearFocusSlip, onOpenCopies }) {
               </div>
 
               {/* 3. Evidence & assessment */}
-              <div className="books-inspector-section">
-                <div className="books-section-label">
+              <div className="books-detail-box books-inspector-section">
+                <div className="books-box-head">
                   <span>3 · Evidence &amp; assessment</span>
-                  {draftReason === PHOTO_REQUIRED_REASON && (
-                    <span className={`books-req ${hasEvidence ? 'met' : ''}`}>
-                      {hasEvidence ? 'Photo · Met' : 'Photo required'}
-                    </span>
-                  )}
                 </div>
 
                 <div className="books-evidence">
@@ -1030,9 +1003,13 @@ export function WriteoffsTab({ focusSlipId, onClearFocusSlip, onOpenCopies }) {
                       />
                     ))}
                     {isDraft && (
-                      <label className="books-evidence-add">
-                        <IconCamera size={14} aria-hidden="true" />
-                        <span>{uploadingPhoto ? 'Uploading…' : 'Add photo'}</span>
+                      <label
+                        className="books-evidence-add"
+                        title={uploadingPhoto ? 'Uploading photo…' : 'Add evidence photo'}
+                        aria-label={uploadingPhoto ? 'Uploading photo' : 'Add evidence photo'}
+                      >
+                        <IconCamera size={18} aria-hidden="true" />
+                        {uploadingPhoto && <span>…</span>}
                         <input
                           type="file"
                           accept="image/*"
@@ -1069,48 +1046,42 @@ export function WriteoffsTab({ focusSlipId, onClearFocusSlip, onOpenCopies }) {
 
               {/* Actions footer */}
               {isDraft && (
-                <div className="books-inspector-actions">
-                  <div className="books-action-grid">
-                    <button
-                      type="button"
-                      className="admin-btn-primary books-action-primary"
-                      disabled={saving || (stagedCopies.length === 0 && liveBlocked === 0)}
-                      onClick={handleCompleteSlip}
-                    >
-                      {saving ? 'Processing…' : 'Complete Slip'}
-                    </button>
-                    <div className="books-action-pair">
-                      <button
-                        type="button"
-                        className="admin-btn-outline"
-                        disabled={saving}
-                        onClick={handleSaveDraft}
-                      >
-                        Save Draft
-                      </button>
-                      <button
-                        type="button"
-                        className="admin-btn-outline books-btn-danger"
-                        disabled={saving}
-                        onClick={() => setShowCancelPrompt(true)}
-                      >
-                        Cancel Slip
-                      </button>
-                    </div>
-                    <div className="books-action-hint">
-                      On-loan and held copies are rejected automatically.
-                    </div>
+                <div className="books-detail-actions-stacked">
+                  <button
+                    type="button"
+                    className="admin-btn-outline"
+                    disabled={saving}
+                    onClick={handleSaveDraft}
+                  >
+                    Save Draft
+                  </button>
+                  <button
+                    type="button"
+                    className="admin-btn-outline books-btn-danger"
+                    disabled={saving}
+                    onClick={() => setShowCancelPrompt(true)}
+                  >
+                    Cancel Slip
+                  </button>
+                  <button
+                    type="button"
+                    className="admin-btn-primary"
+                    disabled={saving || (stagedCopies.length === 0 && liveBlocked === 0)}
+                    onClick={handleCompleteSlip}
+                  >
+                    {saving ? 'Processing…' : 'Complete Slip'}
+                  </button>
+                  <div className="books-action-hint" style={{ gridColumn: '1 / -1' }}>
+                    On-loan and held copies are rejected automatically.
                   </div>
                 </div>
               )}
 
               {isCompleted && (
-                <div className="books-inspector-actions">
-                  <div className="books-action-grid">
-                    <button type="button" className="admin-btn-primary books-action-primary" onClick={handlePrintSlip}>
-                      <IconPrinter size={14} aria-hidden="true" /> Print / Export
-                    </button>
-                  </div>
+                <div className="books-detail-actions">
+                  <button type="button" className="admin-btn-primary" onClick={handlePrintSlip}>
+                    <IconPrinter size={14} aria-hidden="true" /> Print / Export
+                  </button>
                 </div>
               )}
             </>
@@ -1121,7 +1092,8 @@ export function WriteoffsTab({ focusSlipId, onClearFocusSlip, onOpenCopies }) {
               <span>Select a write-off slip from the register to inspect its staged copies or complete decommissioning.</span>
             </div>
           )}
-        </aside>
+          </aside>
+        )}
       </div>
 
       {/* Stage Copies modal */}
@@ -1133,14 +1105,26 @@ export function WriteoffsTab({ focusSlipId, onClearFocusSlip, onOpenCopies }) {
                 <h3 className="books-modal-title">Stage Copy to Write-off Slip</h3>
                 <p className="books-modal-subtitle">#{selectedSlip?.number} · scanned copies are validated automatically</p>
               </div>
-              <button type="button" className="books-modal-close" aria-label="Close" onClick={() => setShowStageModal(false)}>
-                <IconClose size={13} aria-hidden="true" />
+              <button type="button" className="admin-drawer-close" aria-label="Close" onClick={() => setShowStageModal(false)}>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
               </button>
             </div>
 
             <div className="books-modal-body">
               <div className="books-stage-lookup">
                 <div className="admin-barcode-input">
+                  <button
+                    type="button"
+                    className="admin-barcode-icon"
+                    title="Scan copy barcode"
+                    aria-label="Scan copy barcode"
+                    onClick={() => setStageScannerOpen(true)}
+                  >
+                    <IconBarcode size={17} color="#6e472a" />
+                  </button>
                   <input
                     value={stageBarcodeQuery}
                     onChange={(e) => setStageBarcodeQuery(e.target.value)}
@@ -1153,7 +1137,7 @@ export function WriteoffsTab({ focusSlipId, onClearFocusSlip, onOpenCopies }) {
                   type="button"
                   className="admin-btn-primary"
                   disabled={stageSearching || !stageBarcodeQuery.trim()}
-                  onClick={handleLookupCopyForStage}
+                  onClick={() => handleLookupCopyForStage()}
                 >
                   {stageSearching ? 'Looking up…' : 'Lookup'}
                 </button>
@@ -1273,8 +1257,11 @@ export function WriteoffsTab({ focusSlipId, onClearFocusSlip, onOpenCopies }) {
                 <h3 className="books-modal-title">Cancel Write-off Slip</h3>
                 <p className="books-modal-subtitle">#{selectedSlip?.number} · no copy status will be changed</p>
               </div>
-              <button type="button" className="books-modal-close" aria-label="Close" onClick={() => setShowCancelPrompt(false)}>
-                <IconClose size={13} aria-hidden="true" />
+              <button type="button" className="admin-drawer-close" aria-label="Close" onClick={() => setShowCancelPrompt(false)}>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
               </button>
             </div>
             <div className="books-modal-body">
@@ -1300,6 +1287,38 @@ export function WriteoffsTab({ focusSlipId, onClearFocusSlip, onOpenCopies }) {
                 Cancel Slip
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {stageScannerOpen && (
+        <DeskScannerModal
+          onClose={() => setStageScannerOpen(false)}
+          onDetected={(code) => {
+            setStageBarcodeQuery(code)
+            handleLookupCopyForStage(code)
+          }}
+        />
+      )}
+
+      {feedback && (
+        <div className="admin-floating-toast-wrap" role="status" aria-live="polite">
+          <div className={`admin-floating-toast ${feedback.type === 'error' ? 'is-error' : 'is-success'}`}>
+            <span className="admin-floating-toast-copy">
+              {feedback.type === 'error' ? <IconAlert size={15} aria-hidden="true" /> : <IconCheckCircle size={15} aria-hidden="true" />}
+              <span>{feedback.message}</span>
+            </span>
+            <button
+              type="button"
+              className="admin-floating-toast-close"
+              aria-label="Dismiss notification"
+              onClick={() => setFeedback(null)}
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
           </div>
         </div>
       )}

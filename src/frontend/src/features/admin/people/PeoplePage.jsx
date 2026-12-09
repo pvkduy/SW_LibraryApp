@@ -2,21 +2,24 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { api } from '../../../lib/api'
 import { supabase } from '../../../lib/supabase'
 import { formatDate, formatDateTime } from '../../../lib/dateFormat'
+import { AdminFilterSelect, AdminSearchBar, AdminTablePagination, AdminTableToolbar, formatTableCount } from '../components/AdminTableControls'
+
+const STUDENT_PAGE_SIZE = 15
 
 const STATUS_BADGE = {
-  active: { bg: '#dcfce7', color: '#166534', label: 'Active' },
-  restricted: { bg: '#fef3c7', color: '#92400e', label: 'Restricted' },
-  inactive: { bg: '#f3f4f6', color: '#4b5563', label: 'Inactive' },
-  pending_verification: { bg: '#e0e7ff', color: '#3730a3', label: 'Pending' },
+  active: { cls: 'admin-badge-success', label: 'Active' },
+  restricted: { cls: 'admin-badge-warn', label: 'Restricted' },
+  inactive: { cls: 'admin-badge-muted', label: 'Inactive' },
+  pending_verification: { cls: 'admin-badge-indigo', label: 'Pending' },
 }
 
 const OPEN_LOAN_STATUSES = ['awaiting_payment', 'payment_failed', 'ready_for_pickup', 'borrowed', 'overdue', 'lost']
 
 function StatusBadge({ status }) {
-  const style = STATUS_BADGE[status] || { bg: '#f3f4f6', color: '#374151', label: status }
+  const entry = STATUS_BADGE[status] || { cls: 'admin-badge-muted', label: status }
   return (
-    <span style={{ fontSize: '11px', fontWeight: 700, padding: '2px 8px', borderRadius: '999px', background: style.bg, color: style.color }}>
-      {style.label}
+    <span className={`admin-badge ${entry.cls}`}>
+      {entry.label}
     </span>
   )
 }
@@ -32,6 +35,8 @@ export function PeoplePage({ initialStudentId = null }) {
   const [statusFilter, setStatusFilter] = useState('all')
   const [tierFilter, setTierFilter] = useState('all')
   const [debtFilter, setDebtFilter] = useState('all') // all | has_debt | clear
+  const [studentSort, setStudentSort] = useState('name_asc') // name_asc | debt_desc | id_asc
+  const [studentPage, setStudentPage] = useState(1)
 
   const [selectedId, setSelectedId] = useState(initialStudentId)
   const [detailLoading, setDetailLoading] = useState(false)
@@ -177,7 +182,7 @@ export function PeoplePage({ initialStudentId = null }) {
 
   const filteredStudents = useMemo(() => {
     const q = search.trim().toLowerCase()
-    return students.filter((s) => {
+    const list = students.filter((s) => {
       if (statusFilter !== 'all' && s.status !== statusFilter) return false
       const isMember = Boolean(activeMembershipByUid[s.id])
       if (tierFilter === 'member' && !isMember) return false
@@ -193,7 +198,19 @@ export function PeoplePage({ initialStudentId = null }) {
         s.faculty?.toLowerCase().includes(q)
       )
     })
-  }, [students, activeMembershipByUid, search, statusFilter, tierFilter, debtFilter])
+    return [...list].sort((a, b) => {
+      if (studentSort === 'debt_desc') return Number(b.debt_outstanding || 0) - Number(a.debt_outstanding || 0)
+      if (studentSort === 'id_asc') return String(a.student_id || '').localeCompare(String(b.student_id || ''))
+      return String(a.full_name || '').localeCompare(String(b.full_name || ''))
+    })
+  }, [students, activeMembershipByUid, search, statusFilter, tierFilter, debtFilter, studentSort])
+
+  const studentTotalPages = Math.max(1, Math.ceil(filteredStudents.length / STUDENT_PAGE_SIZE))
+  const safeStudentPage = Math.min(studentPage, studentTotalPages)
+  const visibleStudents = filteredStudents.slice(
+    (safeStudentPage - 1) * STUDENT_PAGE_SIZE,
+    safeStudentPage * STUDENT_PAGE_SIZE,
+  )
 
   const selectedStudent = useMemo(
     () => students.find((s) => s.id === selectedId) || null,
@@ -332,9 +349,6 @@ export function PeoplePage({ initialStudentId = null }) {
             Inspect student records (audit-logged), manage account standing (Set Inactive / Restore), and process counter memberships & refunds.
           </div>
         </div>
-        <button type="button" className="admin-btn-outline" onClick={loadDirectory}>
-          ↻ Refresh
-        </button>
       </div>
 
       {(errorMessage || feedback) && (
@@ -363,44 +377,66 @@ export function PeoplePage({ initialStudentId = null }) {
         </div>
       )}
 
+      <AdminSearchBar
+        value={search}
+        onChange={(val) => { setSearch(val); setStudentPage(1) }}
+        onLookup={loadDirectory}
+        onClear={() => { setSearch(''); setStudentPage(1) }}
+        onScan={(code) => { setSearch(code); setStudentPage(1) }}
+        placeholder="Search name, student ID, email, faculty..."
+        scanTitle="Scan student ID barcode"
+      />
+
+      <div className="admin-filter-row">
+        <div className="admin-filter-row-group">
+          <AdminFilterSelect value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setStudentPage(1) }} ariaLabel="Filter status">
+            <option value="all">Status: All statuses</option>
+            <option value="active">Active</option>
+            <option value="restricted">Restricted</option>
+            <option value="inactive">Inactive</option>
+            <option value="pending_verification">Pending Verification</option>
+          </AdminFilterSelect>
+          <AdminFilterSelect value={tierFilter} onChange={(e) => { setTierFilter(e.target.value); setStudentPage(1) }} ariaLabel="Filter tier">
+            <option value="all">Tier: All tiers</option>
+            <option value="member">Yearly Premium</option>
+            <option value="standard">Standard</option>
+          </AdminFilterSelect>
+          <AdminFilterSelect value={debtFilter} onChange={(e) => { setDebtFilter(e.target.value); setStudentPage(1) }} ariaLabel="Filter debt">
+            <option value="all">Debt: All states</option>
+            <option value="has_debt">Has Debt</option>
+            <option value="clear">No Debt</option>
+          </AdminFilterSelect>
+        </div>
+      </div>
+
       <div style={{ display: 'grid', gridTemplateColumns: selectedStudent ? 'minmax(320px, 1.05fr) minmax(380px, 1.25fr)' : '1fr', gap: '16px', alignItems: 'start' }}>
         {/* Left: Student Directory */}
         <div className="admin-ledger-receipts">
-          <div className="admin-ledger-filters" style={{ flexWrap: 'wrap' }}>
-            <input
-              type="text"
-              placeholder="Search name, student ID, email, faculty..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              style={{ flex: 1, minWidth: '190px' }}
-            />
-            <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} aria-label="Filter status">
-              <option value="all">All statuses</option>
-              <option value="active">Active</option>
-              <option value="restricted">Restricted</option>
-              <option value="inactive">Inactive</option>
-              <option value="pending_verification">Pending Verification</option>
-            </select>
-            <select value={tierFilter} onChange={(e) => setTierFilter(e.target.value)} aria-label="Filter tier">
-              <option value="all">All tiers</option>
-              <option value="member">Yearly Premium</option>
-              <option value="standard">Standard</option>
-            </select>
-            <select value={debtFilter} onChange={(e) => setDebtFilter(e.target.value)} aria-label="Filter debt">
-              <option value="all">All debt states</option>
-              <option value="has_debt">Has Debt</option>
-              <option value="clear">No Debt</option>
-            </select>
-          </div>
-
           <div className="admin-ledger-table-wrap">
+            <AdminTableToolbar
+              meta={formatTableCount(filteredStudents.length, 'student', 'students', students.length)}
+              sort={{
+                type: 'select',
+                value: studentSort,
+                onChange: (e) => { setStudentSort(e.target.value); setStudentPage(1) },
+                ariaLabel: 'Sort students',
+                options: [
+                  { value: 'name_asc', label: 'Sort: Name A→Z' },
+                  { value: 'debt_desc', label: 'Sort: Highest Debt' },
+                  { value: 'id_asc', label: 'Sort: Student ID' },
+                ],
+              }}
+              onRefresh={loadDirectory}
+              refreshDisabled={loading}
+            />
             {loading ? (
               <p style={{ padding: '20px', color: '#6e665e' }}>Loading students...</p>
             ) : (
               <table className="admin-ledger-table">
                 <thead>
                   <tr style={{ background: '#faf6f0', borderBottom: '1px solid #ede6db', color: '#52473f', fontSize: '13px' }}>
-                    <th style={{ padding: '11px 14px' }}>Student</th>
+                    <th style={{ padding: '11px 14px' }}>Student &amp; ID</th>
+                    <th style={{ padding: '11px 14px' }}>Email &amp; Faculty</th>
                     <th style={{ padding: '11px 14px' }}>Status</th>
                     <th style={{ padding: '11px 14px' }}>Tier</th>
                     <th style={{ padding: '11px 14px' }}>Debt</th>
@@ -409,12 +445,12 @@ export function PeoplePage({ initialStudentId = null }) {
                 <tbody>
                   {filteredStudents.length === 0 ? (
                     <tr>
-                      <td colSpan={4} style={{ padding: '24px', textAlign: 'center', color: '#6e665e' }}>
+                      <td colSpan={5} style={{ padding: '24px', textAlign: 'center', color: '#6e665e' }}>
                         No student accounts match your filters.
                       </td>
                     </tr>
                   ) : (
-                    filteredStudents.map((s) => {
+                    visibleStudents.map((s) => {
                       const mem = activeMembershipByUid[s.id]
                       const isSel = selectedId === s.id
                       return (
@@ -430,14 +466,22 @@ export function PeoplePage({ initialStudentId = null }) {
                           <td style={{ padding: '11px 14px' }}>
                             <div style={{ fontWeight: 600, color: '#241e19' }}>{s.full_name}</div>
                             <div style={{ fontSize: '12px', color: '#8c827a' }}>
-                              {s.student_id || 'No ID'} · {s.faculty || s.email}
+                              {s.student_id || 'No ID'}
                             </div>
+                          </td>
+                          <td style={{ padding: '11px 14px' }}>
+                            <div style={{ fontSize: '13px', color: '#241e19' }}>{s.email || '—'}</div>
+                            {s.faculty && (
+                              <div style={{ fontSize: '12px', color: '#8c827a' }}>{s.faculty}</div>
+                            )}
                           </td>
                           <td style={{ padding: '11px 14px' }}>
                             <StatusBadge status={s.status} />
                           </td>
-                          <td style={{ padding: '11px 14px', fontSize: '12px', fontWeight: 600, color: mem ? '#6e472a' : '#6e665e' }}>
-                            {mem ? 'Premium' : 'Standard'}
+                          <td style={{ padding: '11px 14px' }}>
+                            <span className={mem ? 'admin-badge-premium' : 'admin-badge admin-badge-indigo'}>
+                              {mem ? 'Premium' : 'Standard'}
+                            </span>
                           </td>
                           <td style={{ padding: '11px 14px', fontSize: '13px', fontWeight: 700, color: Number(s.debt_outstanding) > 0 ? '#b3261e' : '#2e7d32', whiteSpace: 'nowrap' }}>
                             {Number(s.debt_outstanding || 0).toLocaleString('vi-VN')} đ
@@ -448,6 +492,16 @@ export function PeoplePage({ initialStudentId = null }) {
                   )}
                 </tbody>
               </table>
+            )}
+            {!loading && (
+              <AdminTablePagination
+                page={safeStudentPage}
+                total={filteredStudents.length}
+                pageSize={STUDENT_PAGE_SIZE}
+                noun="student"
+                pluralNoun="students"
+                onPageChange={setStudentPage}
+              />
             )}
           </div>
         </div>
@@ -497,8 +551,8 @@ export function PeoplePage({ initialStudentId = null }) {
                 <section style={{ padding: '14px', borderRadius: '10px', background: '#faf6f0', border: '1px solid #ede6db' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                     <div>
-                      <div style={{ fontSize: '12px', fontWeight: 700, textTransform: 'uppercase', color: '#6e472a' }}>
-                        Membership & Counter Desk
+                      <div className="admin-drawer-box-title" style={{ borderBottom: 0, paddingBottom: 0, marginBottom: '4px' }}>
+                        Membership &amp; Counter Desk
                       </div>
                       {currentMembership ? (
                         <div style={{ fontSize: '14px', fontWeight: 600, color: '#241e19', marginTop: '2px' }}>
@@ -550,8 +604,8 @@ export function PeoplePage({ initialStudentId = null }) {
 
                 {/* Account Lifecycle Checklists (FR-AUTH-07, FR-AUTH-08) */}
                 <section style={{ padding: '14px', borderRadius: '10px', border: '1px solid #ede6db' }}>
-                  <div style={{ fontSize: '12px', fontWeight: 700, textTransform: 'uppercase', color: '#52473f', marginBottom: '8px' }}>
-                    Account Lifecycle Controls (POL-02)
+                  <div className="admin-drawer-box-title">
+                    Account Lifecycle Controls
                   </div>
 
                   {selectedStudent.status !== 'inactive' && (
@@ -608,7 +662,7 @@ export function PeoplePage({ initialStudentId = null }) {
                 {/* Loans, Reservations, Unpaid Charges & Strikes summary */}
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                   <div style={{ padding: '12px', borderRadius: '8px', border: '1px solid #ede6db' }}>
-                    <div style={{ fontSize: '12px', fontWeight: 700, color: '#52473f', marginBottom: '6px' }}>
+                    <div className="admin-drawer-box-title">
                       Loans ({detail.loans.length})
                     </div>
                     {detail.loans.length === 0 ? (
@@ -628,8 +682,8 @@ export function PeoplePage({ initialStudentId = null }) {
                   </div>
 
                   <div style={{ padding: '12px', borderRadius: '8px', border: '1px solid #ede6db' }}>
-                    <div style={{ fontSize: '12px', fontWeight: 700, color: '#52473f', marginBottom: '6px' }}>
-                      Active Holds ({detail.reservations.length}) & Unpaid Debt ({detail.charges.length})
+                    <div className="admin-drawer-box-title">
+                      Active Holds ({detail.reservations.length}) &amp; Unpaid Debt ({detail.charges.length})
                     </div>
                     {detail.reservations.length === 0 && detail.charges.length === 0 ? (
                       <div style={{ fontSize: '12px', color: '#8c827a' }}>No active holds or unpaid charges.</div>
@@ -648,7 +702,7 @@ export function PeoplePage({ initialStudentId = null }) {
                       </div>
                     )}
                     {detail.strikes.length > 0 && (
-                      <div style={{ marginTop: '8px', paddingTop: '6px', borderTop: '1px solid #f3eee6', fontSize: '11px', color: '#92400e' }}>
+                      <div style={{ marginTop: '8px', paddingTop: '6px', borderTop: '1px solid #f3eee6', fontSize: '12px', color: '#92400e' }}>
                         Recent no-show strikes: {detail.strikes.length} (latest: {formatDateTime(detail.strikes[0].occurred_at)})
                       </div>
                     )}
@@ -657,7 +711,7 @@ export function PeoplePage({ initialStudentId = null }) {
 
                 {/* Simplified Account, Tier & Strike History (UC-31 §2.1 Step 5) */}
                 <section style={{ padding: '12px', borderRadius: '8px', border: '1px solid #ede6db' }}>
-                  <div style={{ fontSize: '12px', fontWeight: 700, color: '#52473f', marginBottom: '8px', textTransform: 'uppercase' }}>
+                  <div className="admin-drawer-box-title">
                     Account, Membership &amp; Strike History
                   </div>
                   {detail.memberships.length === 0 && detail.auditHistory.length === 0 && detail.strikes.length === 0 ? (

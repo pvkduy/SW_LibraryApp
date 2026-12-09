@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '../../../lib/api'
+import { formatVndInput, handleVndInputChange } from '../../../lib/currencyFormat'
 import { supabase } from '../../../lib/supabase'
 import {
   BOOK_COLUMNS,
@@ -215,6 +216,7 @@ export function BookEditorModal({ book, onClose, onSaved }) {
       if (error) throw error
       setResolvedBookId(data.id)
       setConflict(null)
+      setActiveTab('metadata')
       setForm(bookToForm(data))
       setFeedback({ type: 'success', message: 'Loaded the existing title. Saving now will update its metadata; use “Add Copies” on the catalog pane to top up stock.' })
     } catch (error) {
@@ -233,16 +235,27 @@ export function BookEditorModal({ book, onClose, onSaved }) {
           <div>
             <div className="books-eyebrow">{editing ? 'Edit catalog record' : 'Register a new title'}</div>
             <h2>{editing ? 'Edit book metadata' : 'Add a book'}</h2>
-            <p>ISBN autofill or manual entry. Metadata and the first physical copies are saved in one transaction.</p>
+            <p>
+              {editing
+                ? 'ISBN autofill or manual entry. Update bibliographic metadata, collection terms, and cover.'
+                : 'ISBN autofill or manual entry. Metadata and the first physical copies are saved in one transaction.'}
+            </p>
           </div>
-          <button type="button" className="books-icon-btn" onClick={onClose} aria-label="Close">✕</button>
+          <button type="button" className="admin-drawer-close" onClick={onClose} aria-label="Close">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
         </div>
 
         <div className="books-modal-tabs">
           <button type="button" className={activeTab === 'metadata' ? 'active' : ''} onClick={() => setActiveTab('metadata')}>Metadata</button>
-          <button type="button" className={activeTab === 'copies' ? 'active' : ''} onClick={() => setActiveTab('copies')}>
-            {editing ? 'Copies' : 'Initial copies'}
-          </button>
+          {!editing && (
+            <button type="button" className={activeTab === 'copies' ? 'active' : ''} onClick={() => setActiveTab('copies')}>
+              Initial copies
+            </button>
+          )}
           <button type="button" className={activeTab === 'cover' ? 'active' : ''} onClick={() => setActiveTab('cover')}>Cover</button>
         </div>
 
@@ -364,7 +377,14 @@ export function BookEditorModal({ book, onClose, onSaved }) {
                 <div className="books-form-grid" style={{ marginTop: 12 }}>
                   <div className="books-field">
                     <label htmlFor="book-price">Replacement price (VND)</label>
-                    <input id="book-price" type="number" min="0" value={form.replacement_price} onChange={(event) => setField('replacement_price', event.target.value)} />
+                    <input
+                      id="book-price"
+                      type="text"
+                      inputMode="numeric"
+                      placeholder="e.g. 150.000"
+                      value={formatVndInput(form.replacement_price)}
+                      onChange={(event) => handleVndInputChange(event, (digits) => setField('replacement_price', digits))}
+                    />
                   </div>
                   <div className="books-field">
                     <label htmlFor="book-status">Catalog status</label>
@@ -378,44 +398,35 @@ export function BookEditorModal({ book, onClose, onSaved }) {
             </>
           )}
 
-          {activeTab === 'copies' && (
+          {!editing && activeTab === 'copies' && (
             <div className="books-form-section">
-              {editing ? (
-                <div className="books-empty-note">
-                  Copies are managed from the catalog detail pane with <strong>Add Copies</strong>, and their status is changed in the
-                  Copies tab. This editor only changes bibliographic metadata.
+              <div className="books-section-title">Initial physical copies</div>
+              <p className="books-muted">Each copy gets a unique Code 128 barcode and a <code>manual_addition</code> transaction.</p>
+              <div className="books-form-grid">
+                <div className="books-field">
+                  <label htmlFor="copy-count">Number of copies</label>
+                  <input id="copy-count" type="number" min="0" max="100" value={copies.count} onChange={(event) => setCopies({ ...copies, count: event.target.value })} />
                 </div>
-              ) : (
-                <>
-                  <div className="books-section-title">Initial physical copies</div>
-                  <p className="books-muted">Each copy gets a unique Code 128 barcode and a <code>manual_addition</code> transaction.</p>
-                  <div className="books-form-grid">
-                    <div className="books-field">
-                      <label htmlFor="copy-count">Number of copies</label>
-                      <input id="copy-count" type="number" min="0" max="100" value={copies.count} onChange={(event) => setCopies({ ...copies, count: event.target.value })} />
-                    </div>
-                    <div className="books-field">
-                      <label htmlFor="copy-condition">Condition</label>
-                      <select id="copy-condition" value={copies.condition} onChange={(event) => setCopies({ ...copies, condition: event.target.value })}>
-                        {CONDITIONS.map((condition) => <option key={condition} value={condition}>{condition}</option>)}
-                      </select>
-                    </div>
-                    <div className="books-field">
-                      <label htmlFor="copy-source">Acquisition source</label>
-                      <select id="copy-source" value={copies.source_type} onChange={(event) => setCopies({ ...copies, source_type: event.target.value })}>
-                        <option value="purchase_outside_batch">Purchase outside batch</option>
-                        <option value="donation">Donation</option>
-                        <option value="replacement">Replacement</option>
-                        <option value="import">Import</option>
-                      </select>
-                    </div>
-                    <div className="books-field">
-                      <label htmlFor="copy-shelf">Shelf override</label>
-                      <input id="copy-shelf" value={copies.shelf_location} onChange={(event) => setCopies({ ...copies, shelf_location: event.target.value })} placeholder={form.shelf_location || 'Use book default'} />
-                    </div>
-                  </div>
-                </>
-              )}
+                <div className="books-field">
+                  <label htmlFor="copy-condition">Condition</label>
+                  <select id="copy-condition" value={copies.condition} onChange={(event) => setCopies({ ...copies, condition: event.target.value })}>
+                    {CONDITIONS.map((condition) => <option key={condition} value={condition}>{condition}</option>)}
+                  </select>
+                </div>
+                <div className="books-field">
+                  <label htmlFor="copy-source">Acquisition source</label>
+                  <select id="copy-source" value={copies.source_type} onChange={(event) => setCopies({ ...copies, source_type: event.target.value })}>
+                    <option value="purchase_outside_batch">Purchase outside batch</option>
+                    <option value="donation">Donation</option>
+                    <option value="replacement">Replacement</option>
+                    <option value="import">Import</option>
+                  </select>
+                </div>
+                <div className="books-field">
+                  <label htmlFor="copy-shelf">Shelf override</label>
+                  <input id="copy-shelf" value={copies.shelf_location} onChange={(event) => setCopies({ ...copies, shelf_location: event.target.value })} placeholder={form.shelf_location || 'Use book default'} />
+                </div>
+              </div>
             </div>
           )}
 

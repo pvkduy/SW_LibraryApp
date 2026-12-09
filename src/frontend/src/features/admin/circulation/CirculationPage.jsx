@@ -2,22 +2,25 @@ import React, { useEffect, useState, useCallback } from 'react'
 import { supabase } from '../../../lib/supabase'
 import { api } from '../../../lib/api'
 import { formatDate, formatDateTime } from '../../../lib/dateFormat'
+import { formatVndInput, handleVndInputChange } from '../../../lib/currencyFormat'
 import { EvidenceThumb } from '../books/EvidenceThumb'
+import { DeskScannerModal } from './DeskScannerModal'
+import { AdminSearchBar, AdminTablePagination, AdminTableToolbar, formatTableCount } from '../components/AdminTableControls'
 import {
   IconBarcode,
-  IconCalendar,
-  IconDownload,
-  IconRefresh,
   IconCheck,
   IconReturn,
-  IconSearch,
   IconBooks,
-  IconBookOpen,
-  IconPackage,
   IconAlertTriangle,
   IconMoney,
-  IconSort,
 } from '../components/AdminIcons'
+
+const CONDITION_OPTIONS = [
+  ['good', 'No flaws'],
+  ['fair', 'Light scuff'],
+  ['poor', 'Heavy wear'],
+  ['damaged', 'Requires repair'],
+]
 
 const CONDITION_RANK = { good: 0, fair: 1, poor: 2, damaged: 3 }
 const DAILY_FINE_RATE = 5000
@@ -84,6 +87,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
   const [filterPill, setFilterPill] = useState('all')
   const [paymentFilter, setPaymentFilter] = useState('all')
   const [sortAscending, setSortAscending] = useState(true)
+  const [paymentSortDesc, setPaymentSortDesc] = useState(true)
   const [handoverPage, setHandoverPage] = useState(1)
   const [paymentPage, setPaymentPage] = useState(1)
   const [today] = useState(() => new Date())
@@ -91,6 +95,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
 
   // Search input (shared context-aware bar)
   const [barcodeSearch, setBarcodeSearch] = useState('')
+  const [drawerScannerTarget, setDrawerScannerTarget] = useState(null) // null | 'handover' | 'return'
 
   // Data states
   const [loanItems, setLoanItems] = useState([])
@@ -120,7 +125,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
   const [returnConditionNotes, setReturnConditionNotes] = useState('')
   const [returnMedia, setReturnMedia] = useState([])
   const [returnMediaError, setReturnMediaError] = useState('')
-  const [returnSettleNow, setReturnSettleNow] = useState(false)
+  const [returnSettleNow, setReturnSettleNow] = useState(true)
   const [returnPaymentMethod, setReturnPaymentMethod] = useState('cash') // 'cash' | 'transfer'
   const [returnAmountCollected, setReturnAmountCollected] = useState('')
 
@@ -137,7 +142,6 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
 
   // Counter Payment state (FR-CIRC-07)
   const [paymentAmountCollected, setPaymentAmountCollected] = useState('')
-  const [paymentAmountFocused, setPaymentAmountFocused] = useState(false)
   const [paymentNotes, setPaymentNotes] = useState('')
 
   // Fetch loans and charges
@@ -228,6 +232,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
       item.profiles?.student_id,
       item.profiles?.full_name,
       item.loan_requests?.pickup_code,
+      item.loan_requests?.pickup_code ? `RSH-${item.loan_requests.pickup_code}` : null,
     ]
     return searchableFields.some((value) => value?.toLowerCase().includes(query))
   }).sort((a, b) => {
@@ -246,29 +251,31 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
     return !['overdue_fine', 'damage_fee', 'loss_fee', 'borrow_fee'].includes(charge.type)
   })
 
-  const visibleCharges = filteredCharges.filter((charge) => {
-    const query = barcodeSearch.trim().toLowerCase()
-    if (!query) return true
-    return [
-      charge.profiles?.full_name,
-      charge.profiles?.student_id,
-      charge.type,
-      charge.notes,
-      charge.loan_items?.books?.title,
-    ].some((value) => value?.toLowerCase().includes(query))
-  })
+  const visibleCharges = filteredCharges
+    .filter((charge) => {
+      const query = barcodeSearch.trim().toLowerCase()
+      if (!query) return true
+      return [
+        charge.profiles?.full_name,
+        charge.profiles?.student_id,
+        charge.type,
+        charge.notes,
+        charge.loan_items?.books?.title,
+      ].some((value) => value?.toLowerCase().includes(query))
+    })
+    .sort((a, b) => {
+      const aTime = new Date(a.created_at || 0).getTime()
+      const bTime = new Date(b.created_at || 0).getTime()
+      return paymentSortDesc ? bTime - aTime : aTime - bTime
+    })
 
   const handoverPageCount = Math.max(1, Math.ceil(filteredItems.length / pageSize))
   const activeHandoverPage = Math.min(handoverPage, handoverPageCount)
   const handoverPageItems = filteredItems.slice((activeHandoverPage - 1) * pageSize, activeHandoverPage * pageSize)
-  const handoverRangeStart = filteredItems.length ? (activeHandoverPage - 1) * pageSize + 1 : 0
-  const handoverRangeEnd = Math.min(activeHandoverPage * pageSize, filteredItems.length)
 
   const paymentPageCount = Math.max(1, Math.ceil(visibleCharges.length / pageSize))
   const activePaymentPage = Math.min(paymentPage, paymentPageCount)
   const paymentPageItems = visibleCharges.slice((activePaymentPage - 1) * pageSize, activePaymentPage * pageSize)
-  const paymentRangeStart = visibleCharges.length ? (activePaymentPage - 1) * pageSize + 1 : 0
-  const paymentRangeEnd = Math.min(activePaymentPage * pageSize, visibleCharges.length)
 
   const getItemOutstanding = (item) => {
     const chargeTotal = charges
@@ -287,6 +294,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
   )
   const handoverPatronBlockedDebt = Number(selectedItem?.profiles?.debt_outstanding || 0) > 0
   const handoverPatronInactive = Boolean(selectedItem?.profiles && selectedItem.profiles.status !== 'active')
+  const handoverNeedsBarcodeVerify = Boolean(selectedItem?.copies?.barcode)
   const handoverBarcodeMismatch = Boolean(
     handoverScanBarcode.trim() &&
     selectedItem?.copies?.barcode &&
@@ -306,9 +314,13 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
     !handoverPatronBlockedDebt &&
     !handoverPatronInactive &&
     !isPickupExpired &&
-    !handoverBarcodeMismatch &&
+    (!handoverNeedsBarcodeVerify || handoverBarcodeVerified) &&
     handoverFeeValid,
   )
+  const canUseHandoverTab = Boolean(
+    selectedItem && ['ready_for_pickup', 'awaiting_payment'].includes(selectedItem.status),
+  )
+  const canUseReturnTab = !selectedItem || ['borrowed', 'overdue', 'lost', 'returned'].includes(selectedItem.status)
 
   // Return fine & damage calculations (UC-21 §2.2.1, §2.2.2, §3.2)
   const selectedItemCharges = charges.filter((charge) => charge.loan_items?.id === selectedItem?.id)
@@ -374,10 +386,10 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
     setReturnMediaError('')
   }
 
-  const resetHandoverForm = (item) => {
+  const resetHandoverForm = (item, prefillVerifiedBarcode = '') => {
     setHandoverCondition(item?.copies?.condition || 'good')
     setHandoverNotes('')
-    setHandoverScanBarcode('')
+    setHandoverScanBarcode(prefillVerifiedBarcode)
     setHandoverFeeCollected(item?.status === 'awaiting_payment' ? String(item.fee || 0) : '')
   }
 
@@ -389,7 +401,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
     setReturnCustomDamage('')
     setReturnNextStatus(baseline === 'damaged' ? 'damaged' : 'available')
     setReturnConditionNotes('')
-    setReturnSettleNow(false)
+    setReturnSettleNow(true)
     setReturnPaymentMethod('cash')
     setReturnAmountCollected('')
     setShowCorrectCondition(false)
@@ -410,12 +422,20 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
     setReturnWorkstationOpen(true)
   }
 
-  const selectLoanItem = (item) => {
+  const selectLoanItem = (item, verifiedBarcodeOverride = null) => {
+    const queryMatchesCopy = Boolean(
+      item?.copies?.barcode &&
+      barcodeSearch.trim() &&
+      barcodeSearch.trim().toLowerCase() === item.copies.barcode.toLowerCase(),
+    )
+    const prefillBarcode = verifiedBarcodeOverride ?? (queryMatchesCopy ? item.copies.barcode : '')
     if (selectedItem?.id !== item.id) {
       clearHandoverMedia()
       clearReturnMedia()
-      resetHandoverForm(item)
+      resetHandoverForm(item, prefillBarcode)
       resetReturnForm(item)
+    } else if (prefillBarcode) {
+      setHandoverScanBarcode(prefillBarcode)
     }
     setSelectedItem(item)
     setReturnErrorBarcode('')
@@ -427,6 +447,52 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
       setDrawerMode('handover')
       setReturnWorkstationOpen(false)
       setReturnBarcode('')
+    }
+  }
+
+  const handleReturnBarcodeInput = (value) => {
+    setReturnBarcode(value)
+    setReturnErrorBarcode('')
+    const needle = value.trim().toLowerCase()
+    if (!needle) {
+      setSelectedItem(null)
+      resetReturnForm(null)
+      return
+    }
+    const matchedActive = loanItems.find(
+      (item) =>
+        ['borrowed', 'overdue', 'lost'].includes(item.status) &&
+        item.copies?.barcode?.toLowerCase() === needle,
+    )
+    if (matchedActive) {
+      selectLoanItem(matchedActive)
+    } else if (selectedItem && selectedItem.copies?.barcode?.toLowerCase() !== needle) {
+      clearReturnMedia()
+      setSelectedItem(null)
+      resetReturnForm(null)
+    }
+  }
+
+  const handleTopBarScan = (code) => {
+    updateBarcodeSearch(code)
+    const needle = String(code || '').trim().toLowerCase()
+    if (!needle || mainTab !== 'handover-return') return
+    const matchedHandover = loanItems.find(
+      (item) =>
+        ['ready_for_pickup', 'awaiting_payment'].includes(item.status) &&
+        item.copies?.barcode?.toLowerCase() === needle,
+    )
+    if (matchedHandover) {
+      selectLoanItem(matchedHandover, matchedHandover.copies.barcode)
+      return
+    }
+    const matchedReturn = loanItems.find(
+      (item) =>
+        ['borrowed', 'overdue', 'lost'].includes(item.status) &&
+        item.copies?.barcode?.toLowerCase() === needle,
+    )
+    if (matchedReturn) {
+      selectLoanItem(matchedReturn)
     }
   }
 
@@ -909,7 +975,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
               setActionFeedback(null)
             }}
           >
-            <IconReturn size={13} /> Handover &amp; Return
+            <IconReturn size={15} /> Handover &amp; Return
           </button>
           <button
             type="button"
@@ -919,7 +985,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
               setActionFeedback(null)
             }}
           >
-            <IconMoney size={13} /> Counter Payments ({unpaidChargesCount})
+            <IconMoney size={15} /> Counter Payments ({unpaidChargesCount})
           </button>
         </div>
       </div>
@@ -927,80 +993,65 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
       {/* KPI Cards */}
       <div className="admin-kpi-grid">
         <div className="admin-kpi-card">
-          <div>
+          <div className="admin-kpi-top">
             <div className="admin-kpi-label">Ready for Pickup</div>
-            <div className="admin-kpi-value">{readyCount}</div>
+            <span className={`admin-kpi-meta ${awaitingPaymentCount > 0 ? 'is-warn' : ''}`}>
+              {awaitingPaymentCount > 0 ? `+${awaitingPaymentCount} unpaid` : 'Handover queue'}
+            </span>
           </div>
-          <div className="admin-kpi-badge" style={{ backgroundColor: '#fde7d5', color: '#8a4b22' }}>
-            <IconPackage size={15} />
-          </div>
+          <div className="admin-kpi-value">{readyCount}</div>
         </div>
 
         <div className="admin-kpi-card">
-          <div>
+          <div className="admin-kpi-top">
             <div className="admin-kpi-label">Due Today</div>
-            <div className="admin-kpi-value">{dueTodayCount}</div>
+            <span className="admin-kpi-meta">
+              {onLoanCount > 0 ? `${Math.round((dueTodayCount / onLoanCount) * 100)}% of active` : '0% of active'}
+            </span>
           </div>
-          <div className="admin-kpi-badge" style={{ backgroundColor: '#f1ece8', color: '#72685e' }}>
-            <IconCalendar size={15} />
-          </div>
+          <div className="admin-kpi-value">{dueTodayCount}</div>
         </div>
 
         <div className="admin-kpi-card">
-          <div>
+          <div className="admin-kpi-top">
             <div className="admin-kpi-label">Overdue Alerts</div>
-            <div className="admin-kpi-value" style={{ color: '#dc2626' }}>
-              {overdueCount}
-            </div>
+            <span className={`admin-kpi-meta ${overdueCount > 0 ? 'is-danger' : ''}`}>
+              {(onLoanCount + overdueCount) > 0
+                ? `${Math.round((overdueCount / (onLoanCount + overdueCount)) * 100)}% of out`
+                : 'All on time'}
+            </span>
           </div>
-          <div className="admin-kpi-badge" style={{ backgroundColor: '#fee2e2', color: '#dc2626' }}>
-            <IconAlertTriangle size={15} />
+          <div className="admin-kpi-value" style={{ color: overdueCount > 0 ? '#dc2626' : '#241e19' }}>
+            {overdueCount}
           </div>
         </div>
 
         <div className="admin-kpi-card">
-          <div>
+          <div className="admin-kpi-top">
             <div className="admin-kpi-label">Active Loans</div>
-            <div className="admin-kpi-value">{onLoanCount}</div>
+            <span className="admin-kpi-meta">
+              {lostCount > 0 ? `${lostCount} lost` : `${historyCount} closed`}
+            </span>
           </div>
-          <div className="admin-kpi-badge" style={{ backgroundColor: '#d8efdf', color: '#467357' }}>
-            <IconBookOpen size={15} />
-          </div>
+          <div className="admin-kpi-value">{onLoanCount}</div>
         </div>
       </div>
 
       {/* Context-Aware Search Bar (Single bar for active tab) */}
-      <div className="admin-search-bar-wrap">
-        <div className="admin-barcode-input">
-          <span className="admin-barcode-icon"><IconBarcode size={15} color="#6e472a" /></span>
-          <input
-            type="text"
-            placeholder={
-              mainTab === 'counter-payments'
-                ? 'Search student name, student ID, charge type, or book title...'
-                : 'Scan or enter copy barcode, student ID, name, or pickup code...'
-            }
-            value={barcodeSearch}
-            onChange={(e) => updateBarcodeSearch(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') loadData()
-            }}
-          />
-        </div>
-        <button type="button" className="admin-btn-primary" onClick={loadData}>
-          <IconSearch size={13} />
-          Lookup
-        </button>
-        {barcodeSearch && (
-          <button type="button" className="admin-btn-outline" onClick={() => updateBarcodeSearch('')}>
-            Clear
-          </button>
-        )}
-        <button type="button" className="admin-btn-outline" onClick={exportCurrentTab}>
-          <IconDownload size={13} />
-          Batch Export
-        </button>
-      </div>
+      <AdminSearchBar
+        value={barcodeSearch}
+        onChange={updateBarcodeSearch}
+        onLookup={loadData}
+        onClear={() => updateBarcodeSearch('')}
+        onScan={handleTopBarScan}
+        onExport={exportCurrentTab}
+        scanTitle="Scan barcode or pickup QR"
+        placeholder={
+          mainTab === 'counter-payments'
+            ? 'Search student name, student ID, charge type, or book title...'
+            : 'Scan or enter copy barcode, student ID, name, or pickup code...'
+        }
+      />
 
       {/* Load error or Action feedback banner */}
       {(loadError || actionFeedback) && (
@@ -1113,26 +1164,26 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
           <div className={`admin-work-layout ${(selectedItem || returnWorkstationOpen) ? '' : 'admin-work-layout-single'}`}>
             {/* Left: Table */}
             <div className="admin-table-container">
-              <div className="admin-table-toolbar admin-circulation-table-toolbar">
-                <button type="button" className="admin-btn-outline admin-table-sort" onClick={() => setSortAscending((current) => !current)}>
-                  <IconSort size={12} /> Sort: Deadline ({sortAscending ? 'Asc' : 'Desc'})
-                </button>
-                <button type="button" className="admin-btn-icon" aria-label="Refresh records" onClick={loadData}>
-                  <IconRefresh size={13} />
-                </button>
-              </div>
+              <AdminTableToolbar
+                meta={formatTableCount(filteredItems.length, 'record', 'records')}
+                sort={{
+                  type: 'toggle',
+                  label: `Sort: Deadline (${sortAscending ? 'Asc' : 'Desc'})`,
+                  onClick: () => setSortAscending((current) => !current),
+                }}
+                onRefresh={loadData}
+              />
 
               <table className="admin-table">
                 <thead>
                   <tr>
                     <th style={{ width: '32px' }} aria-label="Select for partial handover" />
-                    <th>Borrower &amp; Student ID</th>
-                    <th>Book Title &amp; Shelf</th>
+                    <th>Student &amp; ID</th>
+                    <th>Book &amp; Shelf</th>
                     <th>Barcode / Code</th>
                     <th>Deadline / Due</th>
                     <th>Fee / Fine</th>
                     <th>Status</th>
-                    <th>Action</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1165,39 +1216,31 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                           </div>
                           <div style={{ fontSize: '12px', color: '#72685e' }}>
                             {item.profiles?.student_id || 'Not available'}
-                            {item.profiles?.debt_outstanding > 0 && (
-                              <span style={{ color: '#dc2626', marginLeft: '6px', fontWeight: 600 }}>
-                                (Debt {item.profiles.debt_outstanding.toLocaleString('vi-VN')}đ)
-                              </span>
-                            )}
                           </div>
                         </td>
 
                         <td>
                           <div style={{ fontWeight: 600 }}>{item.books?.title}</div>
-                          <div style={{ fontSize: '12px', color: '#9d9388' }}>
+                          <div style={{ fontSize: '12px', color: '#9d9388', whiteSpace: 'nowrap' }}>
                             {item.copies?.shelf_location || item.books?.shelf_location || 'Main shelf'}
-                            {item.is_premium && (
-                              <span style={{ color: '#92400e', fontWeight: 600, marginLeft: '6px' }}>(Premium)</span>
-                            )}
                           </div>
+                          {item.is_premium && (
+                            <div style={{ marginTop: '4px' }}>
+                              <span className="admin-badge-premium">Premium</span>
+                            </div>
+                          )}
                         </td>
 
                         <td>
-                          <span
-                            style={{
-                              fontFamily: 'monospace',
-                              fontWeight: 600,
-                              background: '#f2ede5',
-                              padding: '3px 6px',
-                              borderRadius: '4px',
-                              display: 'inline-block',
-                            }}
-                          >
-                            {item.copies?.barcode || 'N/A'}
-                          </span>
+                          {item.copies?.barcode ? (
+                            <span className="admin-table-barcode">
+                              {item.copies.barcode}
+                            </span>
+                          ) : (
+                            <span style={{ fontSize: '12px', color: '#9d9388' }}>N/A</span>
+                          )}
                           {item.loan_requests?.pickup_code && (
-                            <div style={{ fontSize: '11px', color: '#6e472a', fontFamily: 'monospace', marginTop: '2px' }}>
+                            <div style={{ fontSize: '12px', fontWeight: 600, letterSpacing: '0.02em', color: '#6e472a', marginTop: '4px', whiteSpace: 'nowrap' }}>
                               {item.loan_requests.pickup_code}
                             </div>
                           )}
@@ -1243,93 +1286,79 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                         </td>
 
                         <td>{renderStatusBadge(item.status)}</td>
-
-                        <td>
-                          <button
-                            type="button"
-                            className="admin-btn-outline"
-                            style={{ padding: '4px 10px', fontSize: '12px' }}
-                            onClick={(e) => {
-                              e.stopPropagation()
-                              selectLoanItem(item)
-                            }}
-                          >
-                            {['ready_for_pickup', 'awaiting_payment'].includes(item.status) ? 'Handover' : 'Inspect'}
-                          </button>
-                        </td>
                       </tr>
                     )
                   })}
 
                   {filteredItems.length === 0 && (
                     <tr>
-                      <td colSpan="8" style={{ textAlign: 'center', padding: '32px', color: '#72685e' }}>
+                      <td colSpan="7" style={{ textAlign: 'center', padding: '32px', color: '#72685e' }}>
                         No requests match the selected filters.
                       </td>
                     </tr>
                   )}
                 </tbody>
               </table>
-              <div className="admin-pagination-footer">
-                <span>Showing {handoverRangeStart}–{handoverRangeEnd} of {filteredItems.length} records · {pageSize} per page</span>
-                <div className="admin-pagination-controls">
-                  <button
-                    type="button"
-                    aria-label="Previous page"
-                    disabled={activeHandoverPage === 1}
-                    onClick={() => setHandoverPage((page) => Math.max(1, page - 1))}
-                  >
-                    ‹
-                  </button>
-                  {Array.from({ length: handoverPageCount }, (_, index) => index + 1).map((page) => (
-                    <button
-                      type="button"
-                      key={page}
-                      className={page === activeHandoverPage ? 'active' : ''}
-                      aria-current={page === activeHandoverPage ? 'page' : undefined}
-                      onClick={() => setHandoverPage(page)}
-                    >
-                      {page}
-                    </button>
-                  ))}
-                  <button
-                    type="button"
-                    aria-label="Next page"
-                    disabled={activeHandoverPage === handoverPageCount}
-                    onClick={() => setHandoverPage((page) => Math.min(handoverPageCount, page + 1))}
-                  >
-                    ›
-                  </button>
-                </div>
-              </div>
+              <AdminTablePagination
+                page={activeHandoverPage}
+                total={filteredItems.length}
+                pageSize={pageSize}
+                noun="record"
+                pluralNoun="records"
+                onPageChange={setHandoverPage}
+              />
             </div>
 
             {/* Right: Inspection Side Drawer */}
             {(selectedItem || returnWorkstationOpen) && (
               <div className="admin-drawer">
-                <div className="admin-drawer-tabs">
+                <div className="admin-drawer-topbar">
+                  <div className="admin-drawer-tabs">
+                    <button
+                      type="button"
+                      className={`admin-drawer-tab-btn ${drawerMode === 'handover' ? 'active' : ''}`}
+                      disabled={!canUseHandoverTab}
+                      title={!canUseHandoverTab ? 'Select a Ready for Pickup or Awaiting Payment request to hand over' : undefined}
+                      onClick={() => setDrawerMode('handover')}
+                    >
+                      <IconCheck size={13} /> Handover
+                    </button>
+                    <button
+                      type="button"
+                      className={`admin-drawer-tab-btn ${drawerMode === 'return' ? 'active' : ''}`}
+                      disabled={!canUseReturnTab}
+                      title={!canUseReturnTab ? 'Return applies to borrowed, overdue, lost, or returned loans' : undefined}
+                      onClick={() => {
+                        setDrawerMode('return')
+                        setReturnWorkstationOpen(true)
+                        setReturnBarcode(
+                          ['borrowed', 'overdue', 'lost'].includes(selectedItem?.status)
+                            ? selectedItem.copies?.barcode || ''
+                            : returnBarcode
+                        )
+                      }}
+                    >
+                      <IconReturn size={13} /> Return
+                    </button>
+                  </div>
                   <button
                     type="button"
-                    className={`admin-drawer-tab-btn ${drawerMode === 'handover' ? 'active' : ''}`}
-                    disabled={!selectedItem}
-                    onClick={() => setDrawerMode('handover')}
-                  >
-                    <IconCheck size={13} /> Handover
-                  </button>
-                  <button
-                    type="button"
-                    className={`admin-drawer-tab-btn ${drawerMode === 'return' ? 'active' : ''}`}
+                    className="admin-drawer-close"
+                    title="Close panel"
+                    aria-label="Close detail panel"
                     onClick={() => {
-                      setDrawerMode('return')
-                      setReturnWorkstationOpen(true)
-                      setReturnBarcode(
-                        ['borrowed', 'overdue', 'lost'].includes(selectedItem?.status)
-                          ? selectedItem.copies?.barcode || ''
-                          : returnBarcode
-                      )
+                      clearHandoverMedia()
+                      clearReturnMedia()
+                      setSelectedItem(null)
+                      setReturnWorkstationOpen(false)
+                      setReturnBarcode('')
+                      setHandoverScanBarcode('')
                     }}
                   >
-                    <IconReturn size={13} /> Return
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <line x1="18" y1="6" x2="6" y2="18" />
+                      <line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
                   </button>
                 </div>
 
@@ -1339,16 +1368,23 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                 {drawerMode === 'handover' && selectedItem && (
                   <>
                     <div className="admin-patron-heading">
-                      <div style={{ fontSize: '18px', fontWeight: 700, color: '#241e19' }}>
-                        {selectedItem.profiles?.full_name}
+                      <div className="admin-patron-heading-top">
+                        <div style={{ fontSize: '18px', fontWeight: 700, color: '#241e19' }}>
+                          {selectedItem.profiles?.full_name || 'Student'}
+                        </div>
+                        {renderStatusBadge(selectedItem.status)}
                       </div>
-                      <div style={{ fontSize: '12px', color: '#72685e' }}>
-                        {selectedItem.profiles?.student_id || 'No student ID'} ·{' '}
-                        <span style={{ fontWeight: 600, color: selectedItem.profiles?.status === 'active' ? '#166534' : '#dc2626' }}>
-                          {selectedItem.profiles?.status?.toUpperCase() || 'UNKNOWN'}
+                      <div style={{ fontSize: '12px', color: '#72685e', display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                        <span>{selectedItem.profiles?.student_id || 'No student ID'}</span>
+                        <span>·</span>
+                        <span style={{ fontWeight: 600, color: selectedItem.profiles?.status === 'active' ? '#166534' : '#dc2626', textTransform: 'capitalize' }}>
+                          {selectedItem.profiles?.status || 'Unknown'}
                         </span>
                         {selectedItem.loan_requests?.pickup_code && (
-                          <> · Code: <strong>{selectedItem.loan_requests.pickup_code}</strong></>
+                          <>
+                            <span>·</span>
+                            <span>Code: <strong>{selectedItem.loan_requests.pickup_code}</strong></span>
+                          </>
                         )}
                       </div>
                     </div>
@@ -1362,7 +1398,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                         <button
                           type="button"
                           className="admin-btn-outline"
-                          style={{ marginTop: '6px', fontSize: '11px', padding: '4px 8px' }}
+                          style={{ marginTop: '6px', fontSize: '12px', padding: '4px 8px' }}
                           onClick={() => {
                             setMainTab('counter-payments')
                             updateBarcodeSearch(selectedItem.profiles?.student_id || selectedItem.profiles?.full_name || '')
@@ -1416,45 +1452,63 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                       <div className="admin-copy-summary">
                         <div className="admin-copy-thumbnail"><IconBooks size={22} /></div>
                         <div>
-                          <div style={{ fontWeight: 700, fontSize: '14px' }}>{selectedItem.books?.title}</div>
+                          <div style={{ fontWeight: 700, fontSize: '14px', color: '#241e19' }}>{selectedItem.books?.title}</div>
                           <div style={{ fontSize: '12px', color: '#72685e' }}>
-                            {selectedItem.books?.authors?.join(', ')}
+                            {selectedItem.books?.authors?.join(', ') || 'Unknown author'}
                           </div>
-                          <div style={{ fontSize: '11px', color: '#72685e' }}>
-                            Allocated Barcode: <strong>{selectedItem.copies?.barcode || 'N/A'}</strong>
+                          <div style={{ marginTop: '4px' }}>
+                            {selectedItem.copies?.barcode ? (
+                              <span className="admin-table-barcode">{selectedItem.copies.barcode}</span>
+                            ) : (
+                              <span style={{ fontSize: '12px', color: '#9d9388' }}>No copy barcode</span>
+                            )}
                           </div>
                         </div>
                       </div>
 
-                      {['ready_for_pickup', 'awaiting_payment'].includes(selectedItem.status) && (
-                        <div style={{ marginTop: '8px' }}>
-                          <label className="admin-condition-label" htmlFor="handover-verify-barcode">
-                            Scan / Verify Copy Barcode (optional check)
-                          </label>
-                          <input
-                            id="handover-verify-barcode"
-                            type="text"
-                            value={handoverScanBarcode}
-                            onChange={(e) => setHandoverScanBarcode(e.target.value)}
-                            placeholder={`Scan ${selectedItem.copies?.barcode || 'barcode'} to verify...`}
-                            style={{
-                              width: '100%',
-                              padding: '6px 8px',
-                              borderRadius: '6px',
-                              border: `1px solid ${handoverBarcodeMismatch ? '#dc2626' : handoverBarcodeVerified ? '#16a34a' : '#dcd3c5'}`,
-                              fontFamily: 'monospace',
-                              fontSize: '12px',
-                              boxSizing: 'border-box',
-                            }}
-                          />
+                      {['ready_for_pickup', 'awaiting_payment'].includes(selectedItem.status) && selectedItem.copies?.barcode && (
+                        <div style={{ marginTop: '10px' }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+                            <label className="admin-condition-label" htmlFor="handover-verify-barcode" style={{ margin: 0 }}>
+                              Scan or Enter Copy Barcode to Verify
+                            </label>
+                            <span className="admin-required-mark">Required</span>
+                          </div>
+                          <div
+                            className={`admin-inline-barcode-field ${
+                              handoverBarcodeMismatch ? 'is-mismatch' : handoverBarcodeVerified ? 'is-verified' : ''
+                            }`}
+                          >
+                            <button
+                              type="button"
+                              className="admin-barcode-icon"
+                              onClick={() => setDrawerScannerTarget('handover')}
+                              title="Scan physical copy barcode"
+                              aria-label="Scan physical copy barcode"
+                            >
+                              <IconBarcode size={15} color="#6e472a" />
+                            </button>
+                            <input
+                              id="handover-verify-barcode"
+                              type="text"
+                              value={handoverScanBarcode}
+                              onChange={(e) => setHandoverScanBarcode(e.target.value)}
+                              placeholder={`Scan or type ${selectedItem.copies.barcode}`}
+                            />
+                          </div>
                           {handoverBarcodeMismatch && (
-                            <div style={{ marginTop: '4px', color: '#dc2626', fontSize: '11px', fontWeight: 600 }}>
-                              Scanned copy {handoverScanBarcode.trim()} does not match staged copy {selectedItem.copies?.barcode} for this title.
+                            <div style={{ marginTop: '5px', color: '#dc2626', fontSize: '12px', fontWeight: 600 }}>
+                              Scanned copy {handoverScanBarcode.trim()} does not match staged copy {selectedItem.copies.barcode} for this title.
                             </div>
                           )}
                           {handoverBarcodeVerified && (
-                            <div style={{ marginTop: '4px', color: '#166534', fontSize: '11px', fontWeight: 600 }}>
+                            <div style={{ marginTop: '5px', color: '#166534', fontSize: '12px', fontWeight: 600 }}>
                               ✓ Physical copy barcode verified.
+                            </div>
+                          )}
+                          {!handoverScanBarcode.trim() && (
+                            <div className="admin-inline-hint">
+                              Scan the book label (or type it manually) to verify it matches the staged copy before handover.
                             </div>
                           )}
                         </div>
@@ -1486,8 +1540,9 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                           id="handover-fee-collected"
                           type="text"
                           inputMode="numeric"
-                          value={handoverFeeCollected}
-                          onChange={(e) => setHandoverFeeCollected(e.target.value.replace(/\D/g, ''))}
+                          placeholder="e.g. 15.000"
+                          value={formatVndInput(handoverFeeCollected)}
+                          onChange={(e) => handleVndInputChange(e, setHandoverFeeCollected)}
                           style={{
                             width: '100%',
                             padding: '6px 8px',
@@ -1502,7 +1557,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                             Change: {(Number(handoverFeeCollected || 0) - handoverFeeRequired).toLocaleString('vi-VN')}đ
                           </div>
                         ) : (
-                          <div style={{ marginTop: '4px', fontSize: '11px', color: '#dc2626', fontWeight: 600 }}>
+                          <div style={{ marginTop: '4px', fontSize: '12px', color: '#dc2626', fontWeight: 600 }}>
                             Collected amount must be at least {handoverFeeRequired.toLocaleString('vi-VN')}đ.
                           </div>
                         )}
@@ -1510,39 +1565,32 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                     )}
 
                     {/* Condition Assessment (Out) */}
-                    <div className="admin-condition-section">
+                    <div className="admin-drawer-box">
                       <div className="admin-condition-heading">
-                        <div className="admin-drawer-box-title">Condition Assessment (OUT)</div>
-                        <span>Inspector: {profile?.full_name || 'Staff'}</span>
+                        <div className="admin-drawer-box-title">Condition Assessment (Out)</div>
+                        <span className="admin-inspector-chip">Inspector: {profile?.full_name || 'Staff'}</span>
                       </div>
-                      <div className="admin-segmented-controls">
-                        {['good', 'fair', 'poor', 'damaged'].map((cond) => (
+                      <div className="admin-condition-label">Select verified out-condition</div>
+                      <div className="admin-return-condition-grid">
+                        {CONDITION_OPTIONS.map(([cond, description]) => (
                           <button
                             key={cond}
                             type="button"
-                            className={`admin-segment-btn ${cond === 'damaged' ? 'danger' : ''} ${handoverCondition === cond ? 'active' : ''}`}
+                            className={`admin-return-condition-option ${cond === 'damaged' ? 'danger' : ''} ${handoverCondition === cond ? 'active' : ''}`}
                             onClick={() => setHandoverCondition(cond)}
                           >
-                            {cond[0].toUpperCase() + cond.slice(1)}
+                            <strong>{cond[0].toUpperCase() + cond.slice(1)}</strong>
+                            <span>{description}</span>
                           </button>
                         ))}
                       </div>
-                      <label className="admin-condition-label" htmlFor="handover-condition-notes">
-                        Archivist Condition Annotation
+                      <label className="admin-condition-label" htmlFor="handover-condition-notes" style={{ marginTop: '8px', display: 'block' }}>
+                        Condition Annotation
                       </label>
                       <textarea
                         id="handover-condition-notes"
                         rows="2"
-                        style={{
-                          width: '100%',
-                          marginTop: '6px',
-                          borderRadius: '6px',
-                          border: '1px solid #dcd3c5',
-                          padding: '8px',
-                          fontSize: '13px',
-                          boxSizing: 'border-box',
-                          fontFamily: 'inherit',
-                        }}
+                        className="admin-return-condition-notes"
                         placeholder="Optional notes about the book's outgoing condition..."
                         value={handoverNotes}
                         onChange={(e) => setHandoverNotes(e.target.value)}
@@ -1629,37 +1677,39 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                 {/* ----------------------------------------------------------- */}
                 {drawerMode === 'return' && isCompletedReturnItem && (
                   <>
-                    <div className="admin-return-title">
-                      <div className="admin-return-title-icon"><IconCheck size={16} /></div>
-                      <div>
-                        <div style={{ fontSize: '16px', fontWeight: 700, color: '#241e19' }}>
-                          Completed Return Record
+                    <div className="admin-patron-heading">
+                      <div className="admin-patron-heading-top">
+                        <div style={{ fontSize: '18px', fontWeight: 700, color: '#241e19' }}>
+                          {selectedItem.profiles?.full_name || 'Student'}
                         </div>
-                        <div style={{ fontSize: '11px', color: '#72685e' }}>
-                          Loan ref: {selectedItem.id.slice(0, 10)} · Returned{' '}
-                          {formatDateTime(selectedItem.returned_at)}
-                        </div>
+                        <span className="admin-badge admin-badge-gray">Returned</span>
                       </div>
-                      <span className="admin-badge admin-badge-gray">Returned</span>
+                      <div style={{ fontSize: '12px', color: '#72685e' }}>
+                        {selectedItem.profiles?.student_id || 'No student ID'} · Returned {formatDateTime(selectedItem.returned_at)}
+                      </div>
                     </div>
 
                     <div className="admin-drawer-box">
-                      <div className="admin-drawer-box-title">Patron &amp; Copy Summary</div>
-                      <div className="admin-context-grid">
+                      <div className="admin-drawer-box-title">Returned Copy Summary</div>
+                      <div className="admin-copy-summary">
+                        <div className="admin-copy-thumbnail"><IconBooks size={22} /></div>
                         <div>
-                          <span>Patron</span>
-                          <strong>{selectedItem.profiles?.full_name || 'Student'}</strong>
-                          <small>{selectedItem.profiles?.student_id || 'No student ID'}</small>
-                        </div>
-                        <div>
-                          <span>Item Barcode</span>
-                          <strong>{selectedItem.copies?.barcode || 'N/A'}</strong>
-                          <small>{selectedItem.books?.title || 'Book title'}</small>
+                          <div style={{ fontWeight: 700, fontSize: '14px', color: '#241e19' }}>{selectedItem.books?.title || 'Book title'}</div>
+                          <div style={{ fontSize: '12px', color: '#72685e' }}>
+                            {selectedItem.books?.authors?.join(', ') || 'Unknown author'}
+                          </div>
+                          <div style={{ marginTop: '4px' }}>
+                            {selectedItem.copies?.barcode ? (
+                              <span className="admin-table-barcode">{selectedItem.copies.barcode}</span>
+                            ) : (
+                              <span style={{ fontSize: '12px', color: '#9d9388' }}>No copy barcode</span>
+                            )}
+                          </div>
                         </div>
                       </div>
-                      <div className="admin-context-dates">
-                        <span>Copy Status Now: <strong>{selectedItem.copies?.status || '—'}</strong></span>
-                        <span>Value: {replacementPrice.toLocaleString('vi-VN')}đ</span>
+                      <div className="admin-context-dates" style={{ marginTop: '8px' }}>
+                        <span>Copy Status Now: <strong style={{ textTransform: 'capitalize' }}>{selectedItem.copies?.status || '—'}</strong></span>
+                        <span>Value: <strong>{replacementPrice.toLocaleString('vi-VN')}đ</strong></span>
                       </div>
                     </div>
 
@@ -1677,7 +1727,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                       </div>
                       {Array.isArray(selectedItem.condition_in_media) && selectedItem.condition_in_media.length > 0 ? (
                         <div>
-                          <div style={{ fontSize: '11px', color: '#72685e', marginBottom: '4px' }}>
+                          <div style={{ fontSize: '12px', color: '#72685e', marginBottom: '4px' }}>
                             Return Evidence Photos ({selectedItem.condition_in_media.length})
                           </div>
                           <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
@@ -1687,7 +1737,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                           </div>
                         </div>
                       ) : (
-                        <div style={{ fontSize: '11px', color: '#9d9388' }}>No return evidence photos attached.</div>
+                        <div style={{ fontSize: '12px', color: '#9d9388' }}>No return evidence photos attached.</div>
                       )}
 
                       {/* UC-21 §3.1 / FR-COND-01 Audited Condition Correction */}
@@ -1708,7 +1758,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                           </button>
                         ) : (
                           <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                            <div style={{ fontSize: '11px', color: '#92400e', background: '#fef3c7', padding: '6px 8px', borderRadius: '6px' }}>
+                            <div style={{ fontSize: '12px', color: '#92400e', background: '#fef3c7', padding: '6px 8px', borderRadius: '6px' }}>
                               Audited correction (logged to <code>audit_logs</code>). Loan remains <strong>Returned</strong> and existing charges are not auto-modified.
                             </div>
                             <label className="admin-damage-tier-control">
@@ -1735,7 +1785,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                               onChange={(e) => setCorrectConditionReason(e.target.value)}
                             />
                             {correctConditionError && (
-                              <div style={{ fontSize: '11px', color: '#dc2626', fontWeight: 600 }}>
+                              <div style={{ fontSize: '12px', color: '#dc2626', fontWeight: 600 }}>
                                 {correctConditionError}
                               </div>
                             )}
@@ -1797,22 +1847,30 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
 
                 {drawerMode === 'return' && !isCompletedReturnItem && (
                   <>
-                    <div className="admin-return-title">
-                      <div className="admin-return-title-icon"><IconReturn size={16} /></div>
-                      <div>
-                        <div style={{ fontSize: '16px', fontWeight: 700, color: '#241e19' }}>
-                          {isLostRecoveryItem ? 'Recover Lost Book' : 'Process Book Return'}
+                    <div className="admin-patron-heading">
+                      <div className="admin-patron-heading-top">
+                        <div style={{ fontSize: '18px', fontWeight: 700, color: '#241e19' }}>
+                          {selectedItem?.profiles?.full_name || 'Walk-up Book Return'}
                         </div>
-                        <div style={{ fontSize: '11px', color: '#72685e' }}>
-                          Loan ref: {selectedItem?.id?.slice(0, 10) || 'Scan or enter copy barcode'}
-                        </div>
+                        {selectedItem?.status === 'overdue' && (
+                          <span className="admin-badge admin-badge-danger">Overdue · {returnOverdueDays}d</span>
+                        )}
+                        {isLostRecoveryItem && (
+                          <span className="admin-badge admin-badge-danger">Lost Recovery</span>
+                        )}
+                        {selectedItem?.status === 'borrowed' && (
+                          <span className="admin-badge admin-badge-borrowed">On Loan</span>
+                        )}
                       </div>
-                      {selectedItem?.status === 'overdue' && (
-                        <span className="admin-overdue-chip">OVERDUE · {returnOverdueDays}D</span>
-                      )}
-                      {isLostRecoveryItem && (
-                        <span className="admin-overdue-chip">LOST RECOVERY</span>
-                      )}
+                      <div style={{ fontSize: '12px', color: '#72685e' }}>
+                        {selectedItem ? (
+                          <>
+                            {selectedItem.profiles?.student_id || 'No student ID'} · Borrowed {formatDate(selectedItem.handover_at)} · Due {formatDate(effectiveDue)}
+                          </>
+                        ) : (
+                          'Scan or enter a copy barcode below to locate the active loan'
+                        )}
+                      </div>
                     </div>
 
                     {isLostRecoveryItem && (
@@ -1823,51 +1881,89 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                     )}
 
                     <div className="admin-drawer-box">
-                      <div className="admin-drawer-box-title">Patron &amp; Loan Context</div>
-                      <div className="admin-context-grid">
-                        <div>
-                          <span>Patron</span>
-                          <strong>{selectedItem?.profiles?.full_name || 'Scan a copy'}</strong>
-                          <small>{selectedItem?.profiles?.student_id || 'No student ID'}</small>
-                        </div>
-                        <div>
-                          <span>Item Barcode</span>
-                          <strong>{selectedItem?.copies?.barcode || returnBarcode || 'Not scanned'}</strong>
-                          <small>
-                            {selectedItem?.books?.title || 'Book title'}
-                            {selectedItem?.books?.authors?.length ? ` · ${selectedItem.books.authors.join(', ')}` : ''}
-                          </small>
-                        </div>
-                      </div>
-                      <div className="admin-context-dates">
-                        <span>Borrowed: {formatDate(selectedItem?.handover_at)}</span>
-                        <span>Due: {formatDate(effectiveDue)}</span>
-                      </div>
+                      <div className="admin-drawer-box-title">Physical Copy Verification</div>
                       {selectedItem && (
-                        <div className="admin-context-dates" style={{ marginTop: '4px' }}>
-                          <span>Replacement Value: <strong>{replacementPrice.toLocaleString('vi-VN')}đ</strong></span>
-                          <span style={{ color: returnOverdueDays > 0 ? '#dc2626' : '#166534', fontWeight: 600 }}>
-                            {returnOverdueDays > 0 ? `${returnOverdueDays} day(s) overdue` : '0 days — On time'}
-                          </span>
-                        </div>
+                        <>
+                          <div className="admin-copy-summary">
+                            <div className="admin-copy-thumbnail"><IconBooks size={22} /></div>
+                            <div>
+                              <div style={{ fontWeight: 700, fontSize: '14px', color: '#241e19' }}>{selectedItem.books?.title || 'Book title'}</div>
+                              <div style={{ fontSize: '12px', color: '#72685e' }}>
+                                {selectedItem.books?.authors?.join(', ') || 'Unknown author'}
+                              </div>
+                              <div style={{ marginTop: '4px' }}>
+                                {selectedItem.copies?.barcode ? (
+                                  <span className="admin-table-barcode">{selectedItem.copies.barcode}</span>
+                                ) : (
+                                  <span style={{ fontSize: '12px', color: '#9d9388' }}>No copy barcode</span>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                          <div className="admin-context-dates" style={{ marginTop: '8px' }}>
+                            <span>Replacement Value: <strong>{replacementPrice.toLocaleString('vi-VN')}đ</strong></span>
+                            <span style={{ color: returnOverdueDays > 0 ? '#dc2626' : '#166534', fontWeight: 600 }}>
+                              {returnOverdueDays > 0 ? `${returnOverdueDays} ${returnOverdueDays === 1 ? 'day' : 'days'} overdue` : '0 days — On time'}
+                            </span>
+                          </div>
+                        </>
                       )}
+
+                      <div style={{ marginTop: selectedItem ? '10px' : 0 }}>
+                        <label className="admin-condition-label" htmlFor="return-copy-barcode">
+                          Scan or Enter Copy Barcode
+                        </label>
+                        <div className="admin-inline-barcode-field">
+                          <button
+                            type="button"
+                            className="admin-barcode-icon"
+                            onClick={() => setDrawerScannerTarget('return')}
+                            title="Scan returned copy barcode"
+                            aria-label="Scan returned copy barcode"
+                          >
+                            <IconBarcode size={15} color="#6e472a" />
+                          </button>
+                          <input
+                            id="return-copy-barcode"
+                            type="text"
+                            placeholder="Scan or type barcode (e.g. 9786040000002-01)"
+                            value={returnBarcode}
+                            onChange={(e) => handleReturnBarcodeInput(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' && !returnSubmitDisabled) {
+                                e.preventDefault()
+                                handleConfirmReturn()
+                              }
+                            }}
+                          />
+                        </div>
+                        {!selectedItem && returnBarcode.trim() && (
+                          <div className="admin-inline-hint">
+                            No active loan matched locally for <code>{returnBarcode.trim()}</code>. Click Confirm to verify against the server.
+                          </div>
+                        )}
+                        {!selectedItem && !returnBarcode.trim() && (
+                          <div className="admin-inline-hint">
+                            Select an on-loan, overdue, or lost record, or scan/type a copy barcode.
+                          </div>
+                        )}
+                      </div>
                     </div>
 
                     {returnOverdueDays > 0 && (
                       <div className="admin-drawer-box">
-                        <div className="admin-drawer-box-title">Overdue Fine Computation (Capped &amp; Reconciled)</div>
+                        <div className="admin-drawer-box-title">Overdue Fine Computation</div>
                         <div className="admin-overdue-computation">
                           <div>
-                            <strong>{returnOverdueDays} Day(s) Past Due</strong>
+                            <strong>{returnOverdueDays} {returnOverdueDays === 1 ? 'Day' : 'Days'} Past Due</strong>
                             <span>
                               {DAILY_FINE_RATE.toLocaleString('vi-VN')}đ/day
                               {replacementPrice > 0 ? ` · Cap ${replacementPrice.toLocaleString('vi-VN')}đ` : ''}
                               {existingPaidFine > 0 ? ` · Already paid ${existingPaidFine.toLocaleString('vi-VN')}đ` : ''}
-                              {existingUnpaidFine > 0 ? ` · Accrued unpaid ${existingUnpaidFine.toLocaleString('vi-VN')}đ (deduplicated)` : ''}
                             </span>
                             {fineCapped && (
                               <span style={{ display: 'block', color: '#92400e', fontWeight: 600, marginTop: '2px' }}>
-                                Fine capped at replacement price ({rawFine.toLocaleString('vi-VN')}đ → {cappedFine.toLocaleString('vi-VN')}đ)
+                                Fine capped at replacement price: {rawFine.toLocaleString('vi-VN')}đ → {cappedFine.toLocaleString('vi-VN')}đ
                               </span>
                             )}
                           </div>
@@ -1876,74 +1972,11 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                       </div>
                     )}
 
-                    {/* Barcode input for return */}
-                    <div>
-                      <label className="admin-condition-label" htmlFor="return-copy-barcode">
-                        Copy Barcode
-                      </label>
-                      <input
-                        id="return-copy-barcode"
-                        type="text"
-                        style={{
-                          width: '100%',
-                          padding: '7px 10px',
-                          borderRadius: '6px',
-                          border: '1px solid #dcd3c5',
-                          fontFamily: 'monospace',
-                          fontWeight: 700,
-                          boxSizing: 'border-box',
-                          marginTop: '3px',
-                        }}
-                        placeholder="Scan or type barcode (e.g. 9786040000002-01)"
-                        value={returnBarcode}
-                        onChange={(e) => {
-                          const value = e.target.value
-                          setReturnBarcode(value)
-                          setReturnErrorBarcode('')
-                          const needle = value.trim().toLowerCase()
-                          if (!needle) {
-                            setSelectedItem(null)
-                            resetReturnForm(null)
-                            return
-                          }
-                          const matchedActive = loanItems.find(
-                            (item) =>
-                              ['borrowed', 'overdue', 'lost'].includes(item.status) &&
-                              item.copies?.barcode?.toLowerCase() === needle,
-                          )
-                          if (matchedActive) {
-                            selectLoanItem(matchedActive)
-                          } else if (selectedItem && selectedItem.copies?.barcode?.toLowerCase() !== needle) {
-                            clearReturnMedia()
-                            setSelectedItem(null)
-                            resetReturnForm(null)
-                          }
-                        }}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' && !returnSubmitDisabled) {
-                            e.preventDefault()
-                            handleConfirmReturn()
-                          }
-                        }}
-                        className="admin-return-barcode"
-                      />
-                      {!selectedItem && returnBarcode.trim() && (
-                        <div className="admin-inline-hint">
-                          No active loan matched locally for <code>{returnBarcode.trim()}</code>. Click Confirm to verify against the server.
-                        </div>
-                      )}
-                      {!selectedItem && !returnBarcode.trim() && (
-                        <div className="admin-inline-hint">
-                          Select an on-loan, overdue, or lost record, or scan/type a copy barcode.
-                        </div>
-                      )}
-                    </div>
-
                     {/* Condition Verification (In) */}
                     <div className="admin-drawer-box">
                       <div className="admin-condition-heading">
-                        <div className="admin-drawer-box-title">Condition Assessment</div>
-                        <span className="admin-required-mark">Required</span>
+                        <div className="admin-drawer-box-title">Condition Assessment (In)</div>
+                        <span className="admin-inspector-chip">Inspector: {profile?.full_name || 'Staff'}</span>
                       </div>
                       <div className="admin-return-condition-out">
                         <span>Condition Out (Baseline)</span>
@@ -1965,12 +1998,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
 
                       <div className="admin-condition-label">Select verified in-condition</div>
                       <div className="admin-return-condition-grid">
-                        {[
-                          ['good', 'No flaws'],
-                          ['fair', 'Light scuff'],
-                          ['poor', 'Heavy wear'],
-                          ['damaged', 'Requires repair'],
-                        ].map(([cond, description]) => (
+                        {CONDITION_OPTIONS.map(([cond, description]) => (
                           <button
                             key={cond}
                             type="button"
@@ -1998,7 +2026,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                             <button
                               type="button"
                               className={`admin-pill-btn ${returnDamageMode === 'tier' ? 'active' : ''}`}
-                              style={{ fontSize: '11px', padding: '3px 8px' }}
+                              style={{ fontSize: '12px', padding: '3px 8px' }}
                               onClick={() => setReturnDamageMode('tier')}
                             >
                               Standard Tier
@@ -2006,7 +2034,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                             <button
                               type="button"
                               className={`admin-pill-btn ${returnDamageMode === 'custom' ? 'active' : ''}`}
-                              style={{ fontSize: '11px', padding: '3px 8px' }}
+                              style={{ fontSize: '12px', padding: '3px 8px' }}
                               onClick={() => setReturnDamageMode('custom')}
                             >
                               Custom Amount
@@ -2039,13 +2067,13 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                               <input
                                 type="text"
                                 inputMode="numeric"
-                                placeholder="Enter custom fee amount..."
-                                value={returnCustomDamage}
-                                onChange={(e) => setReturnCustomDamage(e.target.value.replace(/\D/g, ''))}
+                                placeholder="e.g. 30.000"
+                                value={formatVndInput(returnCustomDamage)}
+                                onChange={(e) => handleVndInputChange(e, setReturnCustomDamage)}
                                 style={{ padding: '6px 8px', borderRadius: '6px', border: '1px solid #dcd3c5' }}
                               />
                               {replacementPrice > 0 && Number(returnCustomDamage || 0) > replacementPrice && (
-                                <span style={{ fontSize: '11px', color: '#92400e', fontWeight: 600 }}>
+                                <span style={{ fontSize: '12px', color: '#92400e', fontWeight: 600 }}>
                                   Will be capped at replacement price ({replacementPrice.toLocaleString('vi-VN')}đ).
                                 </span>
                               )}
@@ -2151,16 +2179,8 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                           <div style={{ display: 'flex', gap: '6px' }}>
                             <button
                               type="button"
-                              className={`admin-pill-btn ${!returnSettleNow ? 'active' : ''}`}
-                              style={{ flex: 1, justifyContent: 'center', fontSize: '11px' }}
-                              onClick={() => setReturnSettleNow(false)}
-                            >
-                              Defer Payment (Debt Hold)
-                            </button>
-                            <button
-                              type="button"
                               className={`admin-pill-btn ${returnSettleNow ? 'active' : ''}`}
-                              style={{ flex: 1, justifyContent: 'center', fontSize: '11px' }}
+                              style={{ flex: 1, justifyContent: 'center', fontSize: '12px' }}
                               onClick={() => {
                                 setReturnSettleNow(true)
                                 if (Number(returnAmountCollected || 0) < totalReturnDueNow) {
@@ -2170,10 +2190,18 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                             >
                               Pay Now at Counter
                             </button>
+                            <button
+                              type="button"
+                              className={`admin-pill-btn ${!returnSettleNow ? 'active' : ''}`}
+                              style={{ flex: 1, justifyContent: 'center', fontSize: '12px' }}
+                              onClick={() => setReturnSettleNow(false)}
+                            >
+                              Defer Payment (Debt Hold)
+                            </button>
                           </div>
 
                           {!returnSettleNow ? (
-                            <div style={{ padding: '7px 9px', borderRadius: '6px', background: '#fff7ed', color: '#9a3412', fontSize: '11px' }}>
+                            <div style={{ padding: '7px 9px', borderRadius: '6px', background: '#fff7ed', color: '#9a3412', fontSize: '12px' }}>
                               Deferring closes the loan as <strong>Returned</strong> and applies a <strong>Debt Hold</strong> until the student settles {totalReturnDueNow.toLocaleString('vi-VN')}đ.
                             </div>
                           ) : (
@@ -2186,7 +2214,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                                   <button
                                     type="button"
                                     className={`admin-pill-btn ${returnPaymentMethod === 'cash' ? 'active' : ''}`}
-                                    style={{ flex: 1, justifyContent: 'center', fontSize: '11px', padding: '4px 8px' }}
+                                    style={{ flex: 1, justifyContent: 'center', fontSize: '12px', padding: '4px 8px' }}
                                     onClick={() => setReturnPaymentMethod('cash')}
                                   >
                                     Cash
@@ -2194,7 +2222,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                                   <button
                                     type="button"
                                     className={`admin-pill-btn ${returnPaymentMethod === 'transfer' ? 'active' : ''}`}
-                                    style={{ flex: 1, justifyContent: 'center', fontSize: '11px', padding: '4px 8px' }}
+                                    style={{ flex: 1, justifyContent: 'center', fontSize: '12px', padding: '4px 8px' }}
                                     onClick={() => {
                                       setReturnPaymentMethod('transfer')
                                       setReturnAmountCollected(String(totalReturnDueNow))
@@ -2217,7 +2245,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                                     </label>
                                     <button
                                       type="button"
-                                      style={{ border: 'none', background: 'transparent', color: '#6e472a', fontSize: '11px', fontWeight: 600, cursor: 'pointer', padding: 0 }}
+                                      style={{ border: 'none', background: 'transparent', color: '#6e472a', fontSize: '12px', fontWeight: 600, cursor: 'pointer', padding: 0 }}
                                       onClick={() => setReturnAmountCollected(String(totalReturnDueNow))}
                                     >
                                       Use exact ({totalReturnDueNow.toLocaleString('vi-VN')}đ)
@@ -2227,9 +2255,9 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                                     id="return-amount-collected"
                                     type="text"
                                     inputMode="numeric"
-                                    value={returnAmountCollected}
-                                    onChange={(e) => setReturnAmountCollected(e.target.value.replace(/\D/g, ''))}
-                                    placeholder={String(totalReturnDueNow)}
+                                    value={formatVndInput(returnAmountCollected)}
+                                    onChange={(e) => handleVndInputChange(e, setReturnAmountCollected)}
+                                    placeholder={totalReturnDueNow.toLocaleString('vi-VN')}
                                     style={{
                                       width: '100%',
                                       padding: '6px 8px',
@@ -2244,7 +2272,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                                       Change: {(Number(returnAmountCollected || 0) - totalReturnDueNow).toLocaleString('vi-VN')}đ
                                     </div>
                                   ) : (
-                                    <div style={{ fontSize: '11px', color: '#dc2626', fontWeight: 600 }}>
+                                    <div style={{ fontSize: '12px', color: '#dc2626', fontWeight: 600 }}>
                                       Enter at least {totalReturnDueNow.toLocaleString('vi-VN')}đ to settle now.
                                     </div>
                                   )}
@@ -2331,23 +2359,24 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
 
           <div className={`admin-work-layout ${selectedCharge ? '' : 'admin-work-layout-single'}`}>
             <div className="admin-table-container">
-              <div className="admin-table-toolbar">
-                <span style={{ fontSize: '14px', fontWeight: 600, color: '#72685e' }}>
-                  Outstanding charges ({visibleCharges.length})
-                </span>
-                <button type="button" className="admin-btn-icon" aria-label="Refresh charges" onClick={loadData}>
-                  <IconRefresh size={13} />
-                </button>
-              </div>
+              <AdminTableToolbar
+                meta={formatTableCount(visibleCharges.length, 'outstanding charge', 'outstanding charges')}
+                sort={{
+                  type: 'toggle',
+                  label: `Sort: Created (${paymentSortDesc ? 'Newest' : 'Oldest'})`,
+                  onClick: () => setPaymentSortDesc((current) => !current),
+                }}
+                onRefresh={loadData}
+              />
 
               <table className="admin-table">
                 <thead>
                   <tr>
-                    <th>Student Name &amp; ID</th>
-                    <th>Transaction Reason</th>
-                    <th>Associated Item / Code</th>
+                    <th>Student &amp; ID</th>
+                    <th>Charge &amp; Reason</th>
+                    <th>Book &amp; Reference</th>
                     <th>Amount</th>
-                    <th>Created</th>
+                    <th>Created &amp; Status</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -2367,9 +2396,9 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                         style={{ cursor: 'pointer' }}
                       >
                         <td>
-                          <div style={{ fontWeight: 600 }}>{chg.profiles?.full_name || 'Student'}</div>
+                          <div style={{ fontWeight: 600, color: '#241e19' }}>{chg.profiles?.full_name || 'Student'}</div>
                           <div style={{ fontSize: '12px', color: '#72685e' }}>
-                            ID: {chg.profiles?.student_id || 'N/A'}
+                            {chg.profiles?.student_id || 'Not available'}
                           </div>
                         </td>
 
@@ -2382,7 +2411,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
 
                         <td>
                           <div style={{ fontWeight: 600 }}>{chg.loan_items?.books?.title || '—'}</div>
-                          <div style={{ fontSize: '11px', color: '#72685e' }}>{chg.loan_items?.id?.slice(0, 8) || 'Counter charge'}</div>
+                          <div style={{ fontSize: '12px', color: '#72685e', fontFamily: 'monospace' }}>{chg.loan_items?.id?.slice(0, 8) || 'Counter charge'}</div>
                         </td>
 
                         <td>
@@ -2393,7 +2422,11 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
 
                         <td>
                           <div>{formatDate(chg.created_at)}</div>
-                          <div style={{ fontSize: '11px', color: '#dc2626' }}>{chg.status === 'unpaid' ? 'Outstanding' : 'Paid'}</div>
+                          <div style={{ marginTop: '4px' }}>
+                            <span className={`admin-badge ${chg.status === 'unpaid' ? 'admin-badge-danger' : 'admin-badge-success'}`}>
+                              {chg.status === 'unpaid' ? 'Outstanding' : 'Paid'}
+                            </span>
+                          </div>
                         </td>
                       </tr>
                     )
@@ -2408,43 +2441,33 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                   )}
                 </tbody>
               </table>
-              <div className="admin-pagination-footer">
-                <span>Showing {paymentRangeStart}–{paymentRangeEnd} of {visibleCharges.length} records · {pageSize} per page</span>
-                <div className="admin-pagination-controls">
-                  <button
-                    type="button"
-                    aria-label="Previous page"
-                    disabled={activePaymentPage === 1}
-                    onClick={() => setPaymentPage((page) => Math.max(1, page - 1))}
-                  >
-                    ‹
-                  </button>
-                  {Array.from({ length: paymentPageCount }, (_, index) => index + 1).map((page) => (
-                    <button
-                      type="button"
-                      key={page}
-                      className={page === activePaymentPage ? 'active' : ''}
-                      aria-current={page === activePaymentPage ? 'page' : undefined}
-                      onClick={() => setPaymentPage(page)}
-                    >
-                      {page}
-                    </button>
-                  ))}
-                  <button
-                    type="button"
-                    aria-label="Next page"
-                    disabled={activePaymentPage === paymentPageCount}
-                    onClick={() => setPaymentPage((page) => Math.min(paymentPageCount, page + 1))}
-                  >
-                    ›
-                  </button>
-                </div>
-              </div>
+              <AdminTablePagination
+                page={activePaymentPage}
+                total={visibleCharges.length}
+                pageSize={pageSize}
+                noun="outstanding charge"
+                pluralNoun="outstanding charges"
+                onPageChange={setPaymentPage}
+              />
             </div>
 
             {selectedCharge && (
               <div className="admin-drawer admin-counter-inspector">
-                <div className="admin-counter-inspector-title">Desk Settlement Inspector</div>
+                <div className="admin-counter-inspector-title">
+                  <span>Desk Settlement Inspector</span>
+                  <button
+                    type="button"
+                    className="admin-drawer-close"
+                    title="Close panel"
+                    aria-label="Close settlement panel"
+                    onClick={() => setSelectedCharge(null)}
+                  >
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <line x1="18" y1="6" x2="6" y2="18" />
+                      <line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
+                  </button>
+                </div>
 
                 <div className="admin-payment-patron">
                   <div className="admin-payment-avatar">
@@ -2493,14 +2516,8 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                           type="text"
                           inputMode="numeric"
                           placeholder="Enter amount collected"
-                          value={
-                            paymentAmountFocused || !paymentAmountCollected
-                              ? paymentAmountCollected
-                              : Number(paymentAmountCollected).toLocaleString('vi-VN')
-                          }
-                          onFocus={() => setPaymentAmountFocused(true)}
-                          onBlur={() => setPaymentAmountFocused(false)}
-                          onChange={(e) => setPaymentAmountCollected(e.target.value.replace(/\D/g, ''))}
+                          value={formatVndInput(paymentAmountCollected)}
+                          onChange={(e) => handleVndInputChange(e, setPaymentAmountCollected)}
                         />
                         <span>đ</span>
                       </div>
@@ -2643,6 +2660,21 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
             </div>
           </div>
         </div>
+      )}
+
+      {drawerScannerTarget && (
+        <DeskScannerModal
+          onClose={() => setDrawerScannerTarget(null)}
+          onDetected={(code) => {
+            const target = drawerScannerTarget
+            setDrawerScannerTarget(null)
+            if (target === 'handover') {
+              setHandoverScanBarcode(code)
+            } else if (target === 'return') {
+              handleReturnBarcodeInput(code)
+            }
+          }}
+        />
       )}
     </div>
   )

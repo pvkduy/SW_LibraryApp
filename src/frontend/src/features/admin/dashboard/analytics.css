@@ -41,8 +41,8 @@
 .anly-range-pills {
   display: inline-flex;
   align-items: center;
-  background: #f3ede4;
-  border: 1px solid #e6ddd0;
+  background: var(--admin-surface-muted);
+  border: 1px solid var(--admin-border);
   border-radius: 10px;
   padding: 3px;
   gap: 2px;
@@ -122,38 +122,56 @@
 }
 
 .anly-kpi-card {
-  background: #f9f6f0;
-  border: 1px solid #ebe3d7;
-  border-radius: 13px;
-  padding: 15px 16px;
+  background: var(--admin-surface-muted);
+  border: 1px solid var(--admin-border);
+  border-radius: 12px;
+  padding: 13px 15px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 12px;
-  min-height: 108px;
+  gap: 10px;
+  min-height: 92px;
 }
 
 .anly-kpi-top {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 10px;
+  gap: 8px;
 }
 
 .anly-kpi-label {
-  font-size: 13px;
-  font-weight: 600;
-  color: #3d342c;
+  font-size: 12px;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  line-height: 1.35;
+  color: var(--admin-text-muted);
 }
 
-.anly-kpi-badge {
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
+.anly-kpi-meta {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(110, 71, 42, 0.07);
+  color: var(--admin-text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
   flex-shrink: 0;
+}
+
+.anly-kpi-meta.is-danger {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.anly-kpi-meta.is-warn {
+  background: #fef3c7;
+  color: #92400e;
 }
 
 .anly-kpi-bottom {
@@ -164,9 +182,10 @@
 }
 
 .anly-kpi-value {
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 700;
   letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
   color: #241e19;
   line-height: 1.1;
 }
@@ -224,7 +243,7 @@
 }
 
 .anly-badge-outline {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   color: #6e472a;
   background: #faf6f0;
@@ -241,7 +260,7 @@
 
 .anly-table th {
   padding: 10px 18px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -265,13 +284,18 @@
 }
 
 .anly-cat-pill {
-  display: inline-block;
-  font-size: 11.5px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
   font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
   padding: 3px 10px;
-  border-radius: 999px;
-  background: #f1ebe2;
-  color: #5a4a3c;
+  border-radius: 9999px;
+  background: #f5f0e9;
+  color: var(--admin-text-muted);
+  box-shadow: inset 0 0 0 1px #e9e1d6;
+  white-space: nowrap;
 }
 
 .anly-chart-body {
@@ -387,7 +411,7 @@
 .rep-module-foot {
   padding-top: 10px;
   border-top: 1px solid #ebe3d7;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;

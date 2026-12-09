@@ -2,6 +2,9 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { api } from '../../../lib/api'
 import { supabase } from '../../../lib/supabase'
 import { formatDate, formatDateTime } from '../../../lib/dateFormat'
+import { formatVndInput, handleVndInputChange } from '../../../lib/currencyFormat'
+import { IconCalendar } from '../components/AdminIcons'
+import { AdminFilterSelect, AdminSearchBar, AdminTablePagination, AdminTableToolbar, formatTableCount } from '../components/AdminTableControls'
 
 const PAGE_SIZE = 15
 
@@ -86,7 +89,7 @@ function printReceiptWindow(rc, isReversed, reversalRec, creatorName) {
   <meta charset="utf-8" />
   <title>Receipt ${escapeHtml(rc.number)} — ShelfHelp</title>
   <style>
-    body { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; color: #241e19; padding: 32px; max-width: 620px; margin: 0 auto; }
+    body { font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif; color: #241e19; padding: 32px; max-width: 620px; margin: 0 auto; }
     .header { border-bottom: 2px solid #6e472a; padding-bottom: 14px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: baseline; }
     .brand { font-size: 20px; font-weight: 700; color: #6e472a; }
     .meta { font-size: 13px; color: #6e665e; }
@@ -151,6 +154,8 @@ export function FinancialLedgerPage() {
 
   const [chargeFilterType, setChargeFilterType] = useState('all')
   const [chargeSearch, setChargeSearch] = useState('')
+  const [receiptSort, setReceiptSort] = useState('date_desc') // date_desc | date_asc | amount_desc
+  const [chargeSort, setChargeSort] = useState('date_desc') // date_desc | amount_desc
   const [receiptPage, setReceiptPage] = useState(1)
   const [chargePage, setChargePage] = useState(1)
 
@@ -260,7 +265,7 @@ export function FinancialLedgerPage() {
     const fromMs = dateFrom ? new Date(`${dateFrom}T00:00:00`).getTime() : null
     const toMs = dateTo ? new Date(`${dateTo}T23:59:59.999`).getTime() : null
 
-    return receipts.filter((r) => {
+    const list = receipts.filter((r) => {
       if (!matchesReceiptType(r.type, filterType)) return false
       if (filterMethod !== 'all' && r.method !== filterMethod) return false
 
@@ -283,11 +288,16 @@ export function FinancialLedgerPage() {
         r.notes?.toLowerCase().includes(q)
       )
     })
-  }, [receipts, reversalByOriginalId, filterType, filterMethod, filterStatus, dateFrom, dateTo, searchQuery])
+    return [...list].sort((a, b) => {
+      if (receiptSort === 'date_asc') return new Date(a.created_at) - new Date(b.created_at)
+      if (receiptSort === 'amount_desc') return Math.abs(Number(b.amount) || 0) - Math.abs(Number(a.amount) || 0)
+      return new Date(b.created_at) - new Date(a.created_at)
+    })
+  }, [receipts, reversalByOriginalId, filterType, filterMethod, filterStatus, dateFrom, dateTo, searchQuery, receiptSort])
 
   const filteredCharges = useMemo(() => {
     const q = chargeSearch.trim().toLowerCase()
-    return charges.filter((ch) => {
+    const list = charges.filter((ch) => {
       const matchType = chargeFilterType === 'all' || ch.type === chargeFilterType
       const matchSearch =
         !q ||
@@ -297,7 +307,11 @@ export function FinancialLedgerPage() {
         ch.type?.toLowerCase().includes(q)
       return matchType && matchSearch
     })
-  }, [charges, chargeFilterType, chargeSearch])
+    return [...list].sort((a, b) => {
+      if (chargeSort === 'amount_desc') return (Number(b.amount) || 0) - (Number(a.amount) || 0)
+      return new Date(b.created_at) - new Date(a.created_at)
+    })
+  }, [charges, chargeFilterType, chargeSearch, chargeSort])
 
   const receiptTotalPages = Math.max(1, Math.ceil(filteredReceipts.length / PAGE_SIZE))
   const safeReceiptPage = Math.min(receiptPage, receiptTotalPages)
@@ -388,7 +402,7 @@ export function FinancialLedgerPage() {
     const { gross, reversals, net, headers, rows } = buildReceiptExportData()
     const win = window.open('', '_blank', 'width=1024,height=780')
     if (!win) return
-    win.document.write(`<!doctype html><html lang="vi"><head><meta charset="utf-8" /><title>Financial Receipt Log — ShelfHelp</title><style>body{font-family:"Segoe UI",system-ui,sans-serif;padding:24px;color:#241e19}h1{margin:0 0 8px;color:#6e472a}.meta{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;margin-bottom:14px;padding-bottom:8px;border-bottom:2px solid #6e472a}table{width:100%;border-collapse:collapse;font-size:11px}th,td{border:1px solid #e5ddd3;padding:5px 7px;text-align:left}th{background:#faf6f0}@media print{.no-print{display:none}}</style></head><body><div style="display:flex;justify-content:space-between;align-items:center"><h1>ShelfHelp — Financial Receipt Log</h1><button class="no-print" onclick="window.print()" style="padding:7px 14px;background:#6e472a;color:#fff;border:none;border-radius:6px;cursor:pointer">Print / Save PDF</button></div><div class="meta"><span><strong>Gross:</strong> ${gross.toLocaleString('vi-VN')} đ</span><span><strong>Reversals:</strong> ${reversals.toLocaleString('vi-VN')} đ</span><span><strong>Net Revenue:</strong> ${net.toLocaleString('vi-VN')} đ</span><span><strong>Rows:</strong> ${rows.length}</span></div><table><thead><tr>${headers.map((h) => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${escapeHtml(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></body></html>`)
+    win.document.write(`<!doctype html><html lang="vi"><head><meta charset="utf-8" /><title>Financial Receipt Log — ShelfHelp</title><style>body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;padding:24px;color:#241e19}h1{margin:0 0 8px;color:#6e472a}.meta{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;margin-bottom:14px;padding-bottom:8px;border-bottom:2px solid #6e472a}table{width:100%;border-collapse:collapse;font-size:11px}th,td{border:1px solid #e5ddd3;padding:5px 7px;text-align:left}th{background:#faf6f0}@media print{.no-print{display:none}}</style></head><body><div style="display:flex;justify-content:space-between;align-items:center"><h1>ShelfHelp — Financial Receipt Log</h1><button class="no-print" onclick="window.print()" style="padding:7px 14px;background:#6e472a;color:#fff;border:none;border-radius:6px;cursor:pointer">Print / Save PDF</button></div><div class="meta"><span><strong>Gross:</strong> ${gross.toLocaleString('vi-VN')} đ</span><span><strong>Reversals:</strong> ${reversals.toLocaleString('vi-VN')} đ</span><span><strong>Net Revenue:</strong> ${net.toLocaleString('vi-VN')} đ</span><span><strong>Rows:</strong> ${rows.length}</span></div><table><thead><tr>${headers.map((h) => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${escapeHtml(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></body></html>`)
     win.document.close()
   }
 
@@ -470,14 +484,6 @@ export function FinancialLedgerPage() {
           <button
             type="button"
             className="admin-btn-outline"
-            onClick={handleExportCsv}
-            disabled={filteredReceipts.length === 0}
-          >
-            Export CSV ({filteredReceipts.length})
-          </button>
-          <button
-            type="button"
-            className="admin-btn-outline"
             onClick={handleExportExcel}
             disabled={filteredReceipts.length === 0}
           >
@@ -490,13 +496,6 @@ export function FinancialLedgerPage() {
             disabled={filteredReceipts.length === 0}
           >
             Print / PDF
-          </button>
-          <button
-            type="button"
-            className="admin-btn-outline"
-            onClick={loadFinancialData}
-          >
-            <span aria-hidden="true">↻</span> Refresh
           </button>
         </div>
       </div>
@@ -575,22 +574,28 @@ export function FinancialLedgerPage() {
       {loading ? (
         <p style={{ color: '#6e665e' }}>Loading ledger...</p>
       ) : activeTab === 'receipts' ? (
-        <div style={{ display: 'grid', gridTemplateColumns: selectedReceipt ? 'minmax(0, 1fr) 380px' : '1fr', gap: '16px', alignItems: 'start' }}>
-          <div className="admin-ledger-receipts">
-            <div className="admin-ledger-filters" style={{ flexWrap: 'wrap' }}>
-              <input
-                type="text"
-                placeholder="Search receipt #, student, ID, or notes..."
-                value={searchQuery}
-                onChange={(e) => { setSearchQuery(e.target.value); setReceiptPage(1) }}
-                style={{ minWidth: '210px', flex: 1 }}
-              />
-              <select
+        <div className="admin-ledger-receipts">
+          <AdminSearchBar
+            value={searchQuery}
+            onChange={(val) => { setSearchQuery(val); setReceiptPage(1) }}
+            onLookup={loadFinancialData}
+            onClear={() => { setSearchQuery(''); setReceiptPage(1) }}
+            onScan={(code) => { setSearchQuery(code); setReceiptPage(1) }}
+            onExport={handleExportCsv}
+            exportLabel="Batch Export"
+            exportDisabled={filteredReceipts.length === 0}
+            placeholder="Search receipt #, student, ID, or notes..."
+            scanTitle="Scan receipt code or student ID"
+          />
+
+          <div className="admin-filter-row">
+            <div className="admin-filter-row-group">
+              <AdminFilterSelect
                 value={filterType}
                 onChange={(e) => { setFilterType(e.target.value); setReceiptPage(1) }}
-                aria-label="Filter receipt type"
+                ariaLabel="Filter receipt type"
               >
-                <option value="all">All types</option>
+                <option value="all">Type: All types</option>
                 <option value="fine">Overdue Fine</option>
                 <option value="damage">Damage Fee</option>
                 <option value="loss">Loss Replacement</option>
@@ -598,56 +603,78 @@ export function FinancialLedgerPage() {
                 <option value="membership">Membership</option>
                 <option value="reversal">Reversal / Refund</option>
                 <option value="manual">Manual</option>
-              </select>
-              <select
+              </AdminFilterSelect>
+              <AdminFilterSelect
                 value={filterMethod}
                 onChange={(e) => { setFilterMethod(e.target.value); setReceiptPage(1) }}
-                aria-label="Filter payment method"
+                ariaLabel="Filter payment method"
               >
-                <option value="all">All methods</option>
+                <option value="all">Method: All methods</option>
                 <option value="cash">Cash</option>
                 <option value="transfer">Transfer / QR</option>
                 <option value="card">Card</option>
                 <option value="mobile_banking">Mobile Banking</option>
                 <option value="online">Online</option>
                 <option value="counter">Counter</option>
-              </select>
-              <select
+              </AdminFilterSelect>
+              <AdminFilterSelect
                 value={filterStatus}
                 onChange={(e) => { setFilterStatus(e.target.value); setReceiptPage(1) }}
-                aria-label="Filter receipt status"
+                ariaLabel="Filter receipt status"
               >
-                <option value="all">All statuses</option>
+                <option value="all">Status: All statuses</option>
                 <option value="valid">Valid only</option>
                 <option value="voided">Voided (Entry Error)</option>
                 <option value="reversed">Reversed / Reversals</option>
                 <option value="manual">Manual entries</option>
-              </select>
-              <input
-                type="date"
-                aria-label="From date"
-                value={dateFrom}
-                onChange={(e) => { setDateFrom(e.target.value); setReceiptPage(1) }}
-              />
-              <input
-                type="date"
-                aria-label="To date"
-                value={dateTo}
-                onChange={(e) => { setDateTo(e.target.value); setReceiptPage(1) }}
-              />
+              </AdminFilterSelect>
+              <label className="admin-date-range">
+                <IconCalendar size={13} />
+                <span>From</span>
+                <input
+                  type="date"
+                  aria-label="From date"
+                  value={dateFrom}
+                  onChange={(e) => { setDateFrom(e.target.value); setReceiptPage(1) }}
+                />
+                <span>to</span>
+                <input
+                  type="date"
+                  aria-label="To date"
+                  value={dateTo}
+                  onChange={(e) => { setDateTo(e.target.value); setReceiptPage(1) }}
+                />
+              </label>
             </div>
+          </div>
 
+          <div style={{ display: 'grid', gridTemplateColumns: selectedReceipt ? 'minmax(0, 1fr) 380px' : '1fr', gap: '16px', alignItems: 'start' }}>
             <div className="admin-ledger-table-wrap">
+              <AdminTableToolbar
+                meta={formatTableCount(filteredReceipts.length, 'receipt', 'receipts', receipts.length)}
+                sort={{
+                  type: 'select',
+                  value: receiptSort,
+                  onChange: (e) => { setReceiptSort(e.target.value); setReceiptPage(1) },
+                  ariaLabel: 'Sort receipts',
+                  options: [
+                    { value: 'date_desc', label: 'Sort: Newest' },
+                    { value: 'date_asc', label: 'Sort: Oldest' },
+                    { value: 'amount_desc', label: 'Sort: Highest Amount' },
+                  ],
+                }}
+                onRefresh={loadFinancialData}
+              />
               <table className="admin-ledger-table">
                 <thead>
                   <tr style={{ background: '#faf6f0', borderBottom: '1px solid #ede6db', color: '#52473f', fontSize: '13px' }}>
                     <th style={{ padding: '12px 14px' }}>Receipt #</th>
-                    <th style={{ padding: '12px 14px' }}>Payer</th>
+                    <th style={{ padding: '12px 14px' }}>Student &amp; ID</th>
                     <th style={{ padding: '12px 14px' }}>Type</th>
                     <th style={{ padding: '12px 14px' }}>Method</th>
                     <th style={{ padding: '12px 14px' }}>Status</th>
                     <th style={{ padding: '12px 14px' }}>Amount</th>
-                    <th style={{ padding: '12px 14px' }}>Time</th>
+                    <th style={{ padding: '12px 14px' }}>Date</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -675,7 +702,7 @@ export function FinancialLedgerPage() {
                           <td style={{ padding: '12px 14px', fontWeight: 600, color: '#241e19' }}>
                             <div>{rc.number}</div>
                             {rc.manual && (
-                              <span style={{ fontSize: '11px', background: '#fef3c7', color: '#92400e', padding: '1px 6px', borderRadius: '999px', fontWeight: 600 }}>
+                              <span className="admin-badge admin-badge-warn" style={{ marginTop: '4px' }}>
                                 Manual
                               </span>
                             )}
@@ -694,15 +721,15 @@ export function FinancialLedgerPage() {
                             {(() => {
                               const st = getDerivedReceiptStatus(rc, reversalByOriginalId)
                               if (st === 'Reversal') {
-                                return <span style={{ fontSize: '11px', fontWeight: 700, padding: '2px 8px', borderRadius: '999px', background: '#fee2e2', color: '#991b1b' }}>Reversal</span>
+                                return <span className="admin-badge admin-badge-danger">Reversal</span>
                               }
                               if (st === 'Voided') {
-                                return <span style={{ fontSize: '11px', fontWeight: 700, padding: '2px 8px', borderRadius: '999px', background: '#fef3c7', color: '#92400e' }}>Voided</span>
+                                return <span className="admin-badge admin-badge-warn">Voided</span>
                               }
                               if (st === 'Reversed') {
-                                return <span style={{ fontSize: '11px', fontWeight: 700, padding: '2px 8px', borderRadius: '999px', background: '#f3f4f6', color: '#4b5563' }}>Reversed</span>
+                                return <span className="admin-badge admin-badge-muted">Reversed</span>
                               }
-                              return <span style={{ fontSize: '11px', fontWeight: 700, padding: '2px 8px', borderRadius: '999px', background: '#dcfce7', color: '#166534' }}>Valid</span>
+                              return <span className="admin-badge admin-badge-success">Valid</span>
                             })()}
                           </td>
                           <td style={{ padding: '12px 14px', fontWeight: 700, color: isNegative ? '#b3261e' : '#2e7d32', whiteSpace: 'nowrap' }}>
@@ -719,18 +746,17 @@ export function FinancialLedgerPage() {
                   )}
                 </tbody>
               </table>
-              <div className="admin-pagination-footer">
-                <span>Showing {visibleReceipts.length} of {filteredReceipts.length} receipts</span>
-                <div className="admin-pagination-controls">
-                  <button type="button" disabled={safeReceiptPage <= 1} onClick={() => setReceiptPage((p) => Math.max(1, p - 1))}>‹</button>
-                  <span style={{ padding: '0 8px' }}>Page {safeReceiptPage} / {receiptTotalPages}</span>
-                  <button type="button" disabled={safeReceiptPage >= receiptTotalPages} onClick={() => setReceiptPage((p) => Math.min(receiptTotalPages, p + 1))}>›</button>
-                </div>
-              </div>
+              <AdminTablePagination
+                page={safeReceiptPage}
+                total={filteredReceipts.length}
+                pageSize={PAGE_SIZE}
+                noun="receipt"
+                pluralNoun="receipts"
+                onPageChange={setReceiptPage}
+              />
             </div>
-          </div>
 
-          {/* Receipt Detail Drawer (FR-RCPT-03) */}
+            {/* Receipt Detail Drawer (FR-RCPT-03) */}
           {selectedReceipt && (
             <aside
               aria-label="Receipt detail"
@@ -745,8 +771,8 @@ export function FinancialLedgerPage() {
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
                 <div>
-                  <div style={{ fontSize: '12px', color: '#8c827a', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Receipt Detail</div>
-                  <h2 style={{ margin: '2px 0 0', fontSize: '17px', color: '#241e19' }}>{selectedReceipt.number}</h2>
+                  <div style={{ fontSize: '13px', fontWeight: 600, color: '#72685e' }}>Receipt Detail</div>
+                  <h2 style={{ margin: '2px 0 0', fontSize: '18px', color: '#241e19' }}>{selectedReceipt.number}</h2>
                 </div>
                 <button
                   type="button"
@@ -874,38 +900,59 @@ export function FinancialLedgerPage() {
               </div>
             </aside>
           )}
+          </div>
         </div>
       ) : (
         <div className="admin-ledger-receipts">
-          <div className="admin-ledger-filters">
-            <input
-              type="text"
-              placeholder="Search student, ID, charge type, or notes..."
-              value={chargeSearch}
-              onChange={(e) => { setChargeSearch(e.target.value); setChargePage(1) }}
-            />
-            <select
-              value={chargeFilterType}
-              onChange={(e) => { setChargeFilterType(e.target.value); setChargePage(1) }}
-              aria-label="Filter outstanding charge type"
-            >
-              <option value="all">All charge types</option>
-              <option value="overdue_fine">Overdue Fine</option>
-              <option value="damage_fee">Damage Fee</option>
-              <option value="loss_fee">Loss Replacement</option>
-              <option value="borrow_fee">Borrow Fee</option>
-            </select>
+          <AdminSearchBar
+            value={chargeSearch}
+            onChange={(val) => { setChargeSearch(val); setChargePage(1) }}
+            onLookup={loadFinancialData}
+            onClear={() => { setChargeSearch(''); setChargePage(1) }}
+            onScan={(code) => { setChargeSearch(code); setChargePage(1) }}
+            placeholder="Search student, ID, charge type, or notes..."
+            scanTitle="Scan student ID or reference"
+          />
+
+          <div className="admin-filter-row">
+            <div className="admin-filter-row-group">
+              <AdminFilterSelect
+                value={chargeFilterType}
+                onChange={(e) => { setChargeFilterType(e.target.value); setChargePage(1) }}
+                ariaLabel="Filter outstanding charge type"
+              >
+                <option value="all">Charge Type: All types</option>
+                <option value="overdue_fine">Overdue Fine</option>
+                <option value="damage_fee">Damage Fee</option>
+                <option value="loss_fee">Loss Replacement</option>
+                <option value="borrow_fee">Borrow Fee</option>
+              </AdminFilterSelect>
+            </div>
           </div>
 
           <div className="admin-ledger-table-wrap">
+            <AdminTableToolbar
+              meta={formatTableCount(filteredCharges.length, 'unpaid charge', 'unpaid charges', charges.length)}
+              sort={{
+                type: 'select',
+                value: chargeSort,
+                onChange: (e) => { setChargeSort(e.target.value); setChargePage(1) },
+                ariaLabel: 'Sort outstanding charges',
+                options: [
+                  { value: 'date_desc', label: 'Sort: Newest' },
+                  { value: 'amount_desc', label: 'Sort: Highest Amount' },
+                ],
+              }}
+              onRefresh={loadFinancialData}
+            />
             <table className="admin-ledger-table">
               <thead>
                 <tr style={{ background: '#faf6f0', borderBottom: '1px solid #ede6db', color: '#52473f', fontSize: '14px' }}>
-                  <th style={{ padding: '12px 16px' }}>Student</th>
-                  <th style={{ padding: '12px 16px' }}>Debt Type</th>
+                  <th style={{ padding: '12px 16px' }}>Student &amp; ID</th>
+                  <th style={{ padding: '12px 16px' }}>Charge Type</th>
                   <th style={{ padding: '12px 16px' }}>Notes</th>
                   <th style={{ padding: '12px 16px' }}>Amount</th>
-                  <th style={{ padding: '12px 16px' }}>Created At</th>
+                  <th style={{ padding: '12px 16px' }}>Created</th>
                 </tr>
               </thead>
               <tbody>
@@ -939,14 +986,14 @@ export function FinancialLedgerPage() {
                 )}
               </tbody>
             </table>
-            <div className="admin-pagination-footer">
-              <span>Showing {visibleCharges.length} of {filteredCharges.length} unpaid charges</span>
-              <div className="admin-pagination-controls">
-                <button type="button" disabled={safeChargePage <= 1} onClick={() => setChargePage((p) => Math.max(1, p - 1))}>‹</button>
-                <span style={{ padding: '0 8px' }}>Page {safeChargePage} / {chargeTotalPages}</span>
-                <button type="button" disabled={safeChargePage >= chargeTotalPages} onClick={() => setChargePage((p) => Math.min(chargeTotalPages, p + 1))}>›</button>
-              </div>
-            </div>
+            <AdminTablePagination
+              page={safeChargePage}
+              total={filteredCharges.length}
+              pageSize={PAGE_SIZE}
+              noun="unpaid charge"
+              pluralNoun="unpaid charges"
+              onPageChange={setChargePage}
+            />
           </div>
         </div>
       )}
@@ -995,13 +1042,12 @@ export function FinancialLedgerPage() {
               <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '13px', fontWeight: 600 }}>
                 Amount (VND) *
                 <input
-                  type="number"
+                  type="text"
+                  inputMode="numeric"
                   required
-                  min="1"
-                  step="1000"
-                  placeholder="e.g. 25000"
-                  value={manualForm.amount}
-                  onChange={(e) => setManualForm((f) => ({ ...f, amount: e.target.value }))}
+                  placeholder="e.g. 25.000"
+                  value={formatVndInput(manualForm.amount)}
+                  onChange={(e) => handleVndInputChange(e, (digits) => setManualForm((f) => ({ ...f, amount: digits })))}
                   style={{ padding: '8px 10px', borderRadius: '8px', border: '1px solid #d6cec3' }}
                 />
               </label>

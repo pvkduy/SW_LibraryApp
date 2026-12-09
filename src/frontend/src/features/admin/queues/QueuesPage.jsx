@@ -2,7 +2,12 @@ import React, { useEffect, useState, useCallback, useMemo } from 'react'
 import { supabase } from '../../../lib/supabase'
 import { api } from '../../../lib/api'
 import { formatDate, formatDateTime, formatDayMonth } from '../../../lib/dateFormat'
-import { IconRefresh, IconBell, IconCalendar, IconAlertTriangle } from '../components/AdminIcons'
+import { IconBell, IconCalendar, IconAlertTriangle } from '../components/AdminIcons'
+import { AdminSearchBar, AdminTablePagination, AdminTableToolbar, formatTableCount } from '../components/AdminTableControls'
+
+const QUEUE_PAGE_SIZE = 15
+// Max waiting readers per title (settings: reservation.queue_limit, enforced in rpc_reserve_book)
+const QUEUE_CAPACITY = 5
 
 const HOURS_MS = 3600 * 1000
 const DAY_MS = 24 * HOURS_MS
@@ -88,14 +93,14 @@ export function QueuesPage({ onOpenStudent }) {
 
   // ---------------- UC-29 Queues state ----------------
   const [reservations, setReservations] = useState([])
-  const [selectedRes, setSelectedRes] = useState(null)
+  const [selectedBookId, setSelectedBookId] = useState(null)
+  const [selectedResId, setSelectedResId] = useState(null)
   const [queueFilter, setQueueFilter] = useState('active') // 'active' | 'ready_for_pickup' | 'waiting' | 'closed' | 'all'
-  const [queueView, setQueueView] = useState('grouped') // 'grouped' | 'flat'
-  const [collapsedBooks, setCollapsedBooks] = useState(() => new Set())
+  const [queueSort, setQueueSort] = useState('queue_desc') // 'queue_desc' | 'expiring_asc' | 'title_asc'
+  const [queuePage, setQueuePage] = useState(1)
   const [searchQuery, setSearchQuery] = useState('')
-  const [showCancelModal, setShowCancelModal] = useState(false)
   const [cancelReason, setCancelReason] = useState('')
-  const [cancelModalError, setCancelModalError] = useState(null)
+  const [cancelError, setCancelError] = useState(null)
   const [strikeModalStudent, setStrikeModalStudent] = useState(null)
   const [strikeEvents, setStrikeEvents] = useState([])
   const [strikeLoading, setStrikeLoading] = useState(false)
@@ -149,12 +154,17 @@ export function QueuesPage({ onOpenStudent }) {
 
       const safeRes = resData || []
       setReservations(safeRes)
-      setSelectedRes((prev) => safeRes.find((item) => item.id === prev?.id) || safeRes[0] || null)
       setReminderLoans(loanData || [])
     } catch (err) {
       setLoadError(err?.message || 'Unable to load queues and reminders data.')
     }
   }, [])
+
+  useEffect(() => {
+    if (!actionFeedback) return undefined
+    const timer = window.setTimeout(() => setActionFeedback(null), 4500)
+    return () => window.clearTimeout(timer)
+  }, [actionFeedback])
 
   useEffect(() => {
     let active = true
@@ -167,6 +177,9 @@ export function QueuesPage({ onOpenStudent }) {
   // ---------------- UC-29 Derived State ----------------
   const readyHoldsCount = reservations.filter((r) => r.status === 'ready_for_pickup').length
   const waitingBacklogCount = reservations.filter((r) => r.status === 'waiting').length
+  const waitingTitlesCount = new Set(
+    reservations.filter((r) => r.status === 'waiting').map((r) => r.books?.id).filter(Boolean),
+  ).size
   const expiringSoonCount = reservations.filter(
     (r) => r.status === 'ready_for_pickup' && r.hold_until && (new Date(r.hold_until).getTime() - nowMs) <= 12 * HOURS_MS,
   ).length
@@ -195,23 +208,96 @@ export function QueuesPage({ onOpenStudent }) {
       const bookId = res.books?.id || 'unknown'
       if (!map.has(bookId)) {
         map.set(bookId, {
+          bookId,
           book: res.books,
           entries: [],
         })
       }
       map.get(bookId).entries.push(res)
     }
-    return [...map.values()].map((group) => ({
-      ...group,
-      waitingCount: group.entries.filter((e) => e.status === 'waiting').length,
-      readyCount: group.entries.filter((e) => e.status === 'ready_for_pickup').length,
-      entries: [...group.entries].sort((a, b) => {
-        if (a.status === 'ready_for_pickup' && b.status !== 'ready_for_pickup') return -1
-        if (b.status === 'ready_for_pickup' && a.status !== 'ready_for_pickup') return 1
+
+    const groups = [...map.values()].map((group) => {
+      const sortedEntries = [...group.entries].sort((a, b) => {
+        const rank = (s) => (s === 'ready_for_pickup' ? 0 : s === 'waiting' ? 1 : 2)
+        if (rank(a.status) !== rank(b.status)) return rank(a.status) - rank(b.status)
+        if (a.status === 'waiting' && b.status === 'waiting') {
+          const posA = Number(a.queue_position) || 9999
+          const posB = Number(b.queue_position) || 9999
+          if (posA !== posB) return posA - posB
+        }
         return new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
-      }),
-    }))
-  }, [filteredReservations])
+      })
+      const waitingCount = sortedEntries.filter((e) => e.status === 'waiting').length
+      const readyCount = sortedEntries.filter((e) => e.status === 'ready_for_pickup').length
+      const activeCount = waitingCount + readyCount
+      const expiringCount = sortedEntries.filter(
+        (e) => e.status === 'ready_for_pickup' && e.hold_until && (new Date(e.hold_until).getTime() - nowMs) <= 12 * HOURS_MS,
+      ).length
+      const earliestHoldMs = sortedEntries
+        .filter((e) => e.status === 'ready_for_pickup' && e.hold_until)
+        .reduce((min, e) => Math.min(min, new Date(e.hold_until).getTime()), Infinity)
+
+      return {
+        ...group,
+        entries: sortedEntries,
+        waitingCount,
+        readyCount,
+        activeCount,
+        expiringCount,
+        earliestHoldMs,
+      }
+    })
+
+    groups.sort((a, b) => {
+      if (queueSort === 'title_asc') {
+        return String(a.book?.title || '').localeCompare(String(b.book?.title || ''))
+      }
+      if (queueSort === 'expiring_asc') {
+        if (a.earliestHoldMs !== b.earliestHoldMs) return a.earliestHoldMs - b.earliestHoldMs
+        return b.activeCount - a.activeCount
+      }
+      if (b.activeCount !== a.activeCount) return b.activeCount - a.activeCount
+      if (b.expiringCount !== a.expiringCount) return b.expiringCount - a.expiringCount
+      return String(a.book?.title || '').localeCompare(String(b.book?.title || ''))
+    })
+
+    return groups
+  }, [filteredReservations, nowMs, queueSort])
+
+  const selectedBookGroup = useMemo(
+    () => groupedByBook.find((g) => g.bookId === selectedBookId) || null,
+    [groupedByBook, selectedBookId],
+  )
+
+  const selectedRes = useMemo(() => {
+    if (!selectedBookGroup) return null
+    return (
+      selectedBookGroup.entries.find((e) => e.id === selectedResId) ||
+      selectedBookGroup.entries.find((e) => ['ready_for_pickup', 'waiting'].includes(e.status)) ||
+      selectedBookGroup.entries[0] ||
+      null
+    )
+  }, [selectedBookGroup, selectedResId])
+
+  const queueTotalPages = Math.max(1, Math.ceil(groupedByBook.length / QUEUE_PAGE_SIZE))
+  const safeQueuePage = Math.min(queuePage, queueTotalPages)
+  const visibleBookGroups = groupedByBook.slice(
+    (safeQueuePage - 1) * QUEUE_PAGE_SIZE,
+    safeQueuePage * QUEUE_PAGE_SIZE,
+  )
+
+  const renderGroupStateBadge = (group) => {
+    if (group.expiringCount > 0) {
+      return <span className="admin-badge admin-badge-overdue">Expiring Soon</span>
+    }
+    if (group.readyCount > 0) {
+      return <span className="admin-badge admin-badge-ready">Ready for Pickup</span>
+    }
+    if (group.waitingCount > 0) {
+      return <span className="admin-badge admin-badge-warn">Waiting</span>
+    }
+    return <span className="admin-badge admin-badge-muted">Closed</span>
+  }
 
   const openStrikeInspector = async (studentProfile) => {
     if (!studentProfile?.id) return
@@ -237,11 +323,11 @@ export function QueuesPage({ onOpenStudent }) {
     if (!selectedRes) return
     const trimmed = cancelReason.trim()
     if (trimmed.length < 10 || trimmed.length > 500) {
-      setCancelModalError('Cancellation reason must be between 10 and 500 characters.')
+      setCancelError('Cancellation reason must be between 10 and 500 characters.')
       return
     }
     setActionLoading(true)
-    setCancelModalError(null)
+    setCancelError(null)
     setActionFeedback(null)
 
     try {
@@ -256,11 +342,11 @@ export function QueuesPage({ onOpenStudent }) {
           ? 'Reservation cancelled without strike. Next waiting member was automatically promoted to Ready for Pickup.'
           : (res.message || 'Reservation cancelled successfully without adding a strike.'),
       })
-      setShowCancelModal(false)
       setCancelReason('')
+      setSelectedResId(null)
       await loadAll()
     } catch (err) {
-      setCancelModalError(err.message)
+      setCancelError(err.message)
     } finally {
       setActionLoading(false)
     }
@@ -396,17 +482,17 @@ export function QueuesPage({ onOpenStudent }) {
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+    <div className="admin-queues-page" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
       {/* Page Title & Mode Switcher (UC-29 Queues vs UC-30 Reminders) */}
       <div className="admin-page-title-row">
         <div>
           <h1 className="admin-page-title">Queues &amp; Reminders</h1>
           <div className="admin-page-desc">
-            Reservation FIFO backlog oversight and due / overdue borrower reminder dispatch
+            Reservation queue oversight and due / overdue borrower reminder dispatch
           </div>
         </div>
 
-        <div className="admin-drawer-tabs" style={{ width: '360px' }}>
+        <div className="admin-drawer-tabs">
           <button
             type="button"
             className={`admin-drawer-tab-btn ${sectionTab === 'queues' ? 'active' : ''}`}
@@ -419,34 +505,38 @@ export function QueuesPage({ onOpenStudent }) {
             className={`admin-drawer-tab-btn ${sectionTab === 'reminders' ? 'active' : ''}`}
             onClick={() => { setSectionTab('reminders'); setActionFeedback(null) }}
           >
-            <IconBell size={13} /> Due &amp; Overdue ({reminderLoans.length})
+            <IconBell size={15} /> Due &amp; Overdue ({reminderLoans.length})
           </button>
         </div>
       </div>
 
-      {/* Shared Error / Feedback banner */}
-      {(loadError || actionFeedback) && (
+      {/* Load Error banner (persistent if data fetch failed) */}
+      {loadError && (
         <div
-          role={loadError || actionFeedback?.type === 'error' ? 'alert' : 'status'}
+          role="alert"
           style={{
             padding: '10px 14px',
             borderRadius: '8px',
-            backgroundColor: (loadError || actionFeedback?.type === 'error') ? '#fee2e2' : '#dcfce7',
-            color: (loadError || actionFeedback?.type === 'error') ? '#991b1b' : '#166534',
+            backgroundColor: '#fee2e2',
+            color: '#991b1b',
             fontWeight: 600,
-            fontSize: '14px',
+            fontSize: '13.5px',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
           }}
         >
-          <span>{loadError || actionFeedback?.message}</span>
+          <span>{loadError}</span>
           <button
             type="button"
-            onClick={() => { setLoadError(null); setActionFeedback(null) }}
-            style={{ border: 'none', background: 'transparent', cursor: 'pointer', fontWeight: 700, color: 'inherit' }}
+            className="admin-drawer-close"
+            aria-label="Dismiss error"
+            onClick={() => setLoadError(null)}
           >
-            ✕
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
           </button>
         </div>
       )}
@@ -456,56 +546,55 @@ export function QueuesPage({ onOpenStudent }) {
       {/* ===================================================================== */}
       {sectionTab === 'queues' && (
         <>
-          <div className="admin-kpi-grid">
+          <div className="admin-kpi-grid admin-kpi-grid-3">
             <div className="admin-kpi-card">
-              <div>
+              <div className="admin-kpi-top">
                 <div className="admin-kpi-label">Active Backlog</div>
-                <div className="admin-kpi-value">{waitingBacklogCount}</div>
+                <span className="admin-kpi-meta">
+                  {waitingTitlesCount} {waitingTitlesCount === 1 ? 'title' : 'titles'}
+                </span>
               </div>
-              <div className="admin-kpi-badge" style={{ backgroundColor: '#f3f4f6', color: '#374151' }}>👥</div>
+              <div className="admin-kpi-value">{waitingBacklogCount}</div>
             </div>
 
             <div className="admin-kpi-card">
-              <div>
+              <div className="admin-kpi-top">
                 <div className="admin-kpi-label">Ready for Pickup</div>
-                <div className="admin-kpi-value" style={{ color: '#d97706' }}>{readyHoldsCount}</div>
+                <span className="admin-kpi-meta">
+                  {(readyHoldsCount + waitingBacklogCount) > 0
+                    ? `${Math.round((readyHoldsCount / (readyHoldsCount + waitingBacklogCount)) * 100)}% of queue`
+                    : '0% of queue'}
+                </span>
               </div>
-              <div className="admin-kpi-badge" style={{ backgroundColor: '#fef3c7', color: '#92400e' }}>📦</div>
+              <div className="admin-kpi-value" style={{ color: '#d97706' }}>{readyHoldsCount}</div>
             </div>
 
             <div className="admin-kpi-card">
-              <div>
+              <div className="admin-kpi-top">
                 <div className="admin-kpi-label">Expiring &lt; 12h</div>
-                <div className="admin-kpi-value" style={{ color: expiringSoonCount > 0 ? '#dc2626' : '#241e19' }}>
-                  {expiringSoonCount}
-                </div>
+                <span className={`admin-kpi-meta ${expiringSoonCount > 0 ? 'is-danger' : ''}`}>
+                  {readyHoldsCount > 0
+                    ? `${Math.round((expiringSoonCount / readyHoldsCount) * 100)}% of holds`
+                    : 'No holds'}
+                </span>
               </div>
-              <div className="admin-kpi-badge" style={{ backgroundColor: '#fee2e2', color: '#dc2626' }}>⏱️</div>
-            </div>
-
-            <div className="admin-kpi-card">
-              <div>
-                <div className="admin-kpi-label">Queue Policy</div>
-                <div className="admin-kpi-value" style={{ fontSize: '18px' }}>Strict FIFO · 48h</div>
+              <div className="admin-kpi-value" style={{ color: expiringSoonCount > 0 ? '#dc2626' : '#241e19' }}>
+                {expiringSoonCount}
               </div>
-              <div className="admin-kpi-badge" style={{ backgroundColor: '#e0e7ff', color: '#3730a3' }}>🔒</div>
             </div>
           </div>
 
-          <div className="admin-search-bar-wrap">
-            <input
-              type="text"
-              placeholder="Search by book title, ISBN, student name, student ID, or pickup code..."
-              style={{ border: 'none', outline: 'none', width: '100%', fontSize: '14px', fontFamily: 'inherit' }}
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
-            <button type="button" className="admin-btn-outline" onClick={loadAll}>
-              <IconRefresh size={14} /> Refresh
-            </button>
-          </div>
+          <AdminSearchBar
+            value={searchQuery}
+            onChange={(val) => { setSearchQuery(val); setQueuePage(1) }}
+            onLookup={loadAll}
+            onClear={() => { setSearchQuery(''); setQueuePage(1) }}
+            onScan={(code) => { setSearchQuery(code); setQueuePage(1) }}
+            placeholder="Search by book title, ISBN, student name, student ID, or pickup code..."
+            scanTitle="Scan copy barcode, ISBN, or pickup QR"
+          />
 
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+          <div className="admin-filter-row">
             <div className="admin-filter-tabs">
               {[
                 ['active', 'Active Queues', waitingBacklogCount + readyHoldsCount],
@@ -518,370 +607,336 @@ export function QueuesPage({ onOpenStudent }) {
                   key={key}
                   type="button"
                   className={`admin-pill-btn ${queueFilter === key ? 'active' : ''}`}
-                  onClick={() => setQueueFilter(key)}
+                  onClick={() => { setQueueFilter(key); setQueuePage(1) }}
                 >
                   {label} <span className="admin-pill-count">{count}</span>
                 </button>
               ))}
             </div>
-
-            <div className="admin-filter-tabs">
-              <button
-                type="button"
-                className={`admin-pill-btn ${queueView === 'grouped' ? 'active' : ''}`}
-                onClick={() => setQueueView('grouped')}
-              >
-                Grouped by Book
-              </button>
-              <button
-                type="button"
-                className={`admin-pill-btn ${queueView === 'flat' ? 'active' : ''}`}
-                onClick={() => setQueueView('flat')}
-              >
-                Flat List
-              </button>
-            </div>
           </div>
 
-          <div className="admin-work-layout">
-            {/* Left Panel: Grouped by Book (UC-29 §2.1) or Flat Table */}
+          <div className={`admin-work-layout ${selectedBookGroup ? '' : 'admin-work-layout-single'}`}>
+            {/* Left Panel: Queued Titles Table */}
             <div className="admin-table-container">
-              <div className="admin-table-toolbar">
-                <span style={{ fontSize: '12px', color: '#72685e' }}>
-                  FIFO ranks are immutable and system-ordered (manual reordering is not allowed).
-                </span>
-              </div>
+              <AdminTableToolbar
+                meta={(
+                  <>
+                    {formatTableCount(groupedByBook.length, 'queued title', 'queued titles')} · {filteredReservations.length} {filteredReservations.length === 1 ? 'reservation' : 'reservations'}
+                  </>
+                )}
+                sort={{
+                  type: 'select',
+                  value: queueSort,
+                  onChange: (e) => { setQueueSort(e.target.value); setQueuePage(1) },
+                  ariaLabel: 'Sort queued titles',
+                  options: [
+                    { value: 'queue_desc', label: 'Sort: Longest Queue' },
+                    { value: 'expiring_asc', label: 'Sort: Expiring Soonest' },
+                    { value: 'title_asc', label: 'Sort: Title A→Z' },
+                  ],
+                }}
+                onRefresh={loadAll}
+              />
 
-              {queueView === 'grouped' ? (
-                <div style={{ padding: '10px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                  {groupedByBook.map((group) => {
-                    const bookId = group.book?.id || 'unknown'
-                    const collapsed = collapsedBooks.has(bookId)
+              <table className="admin-table">
+                <thead>
+                  <tr>
+                    <th>Book &amp; Author</th>
+                    <th>ISBN</th>
+                    <th>In Queue</th>
+                    <th>Stock</th>
+                    <th>State</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {visibleBookGroups.map((group) => {
+                    const isSelected = selectedBookGroup?.bookId === group.bookId
+                    const avail = Number(group.book?.available_copies ?? 0)
+                    const total = Number(group.book?.total_copies ?? 0)
                     return (
-                      <div
-                        key={bookId}
-                        style={{ border: '1px solid #ede6db', borderRadius: '8px', overflow: 'hidden', background: '#fff' }}
+                      <tr
+                        key={group.bookId}
+                        className={isSelected ? 'selected' : ''}
+                        onClick={() => {
+                          setSelectedBookId(group.bookId)
+                          const firstActive = group.entries.find((e) => ['ready_for_pickup', 'waiting'].includes(e.status))
+                          setSelectedResId(firstActive?.id || group.entries[0]?.id || null)
+                          setCancelReason('')
+                          setCancelError(null)
+                        }}
+                        style={{ cursor: 'pointer' }}
                       >
-                        <button
-                          type="button"
-                          onClick={() => setCollapsedBooks((prev) => {
-                            const next = new Set(prev)
-                            if (next.has(bookId)) next.delete(bookId)
-                            else next.add(bookId)
-                            return next
-                          })}
-                          style={{
-                            width: '100%',
-                            padding: '10px 12px',
-                            background: '#faf7f2',
-                            border: 'none',
-                            borderBottom: collapsed ? 'none' : '1px solid #ede6db',
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            alignItems: 'center',
-                            cursor: 'pointer',
-                            textAlign: 'left',
-                          }}
-                        >
-                          <div>
-                            <div style={{ fontWeight: 700, fontSize: '14px', color: '#241e19' }}>
-                              {collapsed ? '▸' : '▾'} {group.book?.title || 'Unknown title'}
-                            </div>
-                            <div style={{ fontSize: '12px', color: '#72685e', marginTop: '2px' }}>
-                              ISBN: {group.book?.isbn13 || '—'} · Copies: {group.book?.available_copies ?? 0} avail / {group.book?.total_copies ?? 0} total
-                            </div>
+                        <td>
+                          <div style={{ fontWeight: 700, color: '#241e19' }}>
+                            {group.book?.title || 'Unknown title'}
                           </div>
-                          <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
-                            {group.readyCount > 0 && (
-                              <span className="admin-badge admin-badge-ready">{group.readyCount} Held</span>
-                            )}
-                            <span className="admin-badge admin-badge-gray">{group.waitingCount} Waiting</span>
+                          <div style={{ fontSize: '12px', color: '#72685e' }}>
+                            {group.book?.authors?.join(', ') || 'Unknown author'}
                           </div>
-                        </button>
-
-                        {!collapsed && (
-                          <table className="admin-table">
-                            <thead>
-                              <tr>
-                                <th>FIFO Rank</th>
-                                <th>Patron &amp; Strikes</th>
-                                <th>Copy / Countdown</th>
-                                <th>State</th>
-                                <th>Action</th>
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {group.entries.map((res) => {
-                                const isSelected = selectedRes?.id === res.id
-                                const countdown = res.status === 'ready_for_pickup' ? formatCountdown(res.hold_until, nowMs) : null
-                                const strikes = Number(res.profiles?.reservation_strikes || 0)
-                                const banned = Boolean(res.profiles?.reservation_ban_until && new Date(res.profiles.reservation_ban_until).getTime() > nowMs)
-                                return (
-                                  <tr
-                                    key={res.id}
-                                    className={isSelected ? 'selected' : ''}
-                                    onClick={() => setSelectedRes(res)}
-                                    style={{ cursor: 'pointer' }}
-                                  >
-                                    <td>
-                                      <strong style={{ color: '#6e472a' }}>
-                                        {res.status === 'ready_for_pickup'
-                                          ? 'HOLD'
-                                          : res.status === 'waiting'
-                                            ? `#${res.queue_position || 1}`
-                                            : '—'}
-                                      </strong>
-                                      <div style={{ fontSize: '11px', color: '#9d9388' }}>
-                                        {formatDate(res.created_at)}
-                                      </div>
-                                    </td>
-                                    <td>
-                                      <div style={{ fontWeight: 600 }}>{res.profiles?.full_name || 'Student'}</div>
-                                      <div style={{ fontSize: '11px', color: '#72685e', display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
-                                        <span>MSSV: {res.profiles?.student_id || 'N/A'}</span>
-                                        <button
-                                          type="button"
-                                          onClick={(e) => {
-                                            e.stopPropagation()
-                                            openStrikeInspector(res.profiles)
-                                          }}
-                                          style={{
-                                            border: 'none',
-                                            padding: '1px 6px',
-                                            borderRadius: '999px',
-                                            fontSize: '11px',
-                                            fontWeight: 600,
-                                            cursor: 'pointer',
-                                            background: banned || strikes > 0 ? '#fee2e2' : '#f3f4f6',
-                                            color: banned || strikes > 0 ? '#991b1b' : '#4b5563',
-                                          }}
-                                        >
-                                          {banned
-                                            ? `Banned until ${formatDate(res.profiles.reservation_ban_until)}`
-                                            : `${strikes} strike${strikes === 1 ? '' : 's'}`}
-                                        </button>
-                                      </div>
-                                    </td>
-                                    <td>
-                                      {res.copies?.barcode && (
-                                        <div style={{ fontFamily: 'monospace', fontWeight: 600, fontSize: '12px' }}>{res.copies.barcode}</div>
-                                      )}
-                                      {countdown ? (
-                                        <div style={{ fontSize: '11px', fontWeight: 700, color: countdown.urgent ? '#dc2626' : '#92400e' }}>
-                                          {countdown.text}
-                                        </div>
-                                      ) : (
-                                        <span style={{ fontSize: '11px', color: '#9d9388' }}>—</span>
-                                      )}
-                                    </td>
-                                    <td>{renderReservationBadge(res.status)}</td>
-                                    <td>
-                                      <button
-                                        type="button"
-                                        className="admin-btn-outline"
-                                        style={{ padding: '4px 8px', fontSize: '11px' }}
-                                        onClick={(e) => { e.stopPropagation(); setSelectedRes(res) }}
-                                      >
-                                        Details →
-                                      </button>
-                                    </td>
-                                  </tr>
-                                )
-                              })}
-                            </tbody>
-                          </table>
-                        )}
-                      </div>
+                        </td>
+                        <td>
+                          {group.book?.isbn13 ? (
+                            <span className="admin-table-barcode">{group.book.isbn13}</span>
+                          ) : (
+                            <span style={{ fontSize: '12px', color: '#9d9388' }}>—</span>
+                          )}
+                        </td>
+                        <td>
+                          <div
+                            style={{
+                              fontWeight: 700,
+                              fontVariantNumeric: 'tabular-nums',
+                              color: group.waitingCount >= QUEUE_CAPACITY ? '#b91c1c' : '#241e19',
+                            }}
+                          >
+                            {group.waitingCount} / {QUEUE_CAPACITY}
+                          </div>
+                          {group.waitingCount >= QUEUE_CAPACITY && (
+                            <div style={{ fontSize: '12px', color: '#b91c1c' }}>Full</div>
+                          )}
+                        </td>
+                        <td>
+                          <div style={{ fontWeight: 700, color: avail > 0 ? '#166534' : '#241e19', fontVariantNumeric: 'tabular-nums' }}>
+                            {avail} / {total}
+                          </div>
+                          <div style={{ fontSize: '12px', color: '#72685e' }}>available</div>
+                        </td>
+                        <td>
+                          {renderGroupStateBadge(group)}
+                        </td>
+                      </tr>
                     )
                   })}
 
                   {groupedByBook.length === 0 && (
-                    <div style={{ textAlign: 'center', padding: '32px', color: '#72685e' }}>
-                      No reservation queue entries match your filters.
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <table className="admin-table">
-                  <thead>
                     <tr>
-                      <th>Book Title &amp; Details</th>
-                      <th>Queue Pos</th>
-                      <th>Patron &amp; Strikes</th>
-                      <th>Hold State</th>
-                      <th>Action</th>
+                      <td colSpan="5" style={{ textAlign: 'center', padding: '32px', color: '#72685e' }}>
+                        No reservation queues match your filters.
+                      </td>
                     </tr>
-                  </thead>
-                  <tbody>
-                    {filteredReservations.map((res) => {
-                      const isSelected = selectedRes?.id === res.id
+                  )}
+                </tbody>
+              </table>
+
+              <AdminTablePagination
+                page={safeQueuePage}
+                total={groupedByBook.length}
+                pageSize={QUEUE_PAGE_SIZE}
+                noun="title"
+                pluralNoun="titles"
+                onPageChange={setQueuePage}
+              />
+            </div>
+
+            {/* Right Drawer: Detailed Queue for Selected Title */}
+            {selectedBookGroup && (
+              <aside className="admin-drawer">
+                <div className="admin-queue-header">
+                  <div className="admin-queue-header-top">
+                    <div style={{ minWidth: 0 }}>
+                      <div className="admin-queue-badges">
+                        {renderGroupStateBadge(selectedBookGroup)}
+                        {selectedBookGroup.book?.isbn13 && (
+                          <span className="admin-table-barcode">{selectedBookGroup.book.isbn13}</span>
+                        )}
+                      </div>
+                      <h2 className="admin-queue-title">{selectedBookGroup.book?.title || 'Unknown title'}</h2>
+                    </div>
+                    <button
+                      type="button"
+                      className="admin-drawer-close"
+                      title="Close panel"
+                      aria-label="Close detail panel"
+                      onClick={() => {
+                        setSelectedBookId(null)
+                        setSelectedResId(null)
+                        setCancelReason('')
+                        setCancelError(null)
+                      }}
+                    >
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                        <line x1="6" y1="6" x2="18" y2="18" />
+                      </svg>
+                    </button>
+                  </div>
+                  <div className="admin-queue-sub">
+                    <span>{selectedBookGroup.book?.authors?.join(', ') || 'Unknown author'}</span>
+                    <span>·</span>
+                    <span>Stock: {selectedBookGroup.book?.available_copies ?? 0} / {selectedBookGroup.book?.total_copies ?? 0} avail</span>
+                  </div>
+                </div>
+
+                {/* Queue Order List */}
+                <div className="admin-drawer-box">
+                  <div className="admin-drawer-box-title">
+                    Queue order ({selectedBookGroup.entries.length})
+                  </div>
+
+                  <div className="admin-queue-list">
+                    {selectedBookGroup.entries.map((res, idx) => {
+                      const isRowSelected = selectedRes?.id === res.id
                       const countdown = res.status === 'ready_for_pickup' ? formatCountdown(res.hold_until, nowMs) : null
                       const strikes = Number(res.profiles?.reservation_strikes || 0)
+                      const banned = Boolean(res.profiles?.reservation_ban_until && new Date(res.profiles.reservation_ban_until).getTime() > nowMs)
+                      const waitingRank = res.status === 'waiting'
+                        ? (res.queue_position || selectedBookGroup.entries.slice(0, idx + 1).filter((e) => e.status === 'waiting').length)
+                        : null
                       return (
-                        <tr
+                        <div
                           key={res.id}
-                          className={isSelected ? 'selected' : ''}
-                          onClick={() => setSelectedRes(res)}
-                          style={{ cursor: 'pointer' }}
+                          role="button"
+                          tabIndex={0}
+                          aria-pressed={isRowSelected}
+                          className={`admin-queue-item ${isRowSelected ? 'selected' : ''}`}
+                          onClick={() => {
+                            setSelectedResId(res.id)
+                            setCancelReason('')
+                            setCancelError(null)
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault()
+                              setSelectedResId(res.id)
+                              setCancelReason('')
+                              setCancelError(null)
+                            }
+                          }}
                         >
-                          <td>
-                            <div style={{ fontWeight: 700, color: '#241e19' }}>{res.books?.title}</div>
-                            <div style={{ fontSize: '12px', color: '#72685e' }}>
-                              {res.books?.authors?.join(', ')} · ISBN: {res.books?.isbn13}
-                            </div>
-                          </td>
-                          <td>
-                            <div style={{ fontWeight: 700, color: '#6e472a' }}>
-                              {res.status === 'ready_for_pickup'
-                                ? 'Ready (Hold)'
-                                : res.status === 'waiting'
-                                  ? `#${res.queue_position || 1}`
-                                  : '—'}
-                            </div>
-                          </td>
-                          <td>
-                            <div style={{ fontWeight: 600 }}>{res.profiles?.full_name || 'Student'}</div>
-                            <div style={{ fontSize: '12px', color: '#72685e' }}>
-                              MSSV: {res.profiles?.student_id || 'N/A'} · {strikes} strike{strikes === 1 ? '' : 's'}
-                            </div>
-                          </td>
-                          <td>
-                            {renderReservationBadge(res.status)}
-                            {countdown && (
-                              <div style={{ fontSize: '11px', fontWeight: 700, color: countdown.urgent ? '#dc2626' : '#92400e', marginTop: '2px' }}>
-                                {countdown.text}
+                          <div className="admin-queue-item-top">
+                            <div style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', minWidth: 0 }}>
+                              <span
+                                className={`admin-queue-rank ${
+                                  res.status === 'ready_for_pickup'
+                                    ? 'is-hold'
+                                    : res.status === 'waiting'
+                                      ? ''
+                                      : 'is-closed'
+                                }`}
+                              >
+                                {res.status === 'ready_for_pickup'
+                                  ? 'READY'
+                                  : res.status === 'waiting'
+                                    ? `#${waitingRank}`
+                                    : '—'}
+                              </span>
+                              <div style={{ minWidth: 0 }}>
+                                <div style={{ fontWeight: 700, fontSize: '13.5px', color: '#241e19' }}>
+                                  {res.profiles?.full_name || 'Student'}
+                                </div>
+                                <div style={{ fontSize: '12px', color: '#72685e' }}>
+                                  {res.profiles?.student_id || 'N/A'} · Joined {formatDate(res.created_at)}
+                                </div>
                               </div>
-                            )}
-                          </td>
-                          <td>
+                            </div>
+                            {renderReservationBadge(res.status)}
+                          </div>
+
+                          <div className="admin-queue-item-meta">
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                              {res.copies?.barcode && (
+                                <span className="admin-table-barcode">{res.copies.barcode}</span>
+                              )}
+                              {res.pickup_code && (
+                                <span style={{ fontWeight: 700, color: '#6e472a' }}>Code: {res.pickup_code}</span>
+                              )}
+                              {countdown && (
+                                <span style={{ fontWeight: 700, color: countdown.urgent ? '#dc2626' : '#92400e' }}>
+                                  {countdown.text}
+                                </span>
+                              )}
+                            </div>
+
                             <button
                               type="button"
-                              className="admin-btn-outline"
-                              style={{ padding: '4px 10px', fontSize: '12px' }}
-                              onClick={(e) => { e.stopPropagation(); setSelectedRes(res) }}
+                              className={`admin-badge ${banned || strikes > 0 ? 'admin-badge-danger' : 'admin-badge-muted'}`}
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                openStrikeInspector(res.profiles)
+                              }}
+                              title="View student strike history"
                             >
-                              Details →
+                              {banned
+                                ? `Banned until ${formatDate(res.profiles.reservation_ban_until)}`
+                                : `${strikes} strike${strikes === 1 ? '' : 's'}`}
                             </button>
-                          </td>
-                        </tr>
+                          </div>
+
+                          {res.status === 'cancelled' && (
+                            <div style={{ padding: '6px 8px', borderRadius: '6px', background: '#fee2e2', color: '#991b1b', fontSize: '12px' }}>
+                              <strong>Cancelled:</strong> {res.cancellation_reason || 'No reason recorded'}
+                              {res.cancelled_at ? ` (${formatDateTime(res.cancelled_at)})` : ''}
+                            </div>
+                          )}
+                        </div>
                       )
                     })}
-
-                    {filteredReservations.length === 0 && (
-                      <tr>
-                        <td colSpan="5" style={{ textAlign: 'center', padding: '32px', color: '#72685e' }}>
-                          No reservation queue entries found.
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              )}
-            </div>
-
-            {/* Right Drawer: Queue Detail Allocation */}
-            <div className="admin-drawer">
-              <div style={{ fontSize: '17px', fontWeight: 700, color: '#241e19' }}>Queue Detail Allocation</div>
-
-              {selectedRes ? (
-                <>
-                  <div className="admin-drawer-box">
-                    <div style={{ fontWeight: 700, fontSize: '16px' }}>{selectedRes.books?.title}</div>
-                    <div style={{ fontSize: '12px', color: '#72685e', marginBottom: '8px' }}>
-                      {selectedRes.books?.authors?.join(', ')}
-                    </div>
-                    <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
-                      {renderReservationBadge(selectedRes.status)}
-                      {selectedRes.copies?.barcode && (
-                        <span style={{ fontSize: '12px', fontFamily: 'monospace', fontWeight: 600 }}>
-                          Copy: {selectedRes.copies.barcode}
-                        </span>
-                      )}
-                    </div>
                   </div>
-
-                  <div className="admin-drawer-box">
-                    <div className="admin-drawer-box-title">Reserved Reader Information</div>
-                    <div style={{ fontSize: '15px', fontWeight: 700 }}>{selectedRes.profiles?.full_name}</div>
-                    <div style={{ fontSize: '12px', color: '#72685e' }}>
-                      MSSV: {selectedRes.profiles?.student_id || 'N/A'} · {selectedRes.profiles?.email}
-                    </div>
-                    <div style={{ marginTop: '8px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '12px' }}>
-                      <span>
-                        Strikes: <strong>{Number(selectedRes.profiles?.reservation_strikes || 0)}</strong>
-                        {selectedRes.profiles?.reservation_ban_until && new Date(selectedRes.profiles.reservation_ban_until).getTime() > nowMs && (
-                          <span style={{ color: '#dc2626', fontWeight: 700, marginLeft: '6px' }}>
-                            (Banned until {formatDate(selectedRes.profiles.reservation_ban_until)})
-                          </span>
-                        )}
-                      </span>
-                      <button
-                        type="button"
-                        className="admin-btn-outline"
-                        style={{ padding: '2px 8px', fontSize: '11px' }}
-                        onClick={() => openStrikeInspector(selectedRes.profiles)}
-                      >
-                        Strike History
-                      </button>
-                    </div>
-
-                    {selectedRes.pickup_code && (
-                      <div style={{ marginTop: '8px', fontSize: '14px', fontWeight: 700, color: '#6e472a' }}>
-                        Pickup Code: {selectedRes.pickup_code}
-                      </div>
-                    )}
-                    {selectedRes.status === 'ready_for_pickup' && selectedRes.hold_until && (
-                      <div style={{ marginTop: '4px', fontSize: '12px', color: formatCountdown(selectedRes.hold_until, nowMs).urgent ? '#dc2626' : '#92400e', fontWeight: 600 }}>
-                        Hold deadline: {formatDateTime(selectedRes.hold_until)} ({formatCountdown(selectedRes.hold_until, nowMs).text})
-                      </div>
-                    )}
-                    {selectedRes.status === 'cancelled' && (
-                      <div style={{ marginTop: '8px', padding: '8px', borderRadius: '6px', background: '#fee2e2', color: '#991b1b', fontSize: '12px' }}>
-                        <strong>Cancelled:</strong> {selectedRes.cancellation_reason || 'No reason recorded'}
-                        {selectedRes.cancelled_at && (
-                          <div style={{ marginTop: '2px', fontSize: '11px' }}>
-                            at {formatDateTime(selectedRes.cancelled_at)}
-                          </div>
-                        )}
-                      </div>
-                    )}
-                  </div>
-
-                  {['waiting', 'ready_for_pickup'].includes(selectedRes.status) && (
-                    <div style={{ borderTop: '1px solid #ede6db', paddingTop: '12px' }}>
-                      <button
-                        type="button"
-                        style={{
-                          width: '100%',
-                          padding: '9px',
-                          borderRadius: '8px',
-                          border: '1px solid #dc2626',
-                          backgroundColor: '#fee2e2',
-                          color: '#dc2626',
-                          fontWeight: 700,
-                          cursor: 'pointer',
-                          fontSize: '14px',
-                        }}
-                        onClick={() => {
-                          setCancelReason('')
-                          setCancelModalError(null)
-                          setShowCancelModal(true)
-                        }}
-                      >
-                        ✕ Cancel Reservation
-                      </button>
-                      <div style={{ fontSize: '12px', color: '#72685e', marginTop: '6px', textAlign: 'center' }}>
-                        * Librarian cancellation never assigns a penalty strike.
-                      </div>
-                    </div>
-                  )}
-                </>
-              ) : (
-                <div style={{ textAlign: 'center', color: '#72685e', padding: '40px 0' }}>
-                  Select a queue entry to view details.
                 </div>
-              )}
-            </div>
+
+                {/* Inline Staff Cancellation for Selected Student */}
+                {selectedRes && ['waiting', 'ready_for_pickup'].includes(selectedRes.status) && (
+                  <div className="admin-drawer-box">
+                    <div className="admin-drawer-box-title">Cancel reservation</div>
+                    <div style={{ fontSize: '12.5px', color: '#52473f', marginBottom: '8px' }}>
+                      Selected student: <strong>{selectedRes.profiles?.full_name || 'Student'}</strong>
+                      {selectedRes.profiles?.student_id ? ` (${selectedRes.profiles.student_id})` : ''}
+                    </div>
+
+                    {cancelError && (
+                      <div style={{ marginBottom: '8px', padding: '8px 10px', borderRadius: '6px', background: '#fee2e2', color: '#991b1b', fontSize: '12px', fontWeight: 600 }}>
+                        {cancelError}
+                      </div>
+                    )}
+
+                    <label htmlFor="cancel-res-reason" style={{ fontSize: '12px', fontWeight: 600, color: 'var(--admin-text-muted)', display: 'block', marginBottom: '5px' }}>
+                      Cancellation reason * (10–500 characters)
+                    </label>
+                    <textarea
+                      id="cancel-res-reason"
+                      rows={3}
+                      placeholder="e.g. Patron called to withdraw or held copy moved to repair..."
+                      style={{
+                        width: '100%',
+                        padding: '8px 10px',
+                        borderRadius: '8px',
+                        border: '1px solid #dcd3c5',
+                        background: '#ffffff',
+                        fontSize: '13px',
+                        color: '#241e19',
+                        boxSizing: 'border-box',
+                        fontFamily: 'inherit',
+                        resize: 'vertical',
+                      }}
+                      value={cancelReason}
+                      onChange={(e) => {
+                        setCancelReason(e.target.value)
+                        setCancelError(null)
+                      }}
+                    />
+                    <div style={{ fontSize: '12px', color: '#72685e', margin: '4px 0 10px' }}>
+                      {cancelReason.trim().length} / 500 characters
+                    </div>
+
+                    <button
+                      type="button"
+                      className="admin-queue-cancel-btn"
+                      disabled={actionLoading || cancelReason.trim().length < 10}
+                      onClick={handleCancelStaff}
+                    >
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9" />
+                        <line x1="5.6" y1="5.6" x2="18.4" y2="18.4" />
+                      </svg>
+                      <span>{actionLoading ? 'Cancelling…' : 'Cancel Reservation'}</span>
+                    </button>
+                    <div style={{ fontSize: '12px', color: '#72685e', marginTop: '6px' }}>
+                      Staff cancellation never assigns a penalty strike and auto-promotes the next waiting student.
+                    </div>
+                  </div>
+                )}
+              </aside>
+            )}
           </div>
         </>
       )}
@@ -891,28 +946,27 @@ export function QueuesPage({ onOpenStudent }) {
       {/* ===================================================================== */}
       {sectionTab === 'reminders' && (
         <>
-          <div className="admin-search-bar-wrap">
-            <input
-              type="text"
-              placeholder="Search borrower name, Student ID, book title, or barcode..."
-              style={{ border: 'none', outline: 'none', width: '100%', fontSize: '14px', fontFamily: 'inherit' }}
-              value={reminderSearch}
-              onChange={(e) => setReminderSearch(e.target.value)}
-            />
-            <button
-              type="button"
-              className="admin-btn-primary"
-              disabled={actionLoading || enrichedReminders.length === 0}
-              onClick={() => openBulkRemindPreview(enrichedReminders, 'All filtered loans')}
-            >
-              <IconBell size={14} /> Remind All ({enrichedReminders.length})
-            </button>
-            <button type="button" className="admin-btn-outline" onClick={loadAll}>
-              <IconRefresh size={14} /> Refresh
-            </button>
-          </div>
+          <AdminSearchBar
+            value={reminderSearch}
+            onChange={setReminderSearch}
+            onLookup={loadAll}
+            onClear={() => setReminderSearch('')}
+            onScan={(code) => setReminderSearch(code)}
+            placeholder="Search borrower name, Student ID, book title, or barcode..."
+            scanTitle="Scan copy barcode or student ID"
+            actions={(
+              <button
+                type="button"
+                className="admin-btn-outline"
+                disabled={actionLoading || enrichedReminders.length === 0}
+                onClick={() => openBulkRemindPreview(enrichedReminders, 'All filtered loans')}
+              >
+                <IconBell size={14} /> Remind All ({enrichedReminders.length})
+              </button>
+            )}
+          />
 
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+          <div className="admin-filter-row">
             <div className="admin-filter-tabs">
               {[
                 ['all', 'All Active / Overdue'],
@@ -948,6 +1002,17 @@ export function QueuesPage({ onOpenStudent }) {
                 <IconCalendar size={12} /> Group by Week
               </button>
             </div>
+          </div>
+
+          <div className="admin-table-container">
+            <AdminTableToolbar
+              meta={(
+                <>
+                  {formatTableCount(enrichedReminders.length, 'loan', 'loans')} across <strong>{reminderGroups.length}</strong> group{reminderGroups.length === 1 ? '' : 's'}
+                </>
+              )}
+              onRefresh={loadAll}
+            />
           </div>
 
           {reminderGroups.length === 0 ? (
@@ -1015,7 +1080,7 @@ export function QueuesPage({ onOpenStudent }) {
                       <table className="admin-table">
                         <thead>
                           <tr>
-                            <th>Borrower &amp; Student ID</th>
+                            <th>Student &amp; ID</th>
                             <th>Book &amp; Barcode</th>
                             <th>Due Date</th>
                             <th>Accrued Fine</th>
@@ -1034,8 +1099,12 @@ export function QueuesPage({ onOpenStudent }) {
                               </td>
                               <td>
                                 <div style={{ fontWeight: 600 }}>{loan.books?.title}</div>
-                                <div style={{ fontSize: '12px', fontFamily: 'monospace', color: '#72685e' }}>
-                                  {loan.copies?.barcode || 'N/A'}
+                                <div style={{ marginTop: '4px' }}>
+                                  {loan.copies?.barcode ? (
+                                    <span className="admin-table-barcode">{loan.copies.barcode}</span>
+                                  ) : (
+                                    <span style={{ fontSize: '12px', color: '#9d9388' }}>N/A</span>
+                                  )}
                                 </div>
                               </td>
                               <td>
@@ -1043,11 +1112,11 @@ export function QueuesPage({ onOpenStudent }) {
                                   {loan.dueIso ? formatDate(loan.dueIso) : '—'}
                                 </div>
                                 {loan.overdueDays > 0 && (
-                                  <div style={{ fontSize: '11px', color: '#dc2626', fontWeight: 600 }}>
+                                  <div style={{ fontSize: '12px', color: '#dc2626', fontWeight: 600 }}>
                                     {loan.overdueDays} day(s) overdue
                                     {loan.approachingLost && (
-                                      <span style={{ marginLeft: '6px', background: '#fee2e2', padding: '1px 5px', borderRadius: '4px' }}>
-                                        <IconAlertTriangle size={10} /> Near 60d lost limit
+                                      <span className="admin-badge admin-badge-danger" style={{ marginLeft: '6px' }}>
+                                        <IconAlertTriangle size={11} /> Near 60d lost limit
                                       </span>
                                     )}
                                   </div>
@@ -1062,7 +1131,7 @@ export function QueuesPage({ onOpenStudent }) {
                                 {loan.last_reminded_at ? (
                                   <div style={{ fontSize: '12px', color: loan.remindedRecently ? '#92400e' : '#72685e' }}>
                                     {formatDateTime(loan.last_reminded_at)}
-                                    {loan.remindedRecently && <div style={{ fontSize: '11px', fontWeight: 600 }}>Within 24h cooldown</div>}
+                                    {loan.remindedRecently && <div style={{ fontSize: '12px', fontWeight: 600 }}>Within 24h cooldown</div>}
                                   </div>
                                 ) : (
                                   <span style={{ fontSize: '12px', color: '#9d9388' }}>Never</span>
@@ -1090,104 +1159,6 @@ export function QueuesPage({ onOpenStudent }) {
             </div>
           )}
         </>
-      )}
-
-      {/* Modal 1: Staff Cancel Reservation (UC-29 §2.2.2) */}
-      {showCancelModal && selectedRes && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Confirm Reservation Cancellation"
-          style={{
-            position: 'fixed',
-            inset: 0,
-            backgroundColor: 'rgba(0,0,0,0.5)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 1000,
-          }}
-        >
-          <div
-            style={{
-              background: '#ffffff',
-              borderRadius: '12px',
-              padding: '22px',
-              width: '440px',
-              maxWidth: '92vw',
-              boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.15)',
-            }}
-          >
-            <h3 style={{ margin: '0 0 8px 0', fontSize: '18px', color: '#dc2626' }}>
-              Confirm Reservation Cancellation
-            </h3>
-            <p style={{ fontSize: '13px', color: '#72685e', margin: '0 0 12px 0' }}>
-              You are cancelling the reservation for &ldquo;<strong>{selectedRes.books?.title}</strong>&rdquo; by{' '}
-              <strong>{selectedRes.profiles?.full_name}</strong>. Staff cancellation does <strong>not</strong> add a penalty strike.
-            </p>
-
-            {cancelModalError && (
-              <div style={{ marginBottom: '10px', padding: '8px 10px', borderRadius: '6px', background: '#fee2e2', color: '#991b1b', fontSize: '12px', fontWeight: 600 }}>
-                {cancelModalError}
-              </div>
-            )}
-
-            <label htmlFor="cancel-res-reason" style={{ fontSize: '12px', fontWeight: 600, color: '#241e19', display: 'block', marginBottom: '6px' }}>
-              Cancellation reason (required, 10–500 characters):
-            </label>
-            <textarea
-              id="cancel-res-reason"
-              rows="3"
-              placeholder="e.g. Patron called to withdraw or held copy moved to repair..."
-              style={{
-                width: '100%',
-                padding: '8px',
-                borderRadius: '6px',
-                border: '1px solid #dcd3c5',
-                fontSize: '13px',
-                boxSizing: 'border-box',
-                fontFamily: 'inherit',
-                marginBottom: '4px',
-              }}
-              value={cancelReason}
-              onChange={(e) => {
-                setCancelReason(e.target.value)
-                setCancelModalError(null)
-              }}
-            />
-            <div style={{ fontSize: '11px', color: '#72685e', marginBottom: '14px' }}>
-              {cancelReason.trim().length} / 500 characters
-            </div>
-
-            <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
-              <button
-                type="button"
-                className="admin-btn-outline"
-                onClick={() => setShowCancelModal(false)}
-                disabled={actionLoading}
-              >
-                Close
-              </button>
-              <button
-                type="button"
-                style={{
-                  background: '#dc2626',
-                  color: '#ffffff',
-                  border: 'none',
-                  borderRadius: '6px',
-                  padding: '8px 16px',
-                  fontWeight: 600,
-                  fontSize: '13px',
-                  cursor: 'pointer',
-                }}
-                disabled={actionLoading}
-                onClick={handleCancelStaff}
-              >
-                {actionLoading ? 'Cancelling...' : 'Confirm Cancellation'}
-              </button>
-            </div>
-          </div>
-        </div>
       )}
 
       {/* Modal 2: Strike History Inspector (UC-29 §2.2.4) */}
@@ -1364,6 +1335,39 @@ export function QueuesPage({ onOpenStudent }) {
                 {actionLoading ? 'Sending...' : 'Send Anyway'}
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {actionFeedback && (
+        <div className="admin-floating-toast-wrap" role="status" aria-live="polite">
+          <div className={`admin-floating-toast ${actionFeedback.type === 'error' ? 'is-error' : 'is-success'}`}>
+            <span className="admin-floating-toast-copy">
+              {actionFeedback.type === 'error' ? (
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="12" y1="8" x2="12" y2="12" />
+                  <line x1="12" y1="16" x2="12.01" y2="16" />
+                </svg>
+              ) : (
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                  <polyline points="22 4 12 14.01 9 11.01" />
+                </svg>
+              )}
+              <span>{actionFeedback.message}</span>
+            </span>
+            <button
+              type="button"
+              className="admin-floating-toast-close"
+              aria-label="Dismiss notification"
+              onClick={() => setActionFeedback(null)}
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
           </div>
         </div>
       )}

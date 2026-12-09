@@ -240,6 +240,12 @@ export function ReportsPage({ profile }) {
     loadModuleCounts()
   }, [loadModuleCounts])
 
+  useEffect(() => {
+    if (!feedback) return undefined
+    const timer = window.setTimeout(() => setFeedback(null), 4500)
+    return () => window.clearTimeout(timer)
+  }, [feedback])
+
   const buildDataset = useCallback(async (mod, startDate, endDate) => {
     const fromIso = startDate ? new Date(`${startDate}T00:00:00`).toISOString() : null
     const toIso = endDate ? new Date(`${endDate}T23:59:59.999`).toISOString() : null
@@ -529,12 +535,6 @@ export function ReportsPage({ profile }) {
         </div>
       )}
 
-      {feedback && (
-        <div role="alert" className={`anly-alert ${feedback.type}`}>
-          {feedback.message}
-        </div>
-      )}
-
       {/* Ready to Export Bar (FR-ANLY-04: no table preview) */}
       <div className="rep-export-bar">
         <div className="rep-export-info">
@@ -584,6 +584,39 @@ export function ReportsPage({ profile }) {
           </button>
         </div>
       </div>
+
+      {feedback && (
+        <div className="admin-floating-toast-wrap" role="status" aria-live="polite">
+          <div className={`admin-floating-toast ${feedback.type === 'error' ? 'is-error' : 'is-success'}`}>
+            <span className="admin-floating-toast-copy">
+              {feedback.type === 'error' ? (
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="12" y1="8" x2="12" y2="12" />
+                  <line x1="12" y1="16" x2="12.01" y2="16" />
+                </svg>
+              ) : (
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                  <polyline points="22 4 12 14.01 9 11.01" />
+                </svg>
+              )}
+              <span>{feedback.message}</span>
+            </span>
+            <button
+              type="button"
+              className="admin-floating-toast-close"
+              aria-label="Dismiss notification"
+              onClick={() => setFeedback(null)}
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

@@ -195,7 +195,7 @@ export function AdminProfilePage({ user, profile, initialTab = 'profile', onProf
         <div>
           <h1 className="admin-page-title">Staff Profile & Active Sessions</h1>
           <div className="admin-page-desc">
-            Manage librarian account details, password security (UC-04), and signed-in devices (UC-32).
+            Manage librarian account details, password security, and signed-in devices.
           </div>
         </div>
       </div>
@@ -428,7 +428,7 @@ export function AdminProfilePage({ user, profile, initialTab = 'profile', onProf
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 600, fontSize: '14px', color: '#241e19' }}>
                         <span>{deviceName}</span>
                         {s.is_current && (
-                          <span style={{ fontSize: '11px', padding: '2px 8px', borderRadius: '999px', background: '#dcfce7', color: '#166534', fontWeight: 700 }}>
+                          <span className="admin-badge admin-badge-success">
                             This device
                           </span>
                         )}

@@ -585,7 +585,7 @@ export function CheckoutFlowPage({ profile, user, onBack, onBackToCatalog, onGoT
                           <div
                             className="sh-duration-stepper"
                             aria-label="Loan duration selector"
-                            title={!isMember ? '14-day loans require an active membership (UC-09)' : undefined}
+                            title={!isMember ? '14-day loans require an active membership' : undefined}
                           >
                             <button
                               type="button"
