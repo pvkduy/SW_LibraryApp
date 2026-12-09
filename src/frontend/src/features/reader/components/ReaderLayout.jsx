@@ -180,9 +180,9 @@ export function ReaderLayout({
             )}
           </div>
 
-          <div className="sh-topbar-center" onClick={() => onSelectTab(activeTab === 'loans' ? 'loans' : activeTab === 'reservations' ? 'reservations' : activeTab === 'wishlist' ? 'wishlist' : 'books')}>
+          <div className="sh-topbar-center" onClick={() => onSelectTab(activeTab === 'loans' ? 'loans' : (activeTab === 'wishlist' || activeTab === 'reservations') ? 'wishlist' : 'books')}>
             {activeTab !== 'loans' && activeTab !== 'reservations' && activeTab !== 'profile' && activeTab !== 'wishlist' && <ShelfBookLogo size={24} />}
-            <span>{activeTab === 'loans' ? 'My Loans' : activeTab === 'reservations' ? 'Reservations' : activeTab === 'profile' ? 'Profile' : activeTab === 'wishlist' ? 'Wishlist' : activeTab === 'notifications' ? 'Notifications' : 'ShelfHelp'}</span>
+            <span>{activeTab === 'loans' ? 'My Loans' : (activeTab === 'wishlist' || activeTab === 'reservations') ? 'Wishlist & Reservation' : activeTab === 'profile' ? 'Profile' : activeTab === 'notifications' ? 'Notifications' : 'ShelfHelp'}</span>
           </div>
 
           <div className="sh-topbar-right">
@@ -293,10 +293,10 @@ export function ReaderLayout({
 
           <button
             type="button"
-            className={`sh-bottom-nav-btn ${activeTab === 'wishlist' ? 'active' : ''}`}
+            className={`sh-bottom-nav-btn ${activeTab === 'wishlist' || activeTab === 'reservations' ? 'active' : ''}`}
             onClick={() => onSelectTab('wishlist')}
           >
-            <HeartIcon size={22} filled={activeTab === 'wishlist'} />
+            <HeartIcon size={22} filled={activeTab === 'wishlist' || activeTab === 'reservations'} />
             <span>Wishlist</span>
           </button>
 
@@ -307,19 +307,6 @@ export function ReaderLayout({
           >
             <LoansNavIcon size={22} />
             <span>My Loans</span>
-          </button>
-
-          <button
-            type="button"
-            className={`sh-bottom-nav-btn ${activeTab === 'reservations' ? 'active' : ''}`}
-            onClick={() => onSelectTab('reservations')}
-          >
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <rect x="3" y="4" width="18" height="18" rx="2" />
-              <path d="M16 2v4M8 2v4M3 10h18" />
-              <path d="m9 16 2 2 4-4" />
-            </svg>
-            <span>Holds</span>
           </button>
 
           <button

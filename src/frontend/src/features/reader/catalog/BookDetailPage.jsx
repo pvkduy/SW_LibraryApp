@@ -14,8 +14,10 @@ import {
   ShelfBookLogo,
   StarIcon,
 } from './CatalogIcons'
+import { formatDate } from '../../../lib/dateFormat'
 import { BookDetailSkeleton } from '../components/ReaderSkeletons'
 import './catalog.css'
+import '../reservations/reservations.css'
 
 /**
  * Figma Screen 3 (Book Detail) + Screen 4 (Add book to cart - Select Variant Sheet).
@@ -29,6 +31,10 @@ export function BookDetailPage({
   onNavigateLoans,
   onNavigateFines,
   onNavigateWishlist,
+  onNavigateReservations,
+  onNavigateMembership,
+  onOpenQueueDetail,
+  onSuggestBook,
 }) {
   const {
     cartItems,
@@ -37,13 +43,16 @@ export function BookDetailPage({
     activeLoansCount,
     activeLoanBookIds,
     maxItems,
+    canReserve,
     addToCart,
     toggleWishlist,
+    refreshCartState,
   } = useCart()
 
   const [book, setBook] = useState(null)
   const [copies, setCopies] = useState([])
   const [reviews, setReviews] = useState([])
+  const [myReservations, setMyReservations] = useState([])
   const [loading, setLoading] = useState(true)
   const [notFound, setNotFound] = useState(false)
   const [expandedSynopsis, setExpandedSynopsis] = useState(false)
@@ -52,14 +61,18 @@ export function BookDetailPage({
   const [blockAlertCollapsed, setBlockAlertCollapsed] = useState(false)
   const [blockAlertPhase, setBlockAlertPhase] = useState('idle') // 'idle' | 'collapsing' | 'expanding'
   const [showVariantSheet, setShowVariantSheet] = useState(false)
+  const [showReserveConfirm, setShowReserveConfirm] = useState(false)
   const [selectedCopyId, setSelectedCopyId] = useState(null)
   const [actionToast, setActionToast] = useState(null)
   const [heartPopping, setHeartPopping] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+  const [nowMs] = useState(() => Date.now())
   const prevAvailableRef = useRef(null)
   const synopsisRef = useRef(null)
   const alertAnimTimerRef = useRef(null)
   const heartTimerRef = useRef(null)
+
+  const profileId = profile?.id || null
 
   const loadBookDetail = useCallback(async () => {
     if (!bookId) return
@@ -93,7 +106,7 @@ export function BookDetailPage({
       }
       setBook(bookRow)
 
-      const [{ data: copyRows }, { data: reviewRows }] = await Promise.all([
+      const [{ data: copyRows }, { data: reviewRows }, { data: myResRows }] = await Promise.all([
         supabase
           .from('copies')
           .select('id, barcode, status, shelf_location, condition, held_until')
@@ -106,6 +119,13 @@ export function BookDetailPage({
           .eq('book_id', bookId)
           .order('created_at', { ascending: false })
           .limit(20),
+        profileId
+          ? supabase
+              .from('reservations')
+              .select('id, book_id, status, queue_position, hold_until')
+              .eq('uid', profileId)
+              .in('status', ['waiting', 'ready_for_pickup'])
+          : Promise.resolve({ data: [] }),
       ])
 
       const activeCopies = copyRows || []
@@ -126,12 +146,13 @@ export function BookDetailPage({
           : firstAvail?.id ?? null,
       )
       setReviews(reviewRows || [])
+      setMyReservations(myResRows || [])
     } catch {
       setNotFound(true)
     } finally {
       setLoading(false)
     }
-  }, [bookId])
+  }, [bookId, profileId])
 
   useEffect(() => {
     const t = window.setTimeout(() => {
@@ -140,7 +161,7 @@ export function BookDetailPage({
     return () => window.clearTimeout(t)
   }, [loadBookDetail])
 
-  // Real-time availability subscription (FR-SRCH-05 Acceptance Scenario 1)
+  // Real-time availability & queue subscription (FR-SRCH-05, UC-14 §3.3)
   useEffect(() => {
     if (!bookId) return
     const channel = supabase
@@ -148,6 +169,13 @@ export function BookDetailPage({
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'copies', filter: `book_id=eq.${bookId}` },
+        () => {
+          loadBookDetail()
+        },
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'reservations', filter: `book_id=eq.${bookId}` },
         () => {
           loadBookDetail()
         },
@@ -163,6 +191,10 @@ export function BookDetailPage({
     () => copies.filter((c) => c.status === 'available'),
     [copies],
   )
+  const circulatingCopiesCount = useMemo(
+    () => copies.filter((c) => c.status !== 'retired' && c.status !== 'lost').length,
+    [copies],
+  )
   const onLoanCount = useMemo(
     () => copies.filter((c) => c.status === 'borrowed' || c.status === 'held').length,
     [copies],
@@ -173,21 +205,130 @@ export function BookDetailPage({
   const isWishlisted = book ? wishlistIds.includes(book.id) : false
   const isInCart = book ? cartItems.some((c) => c.book_id === book.id) : false
   const isAlreadyBorrowed = book ? activeLoanBookIds.includes(book.id) : false
+  const myBookReservation = useMemo(
+    () => (book ? myReservations.find((r) => r.book_id === book.id) || null : null),
+    [book, myReservations],
+  )
+  const myActiveReservationCount = myReservations.length
+  const bookQueueLength = Math.max(
+    Number(book?.queue_length || 0),
+    myBookReservation?.status === 'waiting' ? Number(myBookReservation.queue_position || 1) : 0,
+  )
+  const isReservationBanned = Boolean(
+    profile?.reservation_ban_until && new Date(profile.reservation_ban_until).getTime() > nowMs,
+  )
+  const isNonCirculating = copies.length > 0
+    ? circulatingCopiesCount === 0
+    : totalCopiesCount === 0
 
-  // Plain-language blocking reason check (FR-SRCH-05, SC-004)
-  const blockReason = useMemo(() => {
+  // Plain-language blocking reason check (FR-SRCH-05, UC-09, UC-14)
+  const blockInfo = useMemo(() => {
     if (!book) return null
-    if (profile?.status === 'restricted') return 'Account restricted — settle unresolved fees first.'
-    if ((profile?.debt_outstanding || 0) > 0) {
-      return `Outstanding debt (${profile.debt_outstanding.toLocaleString('vi-VN')}₫) blocks borrowing.`
+    if (profile?.status === 'restricted') {
+      return {
+        kind: 'restricted',
+        title: 'Account Restricted',
+        reason: 'Account restricted — settle unresolved fees first.',
+        infoOnly: false,
+      }
     }
-    if (isAlreadyBorrowed) return 'Already in your active loans or pickup requests.'
-    if (isInCart) return 'Already in your borrowing cart.'
-    if (activeLoansCount + cartItems.length >= maxItems) {
-      return `You have reached your limit of ${maxItems} items.`
+    if ((profile?.debt_outstanding || 0) > 0) {
+      return {
+        kind: 'debt',
+        title: 'Account under Debt Hold',
+        reason: `Outstanding balance (${profile.debt_outstanding.toLocaleString('vi-VN')}₫) blocks borrowing and reservations.`,
+        infoOnly: false,
+      }
+    }
+    if (isAlreadyBorrowed) {
+      return {
+        kind: 'already_borrowed',
+        title: 'Already Borrowed',
+        reason: 'You already have an active loan or pickup request for this book.',
+        infoOnly: true,
+      }
+    }
+    if (onShelfCount > 0) {
+      if (isInCart) {
+        return {
+          kind: 'in_cart',
+          title: 'In Cart',
+          reason: 'Already in your borrowing cart.',
+          infoOnly: true,
+        }
+      }
+      if (activeLoansCount + cartItems.length >= maxItems) {
+        return {
+          kind: 'borrow_limit',
+          title: 'Borrowing Limit Reached',
+          reason: `You have reached your limit of ${maxItems} items.`,
+          infoOnly: false,
+        }
+      }
+      return null
+    }
+
+    // Out of stock -> UC-14 reservation eligibility checks (POL-07 precedence)
+    if (myBookReservation) return null
+    if (isReservationBanned) {
+      return {
+        kind: 'reservation_ban',
+        title: 'Reservation Privileges Suspended',
+        reason: `Suspended until ${formatDate(profile.reservation_ban_until)} due to 3 uncollected pickup strikes.`,
+        infoOnly: false,
+      }
+    }
+    if (!canReserve) {
+      return {
+        kind: 'not_member',
+        title: 'Members-Only Feature',
+        reason: 'Reservations are exclusive to library members. Upgrade to Premium or use Wishlist for free availability alerts.',
+        infoOnly: true,
+      }
+    }
+    if (isNonCirculating) {
+      return {
+        kind: 'non_circulating',
+        title: 'Not Currently Circulating',
+        reason: 'All copies of this title are retired or lost. You may submit an acquisition suggestion instead.',
+        infoOnly: true,
+      }
+    }
+    if (myActiveReservationCount >= 3) {
+      return {
+        kind: 'res_limit',
+        title: 'Reservation Limit Reached',
+        reason: 'You have reached your limit of 3 concurrent active reservations. Cancel an existing reservation to join this queue.',
+        infoOnly: false,
+      }
+    }
+    if (bookQueueLength >= 5) {
+      return {
+        kind: 'queue_full',
+        title: 'Reservation Queue Full',
+        reason: 'Reservation queue is full (5/5 members in line). Check back later or add to your wishlist.',
+        infoOnly: true,
+      }
     }
     return null
-  }, [book, profile, isAlreadyBorrowed, isInCart, activeLoansCount, cartItems.length, maxItems])
+  }, [
+    book,
+    profile,
+    isAlreadyBorrowed,
+    onShelfCount,
+    isInCart,
+    activeLoansCount,
+    cartItems.length,
+    maxItems,
+    myBookReservation,
+    isReservationBanned,
+    canReserve,
+    isNonCirculating,
+    myActiveReservationCount,
+    bookQueueLength,
+  ])
+
+  const blockReason = blockInfo?.reason || null
 
   const handleToggleWishlist = async () => {
     if (!book) return
@@ -253,8 +394,15 @@ export function BookDetailPage({
     try {
       const data = await api.invoke('reserve-book', { book_id: book.id })
       if (!data?.success) throw new Error(data?.message || 'Could not place reservation.')
-      setActionToast({ type: 'success', text: data.message })
+      setShowReserveConfirm(false)
+      setActionToast({
+        type: 'success',
+        text: data.message || `Reservation placed! You are #${data.queue_position || 1} in line.`,
+        showReservationsLink: true,
+      })
+      await Promise.all([loadBookDetail(), refreshCartState?.()])
     } catch (err) {
+      setShowReserveConfirm(false)
       setActionToast({ type: 'error', text: err.message || 'Reservation failed.' })
     } finally {
       setSubmitting(false)
@@ -447,6 +595,52 @@ export function BookDetailPage({
                   <span>Total Copies</span>
                 </div>
               </div>
+              {(onShelfCount === 0 || bookQueueLength > 0 || myBookReservation) && (
+                <div className="sh-detail-queue-strip">
+                  <div className="sh-detail-queue-meta">
+                    {myBookReservation ? (
+                      myBookReservation.status === 'ready_for_pickup' ? (
+                        <span className="sh-res-pill ready">Ready for Pickup</span>
+                      ) : (
+                        <span className="sh-res-pill waiting">
+                          You are #{myBookReservation.queue_position || 1} in queue
+                        </span>
+                      )
+                    ) : (
+                      <span>
+                        Reservation Queue: <strong>{Math.min(5, bookQueueLength)} / 5</strong> waiting
+                      </span>
+                    )}
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                    {bookQueueLength > 0 && onOpenQueueDetail && (
+                      <button
+                        type="button"
+                        className="sh-detail-queue-link"
+                        onClick={() =>
+                          onOpenQueueDetail({
+                            id: book.id,
+                            title: book.title,
+                            myPosition: myBookReservation?.status === 'waiting' ? myBookReservation.queue_position : null,
+                            totalQueue: bookQueueLength,
+                          })
+                        }
+                      >
+                        View Queue
+                      </button>
+                    )}
+                    {myBookReservation && onNavigateReservations && (
+                      <button
+                        type="button"
+                        className="sh-detail-queue-link"
+                        onClick={onNavigateReservations}
+                      >
+                        My Reservations
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
             </section>
 
             {/* Publication Details (Figma Screen 3) */}
@@ -703,19 +897,12 @@ export function BookDetailPage({
 
       {/* Floating Action Toast + Collapsible Blocking / Debt Hold Alert right above sticky bar */}
       {book && (() => {
-        const isRestricted = profile?.status === 'restricted'
-        const hasDebt = (profile?.debt_outstanding || 0) > 0
-        const showFloatingBlock = Boolean(blockReason) && !(isInCart && !isRestricted && !hasDebt && !isAlreadyBorrowed)
-        const isInfoOnly = showFloatingBlock && !isRestricted && !hasDebt && isAlreadyBorrowed
-        const blockTitle = isRestricted
-          ? 'Account Restricted'
-          : hasDebt
-            ? 'Account under Debt Hold'
-            : isAlreadyBorrowed
-              ? 'Already Borrowed'
-              : 'Borrowing Limit Reached'
-
-        const useClockIcon = hasDebt && !isRestricted
+        const isRestricted = blockInfo?.kind === 'restricted'
+        const hasDebt = blockInfo?.kind === 'debt'
+        const showFloatingBlock = Boolean(blockInfo) && !(isInCart && blockInfo?.kind === 'in_cart')
+        const isInfoOnly = Boolean(blockInfo?.infoOnly)
+        const blockTitle = blockInfo?.title || 'Action Unavailable'
+        const useClockIcon = hasDebt || blockInfo?.kind === 'reservation_ban'
 
         if (!actionToast && !showFloatingBlock) return null
 
@@ -739,6 +926,11 @@ export function BookDetailPage({
                   {actionToast.showWishlistLink && onNavigateWishlist && (
                     <button type="button" className="sh-floating-toast-btn" onClick={onNavigateWishlist}>
                       Manage Wishlist
+                    </button>
+                  )}
+                  {actionToast.showReservationsLink && onNavigateReservations && (
+                    <button type="button" className="sh-floating-toast-btn" onClick={onNavigateReservations}>
+                      View Reservations
                     </button>
                   )}
                 </div>
@@ -792,7 +984,13 @@ export function BookDetailPage({
                         </button>
                       </div>
                       <p>{blockReason}</p>
-                      {((isAlreadyBorrowed && onNavigateLoans) || (hasDebt && onNavigateFines)) && (
+                      {(
+                        (isAlreadyBorrowed && onNavigateLoans) ||
+                        (hasDebt && onNavigateFines) ||
+                        (blockInfo?.kind === 'not_member' && onNavigateMembership) ||
+                        (blockInfo?.kind === 'res_limit' && onNavigateReservations) ||
+                        (blockInfo?.kind === 'non_circulating' && onSuggestBook)
+                      ) && (
                         <div className="sh-debt-alert-actions">
                           {isAlreadyBorrowed && onNavigateLoans && (
                             <button type="button" className="sh-debt-alert-btn" onClick={onNavigateLoans}>
@@ -802,6 +1000,32 @@ export function BookDetailPage({
                           {hasDebt && onNavigateFines && (
                             <button type="button" className="sh-debt-alert-btn" onClick={onNavigateFines}>
                               Pay Fines
+                            </button>
+                          )}
+                          {blockInfo?.kind === 'not_member' && onNavigateMembership && (
+                            <button type="button" className="sh-debt-alert-btn" onClick={onNavigateMembership}>
+                              Become a Member
+                            </button>
+                          )}
+                          {blockInfo?.kind === 'res_limit' && onNavigateReservations && (
+                            <button type="button" className="sh-debt-alert-btn" onClick={onNavigateReservations}>
+                              Manage Reservations
+                            </button>
+                          )}
+                          {blockInfo?.kind === 'non_circulating' && onSuggestBook && (
+                            <button
+                              type="button"
+                              className="sh-debt-alert-btn"
+                              onClick={() =>
+                                onSuggestBook({
+                                  title: book.title || '',
+                                  author: Array.isArray(book.authors) ? book.authors.join(', ') : '',
+                                  isbn: book.isbn13 || book.isbn10 || '',
+                                  reason: `Requesting new copies of "${book.title}" (currently not circulating).`,
+                                })
+                              }
+                            >
+                              Suggest Book
                             </button>
                           )}
                         </div>
@@ -815,7 +1039,7 @@ export function BookDetailPage({
         )
       })()}
 
-      {/* Sticky Bottom Action Bar (Figma Screen 3: ♡ Wishlist | 🛒 Add to Cart) */}
+      {/* Sticky Bottom Action Bar (Figma Screen 3: ♡ Wishlist | Add to Cart / Reserve Book) */}
       {book && (() => {
         const canOpenCartFromCta = isInCart && profile?.status !== 'restricted' && (profile?.debt_outstanding || 0) <= 0 && !isAlreadyBorrowed
         return (
@@ -854,21 +1078,85 @@ export function BookDetailPage({
                   <CartIcon size={17} />
                   {isInCart ? 'In Cart' : 'Add to Cart'}
                 </button>
+              ) : myBookReservation ? (
+                <button
+                  type="button"
+                  className="sh-btn-primary"
+                  style={{ flex: 1.4 }}
+                  onClick={onNavigateReservations}
+                >
+                  {myBookReservation.status === 'ready_for_pickup'
+                    ? 'Ready — View Pickup'
+                    : `In Queue (#${myBookReservation.queue_position || 1})`}
+                </button>
               ) : (
                 <button
                   type="button"
                   className="sh-btn-primary"
                   style={{ flex: 1.4 }}
                   disabled={Boolean(blockReason) || submitting}
-                  onClick={handleReserveBook}
+                  onClick={() => setShowReserveConfirm(true)}
                 >
-                  {submitting ? 'Reserving...' : 'Reserve Copy'}
+                  {submitting
+                    ? 'Reserving…'
+                    : blockInfo?.kind === 'queue_full'
+                      ? 'Queue Full (5/5)'
+                      : blockInfo?.kind === 'non_circulating'
+                        ? 'Not Circulating'
+                        : 'Reserve Book'}
                 </button>
               )}
             </div>
           </div>
         )
       })()}
+
+      {/* UC-14 §2.1 Step 5: Reservation Confirmation Modal */}
+      {showReserveConfirm && book && (
+        <div
+          className="sh-res-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Confirm book reservation"
+          onClick={() => !submitting && setShowReserveConfirm(false)}
+        >
+          <div className="sh-res-modal" onClick={(e) => e.stopPropagation()}>
+            <h3>Reserve this book?</h3>
+            <p>
+              Join the FIFO reservation queue for <strong>{book.title}</strong>.
+            </p>
+            <ul className="sh-res-policy-list">
+              <li>
+                Estimated queue position: <strong>#{Math.min(5, bookQueueLength + 1)} in line</strong> ({Math.min(5, bookQueueLength)}/5 currently waiting).
+              </li>
+              <li>
+                Once a copy is returned, it will be held for you at the counter for <strong>48 hours</strong> and you will be notified immediately.
+              </li>
+              <li>
+                Failing to collect a held book within 48 hours records a strike (3 strikes trigger a 30-day reservation suspension). Cancelling voluntarily carries zero penalty.
+              </li>
+            </ul>
+            <div className="sh-res-modal-actions">
+              <button
+                type="button"
+                className="sh-btn-outline"
+                disabled={submitting}
+                onClick={() => setShowReserveConfirm(false)}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="sh-btn-primary"
+                disabled={submitting}
+                onClick={handleReserveBook}
+              >
+                {submitting ? 'Placing Reservation…' : 'Confirm Reservation'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Figma Screen 4: Select Variant Bottom Sheet */}
       {showVariantSheet && (

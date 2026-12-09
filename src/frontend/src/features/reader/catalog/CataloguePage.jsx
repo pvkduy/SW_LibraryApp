@@ -85,7 +85,7 @@ function readUrlParam(key, fallback = '') {
 /**
  * Figma Screen 2: Catalogue / Discover & Wishlist (R-05, R-06, UC-06, UC-08).
  */
-export function CataloguePage({ profile, mode = 'discover', onOpenBook, onOpenScan, onOpenAssistant }) {
+export function CataloguePage({ profile, mode = 'discover', embedded = false, onOpenBook, onOpenScan, onOpenAssistant }) {
   const { wishlistIds, toggleWishlist } = useCart()
 
   const [query, setQuery] = useState(() => (mode === 'discover' ? readUrlParam('q', '') : ''))
@@ -378,7 +378,11 @@ export function CataloguePage({ profile, mode = 'discover', onOpenBook, onOpenSc
             <ShelfBookLogo size={44} color="rgba(255,255,255,0.9)" />
           )}
           <span className={`sh-book-cover-avail ${isOut ? 'out' : ''}`}>
-            {isOut ? 'On Loan' : `${book.available_copies} available`}
+            {isOut
+              ? Number(book.queue_length || 0) > 0
+                ? `Queue · ${Math.min(5, Number(book.queue_length))}/5`
+                : 'On Loan'
+              : `${book.available_copies} available`}
           </span>
           {mode === 'wishlist' && (
             <button
@@ -426,13 +430,13 @@ export function CataloguePage({ profile, mode = 'discover', onOpenBook, onOpenSc
   }
 
   return (
-    <div className="sh-container">
+    <div className={embedded ? '' : 'sh-container'}>
       {mode === 'wishlist' ? (
-        <div className="sh-greeting">
-          <h2>
-            My Wishlist ({wishlistIds.length} of {WISHLIST_MAX} titles)
-          </h2>
-          <p>Saved books &amp; notify-me alerts when copies return to shelf.</p>
+        <div className="sh-res-meta-bar">
+          <span>
+            <strong>{wishlistIds.length}</strong> of {WISHLIST_MAX} saved titles
+          </span>
+          <span>Notify-me alerts active</span>
         </div>
       ) : (
         <>

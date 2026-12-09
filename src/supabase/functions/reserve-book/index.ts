@@ -34,8 +34,20 @@ Deno.serve(async (req: Request) => {
         return fail('NOT_FOUND', message)
       case 'DUPLICATE':
         return fail('DUPLICATE', message)
+      case 'DUPLICATE_ACTIVE_LOAN':
+        return fail('DUPLICATE_ACTIVE_LOAN', message)
       case 'QUEUE_FULL':
         return fail('QUEUE_FULL', message)
+      case 'LIMIT_REACHED':
+        return fail('LIMIT_REACHED', message)
+      case 'RESERVATION_BAN':
+        return fail('RESERVATION_BAN', message)
+      case 'NOT_MEMBER':
+        return fail('NOT_MEMBER', message)
+      case 'NOT_AVAILABLE':
+        return fail('NOT_AVAILABLE', message)
+      case 'PRECONDITION_FAILED':
+        return fail('PRECONDITION_FAILED', message)
       default:
         return fail('VALIDATION_FAILED', message)
     }

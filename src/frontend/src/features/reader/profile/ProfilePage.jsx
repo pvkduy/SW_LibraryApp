@@ -799,9 +799,9 @@ function Sessions({ onBack, onSignOutCurrent }) {
   )
 }
 
-export function ProfilePage({ user, profile, onRefreshProfile, onLogout }) {
+export function ProfilePage({ user, profile, initialScreen = 'overview', onRefreshProfile, onLogout }) {
   const cached = profile?.id ? accountCache.get(profile.id) : null
-  const [screen, setScreen] = useState('overview')
+  const [screen, setScreen] = useState(initialScreen)
   const [membership, setMembership] = useState(() => cached?.membership ?? null)
   const [history, setHistory] = useState(() => cached?.history ?? [])
   const [quota, setQuota] = useState(() => cached?.quota ?? {
