@@ -78,12 +78,12 @@ function getDayGroupMeta(dueIso, nowDate) {
 function renderReservationBadge(status) {
   const map = {
     ready_for_pickup: { cls: 'admin-badge-ready', label: 'Ready for Pickup' },
-    waiting: { cls: 'admin-badge-gray', label: 'Waiting Return' },
-    fulfilled: { cls: 'admin-badge-borrowed', label: 'Fulfilled' },
-    cancelled: { cls: 'admin-badge-overdue', label: 'Cancelled' },
-    expired: { cls: 'admin-badge-overdue', label: 'Expired' },
+    waiting: { cls: 'admin-badge-info', label: 'Waiting' },
+    fulfilled: { cls: 'admin-badge-success', label: 'Fulfilled' },
+    cancelled: { cls: 'admin-badge-muted', label: 'Cancelled' },
+    expired: { cls: 'admin-badge-danger', label: 'Expired' },
   }
-  const entry = map[status] || { cls: 'admin-badge-gray', label: status }
+  const entry = map[status] || { cls: 'admin-badge-muted', label: status }
   return <span className={`admin-badge ${entry.cls}`}>{entry.label}</span>
 }
 
@@ -288,13 +288,13 @@ export function QueuesPage({ onOpenStudent }) {
 
   const renderGroupStateBadge = (group) => {
     if (group.expiringCount > 0) {
-      return <span className="admin-badge admin-badge-overdue">Expiring Soon</span>
+      return <span className="admin-badge admin-badge-danger">Expiring Soon</span>
     }
     if (group.readyCount > 0) {
       return <span className="admin-badge admin-badge-ready">Ready for Pickup</span>
     }
     if (group.waitingCount > 0) {
-      return <span className="admin-badge admin-badge-warn">Waiting</span>
+      return <span className="admin-badge admin-badge-info">Waiting</span>
     }
     return <span className="admin-badge admin-badge-muted">Closed</span>
   }
@@ -641,7 +641,7 @@ export function QueuesPage({ onOpenStudent }) {
               <table className="admin-table">
                 <thead>
                   <tr>
-                    <th>Book &amp; Author</th>
+                    <th>Title &amp; Author</th>
                     <th>ISBN</th>
                     <th>In Queue</th>
                     <th>Stock</th>
@@ -890,7 +890,7 @@ export function QueuesPage({ onOpenStudent }) {
                     )}
 
                     <label htmlFor="cancel-res-reason" style={{ fontSize: '12px', fontWeight: 600, color: 'var(--admin-text-muted)', display: 'block', marginBottom: '5px' }}>
-                      Cancellation reason * (10–500 characters)
+                      Cancellation reason*
                     </label>
                     <textarea
                       id="cancel-res-reason"

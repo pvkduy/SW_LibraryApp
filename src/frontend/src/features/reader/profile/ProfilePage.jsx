@@ -133,7 +133,6 @@ function MembershipTier({ membership, onOpenPlans, loading = false }) {
     <section className="profile-card profile-membership-card">
       <div className="profile-section-heading">
         <h2>Membership Tier</h2>
-        {!loading && isMember && <span className="profile-pill premium">Premium</span>}
       </div>
       {loading ? (
         <div className="profile-tier-panel profile-tier-skeleton" aria-busy="true">
@@ -155,7 +154,7 @@ function MembershipTier({ membership, onOpenPlans, loading = false }) {
       ) : (
         <div className={`profile-tier-panel ${isMember ? 'member' : ''}`}>
           <div className="profile-tier-badge">
-            <div className="profile-tier-icon"><Icon name={isMember ? 'shield' : 'book'} size={23} /></div>
+            <div className="profile-tier-icon"><Icon name={isMember ? 'cap' : 'book'} size={23} /></div>
             <div className="profile-tier-badge-copy">
               <strong>{isMember ? 'Premium Membership' : 'Standard Reader'}</strong>
               <span>{isMember ? `Valid until ${formatDate(membership.end_date)}` : 'Standard benefits and service access'}</span>
@@ -165,8 +164,8 @@ function MembershipTier({ membership, onOpenPlans, loading = false }) {
             <span><Icon name="book" size={15} /> {isMember ? '7 concurrent loans' : '3 concurrent loans'}</span>
             <span><Icon name="calendar" size={15} /> {isMember ? '7–14 days loan period' : '7 days loan period'}</span>
             <span><Icon name="refresh" size={15} /> {isMember ? '2 renewals per loan' : '1 renewal per loan'}</span>
-            <span><Icon name={isMember ? 'calendar' : 'bell'} size={15} /> {isMember ? 'Book reservation' : 'Wishlist notifications'}</span>
-            <span><Icon name="shield" size={15} /> {isMember ? 'Free premium books' : '5,000₫ / 7 days premium loans'}</span>
+            <span><Icon name={isMember ? 'bookmark' : 'bell'} size={15} /> {isMember ? 'Book reservation' : 'Wishlist notifications'}</span>
+            <span><Icon name="cap" size={15} /> {isMember ? 'Free premium books' : '5,000₫ / 7 days premium loans'}</span>
           </div>
         </div>
       )}
@@ -799,9 +798,9 @@ function Sessions({ onBack, onSignOutCurrent }) {
   )
 }
 
-export function ProfilePage({ user, profile, onRefreshProfile, onLogout }) {
+export function ProfilePage({ user, profile, initialScreen = 'overview', onRefreshProfile, onLogout }) {
   const cached = profile?.id ? accountCache.get(profile.id) : null
-  const [screen, setScreen] = useState('overview')
+  const [screen, setScreen] = useState(initialScreen)
   const [membership, setMembership] = useState(() => cached?.membership ?? null)
   const [history, setHistory] = useState(() => cached?.history ?? [])
   const [quota, setQuota] = useState(() => cached?.quota ?? {

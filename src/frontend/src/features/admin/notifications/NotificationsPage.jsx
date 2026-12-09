@@ -124,7 +124,7 @@ export function NotificationsPage({ user, profile }) {
       <div className="admin-notification-heading">
         <div>
           <h1>Notifications</h1>
-          <p>System alerts, queue bottlenecks, and book authorizations.</p>
+          <p>Operational alerts, overdue notices, and reservation queue updates.</p>
         </div>
         <div className="admin-notification-toolbar">
           <div className="admin-notification-filters" role="tablist" aria-label="Notification status">

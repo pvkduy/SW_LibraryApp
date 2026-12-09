@@ -304,3 +304,100 @@ export function AdminTablePagination({
     </div>
   )
 }
+
+/**
+ * Simple multi-format Batch Export modal (CSV, Excel, Printable PDF)
+ * used by Admin tables that support multiple export formats.
+ */
+export function AdminExportModal({
+  title = 'Batch Export',
+  subtitle = 'Choose a file format for the current filtered table.',
+  busy = false,
+  onClose,
+  onExportCsv,
+  onExportExcel,
+  onExportPdf,
+}) {
+  const options = [
+    onExportCsv && {
+      key: 'csv',
+      label: 'CSV Spreadsheet (.csv)',
+      hint: 'UTF-8 with BOM — compatible with Excel, Google Sheets, and accounting tools',
+      action: onExportCsv,
+    },
+    onExportExcel && {
+      key: 'excel',
+      label: 'Microsoft Excel (.xls)',
+      hint: 'Structured workbook with Summary and Data sheets',
+      action: onExportExcel,
+    },
+    onExportPdf && {
+      key: 'pdf',
+      label: 'Printable PDF',
+      hint: 'Formatted archival print view ready to print or save as PDF',
+      action: onExportPdf,
+    },
+  ].filter(Boolean)
+
+  return (
+    <div
+      className="people-modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+      onClick={() => !busy && onClose?.()}
+    >
+      <div
+        className="people-modal"
+        style={{ maxWidth: '440px' }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="people-modal-header">
+          <div>
+            <h2 className="people-modal-title">{title}</h2>
+            <p className="people-modal-sub">{subtitle}</p>
+          </div>
+          <button
+            type="button"
+            className="admin-drawer-close"
+            aria-label="Close export modal"
+            onClick={() => !busy && onClose?.()}
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+
+        <div className="people-modal-body" style={{ gap: '8px' }}>
+          {options.map((opt) => (
+            <button
+              key={opt.key}
+              type="button"
+              className="ledger-choice-card"
+              disabled={busy}
+              onClick={async () => {
+                await opt.action()
+                onClose?.()
+              }}
+              style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: '12px', padding: '12px 14px' }}
+            >
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                <strong>{opt.label}</strong>
+                <span>{opt.hint}</span>
+              </div>
+              <IconDownload size={15} />
+            </button>
+          ))}
+        </div>
+
+        <div className="people-modal-footer">
+          <button type="button" className="admin-btn-outline" disabled={busy} onClick={() => onClose?.()}>
+            Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}

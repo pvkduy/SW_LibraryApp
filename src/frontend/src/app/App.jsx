@@ -24,7 +24,7 @@ import { LoansPage } from '../features/reader/loans/LoansPage.jsx'
 import { FinesPage } from '../features/reader/fines/FinesPage.jsx'
 import { FineCheckoutPage } from '../features/reader/fines/FineCheckoutPage.jsx'
 import { PaymentHistoryPage } from '../features/reader/payments/PaymentHistoryPage.jsx'
-import { ReservationsPage } from '../features/reader/reservations/ReservationsPage.jsx'
+import { ReservationsPage, ReservationQueueDetailPage } from '../features/reader/reservations/ReservationsPage.jsx'
 import { CartProvider } from '../features/reader/catalog/CartProvider.jsx'
 import { useCart } from '../features/reader/catalog/useCart.js'
 import { CataloguePage } from '../features/reader/catalog/CataloguePage.jsx'
@@ -78,6 +78,10 @@ function ReaderWorkspace({ user, profile, onRequestLogout, onRefreshProfile }) {
   const [selectedBookId, setSelectedBookId] = useState(null)
   const [loansInitialTab, setLoansInitialTab] = useState('active')
   const [finesInitialTab, setFinesInitialTab] = useState('unpaid')
+  const [wishlistSubTab, setWishlistSubTab] = useState('wishlist') // 'wishlist' | 'reservations'
+  const [profileInitialScreen, setProfileInitialScreen] = useState('overview') // 'overview' | 'membership'
+  const [queueDetailBook, setQueueDetailBook] = useState(null)
+  const [queueReturnScreen, setQueueReturnScreen] = useState('main')
   const [pendingFineCharges, setPendingFineCharges] = useState([])
   const [notificationFilter, setNotificationFilter] = useState('all')
   const [notificationReturn, setNotificationReturn] = useState({
@@ -145,6 +149,17 @@ function ReaderWorkspace({ user, profile, onRequestLogout, onRefreshProfile }) {
       setLoansInitialTab('active')
       setFinesInitialTab('unpaid')
     }
+    if (tab !== 'profile') {
+      setProfileInitialScreen('overview')
+    }
+    if (tab === 'reservations') {
+      setWishlistSubTab('reservations')
+      setNavStack([])
+      setReaderTab('wishlist')
+      setReaderScreen('main')
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+      return
+    }
 
     setNavStack([])
     setReaderTab(tab)
@@ -152,6 +167,29 @@ function ReaderWorkspace({ user, profile, onRequestLogout, onRefreshProfile }) {
     if (typeof window !== 'undefined' && (window.location.pathname === '/assistant' || window.location.pathname === '/suggestions')) {
       window.history.pushState({}, '', '/')
     }
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const openWishlistSection = (subTab = 'wishlist') => {
+    setWishlistSubTab(subTab)
+    setNavStack([])
+    setReaderTab('wishlist')
+    setReaderScreen('main')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const openMembershipPlans = () => {
+    setProfileInitialScreen('membership')
+    setNavStack([])
+    setReaderTab('profile')
+    setReaderScreen('main')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const openQueueDetail = (bookInfo, returnTo = 'main') => {
+    setQueueDetailBook(bookInfo)
+    setQueueReturnScreen(returnTo)
+    setReaderScreen('queue-detail')
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
@@ -227,6 +265,16 @@ function ReaderWorkspace({ user, profile, onRequestLogout, onRefreshProfile }) {
     )
   }
 
+  if (readerScreen === 'queue-detail' && queueDetailBook) {
+    return (
+      <ReservationQueueDetailPage
+        bookInfo={queueDetailBook}
+        profile={profile}
+        onBack={() => setReaderScreen(queueReturnScreen)}
+      />
+    )
+  }
+
   if (readerScreen === 'book-detail' && selectedBookId) {
     return (
       <BookDetailPage
@@ -239,7 +287,11 @@ function ReaderWorkspace({ user, profile, onRequestLogout, onRefreshProfile }) {
           setLoansInitialTab('fines')
           openMainTab('loans')
         }}
-        onNavigateWishlist={() => openMainTab('wishlist')}
+        onNavigateWishlist={() => openWishlistSection('wishlist')}
+        onNavigateReservations={() => openWishlistSection('reservations')}
+        onNavigateMembership={openMembershipPlans}
+        onOpenQueueDetail={(info) => openQueueDetail(info, 'book-detail')}
+        onSuggestBook={(prefill) => openSuggestions(prefill)}
       />
     )
   }
@@ -327,13 +379,48 @@ function ReaderWorkspace({ user, profile, onRequestLogout, onRefreshProfile }) {
         />
       )}
 
-      {readerTab === 'wishlist' && (
-        <CataloguePage
-          profile={profile}
-          mode="wishlist"
-          onOpenBook={openBook}
-          onOpenScan={() => setReaderScreen('scan')}
-        />
+      {(readerTab === 'wishlist' || readerTab === 'reservations') && (
+        <div className="sh-container sh-wr-page">
+          <div className="sh-wr-segmented" role="tablist" aria-label="Wishlist and Reservation sections">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={wishlistSubTab === 'wishlist'}
+              className={`sh-wr-seg-btn ${wishlistSubTab === 'wishlist' ? 'active' : ''}`}
+              onClick={() => setWishlistSubTab('wishlist')}
+            >
+              <span>Wishlist</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={wishlistSubTab === 'reservations'}
+              className={`sh-wr-seg-btn ${wishlistSubTab === 'reservations' ? 'active' : ''}`}
+              onClick={() => setWishlistSubTab('reservations')}
+            >
+              <span>Reservation Queue</span>
+            </button>
+          </div>
+
+          {wishlistSubTab === 'wishlist' ? (
+            <CataloguePage
+              profile={profile}
+              mode="wishlist"
+              embedded
+              onOpenBook={openBook}
+              onOpenScan={() => setReaderScreen('scan')}
+            />
+          ) : (
+            <ReservationsPage
+              profile={profile}
+              onOpenBook={openBook}
+              onOpenQueue={(info) => openQueueDetail(info, 'main')}
+              onOpenMembership={openMembershipPlans}
+              onSwitchToWishlist={() => setWishlistSubTab('wishlist')}
+              onBrowseCatalog={() => openMainTab('books')}
+            />
+          )}
+        </div>
       )}
 
       {readerTab === 'loans' && (
@@ -366,12 +453,6 @@ function ReaderWorkspace({ user, profile, onRequestLogout, onRefreshProfile }) {
         </div>
       )}
 
-      {readerTab === 'reservations' && (
-        <div className="sh-container">
-          <ReservationsPage />
-        </div>
-      )}
-
       {readerTab === 'notifications' && (
         <ReaderNotificationsPage
           user={user}
@@ -382,8 +463,10 @@ function ReaderWorkspace({ user, profile, onRequestLogout, onRefreshProfile }) {
 
       {readerTab === 'profile' && (
         <ProfilePage
+          key={profileInitialScreen}
           user={user}
           profile={profile}
+          initialScreen={profileInitialScreen}
           onRefreshProfile={onRefreshProfile}
           onLogout={onRequestLogout}
         />
@@ -536,7 +619,7 @@ function App() {
               <QueuesPage onOpenStudent={(studentId) => navigateAdmin('people', { studentId })} />
             )}
             {adminPage === 'people' && <PeoplePage key={focusStudentId || 'people'} initialStudentId={focusStudentId} />}
-            {adminPage === 'money' && <FinancialLedgerPage />}
+            {adminPage === 'money' && <FinancialLedgerPage profile={profile} />}
             {adminPage === 'reports' && <ReportsPage profile={profile} />}
             {adminPage === 'notifications' && <NotificationsPage user={user} profile={profile} />}
             {adminPage === 'profile' && (

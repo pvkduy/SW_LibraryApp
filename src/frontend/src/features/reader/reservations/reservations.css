@@ -1,0 +1,660 @@
+/* ============================================================================
+   ShelfHelp Reader — Wishlist & Reservation + Queue Detail Styles
+   Matches Reservations (premium only) ref.png & queue detail ref .png
+   ============================================================================ */
+
+.sh-wr-page {
+  padding-top: 16px;
+}
+
+.sh-wr-segmented {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px;
+  padding: 4px;
+  background: #f5f1ea;
+  border: 1px solid #e7dfd4;
+  border-radius: 14px;
+  margin-bottom: 18px;
+}
+
+.sh-wr-seg-btn {
+  border: none;
+  background: transparent;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: #7a7066;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.sh-wr-seg-btn:hover {
+  color: #4d3522;
+}
+
+.sh-wr-seg-btn.active {
+  background: #ffffff;
+  color: #6e472a;
+  font-weight: 700;
+  box-shadow: 0 1px 4px rgba(36, 30, 25, 0.08);
+}
+
+.sh-wr-seg-count {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(110, 71, 42, 0.1);
+  color: #6e472a;
+}
+
+/* Reservation Queue Cards */
+.sh-res-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sh-res-meta-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  color: #6e665e;
+}
+
+.sh-res-meta-bar strong {
+  color: #241e19;
+  font-weight: 700;
+}
+
+.sh-res-card {
+  display: flex;
+  gap: 14px;
+  background: #ffffff;
+  border: 1px solid #ece5da;
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: 0 2px 8px rgba(36, 30, 25, 0.04);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.sh-res-card:hover {
+  border-color: #dfd4c5;
+  box-shadow: 0 4px 12px rgba(36, 30, 25, 0.06);
+}
+
+.sh-res-cover {
+  width: 78px;
+  height: 112px;
+  border-radius: 10px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: linear-gradient(145deg, #6e472a 0%, #9b6c47 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border: none;
+  padding: 0;
+}
+
+.sh-res-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.sh-res-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sh-res-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  align-self: flex-start;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.sh-res-pill.ready {
+  background: #e3f2e8;
+  color: #216136;
+}
+
+.sh-res-pill.ready-urgent {
+  background: #fef3dc;
+  color: #9a5b08;
+}
+
+.sh-res-pill.waiting {
+  background: #fbeae8;
+  color: #8f2d22;
+}
+
+.sh-res-pill.muted {
+  background: #f2ede5;
+  color: #6e665e;
+}
+
+.sh-res-title {
+  margin: 2px 0 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #241e19;
+  line-height: 1.3;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+  text-align: left;
+  font-family: inherit;
+}
+
+.sh-res-title:hover {
+  color: #6e472a;
+}
+
+.sh-res-author {
+  font-size: 13.5px;
+  color: #7c736a;
+  line-height: 1.3;
+}
+
+.sh-res-shelf-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.sh-res-shelf-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 8px;
+  background: #faf7f2;
+  border: 1px solid #e5ddd0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #5c534a;
+  font-variant-numeric: tabular-nums;
+}
+
+.sh-res-position {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #4d443d;
+  margin-top: 2px;
+}
+
+.sh-res-actions {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.sh-res-btn-primary {
+  height: 36px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 10px;
+  background: #6e472a;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background-color 0.15s ease;
+}
+
+.sh-res-btn-primary:hover {
+  background: #593820;
+}
+
+.sh-res-btn-cancel {
+  height: 36px;
+  padding: 0 12px;
+  border: 1.5px solid #a94438;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #8f2d22;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease;
+}
+
+.sh-res-btn-cancel:hover {
+  background: #fdf4f3;
+}
+
+.sh-res-btn-cancel:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.sh-res-link-cancel {
+  border: none;
+  background: transparent;
+  padding: 2px 4px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #8f2d22;
+  cursor: pointer;
+}
+
+.sh-res-link-cancel:hover {
+  text-decoration: underline;
+}
+
+/* Non-member gate & empty state */
+.sh-res-gate-card {
+  background: #ffffff;
+  border: 1px solid #e7dfd4;
+  border-radius: 16px;
+  padding: 24px 20px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.sh-res-gate-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #f5ece2;
+  color: #6e472a;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.sh-res-gate-card h3 {
+  margin: 2px 0 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: #241e19;
+}
+
+.sh-res-gate-card p {
+  margin: 0;
+  max-width: 420px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #6e665e;
+}
+
+.sh-res-gate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+/* Ban / Policy Alert */
+.sh-res-alert {
+  background: #fdf2f0;
+  border: 1px solid #efc6bf;
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #8f2d22;
+}
+
+.sh-res-alert strong {
+  display: block;
+  margin-bottom: 2px;
+}
+
+/* Past reservations toggle */
+.sh-res-past-section {
+  margin-top: 22px;
+  padding-top: 14px;
+  border-top: 1px solid #ece5da;
+}
+
+.sh-res-past-toggle {
+  border: none;
+  background: transparent;
+  padding: 4px 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #6e665e;
+  cursor: pointer;
+}
+
+.sh-res-past-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.sh-res-past-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #faf7f2;
+  border: 1px solid #ece5da;
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+/* ============================================================================
+   Queue Detail View ("Currently Queueing") — matches queue detail ref .png
+   ============================================================================ */
+
+.sh-queue-screen {
+  min-height: 100vh;
+  background: #fdfbf7;
+  display: flex;
+  flex-direction: column;
+}
+
+.sh-queue-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: #6e472a;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(36, 30, 25, 0.12);
+}
+
+.sh-queue-topbar-inner {
+  max-width: 720px;
+  margin: 0 auto;
+  height: 58px;
+  padding: 0 16px;
+  display: grid;
+  grid-template-columns: 40px 1fr 40px;
+  align-items: center;
+}
+
+.sh-queue-back-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: #ffffff;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.sh-queue-back-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.sh-queue-topbar-title {
+  text-align: center;
+  font-size: 18px;
+  font-weight: 700;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sh-queue-content {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 20px 16px 40px;
+}
+
+.sh-queue-heading {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  color: #241e19;
+  letter-spacing: -0.01em;
+}
+
+.sh-queue-sub {
+  margin: 4px 0 18px;
+  font-size: 13.5px;
+  color: #7c736a;
+}
+
+.sh-queue-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sh-queue-member-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 14px;
+  background: #f8f5ef;
+  border: 1px solid #e7dfd4;
+}
+
+.sh-queue-member-card.is-me {
+  background: #ffffff;
+  border: 2px solid #6e472a;
+  box-shadow: 0 4px 12px rgba(110, 71, 42, 0.08);
+}
+
+.sh-queue-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 10px;
+  background: #e6dfd5;
+  color: #7c736a;
+  font-size: 16px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.sh-queue-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.sh-queue-member-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.sh-queue-member-name-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sh-queue-member-name {
+  font-size: 16px;
+  font-weight: 700;
+  color: #241e19;
+}
+
+.sh-queue-pos-tag {
+  font-size: 12px;
+  font-weight: 700;
+  color: #7c736a;
+  font-variant-numeric: tabular-nums;
+}
+
+.sh-queue-member-card.is-me .sh-queue-pos-tag {
+  color: #6e472a;
+}
+
+.sh-queue-id-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #ffffff;
+  border: 1px solid #e5ddd0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #4d443d;
+  font-variant-numeric: tabular-nums;
+}
+
+.sh-queue-member-card.is-me .sh-queue-id-pill {
+  background: #faf7f2;
+}
+
+/* Modal for Cancel / Reserve Confirmation */
+.sh-res-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(36, 30, 25, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.sh-res-modal {
+  width: 100%;
+  max-width: 420px;
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 20px;
+  box-shadow: 0 18px 44px rgba(36, 30, 25, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sh-res-modal h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: #241e19;
+}
+
+.sh-res-modal p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #5c534a;
+}
+
+.sh-res-policy-list {
+  margin: 0;
+  padding: 12px 14px 12px 28px;
+  background: #faf7f2;
+  border: 1px solid #ece5da;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #4d443d;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sh-res-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.sh-res-modal-actions .sh-btn-outline,
+.sh-res-modal-actions .sh-btn-primary {
+  height: 40px;
+  padding: 0 16px;
+  font-size: 13.5px;
+}
+
+/* Book Detail Reservation Queue Strip */
+.sh-detail-queue-strip {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #ede6db;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.sh-detail-queue-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: #4d443d;
+}
+
+.sh-detail-queue-link {
+  border: none;
+  background: transparent;
+  padding: 2px 4px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: #6e472a;
+  cursor: pointer;
+}
+
+.sh-detail-queue-link:hover {
+  text-decoration: underline;
+}

@@ -2173,3 +2173,356 @@ values
     now() - interval '1 day'
   )
 on conflict (id) do nothing;
+
+-- -----------------------------------------------------------------------------
+-- Seed Reader Reservation Showcase (UC-08, UC-14, R-14)
+-- Accounts (all password: Password123!):
+--   * premium@shelfhelp.edu.vn — Active Premium member (1 Ready to Pickup + 1 Waiting #2 + 1 Wishlisted out-of-stock)
+--   * nam.le@shelfhelp.edu.vn  — Peer member (#1 in queues)
+--   * vy.pham@shelfhelp.edu.vn — Peer member (#3 in queue)
+-- Note: student@shelfhelp.edu.vn remains Standard so non-member gate & membership purchase tests stay intact.
+-- -----------------------------------------------------------------------------
+insert into auth.users (
+  id, instance_id, aud, role, email, encrypted_password,
+  email_confirmed_at, recovery_sent_at, last_sign_in_at,
+  raw_app_meta_data, raw_user_meta_data,
+  created_at, updated_at, confirmation_token, email_change, email_change_token_new, recovery_token
+)
+values
+  (
+    '44444444-4444-4444-8444-000000000001',
+    '00000000-0000-0000-0000-000000000000',
+    'authenticated', 'authenticated',
+    'premium@shelfhelp.edu.vn',
+    crypt('Password123!', gen_salt('bf', 10)),
+    now(), now(), now(),
+    '{"provider":"email","providers":["email"],"role":"student"}'::jsonb,
+    '{"full_name":"Trần Minh Anh","student_id":"STU-2024-8891"}'::jsonb,
+    now(), now(), '', '', '', ''
+  ),
+  (
+    '44444444-4444-4444-8444-000000000002',
+    '00000000-0000-0000-0000-000000000000',
+    'authenticated', 'authenticated',
+    'nam.le@shelfhelp.edu.vn',
+    crypt('Password123!', gen_salt('bf', 10)),
+    now(), now(), now(),
+    '{"provider":"email","providers":["email"],"role":"student"}'::jsonb,
+    '{"full_name":"Lê Hoàng Nam","student_id":"STU-2024-8842"}'::jsonb,
+    now(), now(), '', '', '', ''
+  ),
+  (
+    '44444444-4444-4444-8444-000000000003',
+    '00000000-0000-0000-0000-000000000000',
+    'authenticated', 'authenticated',
+    'vy.pham@shelfhelp.edu.vn',
+    crypt('Password123!', gen_salt('bf', 10)),
+    now(), now(), now(),
+    '{"provider":"email","providers":["email"],"role":"student"}'::jsonb,
+    '{"full_name":"Phạm Thảo Vy","student_id":"STU-2024-8910"}'::jsonb,
+    now(), now(), '', '', '', ''
+  )
+on conflict (id) do update set
+  encrypted_password = excluded.encrypted_password,
+  raw_app_meta_data = excluded.raw_app_meta_data,
+  email_confirmed_at = now();
+
+insert into auth.identities (
+  id, user_id, identity_data, provider, provider_id, last_sign_in_at, created_at, updated_at
+)
+values
+  (
+    '44444444-4444-4444-8444-000000000001',
+    '44444444-4444-4444-8444-000000000001',
+    '{"sub":"44444444-4444-4444-8444-000000000001","email":"premium@shelfhelp.edu.vn"}'::jsonb,
+    'email', '44444444-4444-4444-8444-000000000001', now(), now(), now()
+  ),
+  (
+    '44444444-4444-4444-8444-000000000002',
+    '44444444-4444-4444-8444-000000000002',
+    '{"sub":"44444444-4444-4444-8444-000000000002","email":"nam.le@shelfhelp.edu.vn"}'::jsonb,
+    'email', '44444444-4444-4444-8444-000000000002', now(), now(), now()
+  ),
+  (
+    '44444444-4444-4444-8444-000000000003',
+    '44444444-4444-4444-8444-000000000003',
+    '{"sub":"44444444-4444-4444-8444-000000000003","email":"vy.pham@shelfhelp.edu.vn"}'::jsonb,
+    'email', '44444444-4444-4444-8444-000000000003', now(), now(), now()
+  )
+on conflict (provider, provider_id) do nothing;
+
+insert into public.profiles (
+  id, role, status, full_name, email, student_id, phone, faculty, created_at, updated_at
+)
+values
+  (
+    '44444444-4444-4444-8444-000000000001',
+    'student', 'active', 'Trần Minh Anh', 'premium@shelfhelp.edu.vn',
+    'STU-2024-8891', '0908-112-233', 'Khoa học Máy tính', now(), now()
+  ),
+  (
+    '44444444-4444-4444-8444-000000000002',
+    'student', 'active', 'Lê Hoàng Nam', 'nam.le@shelfhelp.edu.vn',
+    'STU-2024-8842', '0908-223-344', 'Kỹ thuật Phần mềm', now(), now()
+  ),
+  (
+    '44444444-4444-4444-8444-000000000003',
+    'student', 'active', 'Phạm Thảo Vy', 'vy.pham@shelfhelp.edu.vn',
+    'STU-2024-8910', '0908-334-455', 'Khoa học Dữ liệu', now(), now()
+  )
+on conflict (id) do update set
+  full_name = excluded.full_name,
+  student_id = excluded.student_id,
+  status = 'active';
+
+-- Active Yearly Premium memberships for the 3 reservation showcase students
+insert into public.payments (
+  id, uid, purpose, amount, method, status, provider, deadline,
+  idempotency_key, membership_plan_id, membership_context, created_at, updated_at
+)
+values
+  (
+    'eeee4444-1111-4111-8111-000000000001',
+    '44444444-4444-4444-8444-000000000001',
+    'membership', 150000, 'online', 'succeeded', 'simulated',
+    now() - interval '15 days',
+    'seed-mem-pay-premium-01',
+    'eeee2222-2222-4222-8222-222222222222',
+    '{"plan_name":"Academic Year Premium","price":150000,"duration_days":365}'::jsonb,
+    now() - interval '15 days', now() - interval '15 days'
+  ),
+  (
+    'eeee4444-1111-4111-8111-000000000002',
+    '44444444-4444-4444-8444-000000000002',
+    'membership', 150000, 'online', 'succeeded', 'simulated',
+    now() - interval '20 days',
+    'seed-mem-pay-premium-02',
+    'eeee2222-2222-4222-8222-222222222222',
+    '{"plan_name":"Academic Year Premium","price":150000,"duration_days":365}'::jsonb,
+    now() - interval '20 days', now() - interval '20 days'
+  ),
+  (
+    'eeee4444-1111-4111-8111-000000000003',
+    '44444444-4444-4444-8444-000000000003',
+    'membership', 150000, 'online', 'succeeded', 'simulated',
+    now() - interval '10 days',
+    'seed-mem-pay-premium-03',
+    'eeee2222-2222-4222-8222-222222222222',
+    '{"plan_name":"Academic Year Premium","price":150000,"duration_days":365}'::jsonb,
+    now() - interval '10 days', now() - interval '10 days'
+  )
+on conflict (id) do nothing;
+
+insert into public.receipts (
+  id, number, uid, amount, method, type, ref_type, ref_id, status, notes, created_by_type, created_at
+)
+values
+  (
+    'eeee4444-2222-4222-8222-000000000001',
+    'RCP-SEED-MEM-001',
+    '44444444-4444-4444-8444-000000000001',
+    150000, 'online', 'membership', 'payment', 'eeee4444-1111-4111-8111-000000000001',
+    'valid', 'Membership payment: Academic Year Premium', 'system', now() - interval '15 days'
+  ),
+  (
+    'eeee4444-2222-4222-8222-000000000002',
+    'RCP-SEED-MEM-002',
+    '44444444-4444-4444-8444-000000000002',
+    150000, 'online', 'membership', 'payment', 'eeee4444-1111-4111-8111-000000000002',
+    'valid', 'Membership payment: Academic Year Premium', 'system', now() - interval '20 days'
+  ),
+  (
+    'eeee4444-2222-4222-8222-000000000003',
+    'RCP-SEED-MEM-003',
+    '44444444-4444-4444-8444-000000000003',
+    150000, 'online', 'membership', 'payment', 'eeee4444-1111-4111-8111-000000000003',
+    'valid', 'Membership payment: Academic Year Premium', 'system', now() - interval '10 days'
+  )
+on conflict (id) do nothing;
+
+insert into public.memberships (
+  id, uid, plan_id, payment_id, receipt_id, plan_name, price_paid,
+  privileges_snapshot, max_items, loan_day_options, renewals_per_loan,
+  can_reserve, start_date, end_date, created_at
+)
+values
+  (
+    'eeee4444-3333-4333-8333-000000000001',
+    '44444444-4444-4444-8444-000000000001',
+    'eeee2222-2222-4222-8222-222222222222',
+    'eeee4444-1111-4111-8111-000000000001',
+    'eeee4444-2222-4222-8222-000000000001',
+    'Academic Year Premium', 150000,
+    '{"max_items":7,"loan_days_options":[7,14],"renewals_per_loan":2,"can_reserve":true}'::jsonb,
+    7, array[7, 14], 2, true,
+    now() - interval '15 days', now() + interval '350 days', now() - interval '15 days'
+  ),
+  (
+    'eeee4444-3333-4333-8333-000000000002',
+    '44444444-4444-4444-8444-000000000002',
+    'eeee2222-2222-4222-8222-222222222222',
+    'eeee4444-1111-4111-8111-000000000002',
+    'eeee4444-2222-4222-8222-000000000002',
+    'Academic Year Premium', 150000,
+    '{"max_items":7,"loan_days_options":[7,14],"renewals_per_loan":2,"can_reserve":true}'::jsonb,
+    7, array[7, 14], 2, true,
+    now() - interval '20 days', now() + interval '345 days', now() - interval '20 days'
+  ),
+  (
+    'eeee4444-3333-4333-8333-000000000003',
+    '44444444-4444-4444-8444-000000000003',
+    'eeee2222-2222-4222-8222-222222222222',
+    'eeee4444-1111-4111-8111-000000000003',
+    'eeee4444-2222-4222-8222-000000000003',
+    'Academic Year Premium', 150000,
+    '{"max_items":7,"loan_days_options":[7,14],"renewals_per_loan":2,"can_reserve":true}'::jsonb,
+    7, array[7, 14], 2, true,
+    now() - interval '10 days', now() + interval '355 days', now() - interval '10 days'
+  )
+on conflict (id) do nothing;
+
+-- 3 out-of-stock showcase books for Reservation Queue, Queue Detail & Live Reserve testing
+insert into public.books (
+  title, authors, isbn13, publisher, year, pages, language, category, field,
+  description, keywords, collection, replacement_price, shelf_location, status,
+  rating_avg, rating_count, popularity_score, borrow_count
+)
+values
+  (
+    'Thinking, Fast and Slow',
+    array['Daniel Kahneman'],
+    '9780374533557',
+    'Farrar, Straus and Giroux',
+    2011, 499, 'English', 'Non-Fiction', 'Psychology',
+    'Nobel laureate Daniel Kahneman explains the two systems that drive the way we think—System 1 is fast, intuitive, and emotional; System 2 is slower, more deliberative, and more logical.',
+    array['psychology', 'behavioral economics', 'decision making', 'cognition'],
+    'premium', 260000, 'BF441', 'active',
+    4.82, 294, 97.5, 132
+  ),
+  (
+    'The Pragmatic Programmer',
+    array['David Thomas', 'Andrew Hunt'],
+    '9780135957059',
+    'Addison-Wesley',
+    2019, 352, 'English', 'Computer Science', 'Software Engineering',
+    'The 20th Anniversary Edition examines what it means to be a modern developer, covering personal responsibility, architectural flexibility, and pragmatic craftsmanship.',
+    array['software engineering', 'architecture', 'craftsmanship', 'programming'],
+    'premium', 320000, 'QA76.9', 'active',
+    4.91, 215, 96.5, 118
+  ),
+  (
+    'Deep Work',
+    array['Cal Newport'],
+    '9781455586691',
+    'Grand Central Publishing',
+    2016, 304, 'English', 'Non-Fiction', 'Productivity',
+    'Rules for focused success in a distracted world—exploring why the ability to perform deep, distraction-free cognitive work is becoming increasingly rare and valuable.',
+    array['focus', 'productivity', 'deep work', 'study habits'],
+    'standard', 195000, 'BF637', 'active',
+    4.76, 188, 95.5, 104
+  )
+on conflict (isbn13) where isbn13 is not null do update set
+  shelf_location = excluded.shelf_location,
+  popularity_score = excluded.popularity_score;
+
+-- Physical copies (all 3 titles have 0 available copies on shelf so reservations apply)
+insert into public.copies (book_id, barcode, status, shelf_location, condition)
+select b.id, v.barcode, v.status, b.shelf_location, 'good'
+from public.books b
+join (values
+  ('9780374533557', 'BK-90001', 'borrowed'),
+  ('9780374533557', 'BK-90002', 'borrowed'),
+  ('9780135957059', 'BK-90003', 'held'),
+  ('9780135957059', 'BK-90004', 'borrowed'),
+  ('9781455586691', 'BK-90005', 'borrowed'),
+  ('9781455586691', 'BK-90006', 'borrowed')
+) as v(isbn13, barcode, status) on v.isbn13 = b.isbn13
+on conflict (barcode) do nothing;
+
+-- 1) Ready to Pickup reservation for premium@shelfhelp.edu.vn ("The Pragmatic Programmer", QA76.9, 46 hrs left)
+insert into public.reservations (
+  id, uid, book_id, copy_id, status, hold_until, pickup_code, created_at, updated_at
+)
+select
+  'dddd4444-1111-4111-8111-000000000001',
+  '44444444-4444-4444-8444-000000000001',
+  b.id,
+  c.id,
+  'ready_for_pickup',
+  now() + interval '46 hours',
+  'RES-8891',
+  now() - interval '3 days', now()
+from public.books b
+join public.copies c on c.book_id = b.id and c.barcode = 'BK-90003'
+where b.isbn13 = '9780135957059'
+on conflict (id) do nothing;
+
+update public.copies
+set status = 'held',
+    held_for_type = 'reservation',
+    held_for_id = 'dddd4444-1111-4111-8111-000000000001',
+    held_until = now() + interval '46 hours'
+where barcode = 'BK-90003';
+
+-- 2) Multi-member FIFO queue for "Thinking, Fast and Slow" (You are #2 of 3 in queue)
+insert into public.reservations (
+  id, uid, book_id, copy_id, status, queue_position, created_at, updated_at
+)
+select
+  v.res_id::uuid,
+  v.uid::uuid,
+  b.id,
+  null,
+  'waiting',
+  v.pos,
+  now() - (v.hours_ago * interval '1 hour'),
+  now()
+from public.books b
+cross join (values
+  ('dddd4444-2222-4222-8222-000000000001', '44444444-4444-4444-8444-000000000002', 1, 30),
+  ('dddd4444-2222-4222-8222-000000000002', '44444444-4444-4444-8444-000000000001', 2, 18),
+  ('dddd4444-2222-4222-8222-000000000003', '44444444-4444-4444-8444-000000000003', 3, 6)
+) as v(res_id, uid, pos, hours_ago)
+where b.isbn13 = '9780374533557'
+on conflict (id) do nothing;
+
+-- 3) Out-of-stock book with 1 waiting reader ("Deep Work") so premium@shelfhelp.edu.vn can test clicking "Reserve Book"
+insert into public.reservations (
+  id, uid, book_id, copy_id, status, queue_position, created_at, updated_at
+)
+select
+  'dddd4444-3333-4333-8333-000000000001',
+  '44444444-4444-4444-8444-000000000002',
+  b.id,
+  null,
+  'waiting',
+  1,
+  now() - interval '12 hours',
+  now()
+from public.books b
+where b.isbn13 = '9781455586691'
+on conflict (id) do nothing;
+
+-- Seed "Deep Work" on premium@shelfhelp.edu.vn's wishlist so reserving it also demonstrates UC-14 §2.1 Step 7 wishlist auto-removal
+insert into public.wishlists (uid, book_id, created_at)
+select '44444444-4444-4444-8444-000000000001', b.id, now() - interval '1 day'
+from public.books b
+where b.isbn13 = '9781455586691'
+on conflict (uid, book_id) do nothing;
+
+-- Sync denormalized counters for the 3 showcase books
+update public.books b
+set
+  total_copies = (
+    select count(*)::integer from public.copies c where c.book_id = b.id and c.status <> 'retired'
+  ),
+  available_copies = (
+    select count(*)::integer from public.copies c where c.book_id = b.id and c.status = 'available'
+  ),
+  queue_length = (
+    select count(*)::integer from public.reservations r where r.book_id = b.id and r.status = 'waiting'
+  ),
+  wishlist_count = (
+    select count(*)::integer from public.wishlists w where w.book_id = b.id
+  )
+where b.isbn13 in ('9780374533557', '9780135957059', '9781455586691');

@@ -36,7 +36,32 @@ export function AdminLayout({ activePage = 'circulation', onNavigate, user, prof
   const [notifications, setNotifications] = useState([])
   const [unreadCount, setUnreadCount] = useState(0)
   const [systemOnline, setSystemOnline] = useState(true)
+  const [avatarEntry, setAvatarEntry] = useState({ path: '', url: '' })
   const notifRef = useRef(null)
+
+  const avatarKey = profile?.avatar_path ? `${profile.avatar_path}|${profile.updated_at || ''}` : ''
+  const avatarUrl = avatarKey && avatarEntry.path === avatarKey ? avatarEntry.url : ''
+
+  useEffect(() => {
+    if (!profile?.avatar_path) return undefined
+    let active = true
+    const key = `${profile.avatar_path}|${profile.updated_at || ''}`
+    supabase.storage
+      .from('avatars')
+      .createSignedUrl(profile.avatar_path, 900)
+      .then(({ data }) => {
+        if (active) {
+          setAvatarEntry({
+            path: key,
+            url: data?.signedUrl ? `${data.signedUrl}&t=${encodeURIComponent(profile.updated_at || '')}` : '',
+          })
+        }
+      })
+      .catch(() => {
+        if (active) setAvatarEntry({ path: key, url: '' })
+      })
+    return () => { active = false }
+  }, [profile?.avatar_path, profile?.updated_at])
 
   const navItems = [
     { id: 'dashboard', label: 'Dashboard', icon: IconDashboard },
@@ -365,7 +390,11 @@ export function AdminLayout({ activePage = 'circulation', onNavigate, user, prof
               }}
             >
               <div className="admin-avatar">
-                {profile?.full_name ? profile.full_name.substring(0, 2).toUpperCase() : 'TH'}
+                {avatarUrl ? (
+                  <img src={avatarUrl} alt={profile?.full_name || 'Staff avatar'} />
+                ) : (
+                  profile?.full_name ? profile.full_name.substring(0, 2).toUpperCase() : 'TH'
+                )}
               </div>
               <div className="admin-account-details">
                 <div className="admin-account-name">
