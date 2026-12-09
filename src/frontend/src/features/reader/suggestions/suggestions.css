@@ -84,16 +84,38 @@
   flex: 1;
 }
 
-/* Segmented Tabs matching Figma */
+/* Segmented Tabs with sliding thumb (matches Wishlist & My Loans) */
 .sug-tabs {
+  position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  background: #f2ece3;
+  gap: 4px;
+  background: #f0e9df;
   padding: 4px;
   border-radius: 12px;
 }
 
+.sug-tab-thumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 6px);
+  border-radius: 9px;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(36, 30, 25, 0.1);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.sug-tabs[data-active='history'] .sug-tab-thumb {
+  transform: translateX(calc(100% + 4px));
+}
+
 .sug-tab-btn {
+  position: relative;
+  z-index: 1;
   border: none;
   background: transparent;
   color: #6e6359;
@@ -106,14 +128,22 @@
   align-items: center;
   justify-content: center;
   gap: 7px;
-  transition: all 0.15s ease;
+  transition: color 0.15s ease;
+}
+
+.sug-tab-btn:hover {
+  color: #4d3522;
 }
 
 .sug-tab-btn.active {
-  background: #ffffff;
   color: #6e472a;
   font-weight: 700;
-  box-shadow: 0 1px 4px rgba(36, 30, 25, 0.08);
+}
+
+.sug-new-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
 .sug-tab-count {
@@ -702,5 +732,51 @@
 @media (max-width: 520px) {
   .sug-row-2 {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Reader Suggestions Motion */
+@keyframes sugModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.sug-alert {
+  animation: shRevealUp 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.sug-card {
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.sug-card:hover {
+  border-color: #dfd4c5;
+  box-shadow: 0 6px 18px rgba(36, 30, 25, 0.07);
+}
+
+.sug-modal-backdrop {
+  animation: shFadeIn 0.16s ease-out both;
+}
+
+.sug-modal {
+  animation: sugModalIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sug-tab-thumb,
+  .sug-card {
+    transition: none !important;
+  }
+
+  .sug-alert,
+  .sug-modal-backdrop,
+  .sug-modal {
+    animation: none !important;
   }
 }

@@ -3,6 +3,7 @@ import { api } from '../../../lib/api'
 import { supabase } from '../../../lib/supabase'
 import { formatDate, formatDateTime } from '../../../lib/dateFormat'
 import { formatVndInput, handleVndInputChange } from '../../../lib/currencyFormat'
+import { useSlidingIndicator } from '../../../lib/useSlidingIndicator'
 import { IconCalendar } from '../components/AdminIcons'
 import {
   AdminExportModal,
@@ -218,6 +219,7 @@ export function FinancialLedgerPage({ profile }) {
 
   // Tabs: receipts | manual | reversals
   const [activeTab, setActiveTab] = useState('receipts')
+  const ledgerTabsSlider = useSlidingIndicator(activeTab)
 
   // Ledger filters & sorting
   const [filterType, setFilterType] = useState('all')
@@ -624,40 +626,47 @@ export function FinancialLedgerPage({ profile }) {
         <div className="admin-kpi-card">
           <div className="admin-kpi-top">
             <div className="admin-kpi-label">Today&apos;s Cashflow</div>
-            <span className="admin-kpi-meta">
+          </div>
+          <div className="admin-kpi-bottom">
+            <div className="admin-kpi-value" style={{ color: todayCashflow < 0 ? '#b91c1c' : '#241e19' }}>
+              {todayCashflow < 0 ? `-${formatAbsVnd(todayCashflow)}` : formatAbsVnd(todayCashflow)}
+            </div>
+            <span className="admin-kpi-sub">
               {todayReceipts.length} {todayReceipts.length === 1 ? 'receipt' : 'receipts'}
             </span>
-          </div>
-          <div className="admin-kpi-value" style={{ color: todayCashflow < 0 ? '#b91c1c' : '#241e19' }}>
-            {todayCashflow < 0 ? `-${formatAbsVnd(todayCashflow)}` : formatAbsVnd(todayCashflow)}
           </div>
         </div>
 
         <div className="admin-kpi-card">
           <div className="admin-kpi-top">
             <div className="admin-kpi-label">Net Revenue Collected</div>
-            <span className="admin-kpi-meta">{validReceiptsCount} valid</span>
           </div>
-          <div className="admin-kpi-value" style={{ color: totalRevenue < 0 ? '#b91c1c' : '#166534' }}>
-            {totalRevenue < 0 ? `-${formatAbsVnd(totalRevenue)}` : formatAbsVnd(totalRevenue)}
+          <div className="admin-kpi-bottom">
+            <div className="admin-kpi-value" style={{ color: totalRevenue < 0 ? '#b91c1c' : '#166534' }}>
+              {totalRevenue < 0 ? `-${formatAbsVnd(totalRevenue)}` : formatAbsVnd(totalRevenue)}
+            </div>
+            <span className="admin-kpi-sub">{validReceiptsCount} valid</span>
           </div>
         </div>
 
         <div className="admin-kpi-card">
           <div className="admin-kpi-top">
             <div className="admin-kpi-label">Reversals &amp; Refunds</div>
-            <span className={`admin-kpi-meta ${totalReversedAmount < 0 ? 'is-danger' : ''}`}>
+          </div>
+          <div className="admin-kpi-bottom">
+            <div className="admin-kpi-value" style={{ color: '#6e472a' }}>
+              {reversedPairCount.toLocaleString('vi-VN')}
+            </div>
+            <span className="admin-kpi-sub">
               {totalReversedAmount < 0 ? `-${formatAbsVnd(totalReversedAmount)}` : '0 đ'}
             </span>
-          </div>
-          <div className="admin-kpi-value" style={{ color: '#6e472a' }}>
-            {reversedPairCount.toLocaleString('vi-VN')}
           </div>
         </div>
       </div>
 
       {/* 3-Tab Switcher (Receipts Ledger · Issue Manual Receipt · Reversals Log) */}
-      <div className="admin-ledger-tabs" role="tablist">
+      <div className="admin-ledger-tabs has-ink" role="tablist" ref={ledgerTabsSlider.containerRef}>
+        <span className="admin-tab-ink" ref={ledgerTabsSlider.indicatorRef} aria-hidden="true" />
         <button
           type="button"
           role="tab"

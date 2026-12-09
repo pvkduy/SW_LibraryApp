@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../../../lib/supabase'
 import { formatDate } from '../../../lib/dateFormat'
+import { useSlidingIndicator } from '../../../lib/useSlidingIndicator'
 import { formatVnd } from '../catalog/cartHelpers'
 import { BackArrowIcon } from '../catalog/CatalogIcons.jsx'
 import { ReceiptDetailView } from '../payments/ReceiptDetailView.jsx'
@@ -62,6 +63,7 @@ export function FinesPage({
   const [selectedReceipt, setSelectedReceipt] = useState(null)
   const [inlineCheckoutCharges, setInlineCheckoutCharges] = useState(null)
   const [activeTab, setActiveTab] = useState(initialTab) // unpaid | history
+  const finesTabsSlider = useSlidingIndicator(activeTab, `${charges.length}:${receipts.length}`)
 
   const loadData = async () => {
     setLoading(true)
@@ -213,7 +215,8 @@ export function FinesPage({
         </section>
       )}
 
-      <div className="reader-tabs">
+      <div className="reader-tabs has-ink" role="tablist" ref={finesTabsSlider.containerRef}>
+        <span className="reader-tab-ink" ref={finesTabsSlider.indicatorRef} aria-hidden="true" />
         <button
           type="button"
           className={`reader-tab-btn ${activeTab === 'unpaid' ? 'active' : ''}`}

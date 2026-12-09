@@ -54,9 +54,14 @@
 
 /* Underline Tabs */
 .acq-tabs {
+  position: relative;
   display: flex;
   gap: 20px;
   border-bottom: 1px solid #ede6db;
+}
+
+.acq-tabs.has-ink .acq-tab.active {
+  border-bottom-color: transparent;
 }
 
 .acq-tab {
@@ -262,13 +267,16 @@
 /* Split Master-Detail Grid */
 .acq-split {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) 390px;
+  grid-template-columns: minmax(0, 1fr) 390px;
   gap: 16px;
   align-items: start;
+  transition: grid-template-columns 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    gap 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .acq-split.single {
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr) 0px;
+  gap: 0;
 }
 
 /* Table Card */
@@ -423,6 +431,7 @@
   border-radius: 10px;
   padding: 14px;
   display: flex;
+  animation: adminDrawerIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
   flex-direction: column;
   gap: 12px;
 }

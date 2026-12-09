@@ -148,6 +148,7 @@ function ReaderWorkspace({ user, profile, onRequestLogout, onRefreshProfile }) {
   const [loansInitialTab, setLoansInitialTab] = useState('active')
   const [finesInitialTab, setFinesInitialTab] = useState('unpaid')
   const [wishlistSubTab, setWishlistSubTab] = useState('wishlist') // 'wishlist' | 'reservations'
+  const [hasMountedReservations, setHasMountedReservations] = useState(false)
   const [profileInitialScreen, setProfileInitialScreen] = useState('overview') // 'overview' | 'membership'
   const [queueDetailBook, setQueueDetailBook] = useState(null)
   const [queueReturnScreen, setQueueReturnScreen] = useState('main')
@@ -223,6 +224,7 @@ function ReaderWorkspace({ user, profile, onRequestLogout, onRefreshProfile }) {
     }
     if (tab === 'reservations') {
       setWishlistSubTab('reservations')
+      setHasMountedReservations(true)
       setNavStack([])
       setReaderTab('wishlist')
       setReaderScreen('main')
@@ -241,6 +243,7 @@ function ReaderWorkspace({ user, profile, onRequestLogout, onRefreshProfile }) {
 
   const openWishlistSection = (subTab = 'wishlist') => {
     setWishlistSubTab(subTab)
+    if (subTab === 'reservations') setHasMountedReservations(true)
     setNavStack([])
     setReaderTab('wishlist')
     setReaderScreen('main')
@@ -487,13 +490,16 @@ function ReaderWorkspace({ user, profile, onRequestLogout, onRefreshProfile }) {
               role="tab"
               aria-selected={wishlistSubTab === 'reservations'}
               className={`sh-wr-seg-btn ${wishlistSubTab === 'reservations' ? 'active' : ''}`}
-              onClick={() => setWishlistSubTab('reservations')}
+              onClick={() => {
+                setHasMountedReservations(true)
+                setWishlistSubTab('reservations')
+              }}
             >
               <span>Reservation Queue</span>
             </button>
           </div>
 
-          {wishlistSubTab === 'wishlist' ? (
+          <div hidden={wishlistSubTab !== 'wishlist'}>
             <CataloguePage
               profile={profile}
               mode="wishlist"
@@ -501,17 +507,21 @@ function ReaderWorkspace({ user, profile, onRequestLogout, onRefreshProfile }) {
               onOpenBook={openBook}
               onOpenScan={() => setReaderScreen('scan')}
             />
-          ) : (
-            <Suspense fallback={<LoansSkeleton count={2} />}>
-              <ReservationsPage
-                profile={profile}
-                onOpenBook={openBook}
-                onOpenQueue={(info) => openQueueDetail(info, 'main')}
-                onOpenMembership={openMembershipPlans}
-                onSwitchToWishlist={() => setWishlistSubTab('wishlist')}
-                onBrowseCatalog={() => openMainTab('books')}
-              />
-            </Suspense>
+          </div>
+
+          {(hasMountedReservations || wishlistSubTab === 'reservations') && (
+            <div hidden={wishlistSubTab !== 'reservations'}>
+              <Suspense fallback={null}>
+                <ReservationsPage
+                  profile={profile}
+                  onOpenBook={openBook}
+                  onOpenQueue={(info) => openQueueDetail(info, 'main')}
+                  onOpenMembership={openMembershipPlans}
+                  onSwitchToWishlist={() => setWishlistSubTab('wishlist')}
+                  onBrowseCatalog={() => openMainTab('books')}
+                />
+              </Suspense>
+            </div>
           )}
         </div>
       )}
@@ -520,7 +530,6 @@ function ReaderWorkspace({ user, profile, onRequestLogout, onRefreshProfile }) {
         <div className="sh-container my-loans-container">
           <Suspense fallback={<LoansSkeleton count={2} />}>
             <LoansPage
-              key={loansInitialTab}
               maxItems={maxItems}
               renewalsPerLoan={renewalsPerLoan}
               renewalDays={Math.max(...(loanDayOptions || [7]))}

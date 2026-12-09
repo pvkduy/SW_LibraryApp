@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '../../../lib/supabase'
 import { useCart } from './useCart'
 import { BOOK_SAFE_COLUMNS, WISHLIST_MAX, getGreeting, rankBooksClient } from './cartHelpers'
@@ -15,6 +15,7 @@ import { CatalogGridSkeleton } from '../components/ReaderSkeletons'
 import './catalog.css'
 
 const PAGE_SIZE = 20
+const wishlistBooksCache = new Map()
 const CATEGORY_PILLS = ['All', 'Fiction', 'Non-Fiction', 'Science', 'Computer Science', 'Natural Sciences', 'Arts']
 
 const CATEGORY_FIELDS = {
@@ -110,15 +111,22 @@ export function CataloguePage({ profile, mode = 'discover', embedded = false, on
   const [hasNextPage, setHasNextPage] = useState(false)
   const [showFilters, setShowFilters] = useState(false)
 
-  const [books, setBooks] = useState([])
+  const wishlistCacheKey = mode === 'wishlist' ? wishlistIds.join(',') : ''
+  const cachedWishlistBooks = mode === 'wishlist' ? wishlistBooksCache.get(wishlistCacheKey) : undefined
+  const [books, setBooks] = useState(() => cachedWishlistBooks || [])
   const [popularBooks, setPopularBooks] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [hasLoadedOnce, setHasLoadedOnce] = useState(false)
+  const [loading, setLoading] = useState(() => (
+    mode === 'wishlist' ? (wishlistIds.length > 0 && cachedWishlistBooks === undefined) : true
+  ))
+  const [hasLoadedOnce, setHasLoadedOnce] = useState(() => (
+    mode === 'wishlist' && (wishlistIds.length === 0 || cachedWishlistBooks !== undefined)
+  ))
+  const hasLoadedOnceRef = useRef(hasLoadedOnce)
   const [error, setError] = useState(null)
 
   useEffect(() => {
-    setHasLoadedOnce(false)
-  }, [mode])
+    hasLoadedOnceRef.current = hasLoadedOnce
+  }, [hasLoadedOnce])
 
   const availableFields = useMemo(() => {
     if (selectedCategory === 'All') {
@@ -175,7 +183,6 @@ export function CataloguePage({ profile, mode = 'discover', embedded = false, on
 
   // Load main catalog via rpc_search_books (20/page, UC-06) or wishlist entries directly (UC-08)
   const fetchBooks = useCallback(async () => {
-    setLoading(true)
     setError(null)
 
     try {
@@ -186,6 +193,10 @@ export function CataloguePage({ profile, mode = 'discover', embedded = false, on
           setLoading(false)
           return
         }
+        const key = wishlistIds.join(',')
+        if (!wishlistBooksCache.has(key) && !hasLoadedOnceRef.current) {
+          setLoading(true)
+        }
         const { data, error: wlErr } = await supabase
           .from('books')
           .select(BOOK_SAFE_COLUMNS)
@@ -193,11 +204,15 @@ export function CataloguePage({ profile, mode = 'discover', embedded = false, on
           .in('id', wishlistIds)
           .order('title', { ascending: true })
         if (wlErr) throw wlErr
-        setBooks(data || [])
+        const rows = data || []
+        wishlistBooksCache.set(key, rows)
+        setBooks(rows)
         setHasNextPage(false)
         setLoading(false)
         return
       }
+
+      setLoading(true)
 
       const offset = (page - 1) * PAGE_SIZE
       const { data, error: rpcErr } = await supabase.rpc('rpc_search_books', {
@@ -685,7 +700,7 @@ export function CataloguePage({ profile, mode = 'discover', embedded = false, on
         )}
 
         {loading && !hasLoadedOnce ? (
-          <CatalogGridSkeleton count={6} />
+          <CatalogGridSkeleton count={mode === 'wishlist' ? Math.min(Math.max(wishlistIds.length, 1), 6) : 6} />
         ) : displayedBooks.length === 0 ? (
           <div className="sh-card" style={{ textAlign: 'center', padding: '36px 20px' }}>
             <p style={{ margin: '0 0 8px', fontWeight: 700, fontSize: '15px' }}>

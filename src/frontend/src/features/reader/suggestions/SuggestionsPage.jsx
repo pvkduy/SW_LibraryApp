@@ -292,7 +292,8 @@ export function SuggestionsPage({
 
       <main className="sug-body">
         {/* Segmented Tabs matching Reader Figma */}
-        <div className="sug-tabs" role="tablist" aria-label="Book suggestion views">
+        <div className="sug-tabs" data-active={activeTab} role="tablist" aria-label="Book suggestion views">
+          <span className="sug-tab-thumb" aria-hidden="true" />
           <button
             type="button"
             role="tab"
@@ -315,13 +316,13 @@ export function SuggestionsPage({
         </div>
 
         {feedback && (
-          <div className={`sug-alert ${feedback.type}`} role="status">
+          <div className={`sug-alert ${feedback.type} sh-reveal`} role="status">
             <span>{feedback.message}</span>
           </div>
         )}
 
         {activeTab === 'new' && (
-          <>
+          <div className="sug-new-stack sh-stagger">
             <section className="sug-intro-card">
               <div className="sug-intro-head">
                 <h2 className="sug-intro-title">Expand Our Shared Library</h2>
@@ -588,15 +589,18 @@ export function SuggestionsPage({
                 {submitting ? 'Submitting Request…' : attachedGroup ? 'Attach Vote & Submit Request' : 'Submit Procurement Request'}
               </button>
             </form>
-          </>
+          </div>
         )}
 
         {activeTab === 'history' && (
-          <section className="sug-history-list" aria-label="My book suggestions">
+          <section
+            className={`sug-history-list ${!loadingList && suggestions.length > 0 ? 'sh-stagger' : ''}`}
+            aria-label="My book suggestions"
+          >
             {loadingList ? (
               <div className="sug-empty">Loading your suggestions…</div>
             ) : suggestions.length === 0 ? (
-              <div className="sug-empty">
+              <div className="sug-empty sh-reveal">
                 <h3>No suggestions yet</h3>
                 <p>Submit a book title you would like the library to acquire and track its status here.</p>
                 <button

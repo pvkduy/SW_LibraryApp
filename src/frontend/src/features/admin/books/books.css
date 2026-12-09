@@ -212,7 +212,8 @@
 
 .books-page-container .admin-work-layout.admin-work-layout-single,
 .books-page-container .admin-work-layout.books-writeoff-layout.admin-work-layout-single {
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) 0px;
+  gap: 0;
 }
 
 .books-table-scroll {
@@ -559,6 +560,7 @@
   background: #ffffff;
   border-radius: 14px;
   box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+  animation: adminModalPop 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .books-modal-wide {
@@ -593,11 +595,16 @@
 }
 
 .books-modal-tabs {
+  position: relative;
   display: flex;
   gap: 4px;
   padding: 0 20px;
   background: #fdfbf7;
   border-bottom: 1px solid var(--admin-border);
+}
+
+.books-modal-tabs.has-ink button.active {
+  border-bottom-color: transparent;
 }
 
 .books-modal-tabs button {
@@ -1635,6 +1642,7 @@
 
 /* Tab switcher: icon + label + count, underline for the active tab */
 .books-tab-switcher {
+  position: relative;
   gap: 20px;
   padding-bottom: 0;
   border-bottom: 1px solid var(--admin-border);
@@ -1670,6 +1678,10 @@
   border-bottom-color: var(--admin-primary);
   color: var(--admin-primary);
   font-weight: 700;
+}
+
+.books-tab-switcher.has-ink .admin-pill-btn.active {
+  border-bottom-color: transparent;
 }
 
 .books-tab-switcher .admin-pill-btn.active svg {

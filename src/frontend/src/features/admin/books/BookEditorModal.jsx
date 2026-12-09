@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '../../../lib/api'
 import { formatVndInput, handleVndInputChange } from '../../../lib/currencyFormat'
 import { supabase } from '../../../lib/supabase'
+import { useSlidingIndicator } from '../../../lib/useSlidingIndicator'
 import {
   BOOK_COLUMNS,
   COLLECTIONS,
@@ -67,6 +68,7 @@ export function BookEditorModal({ book, onClose, onSaved }) {
   const [copies, setCopies] = useState({ count: 1, condition: 'good', shelf_location: '', source_type: 'purchase_outside_batch' })
   const fileRef = useRef(null)
   const [activeTab, setActiveTab] = useState('metadata')
+  const modalTabsSlider = useSlidingIndicator(activeTab, String(editing))
 
   useEffect(() => {
     setResolvedBookId(book?.id ?? null)
@@ -249,7 +251,8 @@ export function BookEditorModal({ book, onClose, onSaved }) {
           </button>
         </div>
 
-        <div className="books-modal-tabs">
+        <div className="books-modal-tabs has-ink" role="tablist" ref={modalTabsSlider.containerRef}>
+          <span className="admin-tab-ink" ref={modalTabsSlider.indicatorRef} aria-hidden="true" />
           <button type="button" className={activeTab === 'metadata' ? 'active' : ''} onClick={() => setActiveTab('metadata')}>Metadata</button>
           {!editing && (
             <button type="button" className={activeTab === 'copies' ? 'active' : ''} onClick={() => setActiveTab('copies')}>

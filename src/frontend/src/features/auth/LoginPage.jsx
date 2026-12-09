@@ -148,11 +148,11 @@ export function LoginPage({ onNavigate }) {
             Trouble signing in?
           </button>
         </div>
-
+{/* 
         <p className="auth-keep-hint">
           Leave unchecked on shared or public devices.
         </p>
-
+ */}
         <button
           type="submit"
           className="auth-btn-primary"

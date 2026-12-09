@@ -3,6 +3,7 @@ import { supabase } from '../../../lib/supabase'
 import { api } from '../../../lib/api'
 import { formatDate, formatDateTime } from '../../../lib/dateFormat'
 import { formatVndInput, handleVndInputChange } from '../../../lib/currencyFormat'
+import { useSlidingIndicator } from '../../../lib/useSlidingIndicator'
 import { EvidenceThumb } from '../books/EvidenceThumb'
 import { DeskScannerModal } from './DeskScannerModal'
 import { AdminSearchBar, AdminTablePagination, AdminTableToolbar, formatTableCount } from '../components/AdminTableControls'
@@ -104,6 +105,11 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
   const [selectedCharge, setSelectedCharge] = useState(null)
   const [checkedHandoverIds, setCheckedHandoverIds] = useState(() => new Set())
   const [loadError, setLoadError] = useState(null)
+  const mainTabsSlider = useSlidingIndicator(mainTab, String(charges.length))
+  const drawerTabsSlider = useSlidingIndicator(
+    drawerMode,
+    `${mainTab}:${Boolean(selectedItem || returnWorkstationOpen)}`,
+  )
 
   // Inspection states (Handover — UC-20)
   const [handoverCondition, setHandoverCondition] = useState('good')
@@ -966,7 +972,8 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
           </div>
         </div>
 
-        <div className="admin-drawer-tabs" style={{ width: '340px' }}>
+        <div className="admin-drawer-tabs has-ink" style={{ width: '340px' }} ref={mainTabsSlider.containerRef}>
+          <span className="admin-tab-ink" ref={mainTabsSlider.indicatorRef} aria-hidden="true" />
           <button
             type="button"
             className={`admin-drawer-tab-btn ${mainTab === 'handover-return' ? 'active' : ''}`}
@@ -995,45 +1002,53 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
         <div className="admin-kpi-card">
           <div className="admin-kpi-top">
             <div className="admin-kpi-label">Ready for Pickup</div>
-            <span className={`admin-kpi-meta ${awaitingPaymentCount > 0 ? 'is-warn' : ''}`}>
-              {awaitingPaymentCount > 0 ? `+${awaitingPaymentCount} unpaid` : 'Handover queue'}
+          </div>
+          <div className="admin-kpi-bottom">
+            <div className="admin-kpi-value">{readyCount}</div>
+            <span className="admin-kpi-sub">
+              {awaitingPaymentCount > 0 ? `+${awaitingPaymentCount} unpaid` : 'handover queue'}
             </span>
           </div>
-          <div className="admin-kpi-value">{readyCount}</div>
         </div>
 
         <div className="admin-kpi-card">
           <div className="admin-kpi-top">
             <div className="admin-kpi-label">Due Today</div>
-            <span className="admin-kpi-meta">
+          </div>
+          <div className="admin-kpi-bottom">
+            <div className="admin-kpi-value">{dueTodayCount}</div>
+            <span className="admin-kpi-sub">
               {onLoanCount > 0 ? `${Math.round((dueTodayCount / onLoanCount) * 100)}% of active` : '0% of active'}
             </span>
           </div>
-          <div className="admin-kpi-value">{dueTodayCount}</div>
         </div>
 
         <div className="admin-kpi-card">
           <div className="admin-kpi-top">
             <div className="admin-kpi-label">Overdue Alerts</div>
-            <span className={`admin-kpi-meta ${overdueCount > 0 ? 'is-danger' : ''}`}>
+          </div>
+          <div className="admin-kpi-bottom">
+            <div className="admin-kpi-value" style={{ color: overdueCount > 0 ? '#dc2626' : '#241e19' }}>
+              {overdueCount}
+            </div>
+            <span className="admin-kpi-sub">
               {(onLoanCount + overdueCount) > 0
                 ? `${Math.round((overdueCount / (onLoanCount + overdueCount)) * 100)}% of out`
-                : 'All on time'}
+                : 'all on time'}
             </span>
-          </div>
-          <div className="admin-kpi-value" style={{ color: overdueCount > 0 ? '#dc2626' : '#241e19' }}>
-            {overdueCount}
           </div>
         </div>
 
         <div className="admin-kpi-card">
           <div className="admin-kpi-top">
             <div className="admin-kpi-label">Active Loans</div>
-            <span className="admin-kpi-meta">
+          </div>
+          <div className="admin-kpi-bottom">
+            <div className="admin-kpi-value">{onLoanCount}</div>
+            <span className="admin-kpi-sub">
               {lostCount > 0 ? `${lostCount} lost` : `${historyCount} closed`}
             </span>
           </div>
-          <div className="admin-kpi-value">{onLoanCount}</div>
         </div>
       </div>
 
@@ -1325,7 +1340,8 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
             {(selectedItem || returnWorkstationOpen) && (
               <div className="admin-drawer">
                 <div className="admin-drawer-topbar">
-                  <div className="admin-drawer-tabs">
+                  <div className="admin-drawer-tabs has-slider" ref={drawerTabsSlider.containerRef}>
+                    <span className="admin-drawer-tab-thumb" ref={drawerTabsSlider.indicatorRef} aria-hidden="true" />
                     <button
                       type="button"
                       className={`admin-drawer-tab-btn ${drawerMode === 'handover' ? 'active' : ''}`}

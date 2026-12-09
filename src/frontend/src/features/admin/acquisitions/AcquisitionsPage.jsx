@@ -3,6 +3,7 @@ import { api } from '../../../lib/api'
 import { supabase } from '../../../lib/supabase'
 import { formatDate, formatDateTime } from '../../../lib/dateFormat'
 import { formatVndInput, handleVndInputChange } from '../../../lib/currencyFormat'
+import { useSlidingIndicator } from '../../../lib/useSlidingIndicator'
 import { AdminFilterSelect, AdminSearchBar, AdminTablePagination, AdminTableToolbar, formatTableCount } from '../components/AdminTableControls'
 import './acquisitions.css'
 
@@ -59,6 +60,7 @@ function Pill({ map, value }) {
 
 export function AcquisitionsPage({ initialBatchId = null }) {
   const [activeTab, setActiveTab] = useState(initialBatchId ? 'batches' : 'suggestions') // suggestions | batches
+  const acqTabsSlider = useSlidingIndicator(activeTab)
   const [batchDetailViewId, setBatchDetailViewId] = useState(null)
 
   const [groups, setGroups] = useState([])
@@ -670,27 +672,27 @@ export function AcquisitionsPage({ initialBatchId = null }) {
           <div className="acq-kpi-card">
             <div className="admin-kpi-top">
               <div className="acq-kpi-label">Total Ordered</div>
-              <span className="admin-kpi-meta">
+            </div>
+            <div className="admin-kpi-bottom">
+              <div className="acq-kpi-val">{totalCopies.toLocaleString('vi-VN')}</div>
+              <span className="admin-kpi-sub">
                 {totalLinesCount} {totalLinesCount === 1 ? 'title' : 'titles'}
               </span>
-            </div>
-            <div>
-              <div className="acq-kpi-val">{totalCopies.toLocaleString('vi-VN')}</div>
-              <div className="acq-kpi-sub">Copies across all lines</div>
             </div>
           </div>
 
           <div className="acq-kpi-card">
             <div className="admin-kpi-top">
               <div className="acq-kpi-label">Received Intake</div>
-              <span className="admin-kpi-meta">{pctComplete}% complete</span>
             </div>
             <div>
-              <div className="acq-kpi-val">{receivedLinesCount} / {totalLinesCount}</div>
+              <div className="admin-kpi-bottom">
+                <div className="acq-kpi-val">{receivedLinesCount} / {totalLinesCount}</div>
+                <span className="admin-kpi-sub">{pctComplete}% complete</span>
+              </div>
               <div className="acq-progress-track">
                 <div className="acq-progress-fill" style={{ width: `${pctComplete}%` }} />
               </div>
-              <div className="acq-kpi-sub">Auto-closes when all lines are received</div>
             </div>
           </div>
         </div>
@@ -1040,7 +1042,8 @@ export function AcquisitionsPage({ initialBatchId = null }) {
       </div>
 
       {/* Underline Tabs matching A-11 / A-12 */}
-      <div className="acq-tabs" role="tablist">
+      <div className="acq-tabs has-ink" role="tablist" ref={acqTabsSlider.containerRef}>
+        <span className="admin-tab-ink" ref={acqTabsSlider.indicatorRef} aria-hidden="true" />
         <button
           type="button"
           role="tab"
@@ -1383,41 +1386,36 @@ export function AcquisitionsPage({ initialBatchId = null }) {
             <div className="acq-kpi-card">
               <div className="admin-kpi-top">
                 <div className="acq-kpi-label">Draft Batches</div>
-                <span className="admin-kpi-meta">
-                  {batchStats.draftTitles} {batchStats.draftTitles === 1 ? 'title' : 'titles'}
-                </span>
               </div>
-              <div>
+              <div className="admin-kpi-bottom">
                 <div className="acq-kpi-val">{batchStats.draftCount}</div>
-                <div className="acq-kpi-sub">
-                  {batchStats.draftCopies} {batchStats.draftCopies === 1 ? 'copy' : 'copies'} · editable
-                </div>
+                <span className="admin-kpi-sub">
+                  {batchStats.draftTitles} {batchStats.draftTitles === 1 ? 'title' : 'titles'} · {batchStats.draftCopies} {batchStats.draftCopies === 1 ? 'copy' : 'copies'}
+                </span>
               </div>
             </div>
             <div className="acq-kpi-card">
               <div className="admin-kpi-top">
                 <div className="acq-kpi-label">Ordered &amp; In-Transit</div>
-                <span className="admin-kpi-meta">
+              </div>
+              <div className="admin-kpi-bottom">
+                <div className="acq-kpi-val">{batchStats.orderedCount}</div>
+                <span className="admin-kpi-sub">
                   {batchStats.orderedCopies} {batchStats.orderedCopies === 1 ? 'copy' : 'copies'}
                 </span>
-              </div>
-              <div>
-                <div className="acq-kpi-val">{batchStats.orderedCount}</div>
-                <div className="acq-kpi-sub">Locked for fulfillment</div>
               </div>
             </div>
             <div className="acq-kpi-card">
               <div className="admin-kpi-top">
                 <div className="acq-kpi-label">Reconciled / Closed</div>
-                <span className="admin-kpi-meta">
+              </div>
+              <div className="admin-kpi-bottom">
+                <div className="acq-kpi-val">{batchStats.closedCount}</div>
+                <span className="admin-kpi-sub">
                   {batches.length > 0
                     ? `${Math.round((batchStats.closedCount / batches.length) * 100)}% of batches`
                     : '0% of batches'}
                 </span>
-              </div>
-              <div>
-                <div className="acq-kpi-val">{batchStats.closedCount}</div>
-                <div className="acq-kpi-sub">100% catalog intake complete</div>
               </div>
             </div>
           </div>

@@ -45,26 +45,98 @@ export function AuthConfirmModal({
   )
 }
 
+function getActionClass(variant) {
+  if (variant === 'secondary') return 'auth-btn-secondary'
+  if (variant === 'danger') return 'auth-btn-danger'
+  return 'auth-btn-primary'
+}
+
+function StatusCard({
+  variant,
+  title,
+  subtitle,
+  buttonText,
+  onAction,
+  buttonDisabled = false,
+  actions,
+  children,
+  cardMaxWidth,
+  embedded = false,
+}) {
+  const card = (
+    <div
+      className="auth-modal-card"
+      style={cardMaxWidth ? { maxWidth: cardMaxWidth } : undefined}
+      role={variant === 'error' ? 'alert' : 'status'}
+    >
+      <div className={`auth-modal-icon-badge ${variant}`}>
+        <span className="auth-modal-icon-core">
+          {variant === 'success' ? <CheckIcon size={22} /> : <CloseIcon size={22} />}
+        </span>
+      </div>
+      <h2 className="auth-title">{title}</h2>
+      <p className="auth-subtitle">{subtitle}</p>
+      {children}
+
+      {Array.isArray(actions) && actions.length > 0 ? (
+        <div className="auth-modal-actions">
+          {actions.map((action, idx) => (
+            <button
+              key={action.key || `${action.label}-${idx}`}
+              type="button"
+              className={getActionClass(action.variant)}
+              disabled={action.disabled}
+              onClick={action.onClick}
+            >
+              {action.label}
+            </button>
+          ))}
+        </div>
+      ) : (
+        <button
+          type="button"
+          className="auth-btn-primary"
+          disabled={buttonDisabled}
+          onClick={onAction}
+        >
+          {buttonText}
+        </button>
+      )}
+    </div>
+  )
+
+  if (embedded) {
+    return <div className="auth-status-embedded">{card}</div>
+  }
+
+  return <div className="auth-viewport">{card}</div>
+}
+
 export function AuthSuccessModal({
   title = 'Registration Completed',
   subtitle = 'Welcome to ShelfHelp!',
   buttonText = 'Back to Home',
   onAction,
+  buttonDisabled = false,
+  actions,
+  children,
+  cardMaxWidth,
+  embedded = false,
 }) {
   return (
-    <div className="auth-viewport">
-      <div className="auth-modal-card">
-        <div className="auth-modal-icon-badge success">
-          <CheckIcon />
-        </div>
-        <h2 className="auth-title">{title}</h2>
-        <p className="auth-subtitle">{subtitle}</p>
-
-        <button type="button" className="auth-btn-primary" onClick={onAction}>
-          {buttonText}
-        </button>
-      </div>
-    </div>
+    <StatusCard
+      variant="success"
+      title={title}
+      subtitle={subtitle}
+      buttonText={buttonText}
+      onAction={onAction}
+      buttonDisabled={buttonDisabled}
+      actions={actions}
+      cardMaxWidth={cardMaxWidth}
+      embedded={embedded}
+    >
+      {children}
+    </StatusCard>
   )
 }
 
@@ -73,20 +145,25 @@ export function AuthErrorModal({
   subtitle = 'Please try again later',
   buttonText = 'Try Again',
   onAction,
+  buttonDisabled = false,
+  actions,
+  children,
+  cardMaxWidth,
+  embedded = false,
 }) {
   return (
-    <div className="auth-viewport">
-      <div className="auth-modal-card">
-        <div className="auth-modal-icon-badge error">
-          <CloseIcon />
-        </div>
-        <h2 className="auth-title">{title}</h2>
-        <p className="auth-subtitle">{subtitle}</p>
-
-        <button type="button" className="auth-btn-primary" onClick={onAction}>
-          {buttonText}
-        </button>
-      </div>
-    </div>
+    <StatusCard
+      variant="error"
+      title={title}
+      subtitle={subtitle}
+      buttonText={buttonText}
+      onAction={onAction}
+      buttonDisabled={buttonDisabled}
+      actions={actions}
+      cardMaxWidth={cardMaxWidth}
+      embedded={embedded}
+    >
+      {children}
+    </StatusCard>
   )
 }

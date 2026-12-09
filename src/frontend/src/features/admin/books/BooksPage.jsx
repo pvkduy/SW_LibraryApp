@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import './books.css'
 import { supabase } from '../../../lib/supabase'
+import { useSlidingIndicator } from '../../../lib/useSlidingIndicator'
 import { CatalogTab } from './CatalogTab'
 import { CopiesTab } from './CopiesTab'
 import { ImportTab } from './ImportTab'
@@ -20,6 +21,10 @@ export function BooksPage({ initialTab = 'catalog', onOpenBatch }) {
     copies: null,
     draftWriteoffs: null,
   })
+  const tabsSlider = useSlidingIndicator(
+    activeTab,
+    `${counts.books ?? ''}:${counts.copies ?? ''}:${counts.draftWriteoffs ?? ''}`,
+  )
 
   useEffect(() => {
     let mounted = true
@@ -83,7 +88,8 @@ export function BooksPage({ initialTab = 'catalog', onOpenBatch }) {
       </div>
 
       {/* Top Tab Switcher */}
-      <div className="admin-filter-tabs books-tab-switcher">
+      <div className="admin-filter-tabs books-tab-switcher has-ink" role="tablist" ref={tabsSlider.containerRef}>
+        <span className="admin-tab-ink" ref={tabsSlider.indicatorRef} aria-hidden="true" />
         <button
           type="button"
           className={`admin-pill-btn ${activeTab === 'catalog' ? 'active' : ''}`}

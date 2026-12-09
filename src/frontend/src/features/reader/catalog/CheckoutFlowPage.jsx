@@ -3,6 +3,7 @@ import { api } from '../../../lib/api'
 import { formatDateTime } from '../../../lib/dateFormat'
 import { useCart } from './useCart'
 import { ALLOWED_DURATIONS, calculateLineFee, formatVnd } from './cartHelpers'
+import { AuthErrorModal } from '../../auth/components/AuthModals'
 import {
   BackArrowIcon,
   CheckCircleIcon,
@@ -327,63 +328,49 @@ export function CheckoutFlowPage({ profile, user, onBack, onBackToCatalog, onGoT
             <button type="button" className="sh-icon-btn sh-icon-btn-ghost" onClick={onBackToCatalog}>
               <BackArrowIcon size={20} />
             </button>
-            <div className="sh-topbar-center">Simulated Payment Gateway</div>
+            <div className="sh-topbar-center">Checkout</div>
             <div style={{ width: '36px' }} />
           </div>
         </header>
         <main className="sh-container sh-container-narrow">
-          <div className="sh-card" style={{ textAlign: 'center', padding: '28px 20px' }}>
-            <div
-              style={{
-                width: '56px',
-                height: '56px',
-                borderRadius: '50%',
-                background: '#f9ece7',
-                color: '#8c3f23',
-                margin: '0 auto 14px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: '26px',
-                fontWeight: 800,
-              }}
-            >
-              !
-            </div>
-            <h2 style={{ margin: '0 0 6px', fontSize: '19px' }}>Payment Failed</h2>
-            <p style={{ margin: '0 0 18px', fontSize: '13.5px', color: '#6e665e' }}>
-              Your simulated online payment of <strong>{formatVnd(receiptData.total_amount)}</strong> was declined.
-              Your copies are held for 30 minutes while you retry or switch to counter payment.
-            </p>
-            {errorMsg && <p style={{ color: '#8c3f23', fontSize: '13px', marginBottom: '12px' }}>{errorMsg}</p>}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              <button
-                type="button"
-                className="sh-btn-primary"
-                disabled={submitting}
-                onClick={() => handlePaymentRecovery('succeed')}
-              >
-                {submitting ? 'Processing...' : 'Retry Online Payment (Succeed)'}
-              </button>
-              <button
-                type="button"
-                className="sh-btn-outline"
-                disabled={submitting}
-                onClick={() => handlePaymentRecovery('switch_counter')}
-              >
-                Switch to Cash At Counter (48h)
-              </button>
-              <button
-                type="button"
-                className="sh-btn-outline"
-                style={{ borderColor: '#dfb9aa', color: '#8c3f23' }}
-                disabled={submitting}
-                onClick={() => handlePaymentRecovery('cancel')}
-              >
-                Cancel Request &amp; Release Copies
-              </button>
-            </div>
-          </div>
+          <AuthErrorModal
+            embedded
+            cardMaxWidth="420px"
+            title="Payment Failed"
+            subtitle={(
+              <>
+                Your simulated online payment of <strong>{formatVnd(receiptData.total_amount)}</strong> was declined.
+                Your copies are held for 30 minutes while you retry or switch to counter payment.
+              </>
+            )}
+            actions={[
+              {
+                key: 'retry',
+                label: submitting ? 'Processing...' : 'Retry Online Payment (Succeed)',
+                variant: 'primary',
+                disabled: submitting,
+                onClick: () => handlePaymentRecovery('succeed'),
+              },
+              {
+                key: 'counter',
+                label: 'Switch to Cash At Counter (48h)',
+                variant: 'secondary',
+                disabled: submitting,
+                onClick: () => handlePaymentRecovery('switch_counter'),
+              },
+              {
+                key: 'cancel',
+                label: 'Cancel Request & Release Copies',
+                variant: 'danger',
+                disabled: submitting,
+                onClick: () => handlePaymentRecovery('cancel'),
+              },
+            ]}
+          >
+            {errorMsg && (
+              <p style={{ color: '#a63d28', fontSize: '13px', margin: '0 0 8px' }}>{errorMsg}</p>
+            )}
+          </AuthErrorModal>
         </main>
       </div>
     )
@@ -414,7 +401,8 @@ export function CheckoutFlowPage({ profile, user, onBack, onBackToCatalog, onGoT
 
       {/* 2-Step Progress Stepper (1 Cart | 2 Confirmation) */}
       <div className="sh-stepper">
-        <div className="sh-stepper-inner">
+        <div className="sh-stepper-inner" data-step={step}>
+          <span className="sh-stepper-bar" aria-hidden="true" />
           <div className={`sh-step-tab ${step === 'cart' ? 'active' : 'done'}`}>
             <span className="sh-step-circle">1</span>
             <span>Cart</span>
@@ -662,29 +650,23 @@ export function CheckoutFlowPage({ profile, user, onBack, onBackToCatalog, onGoT
               </button>
             ))}
 
-            {/* Clearly labelled Simulated Payment Gateway Controls (FR-CART-06) */}
+            {/* Subtle Simulated Payment Gateway Toggle (FR-CART-06) */}
             {SHOW_SIMULATOR_CONTROLS && subtotal > 0 && paymentMethod !== 'counter' && (
-              <div
-                style={{
-                  background: '#fff8e1',
-                  border: '1px solid #ffe082',
-                  borderRadius: '12px',
-                  padding: '10px 14px',
-                  marginBottom: '16px',
-                  fontSize: '12.5px',
-                  color: '#795548',
-                }}
-              >
-                <div style={{ fontWeight: 700, marginBottom: '4px' }}>⚡ Simulated Payment Gateway</div>
-                <label style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
+              <label className="sh-sim-control">
+                <div className="sh-sim-control-copy">
+                  <span className="sh-sim-control-title">Simulated payment gateway</span>
+                  <span className="sh-sim-control-sub">Trigger a declined payment to test recovery flow</span>
+                </div>
+                <span className={`sh-sim-switch ${simulateFailure ? 'is-on' : ''}`}>
                   <input
                     type="checkbox"
                     checked={simulateFailure}
                     onChange={(e) => setSimulateFailure(e.target.checked)}
+                    aria-label="Simulate payment failure"
                   />
-                  Simulate payment failure (test retry / switch to counter flow)
-                </label>
-              </div>
+                  <span className="sh-sim-switch-thumb" aria-hidden="true" />
+                </span>
+              </label>
             )}
 
             {/* Patron Details Card (Figma Screen 6) */}

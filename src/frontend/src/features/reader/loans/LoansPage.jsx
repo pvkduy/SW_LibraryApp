@@ -39,7 +39,8 @@ function getDaysRemaining(dueDate, now) {
 export function LoansPage({ maxItems = 3, renewalsPerLoan = 1, renewalDays = 7, onProfileRefresh, profile, user, initialTab = 'active', finesInitialTab = 'unpaid', onTabChange, onFinesTabChange, onStartFineCheckout }) {
   const [loans, setLoans] = useState([])
   const [loading, setLoading] = useState(true)
-  const [activeTab, setActiveTab] = useState(initialTab)
+  const [localTab, setLocalTab] = useState(initialTab)
+  const activeTab = onTabChange ? initialTab : localTab
   const [reviewLoan, setReviewLoan] = useState(null)
   const [message, setMessage] = useState(null)
   const [renewingId, setRenewingId] = useState(null)
@@ -47,7 +48,7 @@ export function LoansPage({ maxItems = 3, renewalsPerLoan = 1, renewalDays = 7, 
   const [now] = useState(() => new Date())
 
   const selectTab = (tab) => {
-    setActiveTab(tab)
+    setLocalTab(tab)
     onTabChange?.(tab)
   }
 
@@ -270,7 +271,8 @@ export function LoansPage({ maxItems = 3, renewalsPerLoan = 1, renewalDays = 7, 
         </div>
       )}
 
-      <div className="my-loans-tabs" role="tablist" aria-label="My loans sections">
+      <div className="my-loans-tabs" data-active={activeTab} role="tablist" aria-label="My loans sections">
+        <span className="my-loans-tabs-thumb" aria-hidden="true" />
         <button
           type="button"
           role="tab"

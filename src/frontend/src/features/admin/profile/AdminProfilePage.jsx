@@ -3,6 +3,7 @@ import { isValidPassword } from '@shelfhelp/shared'
 import { api } from '../../../lib/api'
 import { supabase } from '../../../lib/supabase'
 import { formatDateTime } from '../../../lib/dateFormat'
+import { useSlidingIndicator } from '../../../lib/useSlidingIndicator'
 import { AdminAvatarEditor } from './AdminAvatarEditor'
 
 const PHONE_PATTERN = /^[0-9+\s().-]{9,15}$/
@@ -33,6 +34,7 @@ export function AdminProfilePage({ user, profile, initialTab = 'profile', onProf
   const [sessions, setSessions] = useState([])
   const [sessionsLoading, setSessionsLoading] = useState(false)
   const [sessionsError, setSessionsError] = useState(null)
+  const profileTabsSlider = useSlidingIndicator(activeTab, String(sessions.length))
   const [sessionMsg, setSessionMsg] = useState(null)
   const [revokingId, setRevokingId] = useState(null)
   const [confirmDialog, setConfirmDialog] = useState(null) // { type: 'one', session } | { type: 'others', count }
@@ -201,7 +203,8 @@ export function AdminProfilePage({ user, profile, initialTab = 'profile', onProf
         </div>
       </div>
 
-      <div className="admin-ledger-tabs">
+      <div className="admin-ledger-tabs has-ink" role="tablist" ref={profileTabsSlider.containerRef}>
+        <span className="admin-tab-ink" ref={profileTabsSlider.indicatorRef} aria-hidden="true" />
         <button
           type="button"
           className={`admin-ledger-tab ${activeTab === 'profile' ? 'active' : ''}`}

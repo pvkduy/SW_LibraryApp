@@ -8,6 +8,7 @@ import './reservations.css'
 
 const MAX_ACTIVE_RESERVATIONS = 3
 const MAX_QUEUE_DEPTH = 5
+const reservationsCache = new Map()
 
 function formatHoldRemaining(holdUntil, nowMs) {
   if (!holdUntil) return { label: 'Ready to Pickup (48 hrs left)', urgent: false, expired: false }
@@ -52,8 +53,9 @@ export function ReservationsPage({
   onCountChange,
 }) {
   const { canReserve } = useCart()
-  const [reservations, setReservations] = useState([])
-  const [loading, setLoading] = useState(true)
+  const cachedReservations = profile?.id ? reservationsCache.get(profile.id) : undefined
+  const [reservations, setReservations] = useState(() => cachedReservations || [])
+  const [loading, setLoading] = useState(() => cachedReservations === undefined)
   const [toast, setToast] = useState(null)
   const [cancelTarget, setCancelTarget] = useState(null)
   const [cancellingId, setCancellingId] = useState(null)
@@ -71,8 +73,8 @@ export function ReservationsPage({
     return () => window.clearTimeout(timer)
   }, [toast])
 
-  const loadReservations = useCallback(async () => {
-    setLoading(true)
+  const loadReservations = useCallback(async ({ silent = false } = {}) => {
+    if (!silent) setLoading(true)
     try {
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) {
@@ -113,6 +115,7 @@ export function ReservationsPage({
 
       if (error) throw error
       const rows = data || []
+      reservationsCache.set(user.id, rows)
       setReservations(rows)
       const activeCount = rows.filter((r) => r.status === 'ready_for_pickup' || r.status === 'waiting').length
       onCountChange?.(activeCount)
@@ -124,11 +127,12 @@ export function ReservationsPage({
   }, [onCountChange])
 
   useEffect(() => {
+    const hasCache = Boolean(profile?.id && reservationsCache.has(profile.id))
     const t = window.setTimeout(() => {
-      loadReservations()
+      loadReservations({ silent: hasCache })
     }, 0)
     return () => window.clearTimeout(t)
-  }, [loadReservations])
+  }, [loadReservations, profile?.id])
 
   // Real-time reservation updates (UC-14 §3.3)
   useEffect(() => {
@@ -139,7 +143,7 @@ export function ReservationsPage({
         'postgres_changes',
         { event: '*', schema: 'public', table: 'reservations', filter: `uid=eq.${profile.id}` },
         () => {
-          loadReservations()
+          loadReservations({ silent: true })
         },
       )
       .subscribe()
@@ -160,7 +164,7 @@ export function ReservationsPage({
       if (!response?.success) throw new Error(response?.message || 'Unable to cancel reservation.')
       setCancelTarget(null)
       setToast({ type: 'success', text: 'Reservation cancelled. No strike was recorded.' })
-      await loadReservations()
+      await loadReservations({ silent: true })
     } catch (err) {
       setToast({ type: 'error', text: err?.message || 'Unable to cancel reservation.' })
     } finally {
@@ -180,7 +184,7 @@ export function ReservationsPage({
   if (!loading && !canReserve && activeItems.length === 0) {
     return (
       <div className="sh-res-list">
-        <div className="sh-res-gate-card">
+        <div className="sh-res-gate-card sh-reveal">
           <span className="sh-res-gate-badge">Premium Membership</span>
           <h3>Reservations are exclusive to library members</h3>
           <p>
@@ -222,7 +226,7 @@ export function ReservationsPage({
               <ChevronDownIcon size={16} rotated={showPast} />
             </button>
             {showPast && (
-              <div className="sh-res-past-list">
+              <div className="sh-res-past-list sh-stagger">
                 {pastItems.map((res) => (
                   <div key={res.id} className="sh-res-past-row">
                     <div style={{ minWidth: 0 }}>
@@ -283,7 +287,7 @@ export function ReservationsPage({
           ))}
         </div>
       ) : activeItems.length === 0 ? (
-        <div className="sh-res-gate-card">
+        <div className="sh-res-gate-card sh-reveal">
           <h3>No active reservations</h3>
           <p>
             When all copies of a book are checked out, open its detail page and tap <strong>Reserve Book</strong> to join the FIFO waiting queue.
@@ -302,7 +306,7 @@ export function ReservationsPage({
           )}
         </div>
       ) : (
-        <div className="sh-res-list">
+        <div className="sh-res-list sh-stagger">
           {activeItems.map((res) => {
             const book = res.books
             const isReady = res.status === 'ready_for_pickup'
@@ -429,7 +433,7 @@ export function ReservationsPage({
             <ChevronDownIcon size={16} rotated={showPast} />
           </button>
           {showPast && (
-            <div className="sh-res-past-list">
+            <div className="sh-res-past-list sh-stagger">
               {pastItems.map((res) => (
                 <div key={res.id} className="sh-res-past-row">
                   <div style={{ minWidth: 0 }}>
@@ -632,12 +636,12 @@ export function ReservationQueueDetailPage({ bookInfo, profile, onBack }) {
             ))}
           </div>
         ) : entries.length === 0 ? (
-          <div className="sh-res-gate-card">
+          <div className="sh-res-gate-card sh-reveal">
             <h3>Queue is currently empty</h3>
             <p>There are no readers currently waiting in line for this title.</p>
           </div>
         ) : (
-          <div className="sh-queue-stack">
+          <div className="sh-queue-stack sh-stagger">
             {entries.map((entry) => {
               const avatarSrc = entry.avatar_path ? avatarUrls[entry.avatar_path] : ''
               return (

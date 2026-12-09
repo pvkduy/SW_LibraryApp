@@ -104,7 +104,8 @@ export function ReaderNotificationsPage({ user, initialFilter = 'all', onFilterC
         <p>Updates about your loans, reservations, and account.</p>
       </div>
       <div className="reader-notifications-toolbar">
-        <div className="reader-notifications-tabs" role="tablist" aria-label="Notification status">
+        <div className="reader-notifications-tabs" data-active={filter} role="tablist" aria-label="Notification status">
+          <span className="reader-notifications-thumb" aria-hidden="true" />
           <button type="button" role="tab" aria-selected={filter === 'all'} className={filter === 'all' ? 'active' : ''} onClick={() => { setFilter('all'); onFilterChange?.('all'); setPage(1) }}>All</button>
           <button type="button" role="tab" aria-selected={filter === 'unread'} className={filter === 'unread' ? 'active' : ''} onClick={() => { setFilter('unread'); onFilterChange?.('unread'); setPage(1) }}>Unread</button>
         </div>

@@ -2,6 +2,7 @@ import React, { useEffect, useState, useCallback, useMemo } from 'react'
 import { supabase } from '../../../lib/supabase'
 import { api } from '../../../lib/api'
 import { formatDate, formatDateTime, formatDayMonth } from '../../../lib/dateFormat'
+import { useSlidingIndicator } from '../../../lib/useSlidingIndicator'
 import { IconBell, IconCalendar, IconAlertTriangle } from '../components/AdminIcons'
 import { AdminSearchBar, AdminTablePagination, AdminTableToolbar, formatTableCount } from '../components/AdminTableControls'
 
@@ -89,6 +90,7 @@ function renderReservationBadge(status) {
 
 export function QueuesPage({ onOpenStudent }) {
   const [sectionTab, setSectionTab] = useState('queues') // 'queues' (UC-29) | 'reminders' (UC-30)
+  const sectionTabsSlider = useSlidingIndicator(sectionTab)
   const [nowMs, setNowMs] = useState(() => Date.now())
 
   // ---------------- UC-29 Queues state ----------------
@@ -492,7 +494,8 @@ export function QueuesPage({ onOpenStudent }) {
           </div>
         </div>
 
-        <div className="admin-drawer-tabs">
+        <div className="admin-drawer-tabs has-ink" ref={sectionTabsSlider.containerRef}>
+          <span className="admin-tab-ink" ref={sectionTabsSlider.indicatorRef} aria-hidden="true" />
           <button
             type="button"
             className={`admin-drawer-tab-btn ${sectionTab === 'queues' ? 'active' : ''}`}
@@ -550,36 +553,44 @@ export function QueuesPage({ onOpenStudent }) {
             <div className="admin-kpi-card">
               <div className="admin-kpi-top">
                 <div className="admin-kpi-label">Active Backlog</div>
-                <span className="admin-kpi-meta">
+              </div>
+              <div className="admin-kpi-bottom">
+                <div className="admin-kpi-value">{waitingBacklogCount}</div>
+                <span className="admin-kpi-sub">
                   {waitingTitlesCount} {waitingTitlesCount === 1 ? 'title' : 'titles'}
                 </span>
               </div>
-              <div className="admin-kpi-value">{waitingBacklogCount}</div>
             </div>
 
             <div className="admin-kpi-card">
               <div className="admin-kpi-top">
                 <div className="admin-kpi-label">Ready for Pickup</div>
-                <span className="admin-kpi-meta">
+              </div>
+              <div className="admin-kpi-bottom">
+                <div className="admin-kpi-value" style={{ color: readyHoldsCount > 0 ? '#d97706' : '#241e19' }}>
+                  {readyHoldsCount}
+                </div>
+                <span className="admin-kpi-sub">
                   {(readyHoldsCount + waitingBacklogCount) > 0
                     ? `${Math.round((readyHoldsCount / (readyHoldsCount + waitingBacklogCount)) * 100)}% of queue`
                     : '0% of queue'}
                 </span>
               </div>
-              <div className="admin-kpi-value" style={{ color: '#d97706' }}>{readyHoldsCount}</div>
             </div>
 
             <div className="admin-kpi-card">
               <div className="admin-kpi-top">
                 <div className="admin-kpi-label">Expiring &lt; 12h</div>
-                <span className={`admin-kpi-meta ${expiringSoonCount > 0 ? 'is-danger' : ''}`}>
+              </div>
+              <div className="admin-kpi-bottom">
+                <div className="admin-kpi-value" style={{ color: expiringSoonCount > 0 ? '#dc2626' : '#241e19' }}>
+                  {expiringSoonCount}
+                </div>
+                <span className="admin-kpi-sub">
                   {readyHoldsCount > 0
                     ? `${Math.round((expiringSoonCount / readyHoldsCount) * 100)}% of holds`
-                    : 'No holds'}
+                    : 'no holds'}
                 </span>
-              </div>
-              <div className="admin-kpi-value" style={{ color: expiringSoonCount > 0 ? '#dc2626' : '#241e19' }}>
-                {expiringSoonCount}
               </div>
             </div>
           </div>

@@ -263,14 +263,16 @@ export function DashboardPage() {
             <div className="anly-kpi-card">
               <div className="anly-kpi-top">
                 <span className="anly-kpi-label">On Loan vs Total Stock</span>
-                <span className="anly-kpi-meta">{utilizationPct}% in use</span>
               </div>
               <div>
-                <div className="anly-kpi-value">
-                  {itemsOnLoan.toLocaleString('vi-VN')}{' '}
-                  <span style={{ fontSize: '13.5px', fontWeight: 500, color: '#8b7f73' }}>
-                    / {totalStock.toLocaleString('vi-VN')}
-                  </span>
+                <div className="anly-kpi-bottom">
+                  <div className="anly-kpi-value">
+                    {itemsOnLoan.toLocaleString('vi-VN')}{' '}
+                    <span style={{ fontSize: '13.5px', fontWeight: 500, color: '#8b7f73' }}>
+                      / {totalStock.toLocaleString('vi-VN')}
+                    </span>
+                  </div>
+                  <span className="anly-kpi-sub">{utilizationPct}% in use</span>
                 </div>
                 <div className="anly-util-track">
                   <div className="anly-util-fill" style={{ width: `${utilizationPct}%` }} />
@@ -282,15 +284,12 @@ export function DashboardPage() {
             <div className="anly-kpi-card">
               <div className="anly-kpi-top">
                 <span className="anly-kpi-label">Overdue Count</span>
-                <span className={`anly-kpi-meta ${overdueCount > 0 ? 'is-danger' : ''}`}>
-                  {overdueSharePct}% of loans
-                </span>
               </div>
               <div className="anly-kpi-bottom">
                 <span className="anly-kpi-value" style={{ color: overdueCount > 0 ? '#b91c1c' : '#241e19' }}>
                   {overdueCount.toLocaleString('vi-VN')}
                 </span>
-                <span className="anly-kpi-sub">items past due</span>
+                <span className="anly-kpi-sub">{overdueSharePct}% of loans</span>
               </div>
             </div>
 
@@ -298,15 +297,12 @@ export function DashboardPage() {
             <div className="anly-kpi-card">
               <div className="anly-kpi-top">
                 <span className="anly-kpi-label">Fines Collected</span>
-                <span className={`anly-kpi-meta ${finesCollected < 0 ? 'is-danger' : ''}`}>
-                  {formatRevenueShare(finesCollected)}
-                </span>
               </div>
               <div className="anly-kpi-bottom">
                 <span className="anly-kpi-value" style={{ color: finesCollected < 0 ? '#b91c1c' : '#241e19' }}>
                   {formatVnd(finesCollected)}
                 </span>
-                <span className="anly-kpi-sub">net fines</span>
+                <span className="anly-kpi-sub">{formatRevenueShare(finesCollected)}</span>
               </div>
             </div>
 
@@ -314,15 +310,12 @@ export function DashboardPage() {
             <div className="anly-kpi-card">
               <div className="anly-kpi-top">
                 <span className="anly-kpi-label">Membership Revenue</span>
-                <span className={`anly-kpi-meta ${membershipRevenue < 0 ? 'is-danger' : ''}`}>
-                  {formatRevenueShare(membershipRevenue)}
-                </span>
               </div>
               <div className="anly-kpi-bottom">
                 <span className="anly-kpi-value" style={{ color: membershipRevenue < 0 ? '#b91c1c' : '#241e19' }}>
                   {formatVnd(membershipRevenue)}
                 </span>
-                <span className="anly-kpi-sub">net plans</span>
+                <span className="anly-kpi-sub">{formatRevenueShare(membershipRevenue)}</span>
               </div>
             </div>
 
@@ -330,15 +323,12 @@ export function DashboardPage() {
             <div className="anly-kpi-card">
               <div className="anly-kpi-top">
                 <span className="anly-kpi-label">Premium Loan Revenue</span>
-                <span className={`anly-kpi-meta ${premiumRevenue < 0 ? 'is-danger' : ''}`}>
-                  {formatRevenueShare(premiumRevenue)}
-                </span>
               </div>
               <div className="anly-kpi-bottom">
                 <span className="anly-kpi-value" style={{ color: premiumRevenue < 0 ? '#b91c1c' : '#241e19' }}>
                   {formatVnd(premiumRevenue)}
                 </span>
-                <span className="anly-kpi-sub">net rentals</span>
+                <span className="anly-kpi-sub">{formatRevenueShare(premiumRevenue)}</span>
               </div>
             </div>
 
@@ -346,15 +336,12 @@ export function DashboardPage() {
             <div className="anly-kpi-card">
               <div className="anly-kpi-top">
                 <span className="anly-kpi-label">Damaged Copies</span>
-                <span className={`anly-kpi-meta ${damagedCopies > 0 ? 'is-warn' : ''}`}>
-                  {formatStockShare(damagedCopies)}
-                </span>
               </div>
               <div className="anly-kpi-bottom">
-                <span className="anly-kpi-value" style={{ color: '#9a3412' }}>
+                <span className="anly-kpi-value" style={{ color: damagedCopies > 0 ? '#9a3412' : '#241e19' }}>
                   {damagedCopies.toLocaleString('vi-VN')}
                 </span>
-                <span className="anly-kpi-sub">copies</span>
+                <span className="anly-kpi-sub">{formatStockShare(damagedCopies)}</span>
               </div>
             </div>
 
@@ -362,15 +349,12 @@ export function DashboardPage() {
             <div className="anly-kpi-card">
               <div className="anly-kpi-top">
                 <span className="anly-kpi-label">Lost Copies</span>
-                <span className="anly-kpi-meta">
-                  {formatStockShare(lostCopies)}
-                </span>
               </div>
               <div className="anly-kpi-bottom">
                 <span className="anly-kpi-value">
                   {lostCopies.toLocaleString('vi-VN')}
                 </span>
-                <span className="anly-kpi-sub">reported</span>
+                <span className="anly-kpi-sub">{formatStockShare(lostCopies)}</span>
               </div>
             </div>
 
@@ -378,9 +362,6 @@ export function DashboardPage() {
             <div className="anly-kpi-card">
               <div className="anly-kpi-top">
                 <span className="anly-kpi-label">Active Reservations</span>
-                <span className="anly-kpi-meta">
-                  {activeReservations > 0 ? 'Live queue' : 'Queue clear'}
-                </span>
               </div>
               <div className="anly-kpi-bottom">
                 <span className="anly-kpi-value">

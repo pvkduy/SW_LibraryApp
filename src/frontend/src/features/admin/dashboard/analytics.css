@@ -149,31 +149,6 @@
   color: var(--admin-text-muted);
 }
 
-.anly-kpi-meta {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 7px;
-  border-radius: 6px;
-  background: rgba(110, 71, 42, 0.07);
-  color: var(--admin-text-muted);
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1.35;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-.anly-kpi-meta.is-danger {
-  background: #fee2e2;
-  color: #b91c1c;
-}
-
-.anly-kpi-meta.is-warn {
-  background: #fef3c7;
-  color: #92400e;
-}
-
 .anly-kpi-bottom {
   display: flex;
   align-items: baseline;
@@ -192,6 +167,7 @@
 
 .anly-kpi-sub {
   font-size: 12px;
+  font-variant-numeric: tabular-nums;
   color: #84786c;
   white-space: nowrap;
 }

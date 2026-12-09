@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { api } from '../../../lib/api'
 import { supabase } from '../../../lib/supabase'
 import { formatDate, formatDateTime } from '../../../lib/dateFormat'
+import { useSlidingIndicator } from '../../../lib/useSlidingIndicator'
 import {
   AdminFilterSelect,
   AdminSearchBar,
@@ -93,6 +94,7 @@ export function PeoplePage({ initialStudentId = null }) {
   const [selectedId, setSelectedId] = useState(initialStudentId)
   const [detailTab, setDetailTab] = useState('loans') // loans | charges | holds | history
   const [detailLoading, setDetailLoading] = useState(false)
+  const detailTabsSlider = useSlidingIndicator(detailTab, `${selectedId || ''}:${detailLoading}`)
   const [detail, setDetail] = useState({
     memberships: [],
     loans: [],
@@ -573,30 +575,36 @@ export function PeoplePage({ initialStudentId = null }) {
         <div className="admin-kpi-card">
           <div className="admin-kpi-top">
             <div className="admin-kpi-label">Total Patrons</div>
-            <span className="admin-kpi-meta">{activeCount} active</span>
           </div>
-          <div className="admin-kpi-value">{students.length.toLocaleString('vi-VN')}</div>
+          <div className="admin-kpi-bottom">
+            <div className="admin-kpi-value">{students.length.toLocaleString('vi-VN')}</div>
+            <span className="admin-kpi-sub">{activeCount} active</span>
+          </div>
         </div>
 
         <div className="admin-kpi-card">
           <div className="admin-kpi-top">
             <div className="admin-kpi-label">Active Memberships</div>
-            <span className="admin-kpi-meta">
+          </div>
+          <div className="admin-kpi-bottom">
+            <div className="admin-kpi-value">{activeMembershipsCount.toLocaleString('vi-VN')}</div>
+            <span className="admin-kpi-sub">
               {students.length > 0 ? `${Math.round((activeMembershipsCount / students.length) * 100)}% of patrons` : '0% of patrons'}
             </span>
           </div>
-          <div className="admin-kpi-value">{activeMembershipsCount.toLocaleString('vi-VN')}</div>
         </div>
 
         <div className="admin-kpi-card">
           <div className="admin-kpi-top">
             <div className="admin-kpi-label">Restricted Accounts</div>
-            <span className={`admin-kpi-meta ${withDebtCount > 0 ? 'is-danger' : ''}`}>
-              {withDebtCount > 0 ? `${withDebtCount} with debt` : 'All clear'}
-            </span>
           </div>
-          <div className="admin-kpi-value" style={{ color: restrictedCount > 0 ? '#dc2626' : '#241e19' }}>
-            {restrictedCount.toLocaleString('vi-VN')}
+          <div className="admin-kpi-bottom">
+            <div className="admin-kpi-value" style={{ color: restrictedCount > 0 ? '#dc2626' : '#241e19' }}>
+              {restrictedCount.toLocaleString('vi-VN')}
+            </div>
+            <span className="admin-kpi-sub">
+              {withDebtCount > 0 ? `${withDebtCount} with debt` : 'all clear'}
+            </span>
           </div>
         </div>
       </div>
@@ -945,7 +953,8 @@ export function PeoplePage({ initialStudentId = null }) {
 
                 {/* 4-Tab Activity Section */}
                 <div>
-                  <div className="people-detail-tabs" role="tablist">
+                  <div className="people-detail-tabs has-ink" role="tablist" ref={detailTabsSlider.containerRef}>
+                    <span className="admin-tab-ink" ref={detailTabsSlider.indicatorRef} aria-hidden="true" />
                     {[
                       ['loans', `Loans (${activeLoans.length})`],
                       ['charges', `Fines (${detail.charges.length})`],

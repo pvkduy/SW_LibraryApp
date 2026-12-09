@@ -127,7 +127,8 @@ export function NotificationsPage({ user, profile }) {
           <p>Operational alerts, overdue notices, and reservation queue updates.</p>
         </div>
         <div className="admin-notification-toolbar">
-          <div className="admin-notification-filters" role="tablist" aria-label="Notification status">
+          <div className="admin-notification-filters" data-active={filter} role="tablist" aria-label="Notification status">
+            <span className="admin-notification-thumb" aria-hidden="true" />
             <button type="button" role="tab" aria-selected={filter === 'all'} className={filter === 'all' ? 'active' : ''} onClick={() => { setFilter('all'); setPage(1) }}>All</button>
             <button type="button" role="tab" aria-selected={filter === 'unread'} className={filter === 'unread' ? 'active' : ''} onClick={() => { setFilter('unread'); setPage(1) }}>Unread</button>
           </div>

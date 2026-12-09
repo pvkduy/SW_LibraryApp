@@ -359,10 +359,26 @@
 }
 
 .reader-tabs {
+  position: relative;
   display: flex;
   gap: 8px;
   border-bottom: 1px solid #ede6db;
   margin-bottom: 20px;
+}
+
+.reader-tab-ink {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  height: 2.5px;
+  border-radius: 999px 999px 0 0;
+  background: #6e472a;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.14s ease;
 }
 
 .reader-tab-btn {
@@ -376,11 +392,16 @@
   cursor: pointer;
   border-bottom: 2.5px solid transparent;
   margin-bottom: 0;
+  transition: color 0.16s ease;
 }
 
 .reader-tab-btn.active {
   color: #6e472a;
   border-bottom-color: #6e472a;
+}
+
+.reader-tabs.has-ink .reader-tab-btn.active {
+  border-bottom-color: transparent;
 }
 
 /* Loan item card */
@@ -509,6 +530,7 @@
 }
 
 .my-loans-tabs {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 4px;
@@ -518,7 +540,31 @@
   border-radius: 12px;
 }
 
+.my-loans-tabs-thumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 16px) / 3);
+  border-radius: 9px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(36, 30, 25, .1);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.my-loans-tabs[data-active='history'] .my-loans-tabs-thumb {
+  transform: translateX(calc(100% + 4px));
+}
+
+.my-loans-tabs[data-active='fines'] .my-loans-tabs-thumb {
+  transform: translateX(calc(200% + 8px));
+}
+
 .my-loans-tabs button {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -533,14 +579,16 @@
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: color 0.16s ease;
+}
+
+.my-loans-tabs button:hover {
+  color: #4d3522;
 }
 
 .my-loans-tabs button.active {
-  background: #fff;
   color: #6e472a;
   font-weight: 700;
-  box-shadow: 0 1px 3px rgba(36, 30, 25, .1);
 }
 
 /* Wishlist / Reservation Queue segmented slider (matches .my-loans-tabs) */
@@ -568,7 +616,7 @@
   border-radius: 9px;
   background: #fff;
   box-shadow: 0 1px 3px rgba(36, 30, 25, 0.1);
-  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
   z-index: 0;
 }

@@ -922,6 +922,7 @@
 }
 
 .profile-membership-tabs {
+  position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 4px;
@@ -929,6 +930,24 @@
   padding: 4px;
   border-radius: 12px;
   background: #f0e9df;
+}
+
+.profile-membership-thumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 6px);
+  border-radius: 9px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(36, 30, 25, .1);
+  pointer-events: none;
+  z-index: 0;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.profile-membership-tabs[data-active='history'] .profile-membership-thumb {
+  transform: translateX(calc(100% + 4px));
 }
 
 .profile-subheader {
@@ -1081,6 +1100,8 @@
 }
 
 .profile-membership-tabs button {
+  position: relative;
+  z-index: 1;
   min-height: 38px;
   padding: 8px 10px;
   border: 0;
@@ -1091,11 +1112,12 @@
   font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
+  transition: color 0.16s ease;
 }
 
 .profile-membership-tabs button.active {
-  background: #fff;
-  box-shadow: 0 1px 3px rgba(36, 30, 25, .1);
+  background: transparent;
+  box-shadow: none;
   color: #6e472a;
   font-weight: 700;
 }

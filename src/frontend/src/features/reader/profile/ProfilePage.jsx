@@ -467,7 +467,8 @@ function MembershipPreview({ current, history, onBack, onCheckout }) {
         </div>
       </header>
       <div className="profile-page-content">
-      <div className="profile-membership-tabs" role="tablist" aria-label="Membership details">
+      <div className="profile-membership-tabs" data-active={tab} role="tablist" aria-label="Membership details">
+        <span className="profile-membership-thumb" aria-hidden="true" />
         <button type="button" role="tab" aria-selected={tab === 'perks'} className={tab === 'perks' ? 'active' : ''} onClick={() => setTab('perks')}>Membership Perks</button>
         <button type="button" role="tab" aria-selected={tab === 'history'} className={tab === 'history' ? 'active' : ''} onClick={() => setTab('history')}>History</button>
       </div>
