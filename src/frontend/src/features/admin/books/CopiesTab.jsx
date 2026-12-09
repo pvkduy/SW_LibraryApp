@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '../../../lib/api'
-import { IconRefresh, IconSliders, IconSort } from './booksIcons'
+import { AdminFilterSelect, AdminSearchBar, AdminTablePagination, AdminTableToolbar, formatTableCount } from '../components/AdminTableControls'
 import { supabase } from '../../../lib/supabase'
 import {
   CONDITIONS,
@@ -248,12 +248,6 @@ export function CopiesTab({ focusBookId, onClearFocus }) {
     }
   }
 
-  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE))
-  const pageWindow = Array.from({ length: Math.min(5, pages) }, (_, index) => {
-    const start = Math.min(Math.max(1, page - 2), Math.max(1, pages - 4))
-    return start + index
-  })
-
   const currentStatusLocked = selected && ['borrowed', 'retired'].includes(selected.status)
   const noOpTarget = isNoOpTarget(selected, targetStatus) && !shelfChanged
   let submitBlockedReason = ''
@@ -267,21 +261,17 @@ export function CopiesTab({ focusBookId, onClearFocus }) {
 
   return (
     <div className="books-tab">
-      <div className="admin-search-bar-wrap">
-        <div className="admin-barcode-input">
-          <span className="books-search-icon" aria-hidden="true">⌕</span>
-          <input
-            ref={searchRef}
-            value={searchInput}
-            onChange={(event) => setSearchInput(event.target.value)}
-            onKeyDown={(event) => { if (event.key === 'Enter') { setSearch(searchInput.trim()); setPage(1) } }}
-            placeholder="Scan barcode or search title / ISBN…"
-            aria-label="Look up copies by barcode, title or ISBN"
-          />
-          <span className="books-kbd">Enter</span>
-        </div>
-        <button type="button" className="admin-btn-primary" onClick={() => { setSearch(searchInput.trim()); setPage(1) }}>Lookup</button>
-      </div>
+      <AdminSearchBar
+        inputRef={searchRef}
+        value={searchInput}
+        onChange={setSearchInput}
+        onLookup={(val) => { setSearch(String(val ?? searchInput).trim()); setPage(1) }}
+        onClear={() => { setSearchInput(''); setSearch(''); setPage(1) }}
+        onScan={(code) => { setSearchInput(code); setSearch(code.trim()); setPage(1) }}
+        placeholder="Scan barcode or search title / ISBN…"
+        ariaLabel="Look up copies by barcode, title or ISBN"
+        scanTitle="Scan copy barcode or ISBN"
+      />
 
       {feedback && (
         <div className={`books-alert ${feedback.type === 'error' ? 'danger' : 'success'}`}>
@@ -290,42 +280,41 @@ export function CopiesTab({ focusBookId, onClearFocus }) {
         </div>
       )}
 
-      <div className="books-filter-row">
-        <div className="books-select-wrap">
-          <span className="books-select-icon" aria-hidden="true"><IconSliders size={13} /></span>
-          <select value={status} onChange={(event) => { setStatus(event.target.value); setPage(1) }} aria-label="Copy status filter">
+      <div className="admin-filter-row">
+        <div className="admin-filter-row-group">
+          <AdminFilterSelect
+            value={status}
+            onChange={(event) => { setStatus(event.target.value); setPage(1) }}
+            ariaLabel="Copy status filter"
+          >
             <option value="all">Status: All statuses</option>
             {COPY_STATUSES.map((value) => <option key={value} value={value}>{statusLabel(value)}</option>)}
-          </select>
-        </div>
-        <div className="books-select-wrap">
-          <span className="books-select-icon" aria-hidden="true"><IconSliders size={13} /></span>
-          <select value={condition} onChange={(event) => { setCondition(event.target.value); setPage(1) }} aria-label="Condition filter">
+          </AdminFilterSelect>
+          <AdminFilterSelect
+            value={condition}
+            onChange={(event) => { setCondition(event.target.value); setPage(1) }}
+            ariaLabel="Condition filter"
+          >
             <option value="all">Condition: All conditions</option>
             {CONDITIONS.map((value) => <option key={value} value={value}>{statusLabel(value)}</option>)}
-          </select>
-        </div>
-        <div className="books-select-wrap">
-          <span className="books-select-icon" aria-hidden="true"><IconSliders size={13} /></span>
-          <select value={shelf} onChange={(event) => { setShelf(event.target.value); setPage(1) }} aria-label="Shelf filter">
+          </AdminFilterSelect>
+          <AdminFilterSelect
+            value={shelf}
+            onChange={(event) => { setShelf(event.target.value); setPage(1) }}
+            ariaLabel="Shelf filter"
+          >
             <option value="all">Shelf: All shelves</option>
             {shelves.map((value) => <option key={value} value={value}>{value}</option>)}
-          </select>
+          </AdminFilterSelect>
+          {focusBookId && (
+            <div className="books-focus-chip">
+              Showing copies for one title
+              <button type="button" className="books-link" onClick={onClearFocus}>Clear</button>
+            </div>
+          )}
         </div>
-        <div className="books-select-wrap">
-          <span className="books-select-icon" aria-hidden="true"><IconSort size={13} /></span>
-          <select value={sort} onChange={(event) => setSort(event.target.value)} aria-label="Sort copies">
-            {SORT_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-          </select>
-        </div>
-        {focusBookId && (
-          <div className="books-focus-chip">
-            Showing copies for one title
-            <button type="button" className="books-link" onClick={onClearFocus}>Clear</button>
-          </div>
-        )}
         {checked.size > 0 && (
-          <button type="button" className="admin-btn-outline books-btn-sm books-push-right" onClick={handlePrint}>
+          <button type="button" className="admin-btn-outline books-btn-sm" onClick={handlePrint}>
             Print Barcode Labels ({checked.size})
           </button>
         )}
@@ -333,10 +322,17 @@ export function CopiesTab({ focusBookId, onClearFocus }) {
 
       <div className="admin-work-layout">
         <div className="admin-table-container">
-          <div className="admin-table-toolbar books-table-toolbar">
-            <span className="books-muted">Showing <strong>{rows.length}</strong> of <strong>{total.toLocaleString('vi-VN')}</strong> copies · 25 per page</span>
-            <button type="button" className="admin-btn-outline books-btn-sm" onClick={refresh}><IconRefresh size={12} /> Refresh</button>
-          </div>
+          <AdminTableToolbar
+            meta={formatTableCount(total, 'copy', 'copies')}
+            sort={{
+              type: 'select',
+              value: sort,
+              onChange: (event) => setSort(event.target.value),
+              ariaLabel: 'Sort copies',
+              options: SORT_OPTIONS,
+            }}
+            onRefresh={refresh}
+          />
 
           <div className="books-table-scroll">
             <table className="admin-table books-table copies-table">
@@ -378,17 +374,14 @@ export function CopiesTab({ focusBookId, onClearFocus }) {
             </table>
           </div>
 
-          <div className="books-pagination">
-            <span className="books-muted">{total.toLocaleString('vi-VN')} copies</span>
-            <div className="books-page-buttons">
-              <button type="button" className="admin-btn-outline books-btn-sm" disabled={page <= 1} onClick={() => setPage((value) => Math.max(1, value - 1))}>Previous</button>
-              {pageWindow.map((value) => (
-                <button key={value} type="button" className={`books-page-btn ${value === page ? 'active' : ''}`} onClick={() => setPage(value)}>{value}</button>
-              ))}
-              {pages > 5 && <span className="books-muted">… {pages}</span>}
-              <button type="button" className="admin-btn-outline books-btn-sm" disabled={page >= pages} onClick={() => setPage((value) => Math.min(pages, value + 1))}>Next</button>
-            </div>
-          </div>
+          <AdminTablePagination
+            page={page}
+            total={total}
+            pageSize={PAGE_SIZE}
+            noun="copy"
+            pluralNoun="copies"
+            onPageChange={setPage}
+          />
         </div>
 
         <aside className="admin-drawer books-detail">

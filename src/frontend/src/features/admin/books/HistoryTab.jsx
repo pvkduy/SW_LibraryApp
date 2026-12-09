@@ -2,7 +2,8 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { api } from '../../../lib/api'
 // Side-effect import: also keeps the module order stable for Vite's HMR.
 import './booksIcons'
-import { IconCalendar, IconDownload, IconFile, IconHistory, IconRefresh } from './booksIcons'
+import { IconCalendar, IconFile, IconHistory, IconRefresh } from './booksIcons'
+import { AdminSearchBar, AdminTablePagination, AdminTableToolbar, formatTableCount } from '../components/AdminTableControls'
 import { useAuth } from '../../auth/AuthContext'
 import {
   HISTORY_GROUPS,
@@ -86,11 +87,6 @@ export function HistoryTab({ onOpenWriteoff, onOpenCatalog, onOpenBatch }) {
   useEffect(() => {
     load()
   }, [load])
-
-  const applySearch = () => {
-    setSearch(searchInput.trim())
-    setPage(1)
-  }
 
   const resetFilters = () => {
     setGroup('all')
@@ -185,12 +181,6 @@ export function HistoryTab({ onOpenWriteoff, onOpenCatalog, onOpenBatch }) {
     }
   }
 
-  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE))
-  const pageWindow = Array.from({ length: Math.min(5, pages) }, (_, index) => {
-    const first = Math.min(Math.max(1, page - 2), Math.max(1, pages - 4))
-    return first + index
-  })
-
   const applyCopyFilter = (barcode) => {
     if (!barcode) return
     setSearchInput(barcode)
@@ -201,19 +191,18 @@ export function HistoryTab({ onOpenWriteoff, onOpenCatalog, onOpenBatch }) {
 
   return (
     <div className="books-tab">
-      <div className="admin-search-bar-wrap">
-        <div className="admin-barcode-input">
-          <span className="books-search-icon" aria-hidden="true">⌕</span>
-          <input
-            value={searchInput}
-            onChange={(event) => setSearchInput(event.target.value)}
-            onKeyDown={(event) => { if (event.key === 'Enter') applySearch() }}
-            placeholder="Search book title, author, ISBN, or copy barcode…"
-          />
-          <span className="books-kbd">Enter</span>
-        </div>
-        <button type="button" className="admin-btn-primary" onClick={applySearch}>Lookup</button>
-      </div>
+      <AdminSearchBar
+        value={searchInput}
+        onChange={setSearchInput}
+        onLookup={(val) => { setSearch(String(val ?? searchInput).trim()); setPage(1) }}
+        onClear={() => { setSearchInput(''); setSearch(''); setPage(1) }}
+        onScan={(code) => { setSearchInput(code); setSearch(code.trim()); setPage(1) }}
+        onExport={handleExportCsv}
+        exportLabel="Batch Export"
+        exportDisabled={busy}
+        placeholder="Search book title, author, ISBN, or copy barcode…"
+        scanTitle="Scan copy barcode or ISBN"
+      />
 
       {feedback && (
         <div className={`books-alert ${feedback.type === 'error' ? 'danger' : 'success'}`}>
@@ -222,28 +211,29 @@ export function HistoryTab({ onOpenWriteoff, onOpenCatalog, onOpenBatch }) {
         </div>
       )}
 
-      <div className="books-filter-row books-filter-strip">
-        <div className="admin-filter-tabs">
-          {HISTORY_GROUPS.map((item) => (
-            <button
-              key={item.value}
-              type="button"
-              className={`admin-pill-btn ${group === item.value ? 'active' : ''}`}
-              onClick={() => { setGroup(item.value); setPage(1) }}
-            >
-              {item.label}
-            </button>
-          ))}
+      <div className="admin-filter-row">
+        <div className="admin-filter-row-group">
+          <div className="admin-filter-tabs">
+            {HISTORY_GROUPS.map((item) => (
+              <button
+                key={item.value}
+                type="button"
+                className={`admin-pill-btn ${group === item.value ? 'active' : ''}`}
+                onClick={() => { setGroup(item.value); setPage(1) }}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+          <label className="admin-date-range">
+            <IconCalendar size={13} />
+            <span>From</span>
+            <input type="date" value={start} onChange={(event) => { setStart(event.target.value); setPage(1) }} />
+            <span>to</span>
+            <input type="date" value={end} onChange={(event) => { setEnd(event.target.value); setPage(1) }} />
+          </label>
         </div>
-        <label className="books-date-range">
-          <IconCalendar size={13} />
-          <span>From</span>
-          <input type="date" value={start} onChange={(event) => { setStart(event.target.value); setPage(1) }} />
-          <span>to</span>
-          <input type="date" value={end} onChange={(event) => { setEnd(event.target.value); setPage(1) }} />
-        </label>
-        <div className="books-push-right books-inline">
-          <button type="button" className="admin-btn-outline books-btn-sm" onClick={handleExportCsv} disabled={busy}><IconDownload size={12} /> Export CSV</button>
+        <div className="books-inline">
           <button type="button" className="admin-btn-outline books-btn-sm" onClick={handleExportPdf} disabled={busy}><IconFile size={12} /> Export PDF</button>
           <button type="button" className="admin-btn-outline books-btn-sm" onClick={handleExportExcel} disabled={busy}><IconFile size={12} /> Export Excel</button>
           <button type="button" className="admin-btn-outline books-btn-sm books-btn-ghost" onClick={resetFilters}><IconRefresh size={12} /> Reset filters</button>
@@ -252,13 +242,15 @@ export function HistoryTab({ onOpenWriteoff, onOpenCatalog, onOpenBatch }) {
 
       <div className="admin-work-layout">
         <div className="admin-table-container">
-          <div className="admin-table-toolbar books-table-toolbar">
-            <span className="books-muted books-table-count">
-              <IconHistory size={13} />
-              Showing <strong>{rows.length}</strong> of <strong>{total.toLocaleString('vi-VN')}</strong> immutable transactions · 50 per page
-            </span>
-            <button type="button" className="admin-btn-outline books-btn-sm" onClick={load}><IconRefresh size={12} /> Refresh</button>
-          </div>
+          <AdminTableToolbar
+            meta={(
+              <>
+                <IconHistory size={13} />
+                {formatTableCount(total, 'transaction', 'transactions')}
+              </>
+            )}
+            onRefresh={load}
+          />
 
           <div className="books-table-scroll">
             <table className="admin-table books-table history-table">
@@ -270,11 +262,10 @@ export function HistoryTab({ onOpenWriteoff, onOpenCatalog, onOpenBatch }) {
                   <th>Target book & barcode</th>
                   <th>Delta / qty</th>
                   <th>Reason</th>
-                  <th>Action / details</th>
                 </tr>
               </thead>
               <tbody>
-                {loading && <tr><td colSpan="7" className="books-table-empty">Loading audit log…</td></tr>}
+                {loading && <tr><td colSpan="6" className="books-table-empty">Loading audit log…</td></tr>}
                 {!loading && rows.map((row) => (
                   <tr key={row.id} className={row.id === selected?.id ? 'selected' : ''} onClick={() => setSelectedId(row.id)}>
                     <td>
@@ -290,8 +281,9 @@ export function HistoryTab({ onOpenWriteoff, onOpenCatalog, onOpenBatch }) {
                     </td>
                     <td>
                       <div className="books-title-line">{row.book_title}</div>
-                      <div className="books-subline">
-                        {row.copy_barcode ? <span className="mono">{row.copy_barcode}</span> : 'Title-level'} · ISBN {row.isbn13 || row.isbn10 || '—'}
+                      <div className="books-subline" style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', marginTop: '4px' }}>
+                        {row.copy_barcode ? <span className="books-barcode-pill">{row.copy_barcode}</span> : <span>Title-level</span>}
+                        <span>· ISBN {row.isbn13 || row.isbn10 || '—'}</span>
                       </div>
                     </td>
                     <td>
@@ -301,21 +293,24 @@ export function HistoryTab({ onOpenWriteoff, onOpenCatalog, onOpenBatch }) {
                       {row.type === 'write_off' && <div className="books-subline">(Retired)</div>}
                       {row.type === 'lost' && <div className="books-subline">(Lost)</div>}
                     </td>
-                    <td><div className="books-reason-cell">{row.reason || '—'}</div></td>
                     <td>
-                      {row.writeoff_number ? (
-                        <button type="button" className="books-link" onClick={(event) => { event.stopPropagation(); onOpenWriteoff?.(row.ref_id) }}>
+                      <div className="books-reason-cell">{row.reason || '—'}</div>
+                      {row.writeoff_number && (
+                        <button
+                          type="button"
+                          className="books-link"
+                          style={{ marginTop: '3px', display: 'inline-block' }}
+                          onClick={(event) => { event.stopPropagation(); onOpenWriteoff?.(row.ref_id) }}
+                        >
                           {row.writeoff_number} →
                         </button>
-                      ) : (
-                        <button type="button" className="books-link" onClick={(event) => { event.stopPropagation(); setSelectedId(row.id) }}>Inspect →</button>
                       )}
                     </td>
                   </tr>
                 ))}
                 {!loading && rows.length === 0 && (
                   <tr>
-                    <td colSpan="7" className="books-table-empty">
+                    <td colSpan="6" className="books-table-empty">
                       No inventory transactions match the selected filters.
                       <button type="button" className="books-link" onClick={resetFilters} style={{ marginLeft: 8 }}>Reset filters</button>
                     </td>
@@ -325,17 +320,14 @@ export function HistoryTab({ onOpenWriteoff, onOpenCatalog, onOpenBatch }) {
             </table>
           </div>
 
-          <div className="books-pagination">
-            <span className="books-muted">{total.toLocaleString('vi-VN')} transactions</span>
-            <div className="books-page-buttons">
-              <button type="button" className="admin-btn-outline books-btn-sm" disabled={page <= 1} onClick={() => setPage((value) => Math.max(1, value - 1))}>Previous</button>
-              {pageWindow.map((value) => (
-                <button key={value} type="button" className={`books-page-btn ${value === page ? 'active' : ''}`} onClick={() => setPage(value)}>{value}</button>
-              ))}
-              {pages > 5 && <span className="books-muted">… {pages}</span>}
-              <button type="button" className="admin-btn-outline books-btn-sm" disabled={page >= pages} onClick={() => setPage((value) => Math.min(pages, value + 1))}>Next</button>
-            </div>
-          </div>
+          <AdminTablePagination
+            page={page}
+            total={total}
+            pageSize={PAGE_SIZE}
+            noun="transaction"
+            pluralNoun="transactions"
+            onPageChange={setPage}
+          />
         </div>
 
         <aside className="admin-drawer books-detail">
@@ -391,6 +383,9 @@ export function HistoryTab({ onOpenWriteoff, onOpenCatalog, onOpenBatch }) {
                 )}
                 {selected.ref_type === 'batch' && selected.ref_id && onOpenBatch && (
                   <button type="button" className="admin-btn-outline" onClick={() => onOpenBatch(selected.ref_id)}>Open acquisition batch →</button>
+                )}
+                {selected.writeoff_number && onOpenWriteoff && (
+                  <button type="button" className="admin-btn-outline" onClick={() => onOpenWriteoff(selected.ref_id)}>Open {selected.writeoff_number} →</button>
                 )}
               </div>
             </>

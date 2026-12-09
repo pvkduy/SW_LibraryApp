@@ -2,7 +2,10 @@ import React, { useEffect, useState, useCallback, useMemo } from 'react'
 import { supabase } from '../../../lib/supabase'
 import { api } from '../../../lib/api'
 import { formatDate, formatDateTime, formatDayMonth } from '../../../lib/dateFormat'
-import { IconRefresh, IconBell, IconCalendar, IconAlertTriangle } from '../components/AdminIcons'
+import { IconBell, IconCalendar, IconAlertTriangle } from '../components/AdminIcons'
+import { AdminSearchBar, AdminTablePagination, AdminTableToolbar, formatTableCount } from '../components/AdminTableControls'
+
+const QUEUE_PAGE_SIZE = 15
 
 const HOURS_MS = 3600 * 1000
 const DAY_MS = 24 * HOURS_MS
@@ -90,7 +93,8 @@ export function QueuesPage({ onOpenStudent }) {
   const [reservations, setReservations] = useState([])
   const [selectedRes, setSelectedRes] = useState(null)
   const [queueFilter, setQueueFilter] = useState('active') // 'active' | 'ready_for_pickup' | 'waiting' | 'closed' | 'all'
-  const [queueView, setQueueView] = useState('grouped') // 'grouped' | 'flat'
+  const [queueView, setQueueView] = useState('flat') // 'flat' | 'grouped'
+  const [queuePage, setQueuePage] = useState(1)
   const [collapsedBooks, setCollapsedBooks] = useState(() => new Set())
   const [searchQuery, setSearchQuery] = useState('')
   const [showCancelModal, setShowCancelModal] = useState(false)
@@ -212,6 +216,13 @@ export function QueuesPage({ onOpenStudent }) {
       }),
     }))
   }, [filteredReservations])
+
+  const queueTotalPages = Math.max(1, Math.ceil(filteredReservations.length / QUEUE_PAGE_SIZE))
+  const safeQueuePage = Math.min(queuePage, queueTotalPages)
+  const visibleFlatReservations = filteredReservations.slice(
+    (safeQueuePage - 1) * QUEUE_PAGE_SIZE,
+    safeQueuePage * QUEUE_PAGE_SIZE,
+  )
 
   const openStrikeInspector = async (studentProfile) => {
     if (!studentProfile?.id) return
@@ -396,7 +407,7 @@ export function QueuesPage({ onOpenStudent }) {
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+    <div className="admin-queues-page" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
       {/* Page Title & Mode Switcher (UC-29 Queues vs UC-30 Reminders) */}
       <div className="admin-page-title-row">
         <div>
@@ -406,7 +417,7 @@ export function QueuesPage({ onOpenStudent }) {
           </div>
         </div>
 
-        <div className="admin-drawer-tabs" style={{ width: '360px' }}>
+        <div className="admin-drawer-tabs">
           <button
             type="button"
             className={`admin-drawer-tab-btn ${sectionTab === 'queues' ? 'active' : ''}`}
@@ -419,7 +430,7 @@ export function QueuesPage({ onOpenStudent }) {
             className={`admin-drawer-tab-btn ${sectionTab === 'reminders' ? 'active' : ''}`}
             onClick={() => { setSectionTab('reminders'); setActionFeedback(null) }}
           >
-            <IconBell size={13} /> Due &amp; Overdue ({reminderLoans.length})
+            <IconBell size={15} /> Due &amp; Overdue ({reminderLoans.length})
           </button>
         </div>
       </div>
@@ -492,20 +503,17 @@ export function QueuesPage({ onOpenStudent }) {
             </div>
           </div>
 
-          <div className="admin-search-bar-wrap">
-            <input
-              type="text"
-              placeholder="Search by book title, ISBN, student name, student ID, or pickup code..."
-              style={{ border: 'none', outline: 'none', width: '100%', fontSize: '14px', fontFamily: 'inherit' }}
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
-            <button type="button" className="admin-btn-outline" onClick={loadAll}>
-              <IconRefresh size={14} /> Refresh
-            </button>
-          </div>
+          <AdminSearchBar
+            value={searchQuery}
+            onChange={(val) => { setSearchQuery(val); setQueuePage(1) }}
+            onLookup={loadAll}
+            onClear={() => { setSearchQuery(''); setQueuePage(1) }}
+            onScan={(code) => { setSearchQuery(code); setQueuePage(1) }}
+            placeholder="Search by book title, ISBN, student name, student ID, or pickup code..."
+            scanTitle="Scan copy barcode, ISBN, or pickup QR"
+          />
 
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+          <div className="admin-filter-row">
             <div className="admin-filter-tabs">
               {[
                 ['active', 'Active Queues', waitingBacklogCount + readyHoldsCount],
@@ -518,7 +526,7 @@ export function QueuesPage({ onOpenStudent }) {
                   key={key}
                   type="button"
                   className={`admin-pill-btn ${queueFilter === key ? 'active' : ''}`}
-                  onClick={() => setQueueFilter(key)}
+                  onClick={() => { setQueueFilter(key); setQueuePage(1) }}
                 >
                   {label} <span className="admin-pill-count">{count}</span>
                 </button>
@@ -528,17 +536,17 @@ export function QueuesPage({ onOpenStudent }) {
             <div className="admin-filter-tabs">
               <button
                 type="button"
-                className={`admin-pill-btn ${queueView === 'grouped' ? 'active' : ''}`}
-                onClick={() => setQueueView('grouped')}
-              >
-                Grouped by Book
-              </button>
-              <button
-                type="button"
                 className={`admin-pill-btn ${queueView === 'flat' ? 'active' : ''}`}
                 onClick={() => setQueueView('flat')}
               >
                 Flat List
+              </button>
+              <button
+                type="button"
+                className={`admin-pill-btn ${queueView === 'grouped' ? 'active' : ''}`}
+                onClick={() => setQueueView('grouped')}
+              >
+                Grouped by Book
               </button>
             </div>
           </div>
@@ -546,11 +554,14 @@ export function QueuesPage({ onOpenStudent }) {
           <div className="admin-work-layout">
             {/* Left Panel: Grouped by Book (UC-29 §2.1) or Flat Table */}
             <div className="admin-table-container">
-              <div className="admin-table-toolbar">
-                <span style={{ fontSize: '12px', color: '#72685e' }}>
-                  FIFO ranks are immutable and system-ordered (manual reordering is not allowed).
-                </span>
-              </div>
+              <AdminTableToolbar
+                meta={(
+                  <>
+                    {formatTableCount(filteredReservations.length, 'queue entry', 'queue entries', reservations.length)} · FIFO ranks are immutable
+                  </>
+                )}
+                onRefresh={loadAll}
+              />
 
               {queueView === 'grouped' ? (
                 <div style={{ padding: '10px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
@@ -587,8 +598,13 @@ export function QueuesPage({ onOpenStudent }) {
                             <div style={{ fontWeight: 700, fontSize: '14px', color: '#241e19' }}>
                               {collapsed ? '▸' : '▾'} {group.book?.title || 'Unknown title'}
                             </div>
-                            <div style={{ fontSize: '12px', color: '#72685e', marginTop: '2px' }}>
-                              ISBN: {group.book?.isbn13 || '—'} · Copies: {group.book?.available_copies ?? 0} avail / {group.book?.total_copies ?? 0} total
+                            <div style={{ fontSize: '12px', color: '#72685e', marginTop: '4px', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                              {group.book?.isbn13 ? (
+                                <span className="admin-table-barcode">{group.book.isbn13}</span>
+                              ) : (
+                                <span>No ISBN</span>
+                              )}
+                              <span>Copies: {group.book?.available_copies ?? 0} avail / {group.book?.total_copies ?? 0} total</span>
                             </div>
                           </div>
                           <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
@@ -603,11 +619,11 @@ export function QueuesPage({ onOpenStudent }) {
                           <table className="admin-table">
                             <thead>
                               <tr>
-                                <th>FIFO Rank</th>
-                                <th>Patron &amp; Strikes</th>
+                                <th>Position</th>
+                                <th>Student &amp; ID</th>
+                                <th>Strikes</th>
                                 <th>Copy / Countdown</th>
-                                <th>State</th>
-                                <th>Action</th>
+                                <th>Status</th>
                               </tr>
                             </thead>
                             <tbody>
@@ -631,60 +647,45 @@ export function QueuesPage({ onOpenStudent }) {
                                             ? `#${res.queue_position || 1}`
                                             : '—'}
                                       </strong>
-                                      <div style={{ fontSize: '11px', color: '#9d9388' }}>
+                                      <div style={{ fontSize: '12px', color: '#9d9388' }}>
                                         {formatDate(res.created_at)}
                                       </div>
                                     </td>
                                     <td>
-                                      <div style={{ fontWeight: 600 }}>{res.profiles?.full_name || 'Student'}</div>
-                                      <div style={{ fontSize: '11px', color: '#72685e', display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
-                                        <span>MSSV: {res.profiles?.student_id || 'N/A'}</span>
-                                        <button
-                                          type="button"
-                                          onClick={(e) => {
-                                            e.stopPropagation()
-                                            openStrikeInspector(res.profiles)
-                                          }}
-                                          style={{
-                                            border: 'none',
-                                            padding: '1px 6px',
-                                            borderRadius: '999px',
-                                            fontSize: '11px',
-                                            fontWeight: 600,
-                                            cursor: 'pointer',
-                                            background: banned || strikes > 0 ? '#fee2e2' : '#f3f4f6',
-                                            color: banned || strikes > 0 ? '#991b1b' : '#4b5563',
-                                          }}
-                                        >
-                                          {banned
-                                            ? `Banned until ${formatDate(res.profiles.reservation_ban_until)}`
-                                            : `${strikes} strike${strikes === 1 ? '' : 's'}`}
-                                        </button>
+                                      <div style={{ fontWeight: 600, color: '#241e19' }}>{res.profiles?.full_name || 'Student'}</div>
+                                      <div style={{ fontSize: '12px', color: '#72685e' }}>
+                                        {res.profiles?.student_id || 'N/A'}
                                       </div>
                                     </td>
                                     <td>
+                                      <button
+                                        type="button"
+                                        className={`admin-badge ${banned || strikes > 0 ? 'admin-badge-danger' : 'admin-badge-muted'}`}
+                                        onClick={(e) => {
+                                          e.stopPropagation()
+                                          openStrikeInspector(res.profiles)
+                                        }}
+                                      >
+                                        {banned
+                                          ? `Banned until ${formatDate(res.profiles.reservation_ban_until)}`
+                                          : `${strikes} strike${strikes === 1 ? '' : 's'}`}
+                                      </button>
+                                    </td>
+                                    <td>
                                       {res.copies?.barcode && (
-                                        <div style={{ fontFamily: 'monospace', fontWeight: 600, fontSize: '12px' }}>{res.copies.barcode}</div>
+                                        <div style={{ marginBottom: countdown ? '4px' : 0 }}>
+                                          <span className="admin-table-barcode">{res.copies.barcode}</span>
+                                        </div>
                                       )}
                                       {countdown ? (
-                                        <div style={{ fontSize: '11px', fontWeight: 700, color: countdown.urgent ? '#dc2626' : '#92400e' }}>
+                                        <div style={{ fontSize: '12px', fontWeight: 700, color: countdown.urgent ? '#dc2626' : '#92400e' }}>
                                           {countdown.text}
                                         </div>
                                       ) : (
-                                        <span style={{ fontSize: '11px', color: '#9d9388' }}>—</span>
+                                        <span style={{ fontSize: '12px', color: '#9d9388' }}>—</span>
                                       )}
                                     </td>
                                     <td>{renderReservationBadge(res.status)}</td>
-                                    <td>
-                                      <button
-                                        type="button"
-                                        className="admin-btn-outline"
-                                        style={{ padding: '4px 8px', fontSize: '11px' }}
-                                        onClick={(e) => { e.stopPropagation(); setSelectedRes(res) }}
-                                      >
-                                        Details →
-                                      </button>
-                                    </td>
                                   </tr>
                                 )
                               })}
@@ -702,21 +703,24 @@ export function QueuesPage({ onOpenStudent }) {
                   )}
                 </div>
               ) : (
+                <>
                 <table className="admin-table">
                   <thead>
                     <tr>
-                      <th>Book Title &amp; Details</th>
-                      <th>Queue Pos</th>
-                      <th>Patron &amp; Strikes</th>
-                      <th>Hold State</th>
-                      <th>Action</th>
+                      <th>Book &amp; Author</th>
+                      <th>ISBN</th>
+                      <th>Position</th>
+                      <th>Student &amp; ID</th>
+                      <th>Strikes</th>
+                      <th>Status</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {filteredReservations.map((res) => {
+                    {visibleFlatReservations.map((res) => {
                       const isSelected = selectedRes?.id === res.id
                       const countdown = res.status === 'ready_for_pickup' ? formatCountdown(res.hold_until, nowMs) : null
                       const strikes = Number(res.profiles?.reservation_strikes || 0)
+                      const banned = Boolean(res.profiles?.reservation_ban_until && new Date(res.profiles.reservation_ban_until).getTime() > nowMs)
                       return (
                         <tr
                           key={res.id}
@@ -727,8 +731,15 @@ export function QueuesPage({ onOpenStudent }) {
                           <td>
                             <div style={{ fontWeight: 700, color: '#241e19' }}>{res.books?.title}</div>
                             <div style={{ fontSize: '12px', color: '#72685e' }}>
-                              {res.books?.authors?.join(', ')} · ISBN: {res.books?.isbn13}
+                              {res.books?.authors?.join(', ') || 'Unknown author'}
                             </div>
+                          </td>
+                          <td>
+                            {res.books?.isbn13 ? (
+                              <span className="admin-table-barcode">{res.books.isbn13}</span>
+                            ) : (
+                              <span style={{ fontSize: '12px', color: '#9d9388' }}>—</span>
+                            )}
                           </td>
                           <td>
                             <div style={{ fontWeight: 700, color: '#6e472a' }}>
@@ -740,28 +751,32 @@ export function QueuesPage({ onOpenStudent }) {
                             </div>
                           </td>
                           <td>
-                            <div style={{ fontWeight: 600 }}>{res.profiles?.full_name || 'Student'}</div>
+                            <div style={{ fontWeight: 600, color: '#241e19' }}>{res.profiles?.full_name || 'Student'}</div>
                             <div style={{ fontSize: '12px', color: '#72685e' }}>
-                              MSSV: {res.profiles?.student_id || 'N/A'} · {strikes} strike{strikes === 1 ? '' : 's'}
+                              {res.profiles?.student_id || 'N/A'}
                             </div>
-                          </td>
-                          <td>
-                            {renderReservationBadge(res.status)}
-                            {countdown && (
-                              <div style={{ fontSize: '11px', fontWeight: 700, color: countdown.urgent ? '#dc2626' : '#92400e', marginTop: '2px' }}>
-                                {countdown.text}
-                              </div>
-                            )}
                           </td>
                           <td>
                             <button
                               type="button"
-                              className="admin-btn-outline"
-                              style={{ padding: '4px 10px', fontSize: '12px' }}
-                              onClick={(e) => { e.stopPropagation(); setSelectedRes(res) }}
+                              className={`admin-badge ${banned || strikes > 0 ? 'admin-badge-danger' : 'admin-badge-muted'}`}
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                openStrikeInspector(res.profiles)
+                              }}
                             >
-                              Details →
+                              {banned
+                                ? `Banned until ${formatDate(res.profiles.reservation_ban_until)}`
+                                : `${strikes} strike${strikes === 1 ? '' : 's'}`}
                             </button>
+                          </td>
+                          <td>
+                            {renderReservationBadge(res.status)}
+                            {countdown && (
+                              <div style={{ fontSize: '12px', fontWeight: 700, color: countdown.urgent ? '#dc2626' : '#92400e', marginTop: '2px' }}>
+                                {countdown.text}
+                              </div>
+                            )}
                           </td>
                         </tr>
                       )
@@ -769,19 +784,28 @@ export function QueuesPage({ onOpenStudent }) {
 
                     {filteredReservations.length === 0 && (
                       <tr>
-                        <td colSpan="5" style={{ textAlign: 'center', padding: '32px', color: '#72685e' }}>
+                        <td colSpan="6" style={{ textAlign: 'center', padding: '32px', color: '#72685e' }}>
                           No reservation queue entries found.
                         </td>
                       </tr>
                     )}
                   </tbody>
                 </table>
+                <AdminTablePagination
+                  page={safeQueuePage}
+                  total={filteredReservations.length}
+                  pageSize={QUEUE_PAGE_SIZE}
+                  noun="queue entry"
+                  pluralNoun="queue entries"
+                  onPageChange={setQueuePage}
+                />
+                </>
               )}
             </div>
 
             {/* Right Drawer: Queue Detail Allocation */}
             <div className="admin-drawer">
-              <div style={{ fontSize: '17px', fontWeight: 700, color: '#241e19' }}>Queue Detail Allocation</div>
+              <div style={{ fontSize: '18px', fontWeight: 700, color: '#241e19' }}>Queue Detail Allocation</div>
 
               {selectedRes ? (
                 <>
@@ -818,7 +842,7 @@ export function QueuesPage({ onOpenStudent }) {
                       <button
                         type="button"
                         className="admin-btn-outline"
-                        style={{ padding: '2px 8px', fontSize: '11px' }}
+                        style={{ padding: '2px 8px', fontSize: '12px' }}
                         onClick={() => openStrikeInspector(selectedRes.profiles)}
                       >
                         Strike History
@@ -839,7 +863,7 @@ export function QueuesPage({ onOpenStudent }) {
                       <div style={{ marginTop: '8px', padding: '8px', borderRadius: '6px', background: '#fee2e2', color: '#991b1b', fontSize: '12px' }}>
                         <strong>Cancelled:</strong> {selectedRes.cancellation_reason || 'No reason recorded'}
                         {selectedRes.cancelled_at && (
-                          <div style={{ marginTop: '2px', fontSize: '11px' }}>
+                          <div style={{ marginTop: '2px', fontSize: '12px' }}>
                             at {formatDateTime(selectedRes.cancelled_at)}
                           </div>
                         )}
@@ -891,28 +915,27 @@ export function QueuesPage({ onOpenStudent }) {
       {/* ===================================================================== */}
       {sectionTab === 'reminders' && (
         <>
-          <div className="admin-search-bar-wrap">
-            <input
-              type="text"
-              placeholder="Search borrower name, Student ID, book title, or barcode..."
-              style={{ border: 'none', outline: 'none', width: '100%', fontSize: '14px', fontFamily: 'inherit' }}
-              value={reminderSearch}
-              onChange={(e) => setReminderSearch(e.target.value)}
-            />
-            <button
-              type="button"
-              className="admin-btn-primary"
-              disabled={actionLoading || enrichedReminders.length === 0}
-              onClick={() => openBulkRemindPreview(enrichedReminders, 'All filtered loans')}
-            >
-              <IconBell size={14} /> Remind All ({enrichedReminders.length})
-            </button>
-            <button type="button" className="admin-btn-outline" onClick={loadAll}>
-              <IconRefresh size={14} /> Refresh
-            </button>
-          </div>
+          <AdminSearchBar
+            value={reminderSearch}
+            onChange={setReminderSearch}
+            onLookup={loadAll}
+            onClear={() => setReminderSearch('')}
+            onScan={(code) => setReminderSearch(code)}
+            placeholder="Search borrower name, Student ID, book title, or barcode..."
+            scanTitle="Scan copy barcode or student ID"
+            actions={(
+              <button
+                type="button"
+                className="admin-btn-outline"
+                disabled={actionLoading || enrichedReminders.length === 0}
+                onClick={() => openBulkRemindPreview(enrichedReminders, 'All filtered loans')}
+              >
+                <IconBell size={14} /> Remind All ({enrichedReminders.length})
+              </button>
+            )}
+          />
 
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+          <div className="admin-filter-row">
             <div className="admin-filter-tabs">
               {[
                 ['all', 'All Active / Overdue'],
@@ -948,6 +971,17 @@ export function QueuesPage({ onOpenStudent }) {
                 <IconCalendar size={12} /> Group by Week
               </button>
             </div>
+          </div>
+
+          <div className="admin-table-container">
+            <AdminTableToolbar
+              meta={(
+                <>
+                  {formatTableCount(enrichedReminders.length, 'loan', 'loans')} across <strong>{reminderGroups.length}</strong> group{reminderGroups.length === 1 ? '' : 's'}
+                </>
+              )}
+              onRefresh={loadAll}
+            />
           </div>
 
           {reminderGroups.length === 0 ? (
@@ -1015,7 +1049,7 @@ export function QueuesPage({ onOpenStudent }) {
                       <table className="admin-table">
                         <thead>
                           <tr>
-                            <th>Borrower &amp; Student ID</th>
+                            <th>Student &amp; ID</th>
                             <th>Book &amp; Barcode</th>
                             <th>Due Date</th>
                             <th>Accrued Fine</th>
@@ -1034,8 +1068,12 @@ export function QueuesPage({ onOpenStudent }) {
                               </td>
                               <td>
                                 <div style={{ fontWeight: 600 }}>{loan.books?.title}</div>
-                                <div style={{ fontSize: '12px', fontFamily: 'monospace', color: '#72685e' }}>
-                                  {loan.copies?.barcode || 'N/A'}
+                                <div style={{ marginTop: '4px' }}>
+                                  {loan.copies?.barcode ? (
+                                    <span className="admin-table-barcode">{loan.copies.barcode}</span>
+                                  ) : (
+                                    <span style={{ fontSize: '12px', color: '#9d9388' }}>N/A</span>
+                                  )}
                                 </div>
                               </td>
                               <td>
@@ -1043,11 +1081,11 @@ export function QueuesPage({ onOpenStudent }) {
                                   {loan.dueIso ? formatDate(loan.dueIso) : '—'}
                                 </div>
                                 {loan.overdueDays > 0 && (
-                                  <div style={{ fontSize: '11px', color: '#dc2626', fontWeight: 600 }}>
+                                  <div style={{ fontSize: '12px', color: '#dc2626', fontWeight: 600 }}>
                                     {loan.overdueDays} day(s) overdue
                                     {loan.approachingLost && (
-                                      <span style={{ marginLeft: '6px', background: '#fee2e2', padding: '1px 5px', borderRadius: '4px' }}>
-                                        <IconAlertTriangle size={10} /> Near 60d lost limit
+                                      <span className="admin-badge admin-badge-danger" style={{ marginLeft: '6px' }}>
+                                        <IconAlertTriangle size={11} /> Near 60d lost limit
                                       </span>
                                     )}
                                   </div>
@@ -1062,7 +1100,7 @@ export function QueuesPage({ onOpenStudent }) {
                                 {loan.last_reminded_at ? (
                                   <div style={{ fontSize: '12px', color: loan.remindedRecently ? '#92400e' : '#72685e' }}>
                                     {formatDateTime(loan.last_reminded_at)}
-                                    {loan.remindedRecently && <div style={{ fontSize: '11px', fontWeight: 600 }}>Within 24h cooldown</div>}
+                                    {loan.remindedRecently && <div style={{ fontSize: '12px', fontWeight: 600 }}>Within 24h cooldown</div>}
                                   </div>
                                 ) : (
                                   <span style={{ fontSize: '12px', color: '#9d9388' }}>Never</span>
@@ -1155,7 +1193,7 @@ export function QueuesPage({ onOpenStudent }) {
                 setCancelModalError(null)
               }}
             />
-            <div style={{ fontSize: '11px', color: '#72685e', marginBottom: '14px' }}>
+            <div style={{ fontSize: '12px', color: '#72685e', marginBottom: '14px' }}>
               {cancelReason.trim().length} / 500 characters
             </div>
 

@@ -21,11 +21,11 @@ const CHART_PALETTE = [
 ]
 
 const CATEGORY_BADGE_COLORS = [
-  { bg: '#dcfce7', color: '#166534' },
-  { bg: '#fef3c7', color: '#92400e' },
-  { bg: '#e0e7ff', color: '#3730a3' },
-  { bg: '#fce7f3', color: '#9d174d' },
-  { bg: '#f1ebe2', color: '#5a4a3c' },
+  { bg: '#dcfce7', color: '#166534', ring: '#bbf7d0' },
+  { bg: '#fef3c7', color: '#92400e', ring: '#fde68a' },
+  { bg: '#eef2ff', color: '#4338ca', ring: '#c7d2fe' },
+  { bg: '#fce7f3', color: '#9d174d', ring: '#fbcfe8' },
+  { bg: '#f5f0e9', color: '#5a4a3c', ring: '#e9e1d6' },
 ]
 
 function isoDateOffset(daysAgo) {
@@ -424,7 +424,14 @@ export function DashboardPage() {
                             <div style={{ fontSize: '12px', color: '#84786c' }}>{item.authors || 'Unknown Author'}</div>
                           </td>
                           <td>
-                            <span className="anly-cat-pill" style={{ background: badge.bg, color: badge.color }}>
+                            <span
+                              className="anly-cat-pill"
+                              style={{
+                                background: badge.bg,
+                                color: badge.color,
+                                boxShadow: `inset 0 0 0 1px ${badge.ring}`,
+                              }}
+                            >
                               {item.category || 'Uncategorized'}
                             </span>
                           </td>

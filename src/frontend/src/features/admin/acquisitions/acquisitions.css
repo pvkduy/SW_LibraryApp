@@ -39,22 +39,24 @@
 
 .acq-tab {
   border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
   background: transparent;
-  padding: 9px 2px 11px;
-  font-size: 13.5px;
+  padding: 9px 4px 10px;
+  font-size: 14px;
   font-weight: 600;
   color: #72685e;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  border-bottom: 2px solid transparent;
   margin-bottom: -1px;
   transition: color 0.15s ease, border-color 0.15s ease;
 }
 
 .acq-tab:hover {
   color: #241e19;
+  opacity: 1;
 }
 
 .acq-tab.active {
@@ -64,7 +66,7 @@
 }
 
 .acq-tab-badge {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   padding: 1px 7px;
   border-radius: 999px;
@@ -273,7 +275,7 @@
 
 .acq-table th {
   padding: 11px 16px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -337,14 +339,19 @@
 }
 
 .acq-meta-chip {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
   margin-top: 4px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
-  padding: 2px 7px;
-  border-radius: 6px;
-  background: #f4efe8;
-  color: #65594e;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  background: #f5f0e9;
+  color: var(--admin-text-muted);
+  box-shadow: inset 0 0 0 1px #e9e1d6;
+  white-space: nowrap;
   margin-right: 6px;
 }
 
@@ -353,11 +360,15 @@
   align-items: center;
   gap: 5px;
   padding: 3px 10px;
-  border-radius: 999px;
-  background: #f9efe5;
-  color: #8c4a1e;
+  border-radius: 9999px;
+  background: var(--admin-primary-light);
+  color: var(--admin-primary);
+  box-shadow: inset 0 0 0 1px #e8d3bf;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
 }
 
 .acq-status-pill {
@@ -365,11 +376,11 @@
   align-items: center;
   gap: 5px;
   padding: 3px 10px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
   white-space: nowrap;
 }
 
@@ -395,7 +406,7 @@
 
 .acq-inspector-title {
   margin: 0;
-  font-size: 14.5px;
+  font-size: 18px;
   font-weight: 700;
   color: #241e19;
   display: flex;
@@ -450,11 +461,12 @@
 }
 
 .acq-field-label {
-  font-size: 11px;
+  font-size: 14.5px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: #786d62;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: #241e19;
 }
 
 /* Quantity Stepper */
@@ -529,7 +541,7 @@
   border-radius: 50%;
   background: #ead9c8;
   color: #6e472a;
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
@@ -582,8 +594,8 @@
 }
 
 .acq-kpi-card {
-  background: #ffffff;
-  border: 1px solid #ede6db;
+  background: var(--admin-surface-muted);
+  border: 1px solid var(--admin-border);
   border-radius: 12px;
   padding: 14px 16px;
   display: flex;
@@ -593,7 +605,7 @@
 }
 
 .acq-kpi-label {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -601,7 +613,7 @@
 }
 
 .acq-kpi-val {
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 700;
   color: #241e19;
   margin-top: 4px;
@@ -721,7 +733,7 @@
 }
 
 .acq-timeline-time {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: #8b7f73;
   text-transform: uppercase;

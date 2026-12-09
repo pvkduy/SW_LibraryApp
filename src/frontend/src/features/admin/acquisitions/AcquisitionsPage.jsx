@@ -2,20 +2,23 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { api } from '../../../lib/api'
 import { supabase } from '../../../lib/supabase'
 import { formatDate, formatDateTime } from '../../../lib/dateFormat'
+import { AdminFilterSelect, AdminSearchBar, AdminTablePagination, AdminTableToolbar, formatTableCount } from '../components/AdminTableControls'
 import './acquisitions.css'
 
+const ACQ_PAGE_SIZE = 15
+
 const GROUP_BADGE = {
-  pending: { bg: '#fef3c7', color: '#92400e', label: 'Pending Review' },
-  in_batch: { bg: '#dbeafe', color: '#1e40af', label: 'In Batch' },
-  received: { bg: '#dcfce7', color: '#166534', label: 'Received' },
-  rejected: { bg: '#fee2e2', color: '#991b1b', label: 'Rejected' },
+  pending: { cls: 'admin-badge-warn', label: 'Pending Review' },
+  in_batch: { cls: 'admin-badge-info', label: 'In Batch' },
+  received: { cls: 'admin-badge-success', label: 'Received' },
+  rejected: { cls: 'admin-badge-danger', label: 'Rejected' },
 }
 
 const BATCH_BADGE = {
-  draft: { bg: '#fef3c7', color: '#92400e', label: 'Draft' },
-  ordered: { bg: '#dbeafe', color: '#1e40af', label: 'Ordered' },
-  closed: { bg: '#dcfce7', color: '#166534', label: 'Closed' },
-  cancelled: { bg: '#fee2e2', color: '#991b1b', label: 'Cancelled' },
+  draft: { cls: 'admin-badge-warn', label: 'Draft' },
+  ordered: { cls: 'admin-badge-info', label: 'Ordered' },
+  closed: { cls: 'admin-badge-success', label: 'Closed' },
+  cancelled: { cls: 'admin-badge-danger', label: 'Cancelled' },
 }
 
 function csvCell(value) {
@@ -45,9 +48,9 @@ function initialsOf(name) {
 }
 
 function Pill({ map, value }) {
-  const s = map[value] || { bg: '#f3f4f6', color: '#374151', label: value }
+  const s = map[value] || { cls: 'admin-badge-muted', label: value }
   return (
-    <span className="acq-status-pill" style={{ background: s.bg, color: s.color }}>
+    <span className={`admin-badge ${s.cls}`}>
       {s.label}
     </span>
   )
@@ -69,6 +72,7 @@ export function AcquisitionsPage({ initialBatchId = null }) {
   const [groupFilter, setGroupFilter] = useState('all')
   const [groupSearch, setGroupSearch] = useState('')
   const [groupSort, setGroupSort] = useState('demand') // demand | newest
+  const [groupPage, setGroupPage] = useState(1)
   const [selectedGroupId, setSelectedGroupId] = useState(null)
   const [targetBatchId, setTargetBatchId] = useState('')
   const [addQty, setAddQty] = useState(2)
@@ -77,6 +81,8 @@ export function AcquisitionsPage({ initialBatchId = null }) {
   // Batches filters & selection (A-12)
   const [batchFilter, setBatchFilter] = useState('all')
   const [batchSearch, setBatchSearch] = useState('')
+  const [batchSort, setBatchSort] = useState('newest') // newest | target | name
+  const [batchPage, setBatchPage] = useState(1)
   const [selectedBatchId, setSelectedBatchId] = useState(initialBatchId)
   const [editBatchName, setEditBatchName] = useState('')
   const [editBatchDate, setEditBatchDate] = useState('')
@@ -209,12 +215,37 @@ export function AcquisitionsPage({ initialBatchId = null }) {
 
   const filteredBatches = useMemo(() => {
     const q = batchSearch.trim().toLowerCase()
-    return batches.filter((b) => {
+    const list = batches.filter((b) => {
       if (batchFilter !== 'all' && b.status !== batchFilter) return false
       if (!q) return true
       return b.name?.toLowerCase().includes(q) || b.id?.toLowerCase().includes(q)
     })
-  }, [batches, batchFilter, batchSearch])
+    if (batchSort === 'name') {
+      return [...list].sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')))
+    }
+    if (batchSort === 'target') {
+      return [...list].sort((a, b) => {
+        const aTime = a.expected_fulfillment_at ? new Date(a.expected_fulfillment_at).getTime() : Number.MAX_SAFE_INTEGER
+        const bTime = b.expected_fulfillment_at ? new Date(b.expected_fulfillment_at).getTime() : Number.MAX_SAFE_INTEGER
+        return aTime - bTime
+      })
+    }
+    return [...list].sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+  }, [batches, batchFilter, batchSearch, batchSort])
+
+  const groupTotalPages = Math.max(1, Math.ceil(filteredGroups.length / ACQ_PAGE_SIZE))
+  const safeGroupPage = Math.min(groupPage, groupTotalPages)
+  const visibleGroups = filteredGroups.slice(
+    (safeGroupPage - 1) * ACQ_PAGE_SIZE,
+    safeGroupPage * ACQ_PAGE_SIZE,
+  )
+
+  const batchTotalPages = Math.max(1, Math.ceil(filteredBatches.length / ACQ_PAGE_SIZE))
+  const safeBatchPage = Math.min(batchPage, batchTotalPages)
+  const visibleBatches = filteredBatches.slice(
+    (safeBatchPage - 1) * ACQ_PAGE_SIZE,
+    safeBatchPage * ACQ_PAGE_SIZE,
+  )
 
   const batchStats = useMemo(() => {
     const drafts = batches.filter((b) => b.status === 'draft')
@@ -633,42 +664,48 @@ export function AcquisitionsPage({ initialBatchId = null }) {
         <div className="acq-split">
           {/* Batch Items per Line Table */}
           <section className="acq-card">
-            <div className="acq-card-toolbar">
-              <div className="acq-card-toolbar-title">
-                Batch Items per Line <span style={{ color: '#84786c', fontWeight: 500 }}>({visibleDetailLines.length} of {totalLinesCount} lines)</span>
-              </div>
-              <div className="acq-filter-pills">
-                {[
-                  { id: 'all', label: `All (${totalLinesCount})` },
-                  { id: 'pending', label: `Pending (${totalLinesCount - receivedLinesCount})` },
-                  { id: 'received', label: `Received (${receivedLinesCount})` },
-                ].map((f) => (
-                  <button
-                    key={f.id}
-                    type="button"
-                    className={`acq-filter-pill ${detailLineFilter === f.id ? 'active' : ''}`}
-                    onClick={() => setDetailLineFilter(f.id)}
-                  >
-                    {f.label}
-                  </button>
-                ))}
-              </div>
-            </div>
+            <AdminTableToolbar
+              meta={(
+                <>
+                  Batch Items per Line · {formatTableCount(visibleDetailLines.length, 'line', 'lines', totalLinesCount)}
+                </>
+              )}
+              extraActions={(
+                <div className="admin-filter-tabs">
+                  {[
+                    { id: 'all', label: 'All', count: totalLinesCount },
+                    { id: 'pending', label: 'Pending', count: totalLinesCount - receivedLinesCount },
+                    { id: 'received', label: 'Received', count: receivedLinesCount },
+                  ].map((f) => (
+                    <button
+                      key={f.id}
+                      type="button"
+                      className={`admin-pill-btn ${detailLineFilter === f.id ? 'active' : ''}`}
+                      onClick={() => setDetailLineFilter(f.id)}
+                    >
+                      {f.label} <span className="admin-pill-count">{f.count}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+              onRefresh={loadData}
+            />
 
             <div className="acq-table-wrap">
               <table className="acq-table">
                 <thead>
                   <tr>
-                    <th>Book Title &amp; Details</th>
+                    <th>Book &amp; Author</th>
+                    <th>ISBN</th>
                     <th>Ordered</th>
                     <th>Received</th>
-                    <th>Line Status</th>
+                    <th>Status</th>
                   </tr>
                 </thead>
                 <tbody>
                   {visibleDetailLines.length === 0 ? (
                     <tr>
-                      <td colSpan={4} style={{ textAlign: 'center', color: '#786d62', padding: '28px' }}>
+                      <td colSpan={5} style={{ textAlign: 'center', color: '#786d62', padding: '28px' }}>
                         No lines match this filter.
                       </td>
                     </tr>
@@ -691,15 +728,21 @@ export function AcquisitionsPage({ initialBatchId = null }) {
                             <div className="acq-book-title">{line.title}</div>
                             <div className="acq-book-sub">
                               {line.author || 'Unknown Author'}
-                              {line.isbn13 ? ` · ISBN ${line.isbn13}` : ''}
                             </div>
                             {!line.book_id && !isRec && (
-                              <span className="acq-meta-chip" style={{ background: '#fef3c7', color: '#92400e' }}>
+                              <span className="admin-badge admin-badge-warn" style={{ marginTop: '4px' }}>
                                 Not yet in catalog
                               </span>
                             )}
                             {isRec && line.staging_location && (
                               <span className="acq-meta-chip">Shelf: {line.staging_location}</span>
+                            )}
+                          </td>
+                          <td>
+                            {line.isbn13 ? (
+                              <span className="admin-table-barcode">{line.isbn13}</span>
+                            ) : (
+                              <span style={{ fontSize: '12px', color: '#9d9388' }}>—</span>
                             )}
                           </td>
                           <td style={{ fontWeight: 700 }}>{line.qty_expected}</td>
@@ -709,13 +752,7 @@ export function AcquisitionsPage({ initialBatchId = null }) {
                             </span>
                           </td>
                           <td>
-                            <span
-                              className="acq-status-pill"
-                              style={{
-                                background: isRec ? '#dcfce7' : '#f4efe8',
-                                color: isRec ? '#166534' : '#6e6359',
-                              }}
-                            >
+                            <span className={`admin-badge ${isRec ? 'admin-badge-success' : 'admin-badge-neutral'}`}>
                               {isRec ? 'Received' : 'Awaiting Shipment'}
                             </span>
                           </td>
@@ -969,52 +1006,54 @@ export function AcquisitionsPage({ initialBatchId = null }) {
       ) : activeTab === 'suggestions' ? (
         /* A-11: Suggestions & Inspection Side Panel */
         <>
-          <div className="acq-search-card">
-            <div className="acq-search-input-wrap">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8c827a" strokeWidth="2">
-                <circle cx="11" cy="11" r="8" />
-                <path d="m21 21-4.3-4.3" />
-              </svg>
-              <input
-                type="text"
-                placeholder="Search suggested title, author, or ISBN..."
-                value={groupSearch}
-                onChange={(e) => setGroupSearch(e.target.value)}
-              />
+          <AdminSearchBar
+            value={groupSearch}
+            onChange={(val) => { setGroupSearch(val); setGroupPage(1) }}
+            onLookup={loadData}
+            onClear={() => { setGroupSearch(''); setGroupPage(1) }}
+            onScan={(code) => { setGroupSearch(code); setGroupPage(1) }}
+            placeholder="Search suggested title, author, or ISBN..."
+            scanTitle="Scan ISBN or barcode"
+          />
+
+          <div className="admin-filter-row">
+            <div className="admin-filter-row-group">
+              <AdminFilterSelect
+                value={groupFilter}
+                onChange={(e) => { setGroupFilter(e.target.value); setGroupPage(1) }}
+                ariaLabel="Filter suggestion status"
+              >
+                <option value="all">Status: All statuses</option>
+                <option value="pending">Pending Review</option>
+                <option value="in_batch">In Batch</option>
+                <option value="received">Received</option>
+                <option value="rejected">Rejected</option>
+              </AdminFilterSelect>
             </div>
-            <select
-              className="acq-select"
-              value={groupFilter}
-              onChange={(e) => setGroupFilter(e.target.value)}
-              aria-label="Filter suggestion status"
-            >
-              <option value="all">All Statuses</option>
-              <option value="pending">Pending Review</option>
-              <option value="in_batch">In Batch</option>
-              <option value="received">Received</option>
-              <option value="rejected">Rejected</option>
-            </select>
-            <select
-              className="acq-select"
-              value={groupSort}
-              onChange={(e) => setGroupSort(e.target.value)}
-              aria-label="Sort suggestion groups"
-            >
-              <option value="demand">Sort: Vote Count</option>
-              <option value="newest">Sort: Newest</option>
-            </select>
-            <button type="button" className="acq-btn-outline" onClick={loadData} title="Refresh">
-              ↻ Refresh
-            </button>
           </div>
 
           <div className={`acq-split ${selectedGroup ? '' : 'single'}`}>
             <section className="acq-card">
+              <AdminTableToolbar
+                meta={formatTableCount(filteredGroups.length, 'suggestion cluster', 'suggestion clusters', groups.length)}
+                sort={{
+                  type: 'select',
+                  value: groupSort,
+                  onChange: (e) => setGroupSort(e.target.value),
+                  ariaLabel: 'Sort suggestion groups',
+                  options: [
+                    { value: 'demand', label: 'Sort: Vote Count' },
+                    { value: 'newest', label: 'Sort: Newest' },
+                  ],
+                }}
+                onRefresh={loadData}
+              />
               <div className="acq-table-wrap">
                 <table className="acq-table">
                   <thead>
                     <tr>
-                      <th>Proposed Work &amp; Metadata</th>
+                      <th>Book &amp; Author</th>
+                      <th>ISBN</th>
                       <th>Demand Votes</th>
                       <th>Status</th>
                     </tr>
@@ -1022,12 +1061,12 @@ export function AcquisitionsPage({ initialBatchId = null }) {
                   <tbody>
                     {filteredGroups.length === 0 ? (
                       <tr>
-                        <td colSpan={3} style={{ textAlign: 'center', color: '#786d62', padding: '28px' }}>
+                        <td colSpan={4} style={{ textAlign: 'center', color: '#786d62', padding: '28px' }}>
                           No student suggestion clusters match your filters.
                         </td>
                       </tr>
                     ) : (
-                      filteredGroups.map((g) => (
+                      visibleGroups.map((g) => (
                         <tr
                           key={g.id}
                           className={selectedGroupId === g.id ? 'selected' : ''}
@@ -1047,18 +1086,26 @@ export function AcquisitionsPage({ initialBatchId = null }) {
                               <div>
                                 <div className="acq-book-title">{g.canonical_title}</div>
                                 <div className="acq-book-sub">{g.canonical_author || 'Unknown Author'}</div>
-                                <div>
-                                  {g.isbn_norm && <span className="acq-meta-chip">ISBN {g.isbn_norm}</span>}
-                                  {g.category && <span className="acq-meta-chip">{g.category}</span>}
-                                </div>
+                                {g.category && (
+                                  <div>
+                                    <span className="acq-meta-chip">{g.category}</span>
+                                  </div>
+                                )}
                               </div>
                             </div>
+                          </td>
+                          <td>
+                            {g.isbn_norm ? (
+                              <span className="admin-table-barcode">{g.isbn_norm}</span>
+                            ) : (
+                              <span style={{ fontSize: '12px', color: '#9d9388' }}>—</span>
+                            )}
                           </td>
                           <td>
                             <span className="acq-vote-pill">
                               {g.demand} Student Vote{g.demand === 1 ? '' : 's'}
                             </span>
-                            <div style={{ fontSize: '11.5px', color: '#84786c', marginTop: '3px' }}>
+                            <div style={{ fontSize: '12px', color: '#84786c', marginTop: '3px' }}>
                               Created {formatDate(g.created_at)}
                             </div>
                           </td>
@@ -1071,6 +1118,14 @@ export function AcquisitionsPage({ initialBatchId = null }) {
                   </tbody>
                 </table>
               </div>
+              <AdminTablePagination
+                page={safeGroupPage}
+                total={filteredGroups.length}
+                pageSize={ACQ_PAGE_SIZE}
+                noun="suggestion cluster"
+                pluralNoun="suggestion clusters"
+                onPageChange={setGroupPage}
+              />
             </section>
 
             {/* Right Inspector: Suggestion Inspection */}
@@ -1170,14 +1225,14 @@ export function AcquisitionsPage({ initialBatchId = null }) {
                                 <span className="acq-avatar">{initialsOf(req.profiles?.full_name)}</span>
                                 <div>
                                   <strong>{req.profiles?.full_name || 'Student'}</strong>{' '}
-                                  <span style={{ color: '#84786c', fontSize: '11.5px' }}>{req.profiles?.student_id || ''}</span>
+                                  <span style={{ color: '#84786c', fontSize: '12px' }}>{req.profiles?.student_id || ''}</span>
                                 </div>
                               </div>
-                              <span style={{ fontSize: '11px', color: '#84786c' }}>{formatDate(req.created_at)}</span>
+                              <span style={{ fontSize: '12px', color: '#84786c' }}>{formatDate(req.created_at)}</span>
                             </div>
                             <div className="acq-just-text">&ldquo;{req.reason}&rdquo;</div>
                             {req.link && (
-                              <a href={req.link} target="_blank" rel="noreferrer" style={{ fontSize: '11.5px', color: '#6e472a', wordBreak: 'break-all' }}>
+                              <a href={req.link} target="_blank" rel="noreferrer" style={{ fontSize: '12px', color: '#6e472a', wordBreak: 'break-all' }}>
                                 Reference link ↗
                               </a>
                             )}
@@ -1219,37 +1274,37 @@ export function AcquisitionsPage({ initialBatchId = null }) {
       ) : (
         /* A-12: Acquisitions — Batches */
         <>
-          <div className="acq-search-card">
-            <div className="acq-search-input-wrap">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8c827a" strokeWidth="2">
-                <circle cx="11" cy="11" r="8" />
-                <path d="m21 21-4.3-4.3" />
-              </svg>
-              <input
-                type="text"
-                placeholder="Search acquisition batch by name..."
-                value={batchSearch}
-                onChange={(e) => setBatchSearch(e.target.value)}
-              />
+          <AdminSearchBar
+            value={batchSearch}
+            onChange={(val) => { setBatchSearch(val); setBatchPage(1) }}
+            onLookup={loadData}
+            onClear={() => { setBatchSearch(''); setBatchPage(1) }}
+            onScan={(code) => { setBatchSearch(code); setBatchPage(1) }}
+            onExport={() => handleExportBatchCsv(null)}
+            exportLabel="Batch Export"
+            placeholder="Search acquisition batch by name or ref..."
+            scanTitle="Scan batch ref or barcode"
+            actions={(
+              <button type="button" className="admin-btn-outline" onClick={() => setShowNewBatchModal(true)}>
+                + Create Batch
+              </button>
+            )}
+          />
+
+          <div className="admin-filter-row">
+            <div className="admin-filter-row-group">
+              <AdminFilterSelect
+                value={batchFilter}
+                onChange={(e) => { setBatchFilter(e.target.value); setBatchPage(1) }}
+                ariaLabel="Filter batch status"
+              >
+                <option value="all">Status: All statuses</option>
+                <option value="draft">Draft (Editable)</option>
+                <option value="ordered">Ordered (In-Transit)</option>
+                <option value="closed">Closed</option>
+                <option value="cancelled">Cancelled</option>
+              </AdminFilterSelect>
             </div>
-            <select
-              className="acq-select"
-              value={batchFilter}
-              onChange={(e) => setBatchFilter(e.target.value)}
-              aria-label="Filter batch status"
-            >
-              <option value="all">Status: All</option>
-              <option value="draft">Draft (Editable)</option>
-              <option value="ordered">Ordered (In-Transit)</option>
-              <option value="closed">Closed</option>
-              <option value="cancelled">Cancelled</option>
-            </select>
-            <button type="button" className="acq-btn-outline" onClick={() => handleExportBatchCsv(null)}>
-              ↓ Batch Export
-            </button>
-            <button type="button" className="acq-btn-primary" onClick={() => setShowNewBatchModal(true)}>
-              + Create Batch
-            </button>
           </div>
 
           {/* 3 Summary KPI Cards matching A-12 */}
@@ -1284,17 +1339,25 @@ export function AcquisitionsPage({ initialBatchId = null }) {
 
           <div className={`acq-split ${selectedBatch && selectedBatch.status === 'draft' ? '' : 'single'}`}>
             <section className="acq-card">
-              <div className="acq-card-toolbar">
-                <div className="acq-card-toolbar-title">
-                  Named Acquisitions Batches{' '}
-                  <span style={{ color: '#84786c', fontWeight: 500 }}>
-                    ({filteredBatches.length} record{filteredBatches.length === 1 ? '' : 's'})
-                  </span>
-                </div>
-                <button type="button" className="acq-btn-outline" style={{ height: '32px', fontSize: '12px' }} onClick={loadData}>
-                  ↻ Refresh
-                </button>
-              </div>
+              <AdminTableToolbar
+                meta={(
+                  <>
+                    Named Acquisitions Batches · {formatTableCount(filteredBatches.length, 'batch', 'batches', batches.length)}
+                  </>
+                )}
+                sort={{
+                  type: 'select',
+                  value: batchSort,
+                  onChange: (e) => setBatchSort(e.target.value),
+                  ariaLabel: 'Sort acquisition batches',
+                  options: [
+                    { value: 'newest', label: 'Sort: Newest' },
+                    { value: 'target', label: 'Sort: Target Date' },
+                    { value: 'name', label: 'Sort: Name A→Z' },
+                  ],
+                }}
+                onRefresh={loadData}
+              />
               <div className="acq-table-wrap">
                 <table className="acq-table">
                   <thead>
@@ -1303,18 +1366,17 @@ export function AcquisitionsPage({ initialBatchId = null }) {
                       <th>Status</th>
                       <th>Timeline</th>
                       <th>Titles / Qty</th>
-                      <th>Action</th>
                     </tr>
                   </thead>
                   <tbody>
                     {filteredBatches.length === 0 ? (
                       <tr>
-                        <td colSpan={5} style={{ textAlign: 'center', color: '#786d62', padding: '28px' }}>
+                        <td colSpan={4} style={{ textAlign: 'center', color: '#786d62', padding: '28px' }}>
                           No acquisition batches found. Click &ldquo;Create Batch&rdquo; to start a new draft.
                         </td>
                       </tr>
                     ) : (
-                      filteredBatches.map((b) => {
+                      visibleBatches.map((b) => {
                         const lines = batchLines.filter((l) => l.batch_id === b.id)
                         const totalQty = lines.reduce((acc, l) => acc + (Number(l.qty_expected) || 0), 0)
                         const recCount = lines.filter((l) => l.status === 'received').length
@@ -1339,27 +1401,6 @@ export function AcquisitionsPage({ initialBatchId = null }) {
                               <div><strong>{lines.length}</strong> title{lines.length === 1 ? '' : 's'} ({totalQty} copies)</div>
                               {b.status !== 'draft' && <div>{recCount}/{lines.length} received</div>}
                             </td>
-                            <td>
-                              {b.status === 'draft' ? (
-                                <button
-                                  type="button"
-                                  className="acq-btn-outline"
-                                  style={{ height: '32px', fontSize: '12px' }}
-                                  onClick={(e) => { e.stopPropagation(); handleSelectBatch(b) }}
-                                >
-                                  Edit Lines
-                                </button>
-                              ) : (
-                                <button
-                                  type="button"
-                                  className="acq-btn-outline"
-                                  style={{ height: '32px', fontSize: '12px' }}
-                                  onClick={(e) => { e.stopPropagation(); openBatchDetail(b) }}
-                                >
-                                  View Detail &amp; Receive
-                                </button>
-                              )}
-                            </td>
                           </tr>
                         )
                       })
@@ -1367,6 +1408,14 @@ export function AcquisitionsPage({ initialBatchId = null }) {
                   </tbody>
                 </table>
               </div>
+              <AdminTablePagination
+                page={safeBatchPage}
+                total={filteredBatches.length}
+                pageSize={ACQ_PAGE_SIZE}
+                noun="batch"
+                pluralNoun="batches"
+                onPageChange={setBatchPage}
+              />
             </section>
 
             {/* Right Draft Editor Panel (matching A-12) */}
@@ -1375,7 +1424,7 @@ export function AcquisitionsPage({ initialBatchId = null }) {
                 <div className="acq-inspector-head">
                   <div>
                     <h2 className="acq-inspector-title">{selectedBatch.name}</h2>
-                    <div style={{ fontSize: '11.5px', color: '#84786c' }}>
+                    <div style={{ fontSize: '12px', color: '#84786c' }}>
                       ID: #{selectedBatch.id.slice(0, 8).toUpperCase()} · Draft Batch
                     </div>
                   </div>

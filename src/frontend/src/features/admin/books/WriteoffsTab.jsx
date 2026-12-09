@@ -21,10 +21,10 @@ import {
   IconPen,
   IconPlus,
   IconPrinter,
-  IconRefresh,
   IconSearch,
 } from './booksIcons'
 import { EvidenceThumb } from './EvidenceThumb'
+import { AdminSearchBar, AdminTablePagination, AdminTableToolbar, formatTableCount } from '../components/AdminTableControls'
 
 const PAGE_SIZE = 25
 
@@ -591,7 +591,6 @@ export function WriteoffsTab({ focusSlipId, onClearFocusSlip, onOpenCopies }) {
   const isDraft = selectedSlip?.status === 'draft'
   const isCompleted = selectedSlip?.status === 'completed'
   const isCancelled = selectedSlip?.status === 'cancelled'
-  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
   const stagedTotalValue = stagedCopies.reduce((sum, c) => sum + (Number(c.replacement_price) || 0), 0)
   const liveBlocked = stagedCopies.filter((c) => c.blocked || BLOCKING_STATUSES[c.current_status]).length
   const hasEvidence = draftPhotos.length > 0 || stagedCopies.some((c) => (c.photo_paths || []).length > 0)
@@ -599,23 +598,30 @@ export function WriteoffsTab({ focusSlipId, onClearFocusSlip, onOpenCopies }) {
   return (
     <div className="books-tab">
       {/* Search & primary action */}
-      <div className="admin-search-bar-wrap books-lookup-bar">
-        <div className="admin-barcode-input">
-          <span className="books-search-icon" aria-hidden="true"><IconSearch size={15} /></span>
-          <input
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value)
-              setPage(1)
-            }}
-            placeholder="Search write-off slip number, reason, or notes…"
-          />
-        </div>
-        <button type="button" className="admin-btn-primary" onClick={handleCreateNewSlip} disabled={saving}>
-          <IconPlus size={13} aria-hidden="true" />
-          <span>+ Create Write-Off Slip</span>
-        </button>
-      </div>
+      <AdminSearchBar
+        value={search}
+        onChange={(val) => {
+          setSearch(val)
+          setPage(1)
+        }}
+        onLookup={() => loadSlips()}
+        onClear={() => {
+          setSearch('')
+          setPage(1)
+        }}
+        onScan={(code) => {
+          setSearch(code)
+          setPage(1)
+        }}
+        placeholder="Search write-off slip number, reason, or notes…"
+        scanTitle="Scan write-off slip or copy barcode"
+        actions={(
+          <button type="button" className="admin-btn-outline" onClick={handleCreateNewSlip} disabled={saving}>
+            <IconPlus size={13} aria-hidden="true" />
+            <span>Create Write-Off Slip</span>
+          </button>
+        )}
+      />
 
       {feedback && (
         <div className={`books-alert ${feedback.type === 'error' ? 'danger' : 'success'}`}>
@@ -630,7 +636,7 @@ export function WriteoffsTab({ focusSlipId, onClearFocusSlip, onOpenCopies }) {
       )}
 
       {/* Filter pills */}
-      <div className="books-filter-row books-filter-strip">
+      <div className="admin-filter-row">
         <div className="admin-filter-tabs">
           {STATUS_FILTERS.map((filter) => (
             <button
@@ -643,25 +649,17 @@ export function WriteoffsTab({ focusSlipId, onClearFocusSlip, onOpenCopies }) {
             </button>
           ))}
         </div>
-        <div className="books-filter-meta">
-          <span>Total: <strong>{total}</strong> slip{total === 1 ? '' : 's'}</span>
-          <button type="button" className="books-icon-text-btn" onClick={loadSlips} disabled={loading}>
-            <IconRefresh size={12} aria-hidden="true" /> Refresh
-          </button>
-        </div>
       </div>
 
       {/* Work layout: slip register cards + inspection drawer */}
       <div className="admin-work-layout books-writeoff-layout">
         <div className="books-slip-list-wrap">
-          <div className="books-slip-list-head">
-            <div>
-              <div className="books-slip-list-title">Write-off register</div>
-              <p className="books-slip-list-sub">
-                Showing <strong>{slips.length}</strong> of <strong>{total}</strong> slip{total === 1 ? '' : 's'}
-              </p>
-            </div>
-            <span className="books-slip-list-count">Page {page} / {totalPages}</span>
+          <div className="admin-table-container">
+            <AdminTableToolbar
+              meta={formatTableCount(total, 'write-off slip', 'write-off slips')}
+              onRefresh={loadSlips}
+              refreshDisabled={loading}
+            />
           </div>
 
           <div className="books-table-scroll" role="list" aria-label="Write-off slips">
@@ -779,31 +777,16 @@ export function WriteoffsTab({ focusSlipId, onClearFocusSlip, onOpenCopies }) {
             )}
           </div>
 
-          {totalPages > 1 && (
-            <div className="books-pagination">
-              <span>Page {page} of {totalPages}</span>
-              <div className="books-page-pills">
-                <button
-                  type="button"
-                  className="books-page-pill"
-                  aria-label="Previous page"
-                  disabled={page <= 1}
-                  onClick={() => setPage((p) => p - 1)}
-                >
-                  ←
-                </button>
-                <button
-                  type="button"
-                  className="books-page-pill"
-                  aria-label="Next page"
-                  disabled={page >= totalPages}
-                  onClick={() => setPage((p) => p + 1)}
-                >
-                  →
-                </button>
-              </div>
-            </div>
-          )}
+          <div className="admin-table-container">
+            <AdminTablePagination
+              page={page}
+              total={total}
+              pageSize={PAGE_SIZE}
+              noun="write-off slip"
+              pluralNoun="write-off slips"
+              onPageChange={setPage}
+            />
+          </div>
         </div>
         <aside className="admin-drawer books-detail books-inspector">
           {slipLoading ? (
