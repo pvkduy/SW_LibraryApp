@@ -60,6 +60,7 @@ export function FineCheckoutPage({
   const [submitting, setSubmitting] = useState(false)
   const [errorMsg, setErrorMsg] = useState(null)
   const [resultData, setResultData] = useState(null)
+  const [idempotencyKey] = useState(() => crypto.randomUUID())
 
   const totalAmount = charges.reduce((sum, c) => sum + (Number(c.amount) || 0), 0)
 
@@ -72,6 +73,7 @@ export function FineCheckoutPage({
       const data = await api.invoke('pay-reader-charges', {
         charge_ids: chargeIds,
         method: paymentMethod,
+        idempotency_key: idempotencyKey,
       })
 
       if (!data?.success) {

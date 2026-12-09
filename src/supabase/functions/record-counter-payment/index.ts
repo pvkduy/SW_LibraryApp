@@ -35,6 +35,11 @@ Deno.serve(async (req: Request) => {
   const chargeId = body.charge_id || body.chargeId
   const amountCollected = Number(body.amount_collected ?? body.amountCollected ?? 0)
   const notes = body.notes || 'Counter settlement at circulation desk'
+  const idempotencyKey =
+    (typeof body.idempotency_key === 'string' && body.idempotency_key.trim()) ||
+    (typeof body.idempotencyKey === 'string' && body.idempotencyKey.trim()) ||
+    req.headers.get('idempotency-key')?.trim() ||
+    null
 
   if (!chargeId) {
     return fail('VALIDATION_FAILED', 'Missing required parameter: charge_id')
@@ -51,7 +56,7 @@ Deno.serve(async (req: Request) => {
     return fail('NOT_FOUND', 'Charge not found')
   }
 
-  if (charge.status === 'paid') {
+  if (charge.status === 'paid' && !idempotencyKey) {
     return fail('PAYMENT_ALREADY_DONE', 'Charge has already been settled and paid')
   }
 
@@ -63,12 +68,13 @@ Deno.serve(async (req: Request) => {
     )
   }
 
-  // 2. Execute atomic settlement & receipt issuance
-  const { data: result, error: rpcErr } = await supabaseAdmin.rpc('rpc_settle_counter_charge_for_admin', {
+  // 2. Execute atomic settlement & receipt issuance (idempotent when key supplied)
+  const { data: result, error: rpcErr } = await supabaseAdmin.rpc('rpc_settle_counter_charge_idempotent', {
     p_admin_id: auth.user.id,
     p_charge_id: chargeId,
     p_amount_collected: amountCollected,
     p_notes: notes,
+    p_idempotency_key: idempotencyKey,
   })
 
   if (rpcErr || (result && !result.success)) {

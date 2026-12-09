@@ -136,8 +136,11 @@ Deno.serve(async (req: Request) => {
   }
 
   // 2. Verify credentials via Supabase Auth (anon client so built-in Auth rate limits also apply)
+  // Forward the caller's User-Agent so auth.sessions records the real browser/device (UC-32).
+  const callerUa = req.headers.get('user-agent')?.trim()
   const supabaseAuth = createClient(supabaseUrl, anonKey, {
     auth: { autoRefreshToken: false, persistSession: false },
+    ...(callerUa ? { global: { headers: { 'user-agent': callerUa } } } : {}),
   })
 
   let authData: { session: { access_token: string; refresh_token: string } | null; user: { id: string } | null } | null = null

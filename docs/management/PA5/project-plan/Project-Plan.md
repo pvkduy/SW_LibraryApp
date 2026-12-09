@@ -2,9 +2,9 @@
 
 # Software Development Plan (Small Project)
 
-**Version:** 2.0  
-**Date:** 13/Nov/2026  
-**Document Identifier:** SH-SDP-PA3  
+**Version:** 3.0  
+**Date:** 09/Dec/2026  
+**Document Identifier:** SH-SDP-PA5  
 **Course:** CS300 - CSC13002 - Introduction to Software Engineering | **Team:** HCD (Group 7) | **Process:** Scrum  
 
 ---
@@ -15,6 +15,7 @@
 | :--- | :--- | :--- | :--- |
 | 29/10/2026 | 1.0 | Initial draft for PA2-2026 | Team HCD |
 | 13/11/2026 | 2.0 | Revised for PA3-2026: address TA feedback on document formatting unification, update completed Sprint 2 tasks, update Sprint 3 schedule and backlog, refine admin scope, and add Changes.md | Nguyễn Minh Phú, Phạm Võ Khang Duy |
+| 09/12/2026 | 3.0 | Final PA5-2026 update: updated scope to 32 active use cases (`UC-01`–`UC-32`), recorded Sprint 4 (PA4) completion and Sprint 5 (PA5) actuals through migration `0031`, aligned Risk R4 and tooling with `PA5-Scope-Cuts.md`, and updated packaging target to `PA5-Group07.zip` | Nguyễn Minh Phú, Phạm Võ Khang Duy |
 
 ---
 
@@ -53,15 +54,16 @@
 
 ### 1.1 Purpose
 
-This document is the revised Software Development Plan (Small Project) for PA3-2026. It gathers the project management information needed to guide and control the ShelfHelp project: what we will deliver, who performs and reviews each work item, which risks are anticipated and tracked, and how sprints, builds, and releases are scheduled. 
+This document is the final Software Development Plan (Small Project) for PA5-2026. It gathers the project management information needed to guide and control the ShelfHelp project: what we delivered, who performed and reviewed each work item, which risks were anticipated and mitigated, and how all five sprints, builds, and releases were executed. 
 
-The Project Manager uses this plan to track milestone progression, while all team members use it to identify assigned deliverables, inter-task dependencies, and review responsibilities. This second submission incorporates TA feedback received after PA2-2026—specifically unifying documentation and metadata formatting across all team deliverables—and reflects updated schedules, refined administration scope, and actual task execution up through Sprint 3.
+The Project Manager uses this plan to track milestone progression, while all team members use it to identify assigned deliverables, inter-task dependencies, and review responsibilities. This final PA5 revision incorporates all Sprint 4 (PA4) and Sprint 5 (PA5) execution actuals, the 32 active use cases (`UC-01`–`UC-32`), and the PA5 architectural scope simplifications recorded in `PA5-Scope-Cuts.md` and `PA5/Changes.md`.
 
 References:
 - PA1-2026 Project Proposal and Team Contract
-- PA2-2026 and PA3-2026 Course Assignment Guidelines
-- ShelfHelp Vision Document (Version 2.0, PA3-2026)
+- PA2-2026 through PA5-2026 Course Assignment Guidelines
+- ShelfHelp Vision Document (Version 2.2, PA5-2026)
 - ShelfHelp Full Specification (`SHELFHELP_FULLSPEC.md`)
+- PA5 Software Architecture Views (`System-Context.md`, `Container.md`, `Component.md`, `Deployment.md`) & `PA5/Changes.md`
 - Team Jira Board and Spec Kit `constitution.md`
 
 ### 1.2 Scope
@@ -110,15 +112,15 @@ This document is organized into four main sections:
 | Deliverable ID | Deliverable Item | Phase / Milestone | Target Date |
 | :--- | :--- | :--- | :--- |
 | D1 | Project Proposal & Team Contract | PA1 / Sprint 1 | 17/10/2026 (**Completed**) |
-| D2 | Software Development Plan (Project Plan) | PA2 / Sprint 2 (v1.0), revised PA3 (v2.0) | 31/10/2026; revision 14/11/2026 |
-| D3 | Vision Document | PA2 / Sprint 2 (v1.0), revised PA3 (v2.0) | 31/10/2026; revision 14/11/2026 |
-| D4 | Use-Case Model (Mermaid) & Use-Case Specifications | PA3 / Sprint 3 | 14/11/2026 |
-| D5 | UI Prototypes for all Use Cases | PA3 / Sprint 3 | 14/11/2026 |
-| D6 | End-to-End Functional Group Implementation & Demo Video | PA3 / Sprint 3 | 14/11/2026 |
-| D7 | Architecture and Component Design Document | PA4 / Sprint 4 | 28/11/2026 |
-| D8 | Testable Builds (Build 1 to Build 3) and Final Release Build | Sprints 3 to 5 | 14/11, 28/11, 05/12, and 12/12/2026 |
-| D9 | Weekly Meeting Minutes (Planning, Scrum, Review) & AI Usage Reports | Every Sprint | 31/10, 14/11, 28/11, and 12/12/2026 |
-| D10 | Final Comprehensive Project Report, User Guide, and Live Demo | PA5 / Sprint 5 | 12/12/2026 (assumed) |
+| D2 | Software Development Plan (Project Plan) | PA2 (v1.0), PA3 (v2.0), PA5 (v3.0) | 31/10, 14/11, 09/12/2026 (**Completed**) |
+| D3 | Vision Document | PA2 (v1.0), PA3 (v2.0), PA5 (v2.2) | 31/10, 14/11, 30/11/2026 (**Completed**) |
+| D4 | Use-Case Model (Mermaid) & 32 Use-Case Specifications (`UC-01`–`UC-32`) | PA3 / PA4 / PA5 | 14/11, 28/11, 05/12/2026 (**Completed**) |
+| D5 | UI Prototypes for all Use Cases | PA3 / Sprint 3 | 14/11/2026 (**Completed**) |
+| D6 | End-to-End Functional Group Implementation & Demo Video | PA3 / Sprint 3 | 14/11/2026 (**Completed**) |
+| D7 | Architecture and Component Design Document (C4 L1–L3 + Deployment) | PA4 (v1.3), PA5 (v1.5–1.6) | 28/11, 09/12/2026 (**Completed**) |
+| D8 | Testable Builds (Build 1 to Build 3) and Final Release Build | Sprints 3 to 5 | 14/11, 28/11, 05/12, and 09/12/2026 (**Completed**) |
+| D9 | Weekly Meeting Minutes, Test Plan/Cases/Bug Report, Reflective Report & AI Usage Reports | Sprints 2 to 5 | 31/10, 14/11, 28/11, and 12/12/2026 |
+| D10 | Final Comprehensive Package (`PA5-Group07.zip`) and Live Demo | PA5 / Sprint 5 | 12/12/2026 |
 
 ---
 
@@ -174,8 +176,8 @@ The project lifecycle spans five 2-week iterations corresponding to the course P
 | 1 | PA1 | 03/10 – 17/10/2026 | Team formation, project proposal, tooling setup, Jira board setup | **Completed** |
 | 2 | PA2 | 17/10 – 31/10/2026 | Initial Project Plan, Vision Document, Spec Kit setup & training | **Completed** |
 | 3 | PA3 | 31/10 – 14/11/2026 | Revised Project Plan & Vision Document (with `Changes.md`), Use-Case Model (Mermaid), Use-Case Specifications, UI Prototypes, Spec Kit End-to-End Implementation of 1 FR, **Build 1** | **Completed** |
-| 4 | PA4 | 14/11 – 28/11/2026 | Software Architecture Document, Catalog & Inventory core, Borrowing & Circulation workflows, **Build 2** | Planned |
-| 5 | PA5 | 28/11 – 12/12/2026 | RAG AI Chatbot, Receipts, Reminders, Fines, Analytics dashboard, Final Comprehensive Report, System Demo, **Final Release** | Planned |
+| 4 | PA4 | 14/11 – 28/11/2026 | Software Architecture Document (C4 L1–L3 + Deployment), Catalog & Inventory core, Borrowing & Circulation workflows, UC-32 added (32 UCs total), **Build 2** | **Completed** |
+| 5 | PA5 | 28/11 – 12/12/2026 | RAG AI Assistant (`pgvector` HNSW + Gemini), Memberships, Suggestions & Acquisitions, Dashboard/Reports, People, Manual/Reversed Receipts, Active Sessions, `pg_cron` jobs, Testing & Hardening, Final Package & Live Demo | **In Progress (Code Complete 09/12)** |
 
 **Project Milestones**
 
@@ -229,17 +231,15 @@ Total planned effort was 85 hours. Work items were organized to address PA2 TA f
 | SCRUM-70 | **(F) Commit Weekly Reports** (Planning, Scrum x2, Review) + Jira progress | Nguyễn Anh Khôi | Lê Văn Vĩ | 4.0 | 4.0 | Done |
 | SCRUM-72 | Packaging: markdown to PDF conversion, Git log export, zip archive | Nguyễn Anh Khôi | Lê Văn Vĩ | 2.0 | 2.0 | Done |
 
-**Sprint 4 Outline (PA4, 14/11 – 28/11/2026)**
-- Produce Software Architecture Document (system decomposition, component view, database ERD, physical deployment, and REST API contracts).
-- Implement core Catalog Search, dynamic filter facets, barcode scanning spike integration, and inventory condition logging.
-- Implement Borrowing Cart, 48-hour pickup reservation hold mechanics, and simulated payment gateway.
-- Conduct continuous unit and integration testing; deliver **Build 2**.
+**Sprint 4 Execution Summary (PA4, 14/11 – 28/11/2026) — Completed**
+- Delivered full C4 Software Architecture & Deployment views (`System-Context.md`, `Container.md`, `Component.md`, `Deployment.md`) and expanded the Use-Case baseline to 32 active use cases (`UC-32` Active Sessions).
+- Implemented Catalog Search (`rpc_search_books` with Vietnamese diacritic normalization), barcode scanning, Borrowing Cart, atomic Checkout (`FOR UPDATE SKIP LOCKED`), Desk Circulation (Handover, Return with condition evidence, Write-off slips, Inventory History), Reservation Queues, and Financial Ledger through migration `0018` (**Build 2**).
+- Established automated CI gates (`.github/workflows/ci.yml`): `oxlint`, TypeScript typecheck, `spec-matrix`, `pgTAP` database tests, and Playwright E2E smoke specs.
 
-**Sprint 5 Outline (PA5, 28/11 – 12/12/2026)**
-- Implement Loan Lifecycle management, overdue fine accrual, lost-book dispute resolution, and in-app/email reminder dispatchers.
-- Integrate RAG AI Research Assistant (embedding index pipeline, similarity retrieval, and interactive chat interface).
-- Implement financial ledger, receipt generation, and administrative analytics dashboards.
-- System hardening, regression testing, user acceptance testing, final report, and live demo presentation (**Final Release**).
+**Sprint 5 Execution Summary (PA5, 28/11 – 12/12/2026) — Code Complete (09/12/2026)**
+- Applied pragmatic scope simplifications (`PA5-Scope-Cuts.md`, `PA5/Changes.md`), removing Sentry, Cloudflare Turnstile, Vitest/MSW, `embed-queue`, `copy_events`, custom `job_runs`, runtime `settings`, React Router, TanStack Query, and the full `_shared/adapters/` suite in favor of platform-native Supabase tools and thin helpers.
+- Completed all remaining Reader & Admin modules through migration `0031`: Memberships (`UC-05`), Profile/Avatar & Active Sessions (`UC-04`/`UC-32`), UC-02 server-side lockout (`auth_login_attempts`), Reader Suggestions (`UC-16`), ShelfHelp AI Assistant (`UC-17`, Google Gemini + `pgvector` HNSW), Notification Center (`UC-28`), Admin Acquisitions (`UC-24`/`UC-25`), Dashboard & Reports (`UC-27`), People (`UC-31`), Manual/Reversed Receipts (`UC-23`), UC-14 server enforcement & Queue Detail (`0030`), 11 `pg_cron` jobs + `job-email-outbox`, Realtime subscriptions (`notifications`, `copies`, `reservations`, `loan_items`), route-level `React.lazy`/`Suspense` code-splitting, `ErrorBoundary`, `OfflineBanner`, and global 404 (`0031`).
+- Verified 10 `pgTAP` suites (**166 / 166 assertions passing**), 4 Playwright E2E specs, 0 lint/type errors, and 108/108 FR spec-matrix coverage; completing final PA5 Test Cases, Bug Report, Reflective Report, PDF exports, and live demo (**Final Release**).
 
 #### 4.2.3 Releases
 
@@ -276,16 +276,16 @@ gantt
     Sprint Review & Submission        :done, s3h, 2026-11-13, 2026-11-14
     Build 1 Milestone                 :milestone, b1, 2026-11-14, 0d
     section Sprint 4 (PA4)
-    Architecture Document             :active, s4a, 2026-11-14, 2026-11-22
-    Catalog, Search & Barcode Scan    :s4b, 2026-11-16, 2026-11-24
-    Cart, Reservations & Circulation  :s4c, 2026-11-18, 2026-11-27
+    Architecture Document             :done, s4a, 2026-11-14, 2026-11-22
+    Catalog, Search & Barcode Scan    :done, s4b, 2026-11-16, 2026-11-24
+    Cart, Reservations & Circulation  :done, s4c, 2026-11-18, 2026-11-27
     Build 2 Milestone                 :milestone, b2, 2026-11-28, 0d
     section Sprint 5 (PA5)
-    Loans, Fines & Receipts           :s5a, 2026-11-28, 2026-12-04
-    AI Research Assistant (RAG)       :s5b, 2026-11-28, 2026-12-05
+    Loans, Fines & Receipts           :done, s5a, 2026-11-28, 2026-12-04
+    AI Research Assistant (RAG)       :done, s5b, 2026-11-28, 2026-12-05
     Build 3 Milestone                 :milestone, b3, 2026-12-05, 0d
-    Analytics, Polish & Regression    :s5c, 2026-12-05, 2026-12-10
-    Final Report & Live System Demo   :s5d, 2026-12-08, 2026-12-12
+    Analytics, Polish & Regression    :done, s5c, 2026-12-05, 2026-12-09
+    Final Report & Live System Demo   :active, s5d, 2026-12-08, 2026-12-12
     Final Build Milestone             :milestone, b4, 2026-12-12, 0d
 ```
 
@@ -305,7 +305,7 @@ System requirements originate from the Vision Document and are maintained in the
 To address specific TA feedback regarding inconsistent documentation formatting in PA2, the team has enforced the following quality conventions across all deliverables:
 1. **Unified Attribution Header:** Every H2 section across all markdown deliverables begins with the strict attribution line:  
    `**Performed by:** <Name> | **Reviewed by:** <Name> | **Edited by:** <Name>`
-2. **Standard Document Identifiers:** All engineering specifications utilize standardized project identifiers (e.g., `SH-SDP-PA3` for Software Development Plan, `SH-VD-PA3` for Vision Document, `SH-UCS-UCxx` for Use-Case Specifications).
+2. **Standard Document Identifiers:** All engineering specifications utilize standardized project identifiers (e.g., `SH-SDP-PA5` for Software Development Plan, `SH-VD-PA5` for Vision Document, `SH-UCS-UCxx` for Use-Case Specifications).
 3. **Traceability Matrix:** Every user story and use-case specification explicitly traces back to functional requirements (`FEAT-xx`, `FR-xx`) and architectural policies (`POL-xx`).
 4. **Scrum Monitoring:** Two Scrum meetings are held per sprint with formal minutes; individual AI tool usage is tracked in compliant AI Usage Reports; sprint retrospectives capture lessons learned and carry-over backlog items.
 
@@ -318,8 +318,8 @@ The project risk register is reviewed during every Sprint Retrospective and upda
 | **R1** | **Team Member Unavailability** (exams, illness, coursework) | Medium | High | Maintain 15–20% capacity buffer; cross-train members across modules; enforce code reviews so at least two members understand every component. | Scrum Master (Khôi) |
 | **R2** | **Scope Creep in Administrative Functions** | High | High | Successfully mitigated in Sprint 3 by streamlining admin workflows; non-critical administrative luxuries (bulk remind all, camera avatar capture) marked as optional. | Product Owner (Vĩ) |
 | **R3** | **Technology Stack & Spec Kit Adoption Curve** | Medium | Medium | Completed hands-on Spec Kit training in Sprint 2; successfully executed end-to-end auth feature spike in Sprint 3 to solidify team proficiency. | Lead Developer (Phú) |
-| **R4** | **LLM API Latency, Cost, or Quota Restrictions** | Medium | Medium | Implement local caching for book embedding vectors; isolate AI provider behind a modular service adapter; prepare offline mock dataset for demonstrations. | AI Lead (Duy) |
-| **R5** | **Business Rule & State Machine Inconsistencies** | High | High | Modeled all state lifecycles in the 31 RUP use-case specifications; automated PostgreSQL constraints and Row-Level Security enforce valid state transitions. | QA / Tester (Vĩ) |
+| **R4** | **LLM API Latency, Cost, or Quota Restrictions** | Medium | Medium | Pre-compute and store book embeddings in `books.embedding` (`pgvector` HNSW) via one-time backfill + inline `save-book` sync; isolate Google Gemini calls behind thin `_shared/ai.ts` helper with automatic keyword-search fallback (`rpc_search_books`) on provider errors. | AI Lead (Duy) |
+| **R5** | **Business Rule & State Machine Inconsistencies** | High | High | Modeled all state lifecycles across the 32 RUP use-case specifications (`UC-01`–`UC-32`); automated PostgreSQL constraints, Row-Level Security, and 10 `pgTAP` suites (166 assertions) enforce valid state transitions. | QA / Tester (Vĩ) |
 | **R6** | **Late Feature Branch Integration Breakage** | Medium | High | Continuous integration on GitHub Actions for every pull request; compulsory code reviews and smoke testing on tagged builds. | Lead Developer (Phú) |
 | **R7** | **Inaccurate Effort Estimation** | Medium | Medium | Calibrated task estimates against Sprint 2 and 3 velocity; backlog tracked via Jira burn-down charts. | Project Manager (Thuận) |
 | **R8** | **Document Format Inconsistency (Addressed)** | Low | Medium | Established strict document formatting checklist and review gates directly addressing PA2 TA feedback. | Project Manager (Thuận) |
@@ -329,4 +329,4 @@ The project risk register is reviewed during every Sprint Retrospective and upda
 All project artifacts are managed in the team's Git repository under version control:
 - **Branching Strategy:** Main branch (`main`) is protected. Feature branches follow `feat/<jira-id>-description` naming conventions.
 - **Tagging Strategy:** Builds are tagged sequentially (`build-1`, `build-2`, `build-3`, `final-release`).
-- **Submission Packaging:** All markdown deliverables are mirrored as cleanly formatted PDFs, accompanied by the exported Git commit log, and packaged into `PA3-Group07.zip`.
+- **Submission Packaging:** All markdown deliverables are mirrored as cleanly formatted PDFs, accompanied by the exported Git commit log and complete source code (excluding `node_modules` and build artifacts), and packaged into `PA5-Group07.zip`.

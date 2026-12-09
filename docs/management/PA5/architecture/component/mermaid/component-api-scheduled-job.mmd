@@ -4,7 +4,7 @@ C4Component
 
     Container_Boundary(api, "ShelfHelp API") {
         Component(commandGateway, "Command Execution & RPC Gateway", "SQL RPCs", "Executes each job step as one PostgreSQL RPC/transaction (writing state changes and audit_logs atomically).")
-        Component(jobHandlers, "Scheduled Job Handlers", "pg_net-invoked functions", "Nightly loans and fines, hold expiry, payment expiry, reminders and email outbox (embed-queue cut).")
+        Component(jobHandlers, "Scheduled Job Handlers", "pg_cron SQL jobs + job-email-outbox", "Nightly loans and fines, hold expiry, payment expiry, reminders, cleanup, reconcile, and email outbox (embed-queue cut).")
         Component(jobLogger, "Job Run History & Error Logger", "cron.job_run_details, logger", "Scheduled job run outcomes are recorded by pg_cron in cron.job_run_details; unhandled exceptions go to Supabase platform logs.")
 
         Component(httpHelpers, "HTTP & CORS Helpers", "_shared/http.ts", "Accept POST requests, handle CORS and OPTIONS, and map results to JSON or the standard error envelope.")
@@ -14,7 +14,6 @@ C4Component
 
     Boundary(providers, "Third-party providers", "EXTERNAL") {
         System_Ext(email, "Email Delivery Provider", "SMTP or transactional email API")
-        System_Ext(ai, "AI Provider", "Embedding and LLM APIs")
     }
 
     Rel(db, jobHandlers, "pg_cron calls job", "HTTPS via pg_net")
@@ -23,13 +22,12 @@ C4Component
     Rel(jobHandlers, jobLogger, "Records run")
     Rel(jobHandlers, httpHelpers, "Uses")
     Rel(jobHandlers, domainRules, "Business rules")
-    Rel(jobHandlers, adapters, "Email/embeddings")
+    Rel(jobHandlers, adapters, "Email outbox")
 
     Rel(commandGateway, db, "Executes RPC (commits state & audit)", "PostgREST HTTPS, service role")
     Rel(jobLogger, db, "Uses cron.job_run_details", "PostgreSQL pg_cron view")
 
     Rel(adapters, email, "Email", "HTTPS/SMTP")
-    Rel(adapters, ai, "AI", "HTTPS")
 
     UpdateRelStyle(db, jobHandlers, $offsetX="-15", $offsetY="-50")
     UpdateRelStyle(jobHandlers, commandGateway, $offsetX="-45", $offsetY="-15")
@@ -40,6 +38,5 @@ C4Component
     UpdateRelStyle(commandGateway, db, $offsetX="15", $offsetY="40")
     UpdateRelStyle(jobLogger, db, $offsetX="0", $offsetY="-60")
     UpdateRelStyle(adapters, email, $offsetX="85", $offsetY="-10")
-    UpdateRelStyle(adapters, ai, $offsetX="40", $offsetY="0")
 
     UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")

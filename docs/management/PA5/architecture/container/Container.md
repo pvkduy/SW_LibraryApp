@@ -1,7 +1,7 @@
 # ShelfHelp: Smart Library Management System
 # PA5 Software Architecture — C4 Level 2 (Container Diagram)
 
-**Version:** 1.4 (PA5 scope cuts applied)
+**Version:** 1.5 (PA5 final implementation sync)
 
 ---
 
@@ -14,6 +14,7 @@
 | 27/Nov/2026 | 1.2 | PA4 alignment: UC-02 and UC-32 integrated into authentication path (§5.3) and API-to-Auth session relationship; traceability updated to UC-01–UC-32 | Nguyễn Anh Khôi |
 | 28/Nov/2026 | 1.3 | PA4 submission polish: implementation status (§9) updated with PA5-planned items and `PA4/src/` scope notes; Related views (§11) standardized across all C4 views | Nguyễn Anh Khôi |
 | 30/Nov/2026 | 1.4 | PA5 scope cuts: removed Sentry, Cloudflare Turnstile, Vitest/MSW, `copy_events`, `job_runs` (replaced by `cron.job_run_details`), `settings`, TanStack Query, React Router, all-mutation idempotency gateway, and full `_shared/adapters/` suite per `PA5-Scope-Cuts.md` | Nguyễn Anh Khôi |
+| 09/Dec/2026 | 1.5 | PA5 final sync through migration `0031`: updated §9 Implementation Status, clarified UC-32 `SECURITY DEFINER` SQL RPC session access, updated Realtime publication tables (`notifications`, `copies`, `reservations`, `loan_items`), and added `memberships` & `batch_activity` immutability | Nguyễn Anh Khôi |
 
 ---
 
@@ -52,7 +53,7 @@ This document is the **C4 Level 2 (Container) view** of ShelfHelp. It opens the 
 
 ### 1.2 Scope
 
-The view documents the containers behind every feature from PA1 through PA4: identity and membership, catalog and discovery, cart and checkout, desk circulation, inventory and write-offs, money and receipts, reservations, acquisitions, notifications, reporting, and the AI assistant. It also carries the forward design for PA5, so a container or relationship may appear here before the code that implements it exists. §9 lists what is implemented today and what the final release still adds.
+The view documents the containers behind every feature from PA1 through PA5: identity and membership, catalog and discovery, cart and checkout, desk circulation, inventory and write-offs, money and receipts, reservations, acquisitions, notifications, reporting, and the AI assistant. §9 records the completed PA5 implementation state through migration `0031`.
 
 ### 1.3 References
 
@@ -264,7 +265,7 @@ Source: `mermaid/container-part1.mmd` and
 **Communication with other containers:**
 - **ShelfHelp Web Application:** Receives command requests via **HTTPS POST** with JWT authentication; returns standardized JSON responses or error envelopes (`{ error: { reason, message, details } }`).
 - **PostgreSQL Database:** Invokes database stored procedures via **PostgREST HTTPS** using the privileged database `service_role` key to execute atomic transactional RPCs (for example `rpc_confirm_handover_for_admin`, `rpc_process_return_with_evidence_for_admin`), commit audit logs atomically, and query real-time profile states.
-- **Supabase Auth:** Calls the GoTrue Admin API via **HTTPS** (`service_role`) to create verified user accounts, manage user security metadata, and list or revoke user sessions (`list-sessions`, `revoke-session`, `revoke-other-sessions`) plus `set-account-inactive`, because `auth.sessions` is not exposed through PostgREST.
+- **Supabase Auth:** Calls the GoTrue Admin API via **HTTPS** (`service_role`) to create verified user accounts, manage user security metadata, and ban deactivated users (`set-student-inactive`). Active-session inventory and revocation (`list-sessions`, `revoke-session`, `revoke-other-sessions`) invoke `SECURITY DEFINER` SQL RPCs querying/updating `auth.sessions` and `auth.refresh_tokens` directly because `auth.sessions` is not exposed through PostgREST.
 - **PostgreSQL Database (`pg_cron`):** Receives background job trigger invocations from PostgreSQL via **HTTPS** using the `pg_net` extension with an internal authorization secret header (`x-job-secret`).
 - **External Services:** Communicates with external providers (**Email Provider** via HTTPS/SMTP, **Payment Provider** simulator via HTTPS, **AI Provider** via HTTPS, and **Bibliographic Metadata Services** via HTTPS).
 
@@ -281,7 +282,7 @@ Source: `mermaid/container-part1.mmd` and
 
 **Responsibilities and services provided:**
 - Central system of record for all persistent application data: profiles, accounts, books, copies, inventory transactions, loans, reservations, charges, receipts, audit logs, write-off slips, and acquisitions (`settings` and `copy_events` are out of scope).
-- Enforces data integrity through declarative constraints (`CHECK`, `FOREIGN KEY`, `UNIQUE`), PostgreSQL triggers, and immutable ledger rules (preventing UPDATE/DELETE on audit, receipts, and inventory history).
+- Enforces data integrity through declarative constraints (`CHECK`, `FOREIGN KEY`, `UNIQUE`), PostgreSQL triggers, and immutable ledger rules (preventing UPDATE/DELETE on `audit_logs`, `receipts`, `inventory_transactions`, `memberships` snapshots, and `batch_activity`).
 - Enforces deny-by-default Row Level Security (RLS) on all tables for PostgREST client queries.
 - Executes complex transactional business logic, row locking, and atomic audit logging via security definer stored procedures (RPCs). All mutation RPCs have `EXECUTE` privileges revoked from `PUBLIC`, `anon`, and `authenticated`, granted exclusively to `service_role`.
 - Powers diacritic-insensitive Vietnamese catalog text search (`unaccent`, `tsvector`, `pg_trgm`) and vector similarity search for the AI assistant (`pgvector` HNSW indexes).
@@ -290,7 +291,7 @@ Source: `mermaid/container-part1.mmd` and
 **Communication with other containers:**
 - **ShelfHelp Web Application:** Exposes read endpoints directly to the browser via **PostgREST over HTTPS**, enforcing RLS on every table query.
 - **ShelfHelp API:** Accepts database queries and stored procedure invocations from Edge Functions via **PostgREST HTTPS** authenticated with the `service_role` key.
-- **Supabase Realtime:** Streams table mutation events (inserts/updates on `books`, `notifications`, `loan_items`) via **PostgreSQL logical replication**.
+- **Supabase Realtime:** Streams table mutation events (inserts/updates on `notifications`, `copies`, `reservations`, and `loan_items`) via **PostgreSQL logical replication**.
 - **ShelfHelp API (pg_cron triggers):** Dispatches scheduled job execution signals to Edge Function job handlers via **HTTPS** requests initiated by the `pg_net` extension.
 
 ---
@@ -341,7 +342,7 @@ The underlying principles are summarized in Key principles and detailed in the A
 2. Supabase Auth sends the verification email through the email provider.
 3. On sign-in (`UC-02`), failed attempts are throttled server-side (five consecutive failures per identifier within 15 minutes triggers a 10-minute lockout returning HTTP 429 with `Retry-After`). On success, the SPA stores only the refresh token (`localStorage` if *"Keep me signed in"* is checked, `sessionStorage` otherwise — never the password) and loads the caller's profile so role and status select the Reader or Admin shell.
 4. Every command reloads `profiles.status`, so a deactivated or restricted account is refused even with an old token.
-5. In Active Sessions (`UC-32`), the SPA calls `list-sessions`, `revoke-session`, or `revoke-other-sessions` on **ShelfHelp API** with the caller's JWT. The API derives identity from the JWT, queries or revokes the caller's own sessions via the Supabase Auth Admin API (`service_role`), logs the revocation in `audit_logs`, and never returns raw tokens. The current session ends only through normal sign-out (`UC-02`).
+5. In Active Sessions (`UC-32`), the SPA calls `list-sessions`, `revoke-session`, or `revoke-other-sessions` on **ShelfHelp API** with the caller's JWT. The API derives identity from the JWT, invokes `SECURITY DEFINER` PostgreSQL RPCs under `service_role` against `auth.sessions` / `auth.refresh_tokens`, logs the revocation in `audit_logs`, and never returns raw tokens. The current session ends only through normal sign-out (`UC-02`).
 
 ### 5.4 Scheduled job path
 
@@ -425,18 +426,18 @@ If the Supabase project is unavailable, reads, writes, auth, and storage fail; t
 
 **Performed by:** Nguyễn Anh Khôi | **Reviewed by:** Nguyễn Minh Phú | **Edited by:** Nguyễn Anh Khôi
 
-This section is the single place where implementation status is recorded, so the views above can describe the target architecture without interruption. Status refers to repository code in `src/` (and `PA4/src/`) through migration `0018` at the time of writing; the code remains the authority. Tools, dependencies, and features listed under **Still to build (Planned for PA5)** are not yet included in `PA4/src/`.
+This section is the single place where implementation status is recorded, so the views above can describe the architecture without interruption. Status reflects repository code in `src/` through migration `0031` (`0031_pa5_unimplemented_completion.sql`); the code remains the authority.
 
-| Container or service | Built (in `PA4/src/`) | Still to build (Planned for PA5) |
+| Container or service | Built (in `src/` through `0031`) | Out of Scope / Future Work |
 | :--- | :--- | :--- |
-| **Web Application** | Catalog, cart, checkout, loans, reservations, fines, AI assistant (`/assistant`), admin circulation and queues, admin catalog and inventory, admin ledger | Suggestion and acquisition screens, student-account controls, dashboard KPIs and report exports, route-level code-splitting. TanStack Query and React Router are out of scope. |
-| **ShelfHelp API** | Command handlers for the implemented families (incl. `chat-send`), auth guard, HTTP/CORS helpers, `_shared/ai.ts` Gemini helper, inline embedding sync in `save-book`, direct RPC execution, direct ISBN lookup | Cron job handlers (excluding `embed-queue`), session-management commands, receipt reversal, membership purchase. Full `_shared/adapters/` suite and custom `job_runs` tracker are out of scope. |
-| **PostgreSQL Database** | Profiles, catalog, copies, loans, reservations, charges, payments, receipts, write-off slips, inventory history, `chats`, `chat_messages`, `chat_usage_log`, HNSW `rpc_match_books`; RLS, constraints, triggers, mutation RPCs restricted to `service_role`; text search | `audit_logs`, `memberships`, `email_outbox`, `suggestions`, `batches`. `copy_events`, `job_runs`, and `settings` are out of scope (`cron.job_run_details` and `inventory_transactions` cover job/copy history). |
-| **Supabase Auth** | Registration, OTP verification, sign-in/out, password reset, JWT with `app_metadata.role`, session records | Server-enforced sign-in lockout, selectable session persistence, session listing and revocation endpoints |
-| **Supabase Storage** | Bucket configuration for covers, avatars, evidence and imports; direct upload and download | Scheduled import cleanup; avatar ownership policies |
-| **Supabase Realtime** | Publication and subscription for book-detail `copies` changes | Notification and loan-item subscriptions |
-| **Scheduled work** | `pg_cron` and `pg_net` extensions enabled | `pg_cron` schedules and job handlers (`embed-queue` cut; replaced by one-time backfill + inline `save-book` sync) |
-| **External integrations & ops** | ISBN lookup against Google Books and Open Library; local simulated payment; pgTAP and Playwright E2E tests | Email outbox dispatch, AI provider integration via `_shared/ai.ts` helper. Full `PaymentProvider` adapter interface, Vitest, MSW, Sentry, and Cloudflare Turnstile are out of scope. |
+| **Web Application** | Full Reader Mode (Discover, Book Detail, Scan, Cart/Checkout, Loans/Fines/Payment History + PNG receipts, Edit Review, Wishlist & Reservations, Suggestions, AI Assistant, Notifications, Profile/Membership/Sessions, global status banners) and full Admin Mode (Dashboard, Circulation, Books, Acquisitions, Queues, People, Money, Reports, Notifications, Profile/Sessions), `React.lazy` / `Suspense` code-splitting, `ErrorBoundary`, `OfflineBanner`, 404 | TanStack Query and React Router (cut per `PA5-Scope-Cuts.md`) |
+| **ShelfHelp API** | 50 business Edge Functions (+ `hello` and 4 `_shared/` modules: `ai.ts`, `auth.ts`, `http.ts`, `inventory-rpc.ts`), including UC-02 `sign-in`/lockout, UC-32 session management, acquisitions/batches, manual & reversed receipts, memberships, `chat-send`, and `job-email-outbox` | Full `_shared/adapters/` suite and custom `job_runs` tracker (cut) |
+| **PostgreSQL Database** | Complete PA5 schema through `0031` (`profiles`, `books`, `copies`, `inventory_transactions`, `loan_requests`, `loan_items`, `reservations`, `reservation_strike_events`, `wishlists`, `cart_items`, `book_reviews`, `charges`, `payments`, `payment_idempotency_keys`, `receipts`, `writeoff_slips`, `notifications`, `audit_logs`, `email_outbox`, `membership_plans`, `memberships`, `chats`, `chat_messages`, `chat_usage_log`, `suggestion_groups`, `suggestions`, `batches`, `batch_lines`, `batch_activity`, `auth_login_attempts`), HNSW `rpc_match_books`, RLS, immutable triggers, and `service_role`-only mutation RPCs | `copy_events`, `job_runs`, and `settings` (cut; `cron.job_run_details` and `inventory_transactions` cover job/copy history) |
+| **Supabase Auth** | Registration (`register-student`), OTP verification, `sign-in` with server-enforced UC-02 lockout (`Retry-After`), password reset, JWT with `app_metadata.role`, selectable *"Keep me signed in"* storage, and UC-32 session listing/revocation via `SECURITY DEFINER` SQL RPCs | Cloudflare Turnstile (cut) |
+| **Supabase Storage** | Buckets for `covers`, `avatars` (owner RLS policies in `0021`), `evidence`, and `imports` + scheduled 7-day `imports-storage-cleanup` job | — |
+| **Supabase Realtime** | `supabase_realtime` publication enabled for `notifications`, `copies`, `reservations`, and `loan_items` with active frontend subscriptions | — |
+| **Scheduled work** | 11 `pg_cron` pure-SQL jobs (`ttl-notifications`, `job-nightly-loans`, `job-due-notifications`, `job-hold-expiry`, `job-payment-expiry`, `job-membership-reminders`, `job-pickup-warnings`, `unverified-cleanup`, `ttl-cleanup`, `reconcile`, `imports-storage-cleanup`) + `job-email-outbox` Edge Function | `embed-queue` cron worker (cut; replaced by backfill script + inline `save-book` sync) |
+| **External integrations & ops** | ISBN lookup (Google Books / Open Library), local simulated payment, Google Gemini API (`_shared/ai.ts`), `email_outbox` + `job-email-outbox`; 10 pgTAP suites (166 assertions) and 4 Playwright E2E specs | Full `PaymentProvider` adapter interface, Vitest, MSW, Sentry, and Cloudflare Turnstile (cut) |
 
 ---
 

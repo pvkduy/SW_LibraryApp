@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import './reader.css'
 import '../catalog/catalog.css'
 import { supabase } from '../../../lib/supabase'
-import { formatDateTime } from '../../../lib/dateFormat'
+import { formatDate, formatDateTime } from '../../../lib/dateFormat'
+import { formatVnd } from '../catalog/cartHelpers'
 import {
   BackArrowIcon,
   BellIcon,
@@ -33,7 +34,61 @@ export function ReaderLayout({
   const [notifications, setNotifications] = useState([])
   const [notificationOpen, setNotificationOpen] = useState(false)
   const [notificationFilter, setNotificationFilter] = useState('all')
+  const [expiringMembership, setExpiringMembership] = useState(null)
+  const [pickupEndingSoonCount, setPickupEndingSoonCount] = useState(0)
+  const [mountNow] = useState(() => Date.now())
   const notificationRef = useRef(null)
+
+  const reservationBanUntil =
+    profile?.reservation_ban_until && new Date(profile.reservation_ban_until).getTime() > mountNow
+      ? profile.reservation_ban_until
+      : null
+
+  useEffect(() => {
+    if (!profile?.id) return undefined
+    let active = true
+    const nowIso = new Date().toISOString()
+    const in7DaysIso = new Date(Date.now() + 7 * 86400000).toISOString()
+    const in12HoursIso = new Date(Date.now() + 12 * 3600000).toISOString()
+
+    Promise.all([
+      supabase
+        .from('memberships')
+        .select('id, plan_name, start_date, end_date')
+        .eq('uid', profile.id)
+        .is('terminated_at', null)
+        .gt('end_date', nowIso)
+        .order('end_date', { ascending: false }),
+      supabase
+        .from('loan_items')
+        .select('id', { count: 'exact', head: true })
+        .eq('uid', profile.id)
+        .eq('status', 'ready_for_pickup')
+        .gt('pickup_deadline', nowIso)
+        .lte('pickup_deadline', in12HoursIso),
+      supabase
+        .from('reservations')
+        .select('id', { count: 'exact', head: true })
+        .eq('uid', profile.id)
+        .eq('status', 'ready_for_pickup')
+        .gt('hold_until', nowIso)
+        .lte('hold_until', in12HoursIso),
+    ]).then(([memRes, loanPickupRes, resPickupRes]) => {
+      if (!active) return
+      const memRows = memRes.data || []
+      const latest = memRows[0] || null
+      if (latest && latest.start_date <= nowIso && latest.end_date <= in7DaysIso) {
+        setExpiringMembership(latest)
+      } else {
+        setExpiringMembership(null)
+      }
+      setPickupEndingSoonCount((loanPickupRes.count || 0) + (resPickupRes.count || 0))
+    }).catch(() => {
+      // Non-critical global banner check; fail silently
+    })
+
+    return () => { active = false }
+  }, [profile?.id])
   const loadUnreadCount = useCallback(async () => {
     if (!profile?.id) return
     const [{ count }, { data, error }] = await Promise.all([
@@ -105,7 +160,7 @@ export function ReaderLayout({
 
   return (
     <div className="sh-app-shell">
-      {/* Debt hold notice banner if user has outstanding debt */}
+      {/* Global Reader Status Banners (FR-GLOB-01) */}
       {profile?.status === 'restricted' && (
         <div
           role="status"
@@ -120,6 +175,70 @@ export function ReaderLayout({
           }}
         >
           Your account is restricted. New borrowing is unavailable until the restriction is resolved.
+        </div>
+      )}
+      {profile?.status !== 'restricted' && debt > 0 && (
+        <div
+          role="status"
+          style={{
+            backgroundColor: '#fdf3e7',
+            color: '#8a4b10',
+            padding: '8px 18px',
+            textAlign: 'center',
+            fontSize: '12.5px',
+            fontWeight: 600,
+            borderBottom: '1px solid #eccfa8',
+          }}
+        >
+          Debt hold active ({formatVnd(debt)} unpaid). Settle your balance in My Loans → Fines to restore borrowing.
+        </div>
+      )}
+      {reservationBanUntil && (
+        <div
+          role="status"
+          style={{
+            backgroundColor: '#f9ece7',
+            color: '#8c3f23',
+            padding: '8px 18px',
+            textAlign: 'center',
+            fontSize: '12.5px',
+            fontWeight: 600,
+            borderBottom: '1px solid #dfb9aa',
+          }}
+        >
+          Reservation privileges are suspended until {formatDate(reservationBanUntil)} due to uncollected holds.
+        </div>
+      )}
+      {expiringMembership && (
+        <div
+          role="status"
+          style={{
+            backgroundColor: '#f6f0e6',
+            color: '#5a3a22',
+            padding: '8px 18px',
+            textAlign: 'center',
+            fontSize: '12.5px',
+            fontWeight: 600,
+            borderBottom: '1px solid #dfd0bc',
+          }}
+        >
+          Your {expiringMembership.plan_name} membership expires on {formatDate(expiringMembership.end_date)}. Renew early in Profile to keep member perks.
+        </div>
+      )}
+      {pickupEndingSoonCount > 0 && (
+        <div
+          role="status"
+          style={{
+            backgroundColor: '#eef5ee',
+            color: '#255c2e',
+            padding: '8px 18px',
+            textAlign: 'center',
+            fontSize: '12.5px',
+            fontWeight: 600,
+            borderBottom: '1px solid #c6dfc7',
+          }}
+        >
+          Pickup window ending within 12 hours for {pickupEndingSoonCount} ready {pickupEndingSoonCount === 1 ? 'book' : 'books'}. Visit the library desk soon.
         </div>
       )}
 

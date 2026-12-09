@@ -1,7 +1,7 @@
 # ShelfHelp: Smart Library Management System
 # PA5 Software Architecture — Technology Stack and System Context (C4 Level 1)
 
-**Version:** 1.4 (PA5 scope cuts applied)
+**Version:** 1.5 (PA5 final implementation sync)
 
 ---
 
@@ -14,6 +14,7 @@
 | 27/Nov/2026 | 1.2 | PA4 alignment: UC-02 and UC-32 specifications integrated into §3.5 (sign-in lockout, persistent sessions, active-session revocation) and use-case traceability updated to UC-01–UC-32 | Nguyễn Anh Khôi |
 | 28/Nov/2026 | 1.3 | PA4 submission polish: implementation status (§5) promoted to top-level heading with PA5-planned items and `PA4/src/` scope notes; Related views (§6) added; formatting standardized across all C4 views | Nguyễn Anh Khôi |
 | 30/Nov/2026 | 1.4 | PA5 scope cuts: removed Sentry, Cloudflare Turnstile, Vitest/MSW, `embed-queue` worker, `copy_events`, `job_runs` (replaced by `cron.job_run_details`), TanStack Query, React Router, `settings` table/feature flags, all-mutation idempotency gateway, and full `_shared/adapters/` suite per `PA5-Scope-Cuts.md` | Nguyễn Anh Khôi |
+| 09/Dec/2026 | 1.5 | PA5 final sync through migration `0031`: updated §5 Implementation Status to PA5 completion, clarified UC-32 `SECURITY DEFINER` SQL RPC session access, and added `memberships` & `batch_activity` to immutable tables | Nguyễn Anh Khôi |
 
 ---
 
@@ -34,7 +35,7 @@
 
 ### 1.1 Purpose
 
-This document records the software architecture of ShelfHelp, the university library management system. It delivers the two PA4 requirements:
+This document records the final PA5 software architecture of ShelfHelp, the university library management system. It covers:
 
 1. **Technology stack** — the frontend, backend, database, authentication, storage, and external services used by the system.
 2. **C4 Model Level 1** — a System Context diagram in Mermaid, with a written explanation of the system, its users, and its external dependencies.
@@ -43,7 +44,7 @@ The Level 2 and Level 3 views are in `Container.md` and `Component.md`; the depl
 
 ### 1.2 Scope
 
-The view documents the software architecture of the whole project, covering every feature from PA1 through PA4. It is a deliberately stable view: PA4 and PA5 capabilities use the same two actors and the same five external systems, so the context diagram does not change as the remaining features are built. The forward design for PA5 is included where it clarifies where the project is heading; §5 lists what is implemented today and what the final release still adds.
+The view documents the software architecture of the whole project, covering every feature from PA1 through PA5. It is a deliberately stable view: PA4 and PA5 capabilities use the same two actors and the same five external systems, so the context diagram remains unchanged across the final release; §5 records the completed PA5 implementation state.
 
 ### 1.3 References
 
@@ -149,7 +150,7 @@ The backend logic is a set of **stateless Supabase Edge Functions** written in T
 
 - **Schema as code:** migrations under `src/supabase/migrations/`, applied by CI and not manual dashboard edits.
 - **Integrity:** UUID keys, `timestamptz` in UTC, integer VND amounts, `CHECK` constraints for every status, and unique indexes preventing double holds, duplicate active loans, and repeated receipt reversals.
-- **Immutability:** `receipts`, `inventory_transactions`, and `audit_logs` reject updates and deletes.
+- **Immutability:** `receipts`, `inventory_transactions`, `audit_logs`, `memberships` (snapshot fields), and `batch_activity` reject updates and deletes.
 - **Search:** `unaccent`, `pg_trgm`, full-text `tsvector` columns, and a `pgvector` HNSW index support Vietnamese search and RAG retrieval.
 - **Security:** RLS is enabled on every table; a table without a policy is unreadable. Students see their own rows; staff see what their screens need.
 
@@ -158,7 +159,7 @@ The backend logic is a set of **stateless Supabase Edge Functions** written in T
 - **Supabase Auth**, a managed service of the Supabase platform, handles email verification, sign-in/out, password reset, and session records (`auth.sessions`). Student registration is validated by the `register-student` Edge Function, which creates Auth users through the Admin API; direct public sign-up is disabled. The browser uses PKCE and auto-refreshes the session. Verification, reset, and notification messages leave through the external email provider described in §3.7.
 - **Persistent sessions and credential handling (`UC-02`):** The application never stores the user's password in browser storage, cookies, state, or logs. Selecting *"Keep me signed in"* persists only the revocable Supabase refresh token in `localStorage` (`persistSession: true`, `autoRefreshToken: true`), keeping the access token in memory; leaving it unchecked stores the token in `sessionStorage` so it clears when the tab closes. Sign-in uses standard `<form>` `autocomplete` attributes for browser password managers.
 - **Server-enforced lockout and throttling (`UC-02`):** After five consecutive failed sign-in attempts for the same identifier (email or Student ID) within 15 minutes, the identifier is locked server-side for 10 minutes (HTTP 429 with `Retry-After` and a generic message), paired with a per-IP/device rate limit. A successful sign-in or password reset clears the counter, and password recovery is never blocked.
-- **Active-session inventory and revocation (`UC-32`):** Because `auth.sessions` is not exposed through PostgREST, Edge Functions (`list-sessions`, `revoke-session`, `revoke-other-sessions`) call the Auth Admin API with `service_role`. Callers are identified strictly from their verified JWT, no raw tokens are returned, revocation is idempotent and audit-logged, and the current session ends only through normal sign-out.
+- **Active-session inventory and revocation (`UC-32`):** Because `auth.sessions` is not exposed through PostgREST, Edge Functions (`list-sessions`, `revoke-session`, `revoke-other-sessions`) invoke `SECURITY DEFINER` PostgreSQL RPCs (`rpc_list_own_sessions_for_user`, `rpc_revoke_own_session_for_user`, `rpc_revoke_other_sessions_for_user`) under `service_role` to query and revoke `auth.sessions` / `auth.refresh_tokens` directly. Callers are identified strictly from their verified JWT, no raw tokens are returned, revocation is idempotent and audit-logged, and the current session ends only through normal sign-out.
 - **Role and authorization:** `app_metadata.role` in the JWT is the source of truth (`student` or `admin`), and `profiles.role` is a display copy; both are written only by server code. RLS enforces row access, and Edge Functions additionally check role, account status (`active`, `restricted`, `inactive`), debt hold, membership entitlement, and reservation ban.
 - **Revocation:** every protected handler reloads `profiles.status`, so a deactivated admin is refused even with an old token. Supabase Auth rate limits and generic login errors replace CAPTCHA; Cloudflare Turnstile is out of scope.
 - **Secrets:** only the Supabase URL and anon key reach the browser. The service-role key and provider keys exist only in Edge Function secrets and CI.
@@ -269,7 +270,7 @@ Staff accounts cannot borrow; a staff member who is also a student uses a separa
 
 | External system | What it provides | Interaction with ShelfHelp |
 | :--- | :--- | :--- |
-| **Supabase Platform** | Managed backend: PostgreSQL, Auth, Storage, Realtime, Edge Functions runtime, scheduled jobs | The team's schema, functions, and policies are deployed there. The browser reads via PostgREST under RLS and authenticates through Supabase Auth; business writes run in Edge Functions and commit in one PostgreSQL transaction. Privileged session queries against `auth.sessions` via the Auth Admin API back `UC-32` |
+| **Supabase Platform** | Managed backend: PostgreSQL, Auth, Storage, Realtime, Edge Functions runtime, scheduled jobs | The team's schema, functions, and policies are deployed there. The browser reads via PostgREST under RLS and authenticates through Supabase Auth; business writes run in Edge Functions and commit in one PostgreSQL transaction. Privileged `SECURITY DEFINER` SQL RPCs against `auth.sessions` back `UC-32`. |
 | **Email Delivery Provider** | Delivery of verification, reset, and notification email | Supabase Auth sends verification and reset mail; the application dispatches notification email from its outbox. |
 | **Payment Provider (simulator)** | Online payment and refunds | Payments and refunds use the local payment simulator via a thin shared provider helper; no card data is processed. |
 | **AI Provider** | Embeddings and grounded answer generation | Embedding and LLM calls with data minimisation and server-side validation of retrieved book IDs. |
@@ -299,18 +300,18 @@ Feature and use-case traceability is maintained in the Level 2 container view an
 
 **Performed by:** Nguyễn Anh Khôi | **Reviewed by:** Lê Minh Thuận | **Edited by:** Nguyễn Anh Khôi
 
-This section is the single place where implementation status is recorded, so the views above can describe the target architecture without interruption. Status refers to repository code in `src/` (and `PA4/src/`) through migration `0018` at the time of writing; the code remains the authority. Tools, dependencies, and features listed under **Still to build (Planned for PA5)** are not yet included in `PA4/src/`.
+This section is the single place where implementation status is recorded, so the views above can describe the architecture without interruption. Status reflects repository code in `src/` through migration `0031` (`0031_pa5_unimplemented_completion.sql`); the code remains the authority. Items explicitly cut per `PA5-Scope-Cuts.md` are noted in the final column.
 
-| Element | Built (in `PA4/src/`) | Still to build (Planned for PA5) |
+| Element | Built (in `src/` through `0031`) | Out of Scope / Future Work |
 | :--- | :--- | :--- |
-| **Web Application shell** | React 19.3.1 + Vite 8.3.5 SPA, role/status route guards, `supabase-js` data access | Route-level `React.lazy` / `Suspense` code-splitting. TanStack Query and React Router are out of scope. |
-| **Identity and sessions** | Registration and OTP verification, sign-in/out, password reset, JWT with `app_metadata.role`, session records | Server-enforced sign-in lockout, selectable session persistence, `list-sessions`/`revoke-session`/`revoke-other-sessions` |
-| **Catalog and circulation** | Books, copies, search, import, write-off, inventory history, handover, return, renewal, counter payment | Report exports (CSV/Excel/PDF) and dashboard KPI cards |
-| **Reservations and fines** | Reservation queues and cancellation, reader charges and payment, reviews | Automated strike expiry and reminder schedules |
-| **Acquisitions and assistant** | AI Assistant (`chat-send`, `_shared/ai.ts`, `chats`, `chat_messages`, `chat_usage_log`, HNSW `rpc_match_books`, inline `save-book` embedding sync, backfill script, Reader `/assistant`) | Suggestions, batches, shipment receipt |
-| **Scheduled work** | `pg_cron` and `pg_net` extensions enabled | `pg_cron` schedules and job handlers for fines, expiry, reminders, email outbox, cleanup, and reconciliation (`embed-queue` cut) |
-| **External integrations** | ISBN lookup against Google Books and Open Library; local simulated payment | Notification email outbox, direct AI provider integration via `_shared/ai.ts` helper. A full `_shared/adapters/` suite is out of scope. |
-| **Audit, testing, and operations** | PostgreSQL logs, inventory history (`inventory_transactions`), pgTAP (`src/supabase/tests/`), Playwright E2E (`src/e2e/`) | `audit_logs`; Supabase `cron.job_run_details` for job history (custom `job_runs` and `copy_events` are out of scope); Vitest, MSW, Sentry, and Cloudflare Turnstile are out of scope. |
+| **Web Application shell** | React 19.3.1 (`^19.2.8`) + Vite 8.3.5 (`^8.3.0`) SPA, role/status route guards, `React.lazy` / `Suspense` route-level code-splitting, top-level `ErrorBoundary`, `OfflineBanner`, app-wide 404, global reader status banners, `supabase-js` data access | TanStack Query and React Router (cut per `PA5-Scope-Cuts.md`) |
+| **Identity and sessions** | Registration and OTP verification, sign-in/out (`sign-in`), password reset, JWT with `app_metadata.role`, server-enforced UC-02 lockout (`auth_login_attempts`, `Retry-After`), selectable *"Keep me signed in"* storage, UC-32 Active Sessions (`list-sessions`, `revoke-session`, `revoke-other-sessions`) for both Reader and Admin | Cloudflare Turnstile CAPTCHA (cut; replaced by Supabase Auth rate limits + UC-02 lockout) |
+| **Catalog, circulation, and reporting** | Books, copies, search (`rpc_search_books`), import, write-off, inventory history, handover, return + condition correction, hardened & fee-bearing renewal (`DEC-52`), counter & online payments with idempotency, manual receipts & general reversals, Admin Dashboard KPIs & rankings (`UC-27`), Reports & CSV/Excel/PDF exports, People directory & lifecycle (`UC-31`) | — |
+| **Reservations, wishlist, and fines** | Reservation queues (`UC-14`/`UC-29`), wishlist CRUD + availability notifications (`FR-SRCH-06` with 24h dedup), reader fines & fine-cap/auto-lost display, Payment History + PNG receipts, review create & edit (`FR-LOAN-04`), automated strike/hold expiry & reminder schedules | — |
+| **Acquisitions and assistant** | Reader Suggestions (`UC-16`), Admin Acquisitions & batch receiving (`UC-24`/`UC-25`), ShelfHelp AI Assistant (`chat-send`, `_shared/ai.ts`, Google Gemini API, `chats`, `chat_messages`, `chat_usage_log`, HNSW `rpc_match_books`, inline `save-book` embedding sync, backfill script) | Background `embed-queue` worker (cut; replaced by inline sync + backfill script) |
+| **Scheduled work & Realtime** | 11 `pg_cron` jobs (`ttl-notifications`, `job-nightly-loans`, `job-due-notifications`, `job-hold-expiry`, `job-payment-expiry`, `job-membership-reminders`, `job-pickup-warnings`, `unverified-cleanup`, `ttl-cleanup`, `reconcile`, `imports-storage-cleanup`), `job-email-outbox` Edge Function, and `supabase_realtime` publication on `notifications`, `copies`, `reservations`, `loan_items` | Custom `job_runs` table/UI (cut; uses `cron.job_run_details`) |
+| **External integrations** | ISBN lookup (Google Books / Open Library), local simulated payment, Google Gemini API via `_shared/ai.ts`, `email_outbox` + `job-email-outbox` (Resend / webhook / local sink) | Full `_shared/adapters/` interface suite (cut; thin direct-fetch helpers used) |
+| **Audit, testing, and operations** | Immutable `receipts`, `inventory_transactions`, `audit_logs`, `memberships`, `batch_activity`; 10 pgTAP suites (166 assertions in `src/supabase/tests/`); 4 Playwright E2E specs (`src/e2e/`); Supabase platform logs + `ErrorBoundary` | `copy_events`, `settings` table, Vitest, MSW, and Sentry (cut per `PA5-Scope-Cuts.md`) |
 
 ---
 

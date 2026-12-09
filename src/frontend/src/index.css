@@ -92,3 +92,13 @@ select,
 textarea {
   font-family: inherit;
 }
+
+/* FR-GLOB-02: Disable mutating actions visually & interactively while offline */
+body.sh-offline-mode button[type="submit"],
+body.sh-offline-mode .sh-btn-primary,
+body.sh-offline-mode .my-loan-renew-btn,
+body.sh-offline-mode .review-primary-button {
+  opacity: 0.55;
+  pointer-events: none;
+  cursor: not-allowed;
+}

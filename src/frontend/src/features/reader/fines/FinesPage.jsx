@@ -95,7 +95,8 @@ export function FinesPage({
                   id,
                   title,
                   authors,
-                  cover_path
+                  cover_path,
+                  replacement_price
                 )
               )
             )
@@ -302,6 +303,23 @@ export function FinesPage({
               const title = book?.title || chargeTypeText(c.type)
               const authors = book?.authors?.join(', ') || `Issued ${formatDate(c.created_at)}`
               const meta = getChargeMeta(c)
+              const replacementCap = Number(book?.replacement_price || 0)
+              const loanDue = c.loan_items?.due_at || c.loan_items?.due_date
+              const lostConversionDate =
+                c.type === 'overdue_fine' && c.loan_items?.status === 'overdue' && loanDue
+                  ? new Date(new Date(loanDue).getTime() + 60 * 86400000)
+                  : null
+              const priorPaidForLoan =
+                c.type === 'overdue_fine' && c.loan_item_id
+                  ? charges
+                      .filter(
+                        (other) =>
+                          other.loan_item_id === c.loan_item_id &&
+                          other.type === 'overdue_fine' &&
+                          other.status === 'paid',
+                      )
+                      .reduce((sum, other) => sum + (Number(other.amount) || 0), 0)
+                  : 0
 
               return (
                 <article
@@ -339,6 +357,22 @@ export function FinesPage({
                         <strong className="fine-charge-amount">{formatVnd(c.amount)}</strong>
                         <span className="fine-breakdown-tag">{meta}</span>
                       </div>
+
+                      {c.type === 'overdue_fine' && (replacementCap > 0 || lostConversionDate || priorPaidForLoan > 0) && (
+                        <div style={{ marginTop: '6px', fontSize: '11.5px', color: '#6e665e', display: 'flex', flexWrap: 'wrap', gap: '6px 12px' }}>
+                          {replacementCap > 0 && (
+                            <span>Cap: <strong>{formatVnd(replacementCap)}</strong></span>
+                          )}
+                          {lostConversionDate && !Number.isNaN(lostConversionDate.getTime()) && (
+                            <span>Auto-lost: <strong>{formatDate(lostConversionDate)}</strong></span>
+                          )}
+                          {priorPaidForLoan > 0 && (
+                            <span>
+                              Paid earlier: <strong>{formatVnd(priorPaidForLoan)}</strong> + Top-up: <strong>{formatVnd(c.amount)}</strong> = <strong>{formatVnd(priorPaidForLoan + Number(c.amount || 0))}</strong>
+                            </span>
+                          )}
+                        </div>
+                      )}
                     </div>
                   </div>
                 </article>

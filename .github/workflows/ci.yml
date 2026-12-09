@@ -133,7 +133,7 @@ jobs:
           # long before the worker can serve a request.
           for _ in $(seq 1 60); do
             if curl -sf -o /dev/null -X POST \
-                 http://127.0.0.1:54321/functions/v1/hello \
+                 http://127.0.0.1:55321/functions/v1/hello \
                  -H 'Content-Type: application/json' -d '{"name":"ping"}'; then
               echo "functions ready"; break
             fi
@@ -142,7 +142,7 @@ jobs:
 
       - name: hello returns 200 and the success envelope
         run: |
-          body=$(curl -sS -f -X POST http://127.0.0.1:54321/functions/v1/hello \
+          body=$(curl -sS -f -X POST http://127.0.0.1:55321/functions/v1/hello \
                    -H 'Content-Type: application/json' -d '{"name":"CI"}')
           echo "$body"
           echo "$body" | jq -e '.message == "Hello, CI" and .milestone == "M0"'
@@ -150,7 +150,7 @@ jobs:
       - name: hello returns 400 VALIDATION_FAILED for a bad body
         run: |
           code=$(curl -sS -o /tmp/err.json -w '%{http_code}' -X POST \
-                   http://127.0.0.1:54321/functions/v1/hello \
+                   http://127.0.0.1:55321/functions/v1/hello \
                    -H 'Content-Type: application/json' -d '{"name":""}')
           cat /tmp/err.json; echo
           test "$code" = "400"
@@ -193,7 +193,7 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       # The dev keys are identical on every machine and only work against
-      # 127.0.0.1:54321 (see src/frontend/.env.example). NFR-06: never a real key.
+      # 127.0.0.1:55321 (see src/frontend/.env.example). NFR-06: never a real key.
       - name: Configure frontend env
         run: cp src/frontend/.env.example src/frontend/.env.local
 

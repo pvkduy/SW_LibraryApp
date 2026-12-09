@@ -38,7 +38,6 @@ C4Component
     Rel(commandHandlers, auth, "Manages users & sessions", "HTTPS, service role")
     Rel(authGuard, db, "Reloads profiles.status", "PostgREST HTTPS, service role")
     Rel(commandGateway, db, "Executes RPC (commits state & audit)", "PostgREST HTTPS, service role")
-    Rel(jobLogger, db, "Writes error records", "PostgREST HTTPS, service role")
 
     Rel(adapters, email, "Email", "HTTPS/SMTP")
     Rel(adapters, payment, "Payments", "HTTPS")
@@ -57,7 +56,6 @@ C4Component
     UpdateRelStyle(commandHandlers, auth, $offsetX="-65", $offsetY="-195")
     UpdateRelStyle(authGuard, db, $offsetX="10", $offsetY="-25")
     UpdateRelStyle(commandGateway, db, $offsetX="-40", $offsetY="50")
-    UpdateRelStyle(jobLogger, db, $offsetX="20", $offsetY="-30")
 
     UpdateRelStyle(webapp, commandHandlers, $offsetX="0", $offsetY="-250")
     

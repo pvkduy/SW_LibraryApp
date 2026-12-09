@@ -1,7 +1,7 @@
 # ShelfHelp: Smart Library Management System
 # PA5 Software Architecture — C4 Level 3 (Component Diagrams)
 
-**Version:** 1.5 (PA5 scope cuts & implementation alignment)
+**Version:** 1.6 (PA5 final implementation sync)
 
 ---
 
@@ -15,6 +15,7 @@
 | 28/Nov/2026 | 1.3 | PA4 submission polish: Edge Function count corrected to 24, command names aligned with `src/supabase/functions/`; implementation status (§12) updated with PA5-planned items and `PA4/src/` scope notes; Related views (§14) added | Nguyễn Anh Khôi |
 | 30/Nov/2026 | 1.4 | PA5 scope cuts: removed Sentry, Cloudflare Turnstile, Vitest/MSW, `embed-queue`, `copy_events`, `job_runs` (replaced by `cron.job_run_details`), `settings`, TanStack Query, React Router, all-mutation idempotency gateway, and full `_shared/adapters/` suite per `PA5-Scope-Cuts.md` | Nguyễn Anh Khôi |
 | 05/Dec/2026 | 1.5 | Updated **My Library** component catalogue and §12 notes to include reader Payment History (`src/frontend/src/features/reader/payments/`), merging `receipts` and `loan_requests` under RLS with conditional pickup QR display and client-side PNG receipt export | Nguyễn Anh Khôi |
+| 09/Dec/2026 | 1.6 | PA5 final sync through migration `0031`: updated Edge Function count to 50 and aligned all handler/table names in §7.1 & §8, aligned inline API Mermaid blocks with updated `.mmd`/`.png` diagrams, updated UC-32 SQL RPC session mechanism, and refreshed §12 Implementation Status | Nguyễn Anh Khôi |
 
 ---
 
@@ -53,7 +54,7 @@ A *component* is a group of related code with a clear responsibility inside its 
 
 ### 1.2 Scope
 
-The view documents the components inside the two core application containers for the features from PA1 through PA4, and carries the forward design for PA5 alongside them. It shows the structure the system is designed to have at the end of PA5, so an element may appear here before the code that implements it exists. §12 lists what is implemented today and what the final release still adds, and the current code remains the authority on what runs. Some diagram elements group related functions conceptually rather than corresponding to a single module.
+The view documents the components inside the two core application containers for the features from PA1 through PA5 through migration `0031`. §12 records the completed PA5 implementation state, and the current code remains the authority on what runs. Some diagram elements group related functions conceptually rather than corresponding to a single module.
 
 The inline Mermaid diagrams and linked `.mmd` files are authoritative.
 
@@ -268,18 +269,18 @@ The **Panel** column names the diagram panel in which each component appears: *R
 | **App Shell & Access Guard** | Both | Bootstraps the application; inspects authenticated user session and role (`student` vs `admin`) to render Reader Mode or Admin Mode; enforces status checks (`pending_verification`, `restricted`, `inactive`). | Mounts and conditionally routes to **Authentication & Profile** and feature sub-shells (**Catalog & Discovery**, **Cart & Checkout**, **My Library**, **Admin Circulation**, etc.); subscribes to auth state from **Data Access Client**. | `src/frontend/src/app/`, feature layouts | All |
 | **Authentication & Profile** | Both | Self-registration and email OTP verification (students), password login/logout, password reset, personal profile and avatar cropping. UC-02 server lockout/countdown and optional *"Keep me signed in"* refresh-token persistence (never storing passwords), plus UC-32 own active-session inventory and remote revocation (`/profile/sessions`, `/admin/profile/sessions`). | Rendered by **App Shell** in both modes; invokes auth and avatar actions via **Data Access Client** to **Supabase Auth** and **Storage**. For session management it calls **ShelfHelp API** for `list-sessions`, `revoke-session`, and `revoke-other-sessions`. | `src/frontend/src/features/auth/` | UC-01–UC-04, UC-32 |
 | **Catalog & Discovery** | Reader | Catalog browsing, diacritic-insensitive search, genre/department filtering, book detail view, ISBN camera barcode scanning, reading wishlist, and community review display. | Rendered by **App Shell**; queries catalog and book reviews via **Data Access Client** (PostgREST); issues wishlist mutations via API (`toggle-wishlist`). | `src/frontend/src/features/reader/` | UC-06–UC-08, UC-15 |
-| **Cart & Checkout** | Reader | Borrowing cart persistence in `cart_items` table (own rows under RLS), copy availability check, checkout review, pickup window confirmation (48 hours), and simulated payment for fees. | Rendered by **App Shell**; sends checkout and payment commands through **Data Access Client** to ShelfHelp API functions (`checkout-cart`, `complete-simulated-payment`, and `create-payment` as planned). | `src/frontend/src/features/reader/` | UC-09, UC-10 |
-| **My Library** | Reader | Active loans display, self-service loan renewal, reservation queue tracking/cancellation, outstanding fines/charges ledger, unified Payment History & Receipt Details (merging own `receipts` with `loan_requests`/`payments`, conditional pickup QR display, and client-side PNG receipt export), and membership tier upgrade. | Rendered by **App Shell**; queries own rows (`loan_items`, `loan_requests`, `payments`, `charges`, `receipts`) under RLS and invokes loan renewal, reservation cancellation, and fee payment via **Data Access Client** to API (`cancel-reservation`, `renew-loan`, `pay-fines`). | `src/frontend/src/features/reader/loans/`, `fines/`, `payments/`, `profile/` | UC-05, UC-11–UC-14, UC-18 |
-| **Notifications & Assistant** | Reader | In-app notification centre, book acquisition suggestions submission, and grounded conversational AI assistant with citation links. | Rendered by **App Shell**; listens to real-time notification events and sends suggestion/assistant requests via **Data Access Client** to API (`chat-send`, `submit-suggestion`). | `src/frontend/src/features/reader/` | UC-16, UC-17, UC-28 |
-| **Admin Circulation & Queues** | Admin | Circulation desk pickup handover, book returns with condition grading and damage tier fee assessment, due/overdue loans monitoring, and reservation queue management. | Rendered by **App Shell**; sends physical circulation commands via **Data Access Client** to ShelfHelp API (`handover-items`, `return-loan`, `record-counter-payment`). | `src/frontend/src/features/admin/circulation/`, `queues/` | UC-20, UC-21, UC-29, UC-30 |
-| **Admin Catalog & Inventory** | Admin | Book cataloguing, physical copy barcode generation and tracking, bulk CSV import, inventory condition history, and write-off slip creation with photo evidence. | Rendered by **App Shell**; uploads evidence to Storage and issues catalog management commands via **Data Access Client** to API and PostgREST. | `src/frontend/src/features/admin/` | UC-07, UC-19, UC-22, UC-26 |
-| **Admin Money & Reporting** | Admin | Financial ledger inspection, receipt generation, counter payments recording, payment reversals, KPI summary cards, and Excel/CSV report exports. | Rendered by **App Shell**; invokes counter payment and reversal commands, and fetches aggregate statistics via **Data Access Client** (`get_dashboard_kpis`). | `src/frontend/src/features/admin/ledger/` | UC-13, UC-23, UC-27 |
-| **Admin Acquisitions & Students** | Admin | Student suggestion triage, batch purchasing order management, shipment check-in, student account status controls, and debt hold management. | Rendered by **App Shell**; invokes batch lifecycle and student account modification commands via **Data Access Client** to ShelfHelp API. | `src/frontend/src/features/admin/` | UC-24, UC-25, UC-31 |
+| **Cart & Checkout** | Reader | Borrowing cart persistence in `cart_items` table (own rows under RLS), copy availability check, checkout review, pickup window confirmation (48 hours), and simulated payment for fees. | Rendered by **App Shell**; sends checkout and payment commands through **Data Access Client** to ShelfHelp API functions (`checkout-cart`, `complete-simulated-payment`). | `src/frontend/src/features/reader/catalog/` | UC-09, UC-10 |
+| **My Library** | Reader | Active loans display, self-service & fee-bearing loan renewal (`DEC-52`), review create/edit (`FR-LOAN-04`), reservation queue tracking/cancellation, outstanding fines/charges ledger with cap & auto-lost details (`FR-LOAN-05`), unified Payment History & Receipt Details (merging own `receipts` with `loan_requests`/`payments`, conditional pickup QR display, and client-side PNG receipt export), and membership tier upgrade. | Rendered by **App Shell**; queries own rows (`loan_items`, `loan_requests`, `payments`, `charges`, `receipts`) under RLS and invokes loan renewal, reservation cancellation, and fee payment via **Data Access Client** to API (`cancel-reservation`, `renew-loan`, `pay-reader-charges`, `purchase-membership`). | `src/frontend/src/features/reader/loans/`, `fines/`, `payments/`, `reservations/`, `membership/`, `profile/` | UC-05, UC-11–UC-14, UC-18 |
+| **Notifications & Assistant** | Reader | In-app notification centre, book acquisition suggestions submission, and grounded conversational AI assistant with citation links. | Rendered by **App Shell**; listens to real-time notification events and sends suggestion/assistant requests via **Data Access Client** to API (`chat-send`, `submit-suggestion`, `withdraw-suggestion`). | `src/frontend/src/features/reader/notifications/`, `suggestions/`, `assistant/` | UC-16, UC-17, UC-28 |
+| **Admin Circulation & Queues** | Admin | Circulation desk pickup handover, book returns with condition grading and damage tier fee assessment, due/overdue loans monitoring, and reservation queue management. | Rendered by **App Shell**; sends physical circulation commands via **Data Access Client** to ShelfHelp API (`handover-items`, `return-loan`, `correct-return-condition`, `record-counter-payment`). | `src/frontend/src/features/admin/circulation/`, `queues/` | UC-20, UC-21, UC-29, UC-30 |
+| **Admin Catalog & Inventory** | Admin | Book cataloguing, physical copy barcode generation and tracking, bulk CSV import, inventory condition history, and write-off slip creation with photo evidence. | Rendered by **App Shell**; uploads evidence to Storage and issues catalog management commands via **Data Access Client** to API and PostgREST. | `src/frontend/src/features/admin/books/` | UC-07, UC-19, UC-22, UC-26 |
+| **Admin Money & Reporting** | Admin | Financial ledger inspection, receipt generation, manual receipts, counter payments recording, payment reversals, KPI summary cards, and Excel/CSV/PDF report exports. | Rendered by **App Shell**; invokes counter payment, manual receipt, and reversal commands, and fetches aggregate statistics via **Data Access Client** (`get_dashboard_kpis`, `get_rankings`). | `src/frontend/src/features/admin/ledger/`, `dashboard/`, `reports/` | UC-13, UC-23, UC-27 |
+| **Admin Acquisitions & Students** | Admin | Student suggestion triage, batch purchasing order management, shipment check-in, student account status controls, counter memberships, staff notifications, and staff profile/sessions. | Rendered by **App Shell**; invokes batch lifecycle and student account modification commands via **Data Access Client** to ShelfHelp API. | `src/frontend/src/features/admin/acquisitions/`, `people/`, `notifications/`, `profile/` | UC-24, UC-25, UC-28, UC-31, UC-32 |
 | **Data Access & Realtime Client** | Both | Gateway wrapping `supabase-js`; handles session-aware PostgREST reads, Realtime change subscriptions, Storage file transfers, and HTTPS Edge Function command invocations with standard error envelopes. | Collaborates with all feature components as their interface to external containers: **PostgreSQL Database** (PostgREST under RLS), **ShelfHelp API** (commands), **Supabase Auth**, **Supabase Storage**, and **Supabase Realtime**. | `src/frontend/src/lib/` | All |
 
 ### 4.1 Reader and Admin Mode in one container
 
-Reader and Admin Mode share the App Shell, the Data Access client, and the shared contracts. Their routes are structured as separate route trees; route-level `React.lazy` / `Suspense` code-splitting is a PA5 target. The App Shell chooses the mode from the authenticated profile:
+Reader and Admin Mode share the App Shell, the Data Access client, and the shared contracts. Their routes are structured as separate route trees with `React.lazy` / `Suspense` route-level code-splitting in `App.jsx` so Admin chunks are never downloaded in Reader Mode. The App Shell chooses the mode from the authenticated profile:
 
 - `role = student` → Reader shell and reader routes;
 - `role = admin` → Admin shell and admin routes;
@@ -360,7 +361,6 @@ C4Component
     Rel(commandHandlers, auth, "Manages users & sessions", "HTTPS, service role")
     Rel(authGuard, db, "Reloads profiles.status", "PostgREST HTTPS, service role")
     Rel(commandGateway, db, "Executes RPC (commits state & audit)", "PostgREST HTTPS, service role")
-    Rel(jobLogger, db, "Writes error records", "PostgREST HTTPS, service role")
 
     Rel(adapters, email, "Email", "HTTPS/SMTP")
     Rel(adapters, payment, "Payments", "HTTPS")
@@ -379,7 +379,6 @@ C4Component
     UpdateRelStyle(commandHandlers, auth, $offsetX="-65", $offsetY="-195")
     UpdateRelStyle(authGuard, db, $offsetX="10", $offsetY="-25")
     UpdateRelStyle(commandGateway, db, $offsetX="-40", $offsetY="50")
-    UpdateRelStyle(jobLogger, db, $offsetX="20", $offsetY="-30")
 
     UpdateRelStyle(webapp, commandHandlers, $offsetX="0", $offsetY="-250")
     
@@ -406,7 +405,7 @@ C4Component
 
     Container_Boundary(api, "ShelfHelp API") {
         Component(commandGateway, "Command Execution & RPC Gateway", "SQL RPCs", "Executes each job step as one PostgreSQL RPC/transaction (writing state changes and audit_logs atomically).")
-        Component(jobHandlers, "Scheduled Job Handlers", "pg_net-invoked functions", "Nightly loans and fines, hold expiry, payment expiry, reminders and email outbox (embed-queue cut).")
+        Component(jobHandlers, "Scheduled Job Handlers", "pg_cron SQL jobs + job-email-outbox", "Nightly loans and fines, hold expiry, payment expiry, reminders, cleanup, reconcile, and email outbox (embed-queue cut).")
         Component(jobLogger, "Job Run History & Error Logger", "cron.job_run_details, logger", "Scheduled job run outcomes are recorded by pg_cron in cron.job_run_details; unhandled exceptions go to Supabase platform logs.")
 
         Component(httpHelpers, "HTTP & CORS Helpers", "_shared/http.ts", "Accept POST requests, handle CORS and OPTIONS, and map results to JSON or the standard error envelope.")
@@ -416,7 +415,6 @@ C4Component
 
     Boundary(providers, "Third-party providers", "EXTERNAL") {
         System_Ext(email, "Email Delivery Provider", "SMTP or transactional email API")
-        System_Ext(ai, "AI Provider", "Embedding and LLM APIs")
     }
 
     Rel(db, jobHandlers, "pg_cron calls job", "HTTPS via pg_net")
@@ -425,13 +423,12 @@ C4Component
     Rel(jobHandlers, jobLogger, "Records run")
     Rel(jobHandlers, httpHelpers, "Uses")
     Rel(jobHandlers, domainRules, "Business rules")
-    Rel(jobHandlers, adapters, "Email/embeddings")
+    Rel(jobHandlers, adapters, "Email outbox")
 
     Rel(commandGateway, db, "Executes RPC (commits state & audit)", "PostgREST HTTPS, service role")
     Rel(jobLogger, db, "Uses cron.job_run_details", "PostgreSQL pg_cron view")
 
     Rel(adapters, email, "Email", "HTTPS/SMTP")
-    Rel(adapters, ai, "AI", "HTTPS")
 
     UpdateRelStyle(db, jobHandlers, $offsetX="-15", $offsetY="-50")
     UpdateRelStyle(jobHandlers, commandGateway, $offsetX="-45", $offsetY="-15")
@@ -442,7 +439,6 @@ C4Component
     UpdateRelStyle(commandGateway, db, $offsetX="15", $offsetY="40")
     UpdateRelStyle(jobLogger, db, $offsetX="0", $offsetY="-60")
     UpdateRelStyle(adapters, email, $offsetX="85", $offsetY="-10")
-    UpdateRelStyle(adapters, ai, $offsetX="40", $offsetY="0")
 
     UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")
 ```
@@ -470,7 +466,7 @@ The **Panel** column names the diagram panel in which each component appears: *R
 | **HTTP & CORS Helpers** | Both | Accept incoming HTTP POST requests, handle preflight OPTIONS, inject standard CORS headers, format success JSON responses, and serialize standard error envelopes (`{ error: { reason, message, details } }`). | Invoked by **Business Command Handlers** and **Scheduled Job Handlers** at the start and completion of every function execution. | `src/supabase/functions/_shared/http.ts` |
 | **Auth & Access Guard** | Request | Extract and verify JWT bearer tokens; look up caller role in `app_metadata.role`; query and reload current `profiles.status`; enforce status gates (`active`, `restricted`, `inactive`), debt holds, active membership requirements, and reservation suspension bans. | Used by **Business Command Handlers**; communicates with **Supabase Auth** for token verification and queries **PostgreSQL Database** for real-time profile status. | `src/supabase/functions/_shared/auth.ts` |
 | **Request Validation** | Request | Parse and strictly validate incoming request payloads with shared domain validation and type guards before any database connection or domain rule execution occurs. | Used by **Business Command Handlers**; shares validation contracts with the Web Application from `@shelfhelp/shared`. | `src/shared/src/` schemas |
-| **Business Command Handlers** | Request | Serverless function endpoints for user actions. Thin orchestration: invokes HTTP/Auth/Validation helpers, applies shared domain calculations, calls **Supabase Auth** Admin API (`service_role`) for user commands (`register-student`, `set-account-inactive`, `list-sessions`, `revoke-session`, `revoke-other-sessions`), invokes shared provider helpers when required, and executes business mutations via the RPC gateway. | Invoked by **ShelfHelp Web Application** via HTTPS; collaborates with **HTTP Helpers**, **Auth Guard**, **Validation**, **Shared Domain Rules**, **Supabase Auth**, **Provider Helpers**, **Command Execution & RPC Gateway**, and **Job Run History & Error Logger**. | `src/supabase/functions/<command>/index.ts` |
+| **Business Command Handlers** | Request | Serverless function endpoints for user actions. Thin orchestration: invokes HTTP/Auth/Validation helpers, applies shared domain calculations, calls **Supabase Auth** Admin API (`service_role`) for user lifecycle (`register-student`, `set-student-inactive`), invokes `SECURITY DEFINER` SQL RPCs for UC-32 sessions (`list-sessions`, `revoke-session`, `revoke-other-sessions`), invokes shared provider helpers when required, and executes business mutations via the RPC gateway. | Invoked by **ShelfHelp Web Application** via HTTPS; collaborates with **HTTP Helpers**, **Auth Guard**, **Validation**, **Shared Domain Rules**, **Supabase Auth**, **Provider Helpers**, **Command Execution & RPC Gateway**, and **Job Run History & Error Logger**. | `src/supabase/functions/<command>/index.ts` |
 | **Scheduled Job Handlers** | Scheduled job | Serverless endpoints invoked by scheduled background crons (`pg_cron`) for batch tasks: overdue loan fines assessment, hold reservation expiry, unpaid checkout cleanup, membership renewal notices, and email outbox dispatch. | Invoked by **PostgreSQL Database** (`pg_net` with `x-job-secret` header, bypassing user JWT Auth Guard); collaborates with **HTTP Helpers**, **Shared Domain Rules**, **Command Execution & RPC Gateway**, **Provider Helpers**, and **Job Run History & Error Logger**. | `src/supabase/functions/job-*/index.ts` |
 | **Shared Domain Rules** | Both | Pure business logic calculations: borrowing entitlements, gating policies, fine rules, and damage tiers. Reused across frontend preview, Edge Function validation, and mirrored in transactional SQL RPCs validated by parity tests. | Called by **Business Command Handlers** and **Scheduled Job Handlers**; shared between browser and Edge Functions. | `src/shared/src/domain/` |
 | **Command Execution & RPC Gateway** | Both | Manages invocation of PostgreSQL transactional stored procedures (RPCs); enforces idempotency keys on `checkout-cart` and payment mutations (full all-mutation idempotency is out of scope); ensures all state changes, `inventory_transactions`, and `audit_logs` commit atomically within one database transaction (`copy_events` is out of scope). | Invoked by **Command Handlers** and **Job Handlers**; communicates with **PostgreSQL Database** via PostgREST HTTPS using `service_role` credentials. | `src/supabase/migrations/` RPCs |
@@ -483,13 +479,13 @@ The **Panel** column names the diagram panel in which each component appears: *R
 | :--- | :--- |
 | `rpc_confirm_handover_for_admin` | Confirms a desk handover and moves the copy and loan item to borrowed in one transaction. |
 | `rpc_process_return_with_evidence_for_admin` | Processes a physical return, assesses condition, records the resulting charges, updates copy status, and promotes the next reservation in one atomic transaction. |
-| `rpc_settle_counter_charge` | Records counter cash payment and marks the associated charge settled. |
-| `rpc_cancel_reservation_staff` | Cancels a reservation from the admin queue and promotes the next waiting student. |
-| `rpc_renew_loan_for_user` | Applies renewal entitlement rules and extends the loan due date atomically. |
-| `rpc_pay_reader_charges_for_user` | Settles reader charges and records the receipt. |
-| `rpc_submit_book_review_for_user` | Validates loan history and stores book rating and review text. |
+| `rpc_settle_counter_charge_for_admin` / `rpc_settle_counter_charge_idempotent` | Records counter cash payment (with optional idempotency key) and marks the associated charge settled. |
+| `rpc_cancel_reservation_staff_for_user` | Cancels a reservation from the admin queue and promotes the next waiting student. |
+| `rpc_renew_loan_for_user` / `rpc_pay_and_renew_loan_for_user` | Applies hardened renewal eligibility rules (active, zero debt, non-overdue, `FOR UPDATE`, `DEC-52` fee-bearing renewal) and extends the loan due date atomically. |
+| `rpc_pay_reader_charges_for_user` / `rpc_pay_reader_charges_idempotent` | Settles reader charges (with optional idempotency key) and records the receipt. |
+| `rpc_submit_book_review_for_user` | Validates loan history and creates or updates book rating and review text. |
 
-*Command surface:* Twenty-four business Edge Function directories are present, excluding `_shared` and the `hello` health-check function: `add-copies`, `cancel-reservation`, `cancel-writeoff-slip`, `change-copy-status`, `checkout-cart`, `complete-simulated-payment`, `complete-writeoff-slip`, `handover-items`, `import-books`, `inventory-history`, `lookup-isbn`, `mark-loan-lost`, `pay-reader-charges`, `record-counter-payment`, `register-student`, `renew-loan`, `reserve-book`, `return-loan`, `save-book`, `save-writeoff-slip`, `send-reminders`, `set-books-collection`, `submit-book-review`, and `toggle-wishlist`. §12 records which of the components above are implemented versus still to be built.
+*Command surface:* **50** business Edge Function directories are implemented in `src/supabase/functions/` (excluding `_shared` and the `hello` health-check function), backed by 4 `_shared/` helpers (`ai.ts`, `auth.ts`, `http.ts`, `inventory-rpc.ts`). §8 lists every implemented function by family and §12 summarizes the PA5 completion status.
 
 ---
 
@@ -497,20 +493,20 @@ The **Panel** column names the diagram panel in which each component appears: *R
 
 **Performed by:** Nguyễn Anh Khôi | **Reviewed by:** Lê Văn Vĩ | **Edited by:** Nguyễn Anh Khôi
 
-The map lists every command and job handler the API exposes across PA1–PA5, grouped by family. Twenty-four business function directories are implemented in `src/supabase/functions/`; the families below also name handlers that PA5 will add. See §12 for the implemented-versus-planned split.
+The map lists all **50** business Edge Functions implemented in `src/supabase/functions/` (plus the 11 pure-SQL `pg_cron` jobs), grouped by family through migration `0031`.
 
 | Family | Functions | Main data touched | Use cases |
 | :--- | :--- | :--- | :--- |
-| **Account** | `register-student`, `set-account-inactive`, `reactivate-account`, `restore-account`, `request-restore-review`, `list-sessions`, `revoke-session`, `revoke-other-sessions` | `auth.users`, `auth.sessions`, `profiles`, `audit_logs` | UC-01–UC-04, UC-31, UC-32 |
-| **Catalog** | `lookup-isbn`, `save-book`, `import-books`, `add-copies`, `change-copy-status`, `set-books-collection`, `inventory-history` | `books` (incl. inline embedding sync on `save-book`), `copies`, `inventory_transactions`, `reviews` | UC-06, UC-07, UC-15, UC-19 |
-| **Borrowing** | `checkout-cart`, `cancel-loan-item`, `switch-to-counter-payment`, `renew-loan`, `submit-book-review`, `pay-reader-charges`, `reserve-book`, `cancel-reservation`, `toggle-wishlist` | `loan_requests`, `loan_items`, `reservations`, `wishlist` | UC-08–UC-10, UC-12, UC-14 |
-| **Money** | `create-payment`, `complete-simulated-payment`, `purchase-membership`, `record-counter-payment`, `create-manual-receipt`, `reverse-receipt` | `payments`, `payment_lines`, `memberships`, `receipts`, `charges` | UC-05, UC-10, UC-13, UC-18, UC-23 |
-| **Circulation** | `handover-items`, `return-loan`, `mark-loan-lost` | `loan_items`, `copies`, `inventory_transactions`, `charges` | UC-18, UC-20, UC-21 |
+| **Account & Sessions** | `register-student`, `sign-in`, `resolve-login-identifier`, `clear-auth-lockout`, `set-student-inactive`, `restore-student`, `log-student-view`, `list-sessions`, `revoke-session`, `revoke-other-sessions` | `auth.users`, `auth.sessions`, `auth_login_attempts`, `profiles`, `audit_logs` | UC-01–UC-04, UC-31, UC-32 |
+| **Catalog & Inventory** | `lookup-isbn`, `save-book`, `import-books`, `add-copies`, `change-copy-status`, `set-books-collection`, `inventory-history` | `books` (incl. inline embedding sync on `save-book`), `copies`, `inventory_transactions` | UC-06, UC-07, UC-19, UC-26 |
+| **Borrowing & Reservations** | `checkout-cart`, `renew-loan`, `submit-book-review`, `pay-reader-charges`, `reserve-book`, `cancel-reservation`, `toggle-wishlist` | `loan_requests`, `loan_items`, `reservations`, `wishlists`, `book_reviews`, `payment_idempotency_keys` | UC-08–UC-15 |
+| **Money & Memberships** | `complete-simulated-payment`, `purchase-membership`, `counter-membership`, `record-counter-payment`, `create-manual-receipt`, `reverse-receipt`, `log-report-export` | `payments`, `payment_idempotency_keys`, `membership_plans`, `memberships`, `receipts`, `charges`, `audit_logs` | UC-05, UC-10, UC-13, UC-18, UC-23, UC-27 |
+| **Circulation** | `handover-items`, `return-loan`, `correct-return-condition`, `mark-loan-lost` | `loan_items`, `copies`, `inventory_transactions`, `charges`, `audit_logs`, `email_outbox` | UC-18, UC-20, UC-21 |
 | **Write-off** | `save-writeoff-slip`, `complete-writeoff-slip`, `cancel-writeoff-slip` | `writeoff_slips`, `writeoff_slip_copies`, `copies`, `inventory_transactions` | UC-22 |
-| **Acquisition** | `submit-suggestion`, `withdraw-suggestion`, `reject-suggestion`, `add-suggestion-to-batch`, `save-batch`, `mark-batch-ordered`, `mark-batch-line-received` | `suggestions`, `suggestion_groups`, `batches`, `batch_lines`, `batch_activity` | UC-16, UC-24, UC-25 |
-| **Notification** | `send-reminders` | `notifications`, `email_outbox` | UC-30 |
+| **Acquisition** | `submit-suggestion`, `withdraw-suggestion`, `reject-suggestion-group`, `add-suggestion-to-batch`, `save-batch`, `update-batch-line-qty`, `mark-batch-ordered`, `cancel-batch`, `receive-batch-line` | `suggestions`, `suggestion_groups`, `batches`, `batch_lines`, `batch_activity` | UC-16, UC-24, UC-25 |
+| **Notification** | `send-reminders` | `notifications`, `email_outbox` | UC-28, UC-30 |
 | **Assistant** | `chat-send` | `chats`, `chat_messages`, `chat_usage_log`, `books.embedding` (HNSW + `rpc_match_books`) | UC-17 |
-| **Scheduled jobs** | `job-nightly-loans`, `job-due-notifications`, `job-hold-expiry`, `job-payment-expiry`, `job-membership-reminders`, `job-pickup-warnings`, `job-email-outbox` (plus SQL `pg_cron` jobs: `unverified-cleanup`, `ttl-cleanup`, `reconcile`, import cleanup) | `loan_items`, `charges`, `reservations`, `payments`, `notifications`, `email_outbox` | UC-12, UC-14, UC-18, UC-28, UC-30 |
+| **Scheduled jobs** | Edge Function: `job-email-outbox`; Pure-SQL `pg_cron` jobs (`0023`, `0031`): `ttl-notifications`, `job-nightly-loans`, `job-due-notifications`, `job-hold-expiry`, `job-payment-expiry`, `job-membership-reminders`, `job-pickup-warnings`, `unverified-cleanup`, `ttl-cleanup`, `reconcile`, `imports-storage-cleanup` | `loan_items`, `charges`, `reservations`, `payments`, `notifications`, `email_outbox`, `chats`, `storage.objects` | UC-12, UC-14, UC-18, UC-28, UC-30 |
 
 ---
 
@@ -549,7 +545,7 @@ The map lists every command and job handler the API exposes across PA1–PA5, gr
 - **Error contract:** Failures use `{ error: { reason, message, details } }`; `STATUS_CHANGED` carries the current status.
 - **No secrets in the client:** The service-role key, database URL, and provider keys exist only in function secrets and CI.
 - **Sign-in lockout and persistent sessions (`UC-02`):** Failed sign-in throttling (five consecutive failures per email or Student ID within 15 minutes → 10-minute server-enforced lockout returning HTTP 429 with `Retry-After`, paired with per-IP/device rate limiting) clears on a successful sign-in or password reset. The Web Application never stores passwords; *"Keep me signed in"* persists only the revocable refresh token in `localStorage` (or `sessionStorage` when unchecked).
-- **Server-side active-session inventory and revocation (`UC-32`):** Because `auth.sessions` is not exposed through PostgREST, `list-sessions`, `revoke-session`, and `revoke-other-sessions` run in Edge Functions using `service_role` against the Supabase Auth Admin API. They derive caller identity solely from the verified JWT (never accepting `user_id` from the request body), omit raw tokens, treat revocation as idempotent, write `audit_logs` entries after Auth confirms, and leave ending the current session exclusively to normal sign-out (`UC-02`).
+- **Server-side active-session inventory and revocation (`UC-32`):** Because `auth.sessions` is not exposed through PostgREST, `list-sessions`, `revoke-session`, and `revoke-other-sessions` run in Edge Functions invoking `SECURITY DEFINER` PostgreSQL RPCs (`rpc_list_own_sessions_for_user`, `rpc_revoke_own_session_for_user`, `rpc_revoke_other_sessions_for_user`) under `service_role` against `auth.sessions` and `auth.refresh_tokens`. They derive caller identity solely from the verified JWT (never accepting `user_id` from the request body), omit raw tokens, treat revocation as idempotent, write `audit_logs` entries, and leave ending the current session exclusively to normal sign-out (`UC-02`).
 
 ---
 
@@ -597,18 +593,18 @@ Shared TypeScript modules carry the cross-cutting contracts used by both the bro
 
 **Performed by:** Nguyễn Anh Khôi | **Reviewed by:** Lê Văn Vĩ | **Edited by:** Nguyễn Anh Khôi
 
-This section is the single place where implementation status is recorded, so the views above can describe the target architecture without interruption. Status refers to repository code in `src/` (and `PA4/src/`) through migration `0018` at the time of writing; the code remains the authority. Tools, dependencies, and features listed under **Still to build (Planned for PA5)** are not yet included in `PA4/src/`.
+This section is the single place where implementation status is recorded, so the views above can describe the architecture without interruption. Status reflects repository code in `src/` through migration `0031` (`0031_pa5_unimplemented_completion.sql`); the code remains the authority.
 
-| Area | Built (in `PA4/src/`) | Still to build (Planned for PA5) |
+| Area | Built (in `src/` through `0031`) | Out of Scope / Future Work |
 | :--- | :--- | :--- |
-| **Web Application features** | App Shell and guards, authentication, catalog and discovery, cart and checkout, loans, reservations, fines, Payment History & PNG receipt export, AI assistant (`/assistant`), admin circulation and queues, admin catalog and inventory, admin ledger | Suggestion, acquisition and student-account screens, dashboard KPI cards and report exports, route-level code-splitting. TanStack Query and React Router are out of scope. |
-| **API components** | HTTP/CORS helpers, auth guard, request validation, business command handlers, direct RPC execution, `lookup-isbn` over direct HTTP, `_shared/ai.ts` Google Gemini helper, inline embedding sync in `save-book` + backfill script | Scheduled Job Handlers (`job-*`, excluding `job-embed-queue`). Full `_shared/adapters/`, all-mutation idempotency gateway, and custom `job_runs` tracker are out of scope. |
-| **Commands** | The twenty-four function directories listed in §7.1 plus `chat-send` (25 total) | Session management (`list-sessions`, `revoke-session`, `revoke-other-sessions`), receipt reversal and manual receipts, membership purchase, acquisition commands, and the `job-*` families (excluding `job-embed-queue`) |
-| **Database** | Profiles, catalog, copies, loans, reservations, charges, payments, receipts, write-off slips, inventory history, `notifications`, `reservation_strike_events`, `chats`, `chat_messages`, `chat_usage_log`, HNSW `rpc_match_books`; RLS, constraints, triggers, mutation RPCs restricted to `service_role`; text search via `unaccent`/`pg_trgm`/`tsvector` | `audit_logs`, `memberships`, `email_outbox`, `suggestions`, `batches`. `copy_events`, `job_runs`, and `settings` are out of scope (`cron.job_run_details` and `inventory_transactions` cover job/copy history). |
-| **Scheduled work** | `pg_cron` and `pg_net` extensions enabled; `send-reminders` invocable by an admin | `pg_cron` schedules and `job-*` handlers for fines, expiry, reminders, email outbox, cleanup, and reconciliation (`job-embed-queue` is out of scope) |
-| **Shared code & testing** | Types, state enums, reason codes, selected helpers and presentation components; pgTAP and Playwright E2E tests | Complete entitlement, fine, promotion and loss rule set; universal shared validation schemas. Vitest and MSW are out of scope. |
-| **UC-02 hardening** | Client-side handling of a 429 response | Server-enforced failed-sign-in lockout and throttling, selectable session persistence with refresh-token-only storage. Cloudflare Turnstile is out of scope; Supabase Auth rate limits cover bot protection. |
-| **UC-32 & operations** | — | Server-side active-session inventory and revocation against the Auth Admin API. Sentry is out of scope; React error boundary + toast + Supabase logs cover observability. |
+| **Web Application features** | All Reader & Admin screens implemented: App Shell + `React.lazy`/`Suspense` route-level code-splitting, `ErrorBoundary`, `OfflineBanner`, 404, global reader status banners, Auth + UC-02 lockout, Catalog/Discovery, Cart/Checkout, Loans + Edit Review + Fine cap/auto-lost details + `loan_items` Realtime, Payment History & PNG receipts, Wishlist & Reservations, Suggestions, AI Assistant (`/assistant`), Notifications, Profile/Membership/Sessions, and all 10 Admin modules (Dashboard, Circulation, Books, Acquisitions, Queues, People, Money, Reports, Notifications, Profile/Sessions) | TanStack Query and React Router (cut per `PA5-Scope-Cuts.md`) |
+| **API components** | HTTP/CORS helpers, auth guard, request validation, 50 business command handlers, `job-email-outbox`, direct RPC execution, `lookup-isbn` over direct HTTP, `_shared/ai.ts` Google Gemini helper, inline embedding sync in `save-book` + backfill script | Full `_shared/adapters/`, all-mutation idempotency gateway, `job-embed-queue`, and custom `job_runs` tracker (cut) |
+| **Commands** | All **50** business Edge Functions listed in §8 (plus `hello` and 4 `_shared/` modules) | — |
+| **Database** | Complete schema (`0001`–`0031`) including `audit_logs`, `email_outbox`, `membership_plans`, `memberships`, `suggestion_groups`, `suggestions`, `batches`, `batch_lines`, `batch_activity`, `chats`, `chat_messages`, `chat_usage_log`, `auth_login_attempts`, `payment_idempotency_keys`, HNSW `rpc_match_books`, wishlist availability trigger, Realtime publication (`notifications`, `copies`, `reservations`, `loan_items`) | `copy_events`, `job_runs`, and `settings` (cut; `cron.job_run_details` and `inventory_transactions` cover job/copy history) |
+| **Scheduled work** | 11 pure-SQL `pg_cron` jobs (`ttl-notifications`, `job-nightly-loans`, `job-due-notifications`, `job-hold-expiry`, `job-payment-expiry`, `job-membership-reminders`, `job-pickup-warnings`, `unverified-cleanup`, `ttl-cleanup`, `reconcile`, `imports-storage-cleanup`) + `job-email-outbox` Edge Function | `job-embed-queue` (cut; replaced by backfill script + inline `save-book` sync) |
+| **Shared code & testing** | `@shelfhelp/shared` types, reason codes, settings defaults, and domain rules (`auth`, `catalog`, `assistant`, `clock`, `memberships`, `reservations`, `suggestions`); **10 pgTAP suites (166 assertions)**; **4 Playwright E2E specs** (`smoke`, `books`, `reader-book`, `assistant`) | Vitest and MSW (cut) |
+| **UC-02 hardening** | Server-enforced failed-sign-in lockout (`auth_login_attempts`, `sign-in`, HTTP 429 + `Retry-After`) and selectable *"Keep me signed in"* storage (`localStorage` vs `sessionStorage`) | Cloudflare Turnstile (cut; Supabase Auth rate limits + UC-02 lockout cover bot protection) |
+| **UC-32 & operations** | Server-side active-session inventory and revocation (`list-sessions`, `revoke-session`, `revoke-other-sessions` via `SECURITY DEFINER` SQL RPCs on `auth.sessions`) for both Reader and Admin; `ErrorBoundary` + Supabase platform logs | Sentry (cut) |
 
 ---
 

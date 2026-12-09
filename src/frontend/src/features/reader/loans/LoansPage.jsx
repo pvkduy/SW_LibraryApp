@@ -1,10 +1,21 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../../../lib/supabase'
 import { api } from '../../../lib/api'
 import { formatDate } from '../../../lib/dateFormat'
+import { formatVnd } from '../catalog/cartHelpers'
 import { FinesPage } from '../fines/FinesPage.jsx'
 import { BookReviewPage } from './BookReviewPage.jsx'
 import { LoansSkeleton } from '../components/ReaderSkeletons.jsx'
+
+const DAILY_FINE_RATE = 5000
+const LOST_CONVERSION_DAYS = 60
+
+function getLostConversionDate(dueDate) {
+  if (!dueDate) return null
+  const due = new Date(dueDate)
+  if (Number.isNaN(due.getTime())) return null
+  return new Date(due.getTime() + LOST_CONVERSION_DAYS * 86400000)
+}
 
 const ACTIVE_STATUSES = ['borrowed', 'overdue']
 const QUOTA_STATUSES = ['awaiting_payment', 'payment_failed', 'ready_for_pickup', 'borrowed', 'overdue']
@@ -32,6 +43,7 @@ export function LoansPage({ maxItems = 3, renewalsPerLoan = 1, renewalDays = 7, 
   const [reviewLoan, setReviewLoan] = useState(null)
   const [message, setMessage] = useState(null)
   const [renewingId, setRenewingId] = useState(null)
+  const [paidRenewalPrompt, setPaidRenewalPrompt] = useState(null)
   const [now] = useState(() => new Date())
 
   const selectTab = (tab) => {
@@ -39,11 +51,11 @@ export function LoansPage({ maxItems = 3, renewalsPerLoan = 1, renewalDays = 7, 
     onTabChange?.(tab)
   }
 
-  const loadLoans = async () => {
+  const loadLoans = useCallback(async () => {
     setLoading(true)
     try {
-      const { data: { user } } = await supabase.auth.getUser()
-      if (!user) return
+      const { data: { user: authUser } } = await supabase.auth.getUser()
+      if (!authUser) return
 
       const { data, error } = await supabase
         .from('loan_items')
@@ -65,11 +77,12 @@ export function LoansPage({ maxItems = 3, renewalsPerLoan = 1, renewalDays = 7, 
               title,
               authors,
               collection,
-              cover_path
+              cover_path,
+              replacement_price
             )
           )
         `)
-        .eq('uid', user.id)
+        .eq('uid', authUser.id)
         .order('handover_at', { ascending: false })
 
       if (error) throw error
@@ -77,7 +90,7 @@ export function LoansPage({ maxItems = 3, renewalsPerLoan = 1, renewalDays = 7, 
       const { data: reviewRows, error: reviewError } = await supabase
         .from('book_reviews')
         .select('loan_item_id, rating, headline, comment')
-        .eq('uid', user.id)
+        .eq('uid', authUser.id)
 
       if (reviewError) throw reviewError
 
@@ -96,11 +109,37 @@ export function LoansPage({ maxItems = 3, renewalsPerLoan = 1, renewalDays = 7, 
     } finally {
       setLoading(false)
     }
-  }
+  }, [])
 
   useEffect(() => {
     loadLoans()
-  }, [])
+  }, [loadLoans])
+
+  // Realtime subscription for own loan_items updates
+  useEffect(() => {
+    const uid = user?.id || profile?.id
+    if (!uid) return undefined
+    const channel = supabase
+      .channel(`reader-loan-items-${uid}`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'loan_items',
+          filter: `uid=eq.${uid}`,
+        },
+        () => {
+          loadLoans()
+          onProfileRefresh?.()
+        },
+      )
+      .subscribe()
+
+    return () => {
+      supabase.removeChannel(channel)
+    }
+  }, [loadLoans, onProfileRefresh, profile?.id, user?.id])
 
   const handleRenew = async (loanItemId) => {
     setRenewingId(loanItemId)
@@ -110,10 +149,43 @@ export function LoansPage({ maxItems = 3, renewalsPerLoan = 1, renewalDays = 7, 
       const data = await api.invoke('renew-loan', { loan_item_id: loanItemId })
       if (!data?.success) throw new Error(data?.message || 'Renewal failed.')
 
-      setMessage(null)
+      setPaidRenewalPrompt(null)
+      setMessage({ type: 'success', text: data.message || 'Loan renewed successfully.' })
       await loadLoans()
     } catch (err) {
-      setMessage({ type: 'error', text: err.message || 'Renewal failed.' })
+      if (err.reason === 'PAYMENT_REQUIRED' && err.details) {
+        setPaidRenewalPrompt({
+          loanItemId,
+          renewalFee: Number(err.details.renewal_fee || 5000),
+          durationDays: Number(err.details.duration_days || renewalDays),
+          idempotencyKey: crypto.randomUUID(),
+        })
+      } else {
+        setMessage({ type: 'error', text: err.message || 'Renewal failed.' })
+      }
+    } finally {
+      setRenewingId(null)
+    }
+  }
+
+  const handleConfirmPaidRenewal = async () => {
+    if (!paidRenewalPrompt) return
+    setRenewingId(paidRenewalPrompt.loanItemId)
+    setMessage(null)
+    try {
+      const data = await api.invoke('renew-loan', {
+        loan_item_id: paidRenewalPrompt.loanItemId,
+        pay_renewal_fee: true,
+        method: 'mobile_banking',
+        idempotency_key: paidRenewalPrompt.idempotencyKey,
+      })
+      if (!data?.success) throw new Error(data?.message || 'Renewal payment failed.')
+      setPaidRenewalPrompt(null)
+      setMessage({ type: 'success', text: data.message || 'Paid renewal completed.' })
+      await loadLoans()
+      onProfileRefresh?.()
+    } catch (err) {
+      setMessage({ type: 'error', text: err.message || 'Renewal payment failed.' })
     } finally {
       setRenewingId(null)
     }
@@ -164,6 +236,37 @@ export function LoansPage({ maxItems = 3, renewalsPerLoan = 1, renewalDays = 7, 
       {message && (
         <div className={`my-loans-message ${message.type}`} role="status">
           {message.text}
+        </div>
+      )}
+
+      {paidRenewalPrompt && (
+        <div className="my-loans-due-alert" role="dialog" aria-label="Confirm paid renewal" style={{ flexWrap: 'wrap', gap: '10px' }}>
+          <div style={{ flex: '1 1 220px' }}>
+            <strong>Premium renewal fee required</strong>
+            <small>
+              Pay {formatVnd(paidRenewalPrompt.renewalFee)} (Mobile Banking) to extend this Premium loan by {paidRenewalPrompt.durationDays} days.
+            </small>
+          </div>
+          <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+            <button
+              type="button"
+              className="sh-btn-primary"
+              disabled={renewingId === paidRenewalPrompt.loanItemId}
+              onClick={handleConfirmPaidRenewal}
+              style={{ padding: '7px 14px', fontSize: '12.5px' }}
+            >
+              {renewingId === paidRenewalPrompt.loanItemId ? 'Processing…' : `Pay ${formatVnd(paidRenewalPrompt.renewalFee)} & Renew`}
+            </button>
+            <button
+              type="button"
+              className="sh-btn-secondary"
+              disabled={renewingId === paidRenewalPrompt.loanItemId}
+              onClick={() => setPaidRenewalPrompt(null)}
+              style={{ padding: '7px 12px', fontSize: '12.5px' }}
+            >
+              Cancel
+            </button>
+          </div>
         </div>
       )}
 
@@ -294,6 +397,22 @@ export function LoansPage({ maxItems = 3, renewalsPerLoan = 1, renewalDays = 7, 
                               : daysRemaining === null ? '—' : `${daysRemaining} ${daysRemaining === 1 ? 'day' : 'days'} left`}
                           </span>
                         </div>
+                        {isOverdue && (() => {
+                          const overdueDays = daysRemaining !== null && daysRemaining < 0 ? Math.abs(daysRemaining) : 1
+                          const cap = Number(book?.replacement_price || 150000)
+                          const estFine = Math.min(overdueDays * DAILY_FINE_RATE, cap)
+                          const lostDate = getLostConversionDate(loan.due_date)
+                          return (
+                            <div style={{ marginTop: '6px', fontSize: '12px', color: '#8c3f23', lineHeight: 1.45 }}>
+                              <span>Est. fine: <strong>{formatVnd(estFine)}</strong> (cap: {formatVnd(cap)})</span>
+                              {lostDate && (
+                                <span style={{ marginLeft: '8px' }}>
+                                  · Auto-lost on <strong>{formatDate(lostDate)}</strong>
+                                </span>
+                              )}
+                            </div>
+                          )
+                        })()}
                       </div>
                     </div>
 
@@ -403,9 +522,9 @@ export function LoansPage({ maxItems = 3, renewalsPerLoan = 1, renewalDays = 7, 
                     ) : (
                       <span className="my-loan-review-prompt">Enjoyed this book? Share your thoughts.</span>
                     )}
-                    {!loan.review && loan.status === 'returned' && (
+                    {loan.status === 'returned' && (
                       <button type="button" onClick={() => setReviewLoan(loan)}>
-                        Write a review
+                        {loan.review ? 'Edit Review' : 'Write a review'}
                       </button>
                     )}
                   </div>

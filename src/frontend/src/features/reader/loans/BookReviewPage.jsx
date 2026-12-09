@@ -10,9 +10,10 @@ const RATING_LABELS = {
 }
 
 export function BookReviewPage({ loan, onBack, onSubmit }) {
-  const [rating, setRating] = useState(0)
-  const [headline, setHeadline] = useState('')
-  const [comment, setComment] = useState('')
+  const isEditing = Boolean(loan.review)
+  const [rating, setRating] = useState(loan.review?.rating || 0)
+  const [headline, setHeadline] = useState(loan.review?.headline || '')
+  const [comment, setComment] = useState(loan.review?.comment || '')
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
   const [submitted, setSubmitted] = useState(false)
@@ -58,7 +59,7 @@ export function BookReviewPage({ loan, onBack, onSubmit }) {
       <button type="button" className="review-back-button" onClick={onBack} aria-label="Back to My Loans"><BackArrowIcon size={22} /></button>
       <div className="review-form-card">
         <p className="review-eyebrow">YOUR READING JOURNAL</p>
-        <h1>Rate &amp; Review</h1>
+        <h1>{isEditing ? 'Edit Review' : 'Rate & Review'}</h1>
         <p className="review-book-title">{bookTitle}</p>
 
         <form onSubmit={handleSubmit}>
@@ -108,7 +109,7 @@ export function BookReviewPage({ loan, onBack, onSubmit }) {
 
           {error && <div className="review-error" role="alert">{error}</div>}
           <button type="submit" className="review-primary-button" disabled={submitting || !rating}>
-            {submitting ? 'Submitting…' : 'Submit review'}
+            {submitting ? (isEditing ? 'Saving…' : 'Submitting…') : (isEditing ? 'Save changes' : 'Submit review')}
           </button>
         </form>
       </div>

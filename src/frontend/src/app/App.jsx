@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useState } from 'react'
 import '../App.css'
 import '../features/auth/auth.css'
+import { ErrorBoundary } from '../components/ErrorBoundary.jsx'
+import { OfflineBanner } from '../components/OfflineBanner.jsx'
 import { useAuth } from '../features/auth/AuthContext.jsx'
 import { LoginPage } from '../features/auth/LoginPage.jsx'
 import { RegisterPage } from '../features/auth/RegisterPage.jsx'
@@ -8,33 +10,63 @@ import { ForgotPasswordPage } from '../features/auth/ForgotPasswordPage.jsx'
 import { VerifyOtpPage } from '../features/auth/VerifyOtpPage.jsx'
 import { ResetPasswordPage } from '../features/auth/ResetPasswordPage.jsx'
 import { AuthSuccessModal, AuthErrorModal, AuthConfirmModal } from '../features/auth/components/AuthModals.jsx'
-import { AdminLayout } from '../features/admin/components/AdminLayout.jsx'
-import { CirculationPage } from '../features/admin/circulation/CirculationPage.jsx'
-import { BooksPage } from '../features/admin/books/BooksPage.jsx'
-import { QueuesPage } from '../features/admin/queues/QueuesPage.jsx'
-import { FinancialLedgerPage } from '../features/admin/ledger/FinancialLedgerPage.jsx'
-import { NotificationsPage } from '../features/admin/notifications/NotificationsPage.jsx'
-import { DashboardPage } from '../features/admin/dashboard/DashboardPage.jsx'
-import { ReportsPage } from '../features/admin/reports/ReportsPage.jsx'
-import { PeoplePage } from '../features/admin/people/PeoplePage.jsx'
-import { AcquisitionsPage } from '../features/admin/acquisitions/AcquisitionsPage.jsx'
-import { AdminProfilePage } from '../features/admin/profile/AdminProfilePage.jsx'
 import { ReaderLayout } from '../features/reader/components/ReaderLayout.jsx'
-import { LoansPage } from '../features/reader/loans/LoansPage.jsx'
-import { FinesPage } from '../features/reader/fines/FinesPage.jsx'
-import { FineCheckoutPage } from '../features/reader/fines/FineCheckoutPage.jsx'
-import { PaymentHistoryPage } from '../features/reader/payments/PaymentHistoryPage.jsx'
-import { ReservationsPage, ReservationQueueDetailPage } from '../features/reader/reservations/ReservationsPage.jsx'
 import { CartProvider } from '../features/reader/catalog/CartProvider.jsx'
 import { useCart } from '../features/reader/catalog/useCart.js'
 import { CataloguePage } from '../features/reader/catalog/CataloguePage.jsx'
-import { ScanIsbnPage } from '../features/reader/catalog/ScanIsbnPage.jsx'
-import { BookDetailPage } from '../features/reader/catalog/BookDetailPage.jsx'
-import { CheckoutFlowPage } from '../features/reader/catalog/CheckoutFlowPage.jsx'
-import { ProfilePage } from '../features/reader/profile/ProfilePage.jsx'
-import { ReaderNotificationsPage } from '../features/reader/notifications/NotificationsPage.jsx'
-import { AssistantPage } from '../features/reader/assistant/AssistantPage.jsx'
-import { SuggestionsPage } from '../features/reader/suggestions/SuggestionsPage.jsx'
+
+// Route-level code-splitting: Admin bundles are never downloaded in Reader mode
+const AdminLayout = lazy(() => import('../features/admin/components/AdminLayout.jsx').then((m) => ({ default: m.AdminLayout })))
+const CirculationPage = lazy(() => import('../features/admin/circulation/CirculationPage.jsx').then((m) => ({ default: m.CirculationPage })))
+const BooksPage = lazy(() => import('../features/admin/books/BooksPage.jsx').then((m) => ({ default: m.BooksPage })))
+const QueuesPage = lazy(() => import('../features/admin/queues/QueuesPage.jsx').then((m) => ({ default: m.QueuesPage })))
+const FinancialLedgerPage = lazy(() => import('../features/admin/ledger/FinancialLedgerPage.jsx').then((m) => ({ default: m.FinancialLedgerPage })))
+const NotificationsPage = lazy(() => import('../features/admin/notifications/NotificationsPage.jsx').then((m) => ({ default: m.NotificationsPage })))
+const DashboardPage = lazy(() => import('../features/admin/dashboard/DashboardPage.jsx').then((m) => ({ default: m.DashboardPage })))
+const ReportsPage = lazy(() => import('../features/admin/reports/ReportsPage.jsx').then((m) => ({ default: m.ReportsPage })))
+const PeoplePage = lazy(() => import('../features/admin/people/PeoplePage.jsx').then((m) => ({ default: m.PeoplePage })))
+const AcquisitionsPage = lazy(() => import('../features/admin/acquisitions/AcquisitionsPage.jsx').then((m) => ({ default: m.AcquisitionsPage })))
+const AdminProfilePage = lazy(() => import('../features/admin/profile/AdminProfilePage.jsx').then((m) => ({ default: m.AdminProfilePage })))
+
+// Secondary Reader routes split into lazy chunks
+const LoansPage = lazy(() => import('../features/reader/loans/LoansPage.jsx').then((m) => ({ default: m.LoansPage })))
+const FinesPage = lazy(() => import('../features/reader/fines/FinesPage.jsx').then((m) => ({ default: m.FinesPage })))
+const FineCheckoutPage = lazy(() => import('../features/reader/fines/FineCheckoutPage.jsx').then((m) => ({ default: m.FineCheckoutPage })))
+const PaymentHistoryPage = lazy(() => import('../features/reader/payments/PaymentHistoryPage.jsx').then((m) => ({ default: m.PaymentHistoryPage })))
+const ReservationsPage = lazy(() => import('../features/reader/reservations/ReservationsPage.jsx').then((m) => ({ default: m.ReservationsPage })))
+const ReservationQueueDetailPage = lazy(() => import('../features/reader/reservations/ReservationsPage.jsx').then((m) => ({ default: m.ReservationQueueDetailPage })))
+const ScanIsbnPage = lazy(() => import('../features/reader/catalog/ScanIsbnPage.jsx').then((m) => ({ default: m.ScanIsbnPage })))
+const BookDetailPage = lazy(() => import('../features/reader/catalog/BookDetailPage.jsx').then((m) => ({ default: m.BookDetailPage })))
+const CheckoutFlowPage = lazy(() => import('../features/reader/catalog/CheckoutFlowPage.jsx').then((m) => ({ default: m.CheckoutFlowPage })))
+const ProfilePage = lazy(() => import('../features/reader/profile/ProfilePage.jsx').then((m) => ({ default: m.ProfilePage })))
+const ReaderNotificationsPage = lazy(() => import('../features/reader/notifications/NotificationsPage.jsx').then((m) => ({ default: m.ReaderNotificationsPage })))
+const AssistantPage = lazy(() => import('../features/reader/assistant/AssistantPage.jsx').then((m) => ({ default: m.AssistantPage })))
+const SuggestionsPage = lazy(() => import('../features/reader/suggestions/SuggestionsPage.jsx').then((m) => ({ default: m.SuggestionsPage })))
+
+const KNOWN_TOP_PATHS = new Set([
+  '', 'home', 'login', 'register', 'forgot-password', 'reset-password', 'verify-email',
+  'assistant', 'suggestions', 'books', 'loans', 'fines', 'wishlist', 'reservations',
+  'profile', 'notifications', 'checkout', 'scan', 'admin',
+])
+
+function isUnknownAppPath(pathname) {
+  if (!pathname || pathname === '/') return false
+  const clean = pathname.replace(/^\/+|\/+$/g, '')
+  if (!clean) return false
+  const parts = clean.split('/')
+  if (parts[0] === 'admin') {
+    return parts.length > 1 && !VALID_ADMIN_PAGES.includes(parts[1])
+  }
+  return !KNOWN_TOP_PATHS.has(parts[0])
+}
+
+function RouteFallback() {
+  return (
+    <div className="auth-viewport" style={{ alignItems: 'center', justifyContent: 'center', minHeight: '40vh' }}>
+      <p style={{ color: '#6e665e', fontWeight: 500 }}>Loading…</p>
+    </div>
+  )
+}
 
 const VALID_ADMIN_PAGES = ['dashboard', 'circulation', 'books', 'acquisitions', 'queues', 'people', 'money', 'reports', 'notifications', 'profile']
 
@@ -53,7 +85,10 @@ function getInitialAdminProfileTab() {
 function getInitialRoute() {
   if (typeof window === 'undefined') return 'login'
   const pathname = window.location.pathname
-  if (pathname === '/admin' || pathname.startsWith('/admin/')) return 'forbidden'
+  if (pathname === '/admin' || pathname.startsWith('/admin/')) {
+    return isUnknownAppPath(pathname) ? 'not-found' : 'forbidden'
+  }
+  if (isUnknownAppPath(pathname)) return 'not-found'
   const path = pathname.replace(/^\//, '')
   if (['login', 'register', 'forgot-password', 'reset-password', 'verify-email'].includes(path)) {
     return path === 'verify-email' ? 'verify-otp' : path
@@ -577,6 +612,27 @@ function App() {
       )
     }
 
+    if (currentRoute === 'not-found') {
+      return (
+        <div className="auth-viewport" style={{ alignItems: 'center', justifyContent: 'center', padding: '24px' }}>
+          <section className="sh-card" role="alert" style={{ maxWidth: '480px', textAlign: 'center' }}>
+            <h1 style={{ color: '#241e19' }}>404 — Page not found</h1>
+            <p>The page you requested does not exist in ShelfHelp.</p>
+            <button
+              type="button"
+              className="auth-btn-primary"
+              onClick={() => {
+                if (typeof window !== 'undefined') window.history.replaceState({}, '', profile?.role === 'admin' ? '/admin/dashboard' : '/')
+                navigate('home')
+              }}
+            >
+              Return to ShelfHelp
+            </button>
+          </section>
+        </div>
+      )
+    }
+
     if (currentRoute === 'forbidden' && profile?.role !== 'admin') {
       return (
         <div className="auth-viewport" style={{ alignItems: 'center', justifyContent: 'center', padding: '24px' }}>
@@ -600,37 +656,39 @@ function App() {
             profile={profile}
             onLogout={() => setShowLogoutConfirm(true)}
           >
-            {adminPage === 'dashboard' && <DashboardPage onNavigate={navigateAdmin} />}
-            {adminPage === 'circulation' && (
-              <CirculationPage
-                profile={profile}
-                onOpenBooksHistory={() => navigateAdmin('books', { tab: 'history' })}
-              />
-            )}
-            {adminPage === 'books' && (
-              <BooksPage
-                key={booksInitialTab}
-                initialTab={booksInitialTab}
-                onOpenBatch={(batchId) => navigateAdmin('acquisitions', { batchId })}
-              />
-            )}
-            {adminPage === 'acquisitions' && <AcquisitionsPage key={focusBatchId || 'acq'} initialBatchId={focusBatchId} />}
-            {adminPage === 'queues' && (
-              <QueuesPage onOpenStudent={(studentId) => navigateAdmin('people', { studentId })} />
-            )}
-            {adminPage === 'people' && <PeoplePage key={focusStudentId || 'people'} initialStudentId={focusStudentId} />}
-            {adminPage === 'money' && <FinancialLedgerPage profile={profile} />}
-            {adminPage === 'reports' && <ReportsPage profile={profile} />}
-            {adminPage === 'notifications' && <NotificationsPage user={user} profile={profile} />}
-            {adminPage === 'profile' && (
-              <AdminProfilePage
-                user={user}
-                profile={profile}
-                initialTab={adminProfileTab}
-                onProfileChange={refreshProfile}
-                onLogout={() => setShowLogoutConfirm(true)}
-              />
-            )}
+            <Suspense fallback={<RouteFallback />}>
+              {adminPage === 'dashboard' && <DashboardPage onNavigate={navigateAdmin} />}
+              {adminPage === 'circulation' && (
+                <CirculationPage
+                  profile={profile}
+                  onOpenBooksHistory={() => navigateAdmin('books', { tab: 'history' })}
+                />
+              )}
+              {adminPage === 'books' && (
+                <BooksPage
+                  key={booksInitialTab}
+                  initialTab={booksInitialTab}
+                  onOpenBatch={(batchId) => navigateAdmin('acquisitions', { batchId })}
+                />
+              )}
+              {adminPage === 'acquisitions' && <AcquisitionsPage key={focusBatchId || 'acq'} initialBatchId={focusBatchId} />}
+              {adminPage === 'queues' && (
+                <QueuesPage onOpenStudent={(studentId) => navigateAdmin('people', { studentId })} />
+              )}
+              {adminPage === 'people' && <PeoplePage key={focusStudentId || 'people'} initialStudentId={focusStudentId} />}
+              {adminPage === 'money' && <FinancialLedgerPage profile={profile} />}
+              {adminPage === 'reports' && <ReportsPage profile={profile} />}
+              {adminPage === 'notifications' && <NotificationsPage user={user} profile={profile} />}
+              {adminPage === 'profile' && (
+                <AdminProfilePage
+                  user={user}
+                  profile={profile}
+                  initialTab={adminProfileTab}
+                  onProfileChange={refreshProfile}
+                  onLogout={() => setShowLogoutConfirm(true)}
+                />
+              )}
+            </Suspense>
           </AdminLayout>
 
           {showLogoutConfirm && (
@@ -716,10 +774,41 @@ function App() {
         />
       )
 
+    case 'not-found':
+      return (
+        <div className="auth-viewport" style={{ alignItems: 'center', justifyContent: 'center', padding: '24px' }}>
+          <section className="sh-card" role="alert" style={{ maxWidth: '480px', textAlign: 'center' }}>
+            <h1 style={{ color: '#241e19' }}>404 — Page not found</h1>
+            <p>The page you requested does not exist in ShelfHelp.</p>
+            <button
+              type="button"
+              className="auth-btn-primary"
+              onClick={() => {
+                if (typeof window !== 'undefined') window.history.replaceState({}, '', '/login')
+                navigate('login')
+              }}
+            >
+              Go to Sign In
+            </button>
+          </section>
+        </div>
+      )
+
     case 'login':
     default:
       return <LoginPage onNavigate={navigate} />
   }
 }
 
-export default App
+function AppWithBoundaries() {
+  return (
+    <ErrorBoundary>
+      <OfflineBanner />
+      <Suspense fallback={<RouteFallback />}>
+        <App />
+      </Suspense>
+    </ErrorBoundary>
+  )
+}
+
+export default AppWithBoundaries

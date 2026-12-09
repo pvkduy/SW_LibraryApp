@@ -8,7 +8,7 @@ Deno.serve(async (req: Request) => {
   const auth = await requireUser(req, ['active', 'restricted'])
   if (auth.errorResponse) return auth.errorResponse
 
-  let body: { charge_ids?: string[]; method?: string }
+  let body: { charge_ids?: string[]; method?: string; idempotency_key?: string }
   try {
     body = await req.json()
   } catch {
@@ -21,11 +21,16 @@ Deno.serve(async (req: Request) => {
   if (!['mobile_banking', 'card'].includes(method)) {
     return fail('VALIDATION_FAILED', 'Unsupported payment method')
   }
+  const idempotencyKey =
+    (typeof body.idempotency_key === 'string' && body.idempotency_key.trim()) ||
+    req.headers.get('idempotency-key')?.trim() ||
+    null
 
-  const { data, error } = await auth.supabaseAdmin.rpc('rpc_pay_reader_charges_for_user', {
+  const { data, error } = await auth.supabaseAdmin.rpc('rpc_pay_reader_charges_idempotent', {
     p_user_id: auth.user.id,
     p_charge_ids: body.charge_ids,
     p_method: method,
+    p_idempotency_key: idempotencyKey,
   })
   if (error) return fail('INTERNAL', error.message)
   if (!data?.success) {
