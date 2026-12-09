@@ -171,6 +171,12 @@ export function AcquisitionsPage({ initialBatchId = null }) {
     loadData()
   }, [loadData])
 
+  useEffect(() => {
+    if (!feedback) return undefined
+    const timer = window.setTimeout(() => setFeedback(null), 4500)
+    return () => window.clearTimeout(timer)
+  }, [feedback])
+
   // Sync draft editor fields if initialBatchId was passed
   useEffect(() => {
     if (!initialBatchId || batches.length === 0) return
@@ -577,6 +583,39 @@ export function AcquisitionsPage({ initialBatchId = null }) {
     }
   }
 
+  const floatingToast = feedback && (
+    <div className="admin-floating-toast-wrap" role="status" aria-live="polite">
+      <div className={`admin-floating-toast ${feedback.type === 'error' ? 'is-error' : 'is-success'}`}>
+        <span className="admin-floating-toast-copy">
+          {feedback.type === 'error' ? (
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="8" x2="12" y2="12" />
+              <line x1="12" y1="16" x2="12.01" y2="16" />
+            </svg>
+          ) : (
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+              <polyline points="22 4 12 14.01 9 11.01" />
+            </svg>
+          )}
+          <span>{feedback.message}</span>
+        </span>
+        <button
+          type="button"
+          className="admin-floating-toast-close"
+          aria-label="Dismiss notification"
+          onClick={() => setFeedback(null)}
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  )
+
   // Dedicated Batch Detail View (UC-25)
   if (batchDetailViewId && selectedBatch) {
     const totalCopies = selectedBatchLines.reduce((acc, l) => acc + (Number(l.qty_expected) || 0), 0)
@@ -589,6 +628,17 @@ export function AcquisitionsPage({ initialBatchId = null }) {
       <div className="acq-page">
         <div className="acq-header">
           <div>
+            <button
+              type="button"
+              className="acq-back-btn"
+              onClick={() => setBatchDetailViewId(null)}
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <line x1="19" y1="12" x2="5" y2="12" />
+                <polyline points="12 19 5 12 12 5" />
+              </svg>
+              <span>Back to Batches</span>
+            </button>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
               <h1 className="acq-title">Batch Detail — {selectedBatch.name}</h1>
               <Pill map={BATCH_BADGE} value={selectedBatch.status} />
@@ -599,7 +649,7 @@ export function AcquisitionsPage({ initialBatchId = null }) {
               {selectedBatch.closed_at ? ` · Closed ${formatDateTime(selectedBatch.closed_at)}` : ''}
             </p>
           </div>
-          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignSelf: 'flex-end' }}>
             <button type="button" className="acq-btn-outline" onClick={() => handleExportBatchCsv(selectedBatch)}>
               ↓ Export CSV
             </button>
@@ -612,52 +662,35 @@ export function AcquisitionsPage({ initialBatchId = null }) {
                 Cancel Batch
               </button>
             )}
-            <button
-              type="button"
-              className="acq-btn-outline"
-              onClick={() => setBatchDetailViewId(null)}
-            >
-              ← Back to Batches
-            </button>
           </div>
         </div>
 
-        {feedback && (
-          <div role="alert" className={`acq-feedback ${feedback.type}`}>
-            <span>{feedback.message}</span>
-            <button type="button" className="acq-close-btn" onClick={() => setFeedback(null)}>✕</button>
-          </div>
-        )}
-
-        {/* 2 Summary KPI Cards matching Batch Detail mockup */}
+        {/* 2 Summary KPI Cards */}
         <div className="acq-kpi-grid-2">
           <div className="acq-kpi-card">
-            <div>
+            <div className="admin-kpi-top">
               <div className="acq-kpi-label">Total Ordered</div>
-              <div className="acq-kpi-val">{totalCopies} Copies</div>
-              <div className="acq-kpi-sub">Across {totalLinesCount} title line{totalLinesCount === 1 ? '' : 's'}</div>
+              <span className="admin-kpi-meta">
+                {totalLinesCount} {totalLinesCount === 1 ? 'title' : 'titles'}
+              </span>
             </div>
-            <div className="acq-kpi-icon">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
-                <path d="m3.3 7 8.7 5 8.7-5M12 22V12" />
-              </svg>
+            <div>
+              <div className="acq-kpi-val">{totalCopies.toLocaleString('vi-VN')}</div>
+              <div className="acq-kpi-sub">Copies across all lines</div>
             </div>
           </div>
 
           <div className="acq-kpi-card">
-            <div style={{ flex: 1 }}>
+            <div className="admin-kpi-top">
               <div className="acq-kpi-label">Received Intake</div>
+              <span className="admin-kpi-meta">{pctComplete}% complete</span>
+            </div>
+            <div>
               <div className="acq-kpi-val">{receivedLinesCount} / {totalLinesCount}</div>
               <div className="acq-progress-track">
                 <div className="acq-progress-fill" style={{ width: `${pctComplete}%` }} />
               </div>
-              <div className="acq-kpi-sub">{pctComplete}% Complete · Auto-closes when all lines are received</div>
-            </div>
-            <div className="acq-kpi-icon" style={{ background: '#dcfce7', color: '#166534' }}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-                <path d="M20 6 9 17l-5-5" />
-              </svg>
+              <div className="acq-kpi-sub">Auto-closes when all lines are received</div>
             </div>
           </div>
         </div>
@@ -769,27 +802,42 @@ export function AcquisitionsPage({ initialBatchId = null }) {
           {/* Right Column: Receive Shipment Intake + Audit Trail */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <aside className="acq-inspector">
-              <div className="acq-inspector-head">
-                <h2 className="acq-inspector-title">Receive Shipment Intake</h2>
-              </div>
-              <div className="acq-inspector-body">
-                {!selectedDetailLine ? (
+              {!selectedDetailLine ? (
+                <div className="acq-inspector-body">
+                  <div className="acq-box-head">
+                    <span>Receive shipment</span>
+                  </div>
                   <p style={{ margin: 0, fontSize: '13px', color: '#786d62' }}>
                     Select a batch line on the left to inspect or confirm receipt.
                   </p>
-                ) : (
-                  <>
-                    <div className="acq-summary-box" style={{ flexDirection: 'column', gap: '4px' }}>
-                      <span className="acq-field-label">Target Line</span>
-                      <div className="acq-book-title">{selectedDetailLine.title}</div>
-                      <div className="acq-book-sub">
-                        Ordered: <strong>{selectedDetailLine.qty_expected} copies</strong>
+                </div>
+              ) : (
+                <>
+                  <div className="acq-detail-header">
+                    <div className="acq-detail-header-top">
+                      <div style={{ minWidth: 0 }}>
+                        <div className="acq-detail-badges">
+                          <span className={`admin-badge ${selectedDetailLine.status === 'received' ? 'admin-badge-success' : 'admin-badge-neutral'}`}>
+                            {selectedDetailLine.status === 'received' ? 'Received' : 'Awaiting Shipment'}
+                          </span>
+                          {selectedDetailLine.isbn13 && (
+                            <span className="admin-table-barcode">{selectedDetailLine.isbn13}</span>
+                          )}
+                        </div>
+                        <h2 className="acq-detail-title">{selectedDetailLine.title}</h2>
                       </div>
                     </div>
+                    <div className="acq-detail-sub">
+                      <span>{selectedDetailLine.author || 'Unknown Author'}</span>
+                      <span>·</span>
+                      <span>Ordered: <strong>{selectedDetailLine.qty_expected} {selectedDetailLine.qty_expected === 1 ? 'copy' : 'copies'}</strong></span>
+                    </div>
+                  </div>
 
+                  <div className="acq-inspector-body">
                     {selectedDetailLine.status === 'received' ? (
                       <div className="acq-feedback success" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '4px' }}>
-                        <span>✓ Line Received ({selectedDetailLine.qty_expected} copies activated)</span>
+                        <span>✓ Line Received ({selectedDetailLine.qty_expected} {selectedDetailLine.qty_expected === 1 ? 'copy' : 'copies'} activated)</span>
                         <span style={{ fontSize: '12px', fontWeight: 500 }}>
                           Shelf: {selectedDetailLine.staging_location || 'STAGING'} · {formatDateTime(selectedDetailLine.received_at)}
                         </span>
@@ -803,59 +851,72 @@ export function AcquisitionsPage({ initialBatchId = null }) {
                       </p>
                     ) : (
                       <form onSubmit={handleReceiveSelectedLine} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                        {!selectedDetailLine.book_id && (
-                          <div style={{ padding: '10px 12px', borderRadius: '9px', background: '#fffbeb', border: '1px solid #fde68a', fontSize: '12.5px', color: '#92400e', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                            <span>
-                              <strong>Not yet in catalog (POL-12):</strong> You can complete the full Book record first, or confirm receipt to auto-create a standard catalog entry.
-                            </span>
-                            <button
-                              type="button"
-                              className="acq-btn-outline"
-                              style={{ height: '32px', fontSize: '12px', alignSelf: 'flex-start' }}
-                              onClick={() => openCreateBookModal(selectedDetailLine)}
-                            >
-                              Complete Book Record First
-                            </button>
+                        <div className="acq-decision-box">
+                          <div className="acq-box-head">
+                            <span>Receive shipment</span>
                           </div>
-                        )}
 
-                        <label style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
-                          <span className="acq-field-label">Target Shelf Staging Location (optional)</span>
-                          <input
-                            type="text"
-                            className="acq-input"
-                            placeholder="e.g., Shelf C-12 (Computer Science & Systems)"
-                            value={receiveForm.staging_location}
-                            onChange={(e) => setReceiveForm((f) => ({ ...f, staging_location: e.target.value }))}
-                          />
-                        </label>
+                          <label style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
+                            <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--admin-text-muted)' }}>
+                              Shelf staging location (optional)
+                            </span>
+                            <input
+                              type="text"
+                              className="acq-input"
+                              placeholder="e.g., Shelf C-12 (Computer Science & Systems)"
+                              value={receiveForm.staging_location}
+                              onChange={(e) => setReceiveForm((f) => ({ ...f, staging_location: e.target.value }))}
+                            />
+                          </label>
 
-                        <label style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
-                          <span className="acq-field-label">Discrepancy / Condition Note (optional)</span>
-                          <textarea
-                            rows={3}
-                            className="acq-textarea"
-                            placeholder="Record binding condition, carton notes, or vendor discrepancies..."
-                            value={receiveForm.discrepancy_note}
-                            onChange={(e) => setReceiveForm((f) => ({ ...f, discrepancy_note: e.target.value }))}
-                          />
-                        </label>
+                          <label style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
+                            <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--admin-text-muted)' }}>
+                              Discrepancy / condition note (optional)
+                            </span>
+                            <textarea
+                              rows={3}
+                              className="acq-textarea"
+                              placeholder="Record binding condition, carton notes, or vendor discrepancies..."
+                              value={receiveForm.discrepancy_note}
+                              onChange={(e) => setReceiveForm((f) => ({ ...f, discrepancy_note: e.target.value }))}
+                            />
+                          </label>
 
-                        <button type="submit" className="acq-btn-primary" style={{ width: '100%', height: '42px' }} disabled={submitting}>
-                          {submitting
-                            ? 'Receiving Shipment…'
-                            : `Confirm Receipt & Generate ${selectedDetailLine.qty_expected} Barcodes`}
-                        </button>
+                          {!selectedDetailLine.book_id && (
+                            <p style={{ margin: 0, fontSize: '12px', lineHeight: 1.45, color: '#786d62' }}>
+                              This title is not in the catalog yet. Confirming receipt will auto-create a Standard book entry, or you can customize its metadata below before receiving.
+                            </p>
+                          )}
+
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '2px' }}>
+                            <button type="submit" className="acq-btn-primary" style={{ width: '100%' }} disabled={submitting}>
+                              {submitting
+                                ? 'Receiving Shipment…'
+                                : `Confirm Receipt (${selectedDetailLine.qty_expected} ${selectedDetailLine.qty_expected === 1 ? 'Copy' : 'Copies'})`}
+                            </button>
+                            {!selectedDetailLine.book_id && (
+                              <button
+                                type="button"
+                                className="acq-btn-outline"
+                                style={{ width: '100%' }}
+                                disabled={submitting}
+                                onClick={() => openCreateBookModal(selectedDetailLine)}
+                              >
+                                Customize Book Details &amp; Receive
+                              </button>
+                            )}
+                          </div>
+                        </div>
                       </form>
                     )}
-                  </>
-                )}
-              </div>
+                  </div>
+                </>
+              )}
             </aside>
 
             <aside className="acq-inspector">
-              <div className="acq-inspector-head">
-                <h2 className="acq-inspector-title">Receipt Records &amp; Activity</h2>
+              <div className="acq-box-head">
+                <span>Receipt records &amp; activity</span>
                 <span className="acq-meta-chip" style={{ margin: 0 }}>Audit Trail</span>
               </div>
               <div className="acq-inspector-body">
@@ -881,9 +942,9 @@ export function AcquisitionsPage({ initialBatchId = null }) {
         {catalogLine && (
           <div className="acq-modal-backdrop" role="dialog" aria-modal="true">
             <form className="acq-modal" onSubmit={handleCreateBookAndReceive}>
-              <h2>Create Catalog Record Before Receiving</h2>
+              <h2>Customize Book Details &amp; Receive</h2>
               <p style={{ margin: 0, fontSize: '13px', color: '#62584f' }}>
-                Complete the bibliographic metadata for <strong>{catalogLine.title}</strong>, then automatically receive {catalogLine.qty_expected} copies.
+                Set the catalog metadata for <strong>{catalogLine.title}</strong>, then confirm receipt of {catalogLine.qty_expected} {catalogLine.qty_expected === 1 ? 'copy' : 'copies'}.
               </p>
               <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '12.5px', fontWeight: 600 }}>
                 Book Title *
@@ -961,6 +1022,8 @@ export function AcquisitionsPage({ initialBatchId = null }) {
             </form>
           </div>
         )}
+
+        {floatingToast}
       </div>
     )
   }
@@ -999,13 +1062,6 @@ export function AcquisitionsPage({ initialBatchId = null }) {
           <span className="acq-tab-badge">{batches.length}</span>
         </button>
       </div>
-
-      {feedback && (
-        <div role="alert" className={`acq-feedback ${feedback.type}`}>
-          <span>{feedback.message}</span>
-          <button type="button" className="acq-close-btn" onClick={() => setFeedback(null)}>✕</button>
-        </div>
-      )}
 
       {loading ? (
         <div className="acq-card" style={{ padding: '28px', color: '#786d62' }}>
@@ -1136,31 +1192,41 @@ export function AcquisitionsPage({ initialBatchId = null }) {
               />
             </section>
 
-            {/* Right Inspector: Suggestion Inspection */}
+            {/* Right Inspector: Suggestion Detail */}
             {selectedGroup && (
               <aside className="acq-inspector">
-                <div className="acq-inspector-head">
-                  <h2 className="acq-inspector-title">Suggestion Inspection</h2>
-                  <button type="button" className="acq-close-btn" onClick={() => setSelectedGroupId(null)} aria-label="Close panel">✕</button>
+                <div className="acq-detail-header">
+                  <div className="acq-detail-header-top">
+                    <div style={{ minWidth: 0 }}>
+                      <div className="acq-detail-badges">
+                        <Pill map={GROUP_BADGE} value={selectedGroup.status} />
+                        {selectedGroup.isbn_norm && (
+                          <span className="admin-table-barcode">{selectedGroup.isbn_norm}</span>
+                        )}
+                      </div>
+                      <h2 className="acq-detail-title">{selectedGroup.canonical_title}</h2>
+                    </div>
+                    <button
+                      type="button"
+                      className="admin-drawer-close"
+                      title="Close panel"
+                      aria-label="Close detail panel"
+                      onClick={() => setSelectedGroupId(null)}
+                    >
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                        <line x1="6" y1="6" x2="18" y2="18" />
+                      </svg>
+                    </button>
+                  </div>
+                  <div className="acq-detail-sub">
+                    <span>{selectedGroup.canonical_author || 'Unknown Author'}</span>
+                    <span>·</span>
+                    <span>{selectedGroup.demand || 0} {Number(selectedGroup.demand) === 1 ? 'vote' : 'votes'}</span>
+                  </div>
                 </div>
 
                 <div className="acq-inspector-body">
-                  <div className="acq-summary-box">
-                    <div className="acq-book-thumb">
-                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
-                      </svg>
-                    </div>
-                    <div>
-                      <div className="acq-book-title">{selectedGroup.canonical_title}</div>
-                      <div className="acq-book-sub">{selectedGroup.canonical_author || 'Unknown Author'}</div>
-                      <div style={{ marginTop: '4px' }}>
-                        {selectedGroup.isbn_norm && <span className="acq-meta-chip">ISBN: {selectedGroup.isbn_norm}</span>}
-                        <Pill map={GROUP_BADGE} value={selectedGroup.status} />
-                      </div>
-                    </div>
-                  </div>
-
                   {selectedGroup.rejection_reason && (
                     <div className="acq-feedback error" style={{ fontSize: '12.5px' }}>
                       <span><strong>Rejected:</strong> {selectedGroup.rejection_reason}</span>
@@ -1170,7 +1236,9 @@ export function AcquisitionsPage({ initialBatchId = null }) {
                   {/* Select Target Purchase Batch + Stepper (FR-SUGG-04) */}
                   {['pending', 'in_batch'].includes(selectedGroup.status) && (
                     <div className="acq-decision-box">
-                      <div style={{ fontWeight: 700, fontSize: '13.5px', color: '#241e19' }}>Select Target Purchase Batch</div>
+                      <div className="acq-box-head">
+                        <span>Add to purchase batch</span>
+                      </div>
                       {draftBatches.length === 0 ? (
                         <div style={{ fontSize: '12.5px', color: '#786d62' }}>
                           No draft batch available yet.{' '}
@@ -1185,7 +1253,7 @@ export function AcquisitionsPage({ initialBatchId = null }) {
                       ) : (
                         <>
                           <label style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
-                            <span className="acq-field-label">Target Purchase Batch</span>
+                            <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--admin-text-muted)' }}>Target batch</span>
                             <select
                               className="acq-select"
                               value={targetBatchId}
@@ -1210,7 +1278,7 @@ export function AcquisitionsPage({ initialBatchId = null }) {
                             disabled={submitting}
                             onClick={handleAddToBatch}
                           >
-                            + Add {addQty} Cop{addQty === 1 ? 'y' : 'ies'} to &ldquo;{draftBatches.find((b) => b.id === targetBatchId)?.name || 'Batch'}&rdquo;
+                            Add to Batch
                           </button>
                         </>
                       )}
@@ -1218,16 +1286,16 @@ export function AcquisitionsPage({ initialBatchId = null }) {
                   )}
 
                   {/* Patron Justifications */}
-                  <div>
-                    <div className="acq-field-label" style={{ marginBottom: '8px' }}>
-                      Patron Justifications ({selectedGroupRequests.length})
+                  <div className="acq-decision-box">
+                    <div className="acq-box-head">
+                      <span>Patron justifications ({selectedGroupRequests.length})</span>
                     </div>
                     {selectedGroupRequests.length === 0 ? (
                       <p style={{ margin: 0, fontSize: '12.5px', color: '#84786c' }}>No individual patron justifications found.</p>
                     ) : (
                       <div className="acq-just-list">
                         {selectedGroupRequests.map((req) => (
-                          <div key={req.id} className="acq-just-card">
+                          <div key={req.id} className="acq-just-card" style={{ background: '#ffffff' }}>
                             <div className="acq-just-top">
                               <div className="acq-just-user">
                                 <span className="acq-avatar">{initialsOf(req.profiles?.full_name)}</span>
@@ -1252,17 +1320,17 @@ export function AcquisitionsPage({ initialBatchId = null }) {
 
                   {/* Inline Rejection Justification (FR-SUGG-04) */}
                   {selectedGroup.status === 'pending' && (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', borderTop: '1px solid #ede6db', paddingTop: '12px' }}>
-                      <label style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
-                        <span className="acq-field-label">Rejection Justification *</span>
-                        <textarea
-                          rows={2}
-                          className="acq-textarea"
-                          placeholder="Enter mandatory justification (notifies all requesting students)..."
-                          value={inlineRejectReason}
-                          onChange={(e) => setInlineRejectReason(e.target.value)}
-                        />
-                      </label>
+                    <div className="acq-decision-box">
+                      <div className="acq-box-head">
+                        <span>Rejection justification *</span>
+                      </div>
+                      <textarea
+                        rows={2}
+                        className="acq-textarea"
+                        placeholder="Enter mandatory justification (notifies all requesting students)..."
+                        value={inlineRejectReason}
+                        onChange={(e) => setInlineRejectReason(e.target.value)}
+                      />
                       <button
                         type="button"
                         className="acq-btn-danger-outline"
@@ -1270,7 +1338,11 @@ export function AcquisitionsPage({ initialBatchId = null }) {
                         disabled={submitting || !inlineRejectReason.trim()}
                         onClick={handleRejectGroupInline}
                       >
-                        ⊘ Reject with Reason
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <circle cx="12" cy="12" r="9" />
+                          <line x1="5.6" y1="5.6" x2="18.4" y2="18.4" />
+                        </svg>
+                        <span>Reject with Reason</span>
                       </button>
                     </div>
                   )}
@@ -1315,33 +1387,47 @@ export function AcquisitionsPage({ initialBatchId = null }) {
             </div>
           </div>
 
-          {/* 3 Summary KPI Cards matching A-12 */}
+          {/* 3 Summary KPI Cards */}
           <div className="acq-kpi-grid-3">
             <div className="acq-kpi-card">
-              <div>
+              <div className="admin-kpi-top">
                 <div className="acq-kpi-label">Draft Batches</div>
-                <div className="acq-kpi-val">{batchStats.draftCount} Editable</div>
+                <span className="admin-kpi-meta">
+                  {batchStats.draftTitles} {batchStats.draftTitles === 1 ? 'title' : 'titles'}
+                </span>
+              </div>
+              <div>
+                <div className="acq-kpi-val">{batchStats.draftCount}</div>
                 <div className="acq-kpi-sub">
-                  {batchStats.draftTitles} title{batchStats.draftTitles === 1 ? '' : 's'} · {batchStats.draftCopies} total cop{batchStats.draftCopies === 1 ? 'y' : 'ies'}
+                  {batchStats.draftCopies} {batchStats.draftCopies === 1 ? 'copy' : 'copies'} · editable
                 </div>
               </div>
-              <div className="acq-kpi-icon">✎</div>
             </div>
             <div className="acq-kpi-card">
-              <div>
+              <div className="admin-kpi-top">
                 <div className="acq-kpi-label">Ordered &amp; In-Transit</div>
-                <div className="acq-kpi-val">{batchStats.orderedCount} Batch{batchStats.orderedCount === 1 ? '' : 'es'}</div>
-                <div className="acq-kpi-sub">{batchStats.orderedCopies} copies locked for fulfillment</div>
+                <span className="admin-kpi-meta">
+                  {batchStats.orderedCopies} {batchStats.orderedCopies === 1 ? 'copy' : 'copies'}
+                </span>
               </div>
-              <div className="acq-kpi-icon" style={{ background: '#e0f2fe', color: '#0369a1' }}>⛟</div>
+              <div>
+                <div className="acq-kpi-val">{batchStats.orderedCount}</div>
+                <div className="acq-kpi-sub">Locked for fulfillment</div>
+              </div>
             </div>
             <div className="acq-kpi-card">
-              <div>
+              <div className="admin-kpi-top">
                 <div className="acq-kpi-label">Reconciled / Closed</div>
-                <div className="acq-kpi-val">{batchStats.closedCount} Batch{batchStats.closedCount === 1 ? '' : 'es'}</div>
+                <span className="admin-kpi-meta">
+                  {batches.length > 0
+                    ? `${Math.round((batchStats.closedCount / batches.length) * 100)}% of batches`
+                    : '0% of batches'}
+                </span>
+              </div>
+              <div>
+                <div className="acq-kpi-val">{batchStats.closedCount}</div>
                 <div className="acq-kpi-sub">100% catalog intake complete</div>
               </div>
-              <div className="acq-kpi-icon" style={{ background: '#dcfce7', color: '#166534' }}>✓</div>
             </div>
           </div>
 
@@ -1429,14 +1515,32 @@ export function AcquisitionsPage({ initialBatchId = null }) {
             {/* Right Draft Editor Panel (matching A-12) */}
             {selectedBatch && selectedBatch.status === 'draft' && (
               <aside className="acq-inspector">
-                <div className="acq-inspector-head">
-                  <div>
-                    <h2 className="acq-inspector-title">{selectedBatch.name}</h2>
-                    <div style={{ fontSize: '12px', color: '#84786c' }}>
-                      ID: #{selectedBatch.id.slice(0, 8).toUpperCase()} · Draft Batch
+                <div className="acq-detail-header">
+                  <div className="acq-detail-header-top">
+                    <div style={{ minWidth: 0 }}>
+                      <div className="acq-detail-badges">
+                        <Pill map={BATCH_BADGE} value={selectedBatch.status} />
+                      </div>
+                      <h2 className="acq-detail-title">{selectedBatch.name}</h2>
                     </div>
+                    <button
+                      type="button"
+                      className="admin-drawer-close"
+                      title="Close panel"
+                      aria-label="Close detail panel"
+                      onClick={() => setSelectedBatchId(null)}
+                    >
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                        <line x1="6" y1="6" x2="18" y2="18" />
+                      </svg>
+                    </button>
                   </div>
-                  <button type="button" className="acq-close-btn" onClick={() => setSelectedBatchId(null)}>✕</button>
+                  <div className="acq-detail-sub">
+                    <span>Draft Batch</span>
+                    <span>·</span>
+                    <span>{selectedBatchLines.length} {selectedBatchLines.length === 1 ? 'title' : 'titles'}</span>
+                  </div>
                 </div>
 
                 <div className="acq-inspector-body">
@@ -1628,6 +1732,8 @@ export function AcquisitionsPage({ initialBatchId = null }) {
           </form>
         </div>
       )}
+
+      {floatingToast}
     </div>
   )
 }

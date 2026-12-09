@@ -50,7 +50,7 @@ Deno.serve(async (req: Request) => {
   }
 
   if (isAdmin && !reason) {
-    return fail('VALIDATION_FAILED', 'Staff cancellation requires an explicit reason (UC-29)')
+    return fail('VALIDATION_FAILED', 'Staff cancellation requires an explicit reason.')
   }
   if (reason.length > 500) {
     return fail('VALIDATION_FAILED', 'Cancellation reason must be 500 characters or fewer')

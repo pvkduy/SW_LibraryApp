@@ -195,7 +195,7 @@ export function AdminProfilePage({ user, profile, initialTab = 'profile', onProf
         <div>
           <h1 className="admin-page-title">Staff Profile & Active Sessions</h1>
           <div className="admin-page-desc">
-            Manage librarian account details, password security (UC-04), and signed-in devices (UC-32).
+            Manage librarian account details, password security, and signed-in devices.
           </div>
         </div>
       </div>

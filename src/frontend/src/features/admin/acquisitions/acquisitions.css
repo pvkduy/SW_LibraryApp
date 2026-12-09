@@ -30,6 +30,28 @@
   color: #72685e;
 }
 
+.acq-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  margin-bottom: 8px;
+  border: 1px solid #e2d3c1;
+  border-radius: 7px;
+  background: var(--admin-primary-light);
+  color: var(--admin-primary);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.acq-back-btn:hover {
+  background: #efe0cf;
+  border-color: #d2bc9f;
+}
+
 /* Underline Tabs */
 .acq-tabs {
   display: flex;
@@ -149,14 +171,15 @@
 }
 
 .acq-btn-primary {
-  height: 38px;
-  padding: 0 15px;
+  min-height: 38px;
+  padding: 8px 16px;
   border: none;
   border-radius: 9px;
   background: #6e472a;
   color: #ffffff;
   font-size: 13px;
   font-weight: 600;
+  line-height: 1.3;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -175,14 +198,15 @@
 }
 
 .acq-btn-outline {
-  height: 38px;
-  padding: 0 13px;
+  min-height: 38px;
+  padding: 8px 14px;
   border: 1px solid #dcd2c4;
   border-radius: 9px;
   background: #ffffff;
   color: #463c34;
   font-size: 13px;
   font-weight: 600;
+  line-height: 1.3;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -202,19 +226,27 @@
 }
 
 .acq-btn-danger-outline {
-  height: 38px;
-  padding: 0 13px;
+  min-height: 38px;
+  padding: 8px 14px;
   border: 1px solid #f0b8b8;
   border-radius: 9px;
   background: #ffffff;
   color: #b91c1c;
   font-size: 13px;
   font-weight: 600;
+  line-height: 1.3;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 7px;
+}
+
+.acq-btn-danger-outline svg,
+.acq-btn-primary svg,
+.acq-btn-outline svg {
+  flex-shrink: 0;
+  display: block;
 }
 
 .acq-btn-danger-outline:hover:not(:disabled) {
@@ -384,39 +416,76 @@
   white-space: nowrap;
 }
 
-/* Right Side Inspector Panel */
+/* Right Side Inspector Panel (unified with Circulation & Books drawers) */
 .acq-inspector {
   background: #ffffff;
-  border: 1px solid #ede6db;
-  border-radius: 14px;
+  border: 1px solid var(--admin-border);
+  border-radius: 10px;
+  padding: 14px;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  gap: 12px;
 }
 
-.acq-inspector-head {
-  padding: 14px 16px;
-  border-bottom: 1px solid #ede6db;
-  background: #fcfaf6;
+.acq-detail-header {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--admin-border);
+}
+
+.acq-detail-header-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.acq-detail-badges {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
 }
 
-.acq-inspector-title {
+.acq-detail-title {
   margin: 0;
   font-size: 18px;
   font-weight: 700;
+  line-height: 1.3;
   color: #241e19;
+}
+
+.acq-detail-sub {
+  font-size: 12.5px;
+  color: var(--admin-text-muted);
+  line-height: 1.45;
   display: flex;
   align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.acq-box-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 8px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--admin-border);
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: #241e19;
 }
 
 .acq-close-btn {
   width: 28px;
   height: 28px;
+  padding: 0;
   border: none;
   border-radius: 7px;
   background: transparent;
@@ -426,6 +495,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
 .acq-close-btn:hover {
@@ -434,10 +504,9 @@
 }
 
 .acq-inspector-body {
-  padding: 16px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 
 .acq-summary-box {
@@ -597,44 +666,34 @@
   background: var(--admin-surface-muted);
   border: 1px solid var(--admin-border);
   border-radius: 12px;
-  padding: 14px 16px;
+  padding: 13px 15px;
   display: flex;
+  flex-direction: column;
   justify-content: space-between;
-  align-items: flex-start;
-  gap: 10px;
+  gap: 8px;
 }
 
 .acq-kpi-label {
   font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: #84786c;
+  letter-spacing: 0.4px;
+  line-height: 1.35;
+  color: var(--admin-text-muted);
 }
 
 .acq-kpi-val {
   font-size: 24px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
   color: #241e19;
-  margin-top: 4px;
 }
 
 .acq-kpi-sub {
   font-size: 12px;
   color: #786d62;
-  margin-top: 3px;
-}
-
-.acq-kpi-icon {
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
-  background: #f5efe6;
-  color: #6e472a;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
+  margin-top: 2px;
 }
 
 /* Draft Lines in Right Panel */

@@ -605,7 +605,7 @@ export function PeoplePage({ initialStudentId = null }) {
                 {/* Account Lifecycle Checklists (FR-AUTH-07, FR-AUTH-08) */}
                 <section style={{ padding: '14px', borderRadius: '10px', border: '1px solid #ede6db' }}>
                   <div className="admin-drawer-box-title">
-                    Account Lifecycle Controls (POL-02)
+                    Account Lifecycle Controls
                   </div>
 
                   {selectedStudent.status !== 'inactive' && (

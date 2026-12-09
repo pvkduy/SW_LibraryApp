@@ -18,7 +18,6 @@ import {
   IconCheckCircle,
   IconClose,
   IconLock,
-  IconPen,
   IconPlus,
   IconPrinter,
   IconSearch,
@@ -745,17 +744,6 @@ export function WriteoffsTab({ focusSlipId, onClearFocusSlip, onOpenCopies }) {
                     <span className="books-slip-curator">
                       <span className="books-avatar" aria-hidden="true">{initialsOf(curator)}</span>
                       <span><strong>{curator}</strong></span>
-                    </span>
-                    <span className="books-slip-card-actions">
-                      {slip.status === 'draft' ? (
-                        <span className={`books-btn-pill ${isSelected ? '' : 'muted'}`}>
-                          <IconPen size={11} aria-hidden="true" /> Edit draft
-                        </span>
-                      ) : (
-                        <span className={`books-btn-pill ${isSelected ? '' : 'muted'}`}>
-                          View slip
-                        </span>
-                      )}
                     </span>
                   </div>
                 </div>
