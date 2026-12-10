@@ -469,6 +469,7 @@ test('Copies: no-op guard, mandatory reason, status change and restore', async (
   const search = page.getByLabel('Look up copies by barcode, title or ISBN')
   await search.fill('BK-20006')
   await search.press('Enter')
+  await expect(page.locator('.books-table tbody')).toContainText('BK-20006')
   await expect(page.locator('.books-table tbody tr')).toHaveCount(1)
   await page.locator('.books-table tbody tr').first().click()
 
@@ -500,13 +501,15 @@ test('Copies: no-op guard, mandatory reason, status change and restore', async (
   await page.locator('#status-reason').fill('E2E inspection: spine intact, returned to shelf')
   await update.click()
   await expect(page.locator('.books-alert.success')).toContainText('Copy BK-20006 is now Available.')
-  await expect(drawer).toContainText('Available')
+  await expect(drawer.locator('.books-detail-badges .books-badge')).toHaveText('Available')
 
   // Restore the seeded damaged state.
   await drawer.locator('.books-status-options').getByRole('button', { name: /Damaged/ }).click()
+  await expect(update).toBeEnabled()
   await page.locator('#status-reason').fill('E2E cleanup: restore seeded damaged state')
   await update.click()
   await expect(page.locator('.books-alert.success')).toContainText('Copy BK-20006 is now Damaged.')
+  await expect(drawer.locator('.books-detail-badges .books-badge')).toHaveText('Damaged')
 
   // The immutable timeline recorded both transitions with their target status.
   await expect(drawer).toContainText('Status change')
@@ -529,6 +532,7 @@ test('Copies: print barcode labels for one copy and for a selection', async ({ p
   const search = page.getByLabel('Look up copies by barcode, title or ISBN')
   await search.fill('BK-10041')
   await search.press('Enter')
+  await expect(page.locator('.books-table tbody')).toContainText('BK-10041')
   await expect(page.locator('.books-table tbody tr')).toHaveCount(1)
   await page.locator('.books-table tbody tr').first().click()
 
@@ -604,13 +608,14 @@ test('Import: template download, CSV validation, wrong file type and remove', as
   })
   await expect(page.locator('.books-alert.danger')).toContainText('Choose a UTF-8 .csv file.')
 
-  // A header-only file validates but has nothing to import, so Confirm stays off.
+  // A header-only file validates with zero errors but has nothing to import, so Confirm stays off.
   await page.locator('input[type=file]').setInputFiles({
     name: 'e2e-empty.csv',
     mimeType: 'text/csv',
     buffer: Buffer.from('title,isbn13,copies\r\n', 'utf8'),
   })
-  await expect(page.locator('.books-alert.success')).toContainText('0 row(s) validated')
+  await expect(page.locator('.books-file-card')).toContainText('0 data rows parsed · 0 valid')
+  await expect(page.locator('.books-alert.danger')).toHaveCount(0)
   await expect(confirm).toBeDisabled()
 
   expectNoProblems(problems)

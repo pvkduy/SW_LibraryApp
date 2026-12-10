@@ -55,9 +55,13 @@ export function CatalogTab({ focusBookId, onClearFocusBook, onOpenCopies }) {
   )
 
   useEffect(() => {
+    const next = searchInput.trim()
     const handle = setTimeout(() => {
-      setSearch(searchInput.trim())
-      setPage(1)
+      setSearch((prev) => {
+        if (prev === next) return prev
+        setPage(1)
+        return next
+      })
     }, 250)
     return () => clearTimeout(handle)
   }, [searchInput])

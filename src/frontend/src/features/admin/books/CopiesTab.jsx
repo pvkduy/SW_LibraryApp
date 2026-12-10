@@ -67,9 +67,13 @@ export function CopiesTab({ focusBookId, onClearFocus }) {
   }, [feedback])
 
   useEffect(() => {
+    const next = searchInput.trim()
     const handle = setTimeout(() => {
-      setSearch(searchInput.trim())
-      setPage(1)
+      setSearch((prev) => {
+        if (prev === next) return prev
+        setPage(1)
+        return next
+      })
     }, 250)
     return () => clearTimeout(handle)
   }, [searchInput])
@@ -231,6 +235,7 @@ export function CopiesTab({ focusBookId, onClearFocus }) {
       })
       const result = response.data ?? {}
       const finalStatus = result.status || targetStatus
+      await loadCopies()
       if (result.status === 'held') {
         toast(`Copy ${selected.barcode} was promoted to a waiting reservation (held) instead of being re-shelved.`)
       } else if (isNoOpTarget(selected, targetStatus) && shelfChanged) {
@@ -240,7 +245,6 @@ export function CopiesTab({ focusBookId, onClearFocus }) {
       }
       setTargetStatus(finalStatus)
       setReason('')
-      refresh()
     } catch (error) {
       toast(error.message, 'error')
     } finally {
