@@ -433,7 +433,14 @@ Deno.serve(async (req: Request) => {
     if (onLoanTitles.length > 0) {
       const titleList = onLoanTitles.map((t) => `"${t}"`).join(', ')
       const hasSupplements = orderedLive.length > onLoanTitles.length
-      if (vi) {
+      let replyProse = assistantText
+      for (const b of orderedLive) {
+        if (typeof b.title === 'string' && b.title) {
+          replyProse = replyProse.replaceAll(b.title, '')
+        }
+      }
+      const replyIsVi = replyProse.trim() ? isLikelyVietnamese(replyProse) : vi
+      if (replyIsVi) {
         loanAwarenessNote = hasSupplements
           ? `Mình thấy bạn đang mượn ${titleList} — đây là lựa chọn rất phù hợp cho mục tiêu của bạn! Các đầu sách còn lại bên dưới sẽ giúp bổ sung thêm góc nhìn và kiến thức.`
           : `Mình thấy bạn đang mượn ${titleList} — đây là lựa chọn rất phù hợp cho mục tiêu của bạn! Hãy cho mình biết nếu bạn muốn tìm thêm tài liệu bổ trợ theo hướng liên quan nhé.`
