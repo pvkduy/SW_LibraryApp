@@ -72,11 +72,38 @@ Deno.serve(async (req: Request) => {
 
   const startedAt = Date.now()
 
-  let body: { chat_id?: string | null; message?: string }
+  let body: { chat_id?: string | null; message?: string; check_only?: boolean }
   try {
     body = await req.json()
   } catch {
     return fail('VALIDATION_FAILED', 'Invalid JSON body')
+  }
+
+  // Global per-student rate limit settings (20/hour, 100/day across all conversations — POL-15)
+  const { rate_per_hour, rate_per_day, top_k, max_recommendations, min_similarity } = DEFAULT_SETTINGS.chat
+
+  if (body.check_only === true) {
+    const { data: rateCheck, error: rateErr } = await auth.supabaseAdmin.rpc('rpc_check_chat_rate_limit', {
+      p_uid: auth.user.id,
+      p_hour_limit: rate_per_hour,
+      p_day_limit: rate_per_day,
+    })
+
+    if (rateErr) {
+      return fail('INTERNAL', 'Failed to verify message rate limit')
+    }
+
+    return json({
+      success: true,
+      rate_limit: {
+        hour_used: Number(rateCheck?.hour_used ?? 0),
+        hour_limit: rate_per_hour,
+        day_used: Number(rateCheck?.day_used ?? 0),
+        day_limit: rate_per_day,
+        reset_at: rateCheck?.reset_at ?? null,
+        server_now: new Date().toISOString(),
+      },
+    })
   }
 
   const msgValidation = validateChatMessage(body.message ?? '')
@@ -104,8 +131,6 @@ Deno.serve(async (req: Request) => {
     existingChat = chatRow
   }
 
-  // Global per-student rate limit (20/hour, 100/day across all conversations — POL-15)
-  const { rate_per_hour, rate_per_day, top_k, max_recommendations, min_similarity } = DEFAULT_SETTINGS.chat
   const { data: rateCheck, error: rateErr } = await auth.supabaseAdmin.rpc('rpc_check_chat_rate_limit', {
     p_uid: auth.user.id,
     p_hour_limit: rate_per_hour,
@@ -124,7 +149,10 @@ Deno.serve(async (req: Request) => {
     return fail(
       'RATE_LIMITED',
       `${limitLabel} To ensure fair access for all students, please wait until the reset time before sending your next inquiry.`,
-      rateCheck,
+      {
+        ...rateCheck,
+        server_now: new Date().toISOString(),
+      },
     )
   }
 
@@ -536,12 +564,28 @@ Deno.serve(async (req: Request) => {
   const [userMsgRow, assistantMsgRow] = insertedMessages
   const countedTowardQuota = !['llm_fallback', 'keyword_fallback', 'error'].includes(usageStatus)
   const delta = countedTowardQuota ? 1 : 0
+  const nextHourUsed = Number(rateCheck?.hour_used ?? 0) + delta
+  const nextDayUsed = Number(rateCheck?.day_used ?? 0) + delta
+  let resetAt: string | null = rateCheck?.reset_at ?? null
+
+  if (delta > 0 && (nextHourUsed >= rate_per_hour || nextDayUsed >= rate_per_day)) {
+    const { data: postCheck } = await auth.supabaseAdmin.rpc('rpc_check_chat_rate_limit', {
+      p_uid: auth.user.id,
+      p_hour_limit: rate_per_hour,
+      p_day_limit: rate_per_day,
+    })
+    if (postCheck?.reset_at) {
+      resetAt = String(postCheck.reset_at)
+    }
+  }
+
   const nextRateLimit = {
-    hour_used: Number(rateCheck?.hour_used ?? 0) + delta,
+    hour_used: nextHourUsed,
     hour_limit: rate_per_hour,
-    day_used: Number(rateCheck?.day_used ?? 0) + delta,
+    day_used: nextDayUsed,
     day_limit: rate_per_day,
-    reset_at: rateCheck?.reset_at ?? null,
+    reset_at: resetAt,
+    server_now: new Date().toISOString(),
   }
 
   return json({

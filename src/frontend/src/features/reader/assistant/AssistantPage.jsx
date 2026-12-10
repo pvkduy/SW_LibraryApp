@@ -26,6 +26,65 @@ function formatResetTime(isoString) {
   }
 }
 
+function normalizeRateQuota(raw) {
+  if (!raw || typeof raw !== 'object') return null
+  const hourLimit = Number(raw.hour_limit ?? DEFAULT_SETTINGS.chat.rate_per_hour)
+  const dayLimit = Number(raw.day_limit ?? DEFAULT_SETTINGS.chat.rate_per_day)
+  const hourUsed = Number(raw.hour_used ?? 0)
+  const dayUsed = Number(raw.day_used ?? 0)
+  const resetAt = raw.reset_at || null
+
+  let resetAtMs = null
+  if (resetAt) {
+    const parsedReset = Date.parse(resetAt)
+    if (Number.isFinite(parsedReset)) {
+      const parsedServerNow = raw.server_now ? Date.parse(raw.server_now) : NaN
+      resetAtMs = Number.isFinite(parsedServerNow)
+        ? Date.now() + Math.max(0, parsedReset - parsedServerNow)
+        : parsedReset
+    }
+  }
+
+  return {
+    hour_used: hourUsed,
+    hour_limit: hourLimit,
+    day_used: dayUsed,
+    day_limit: dayLimit,
+    reset_at: resetAt,
+    resetAtMs,
+  }
+}
+
+function isRateQuotaExhausted(quota, nowMs = Date.now()) {
+  if (!quota) return false
+  const hourExhausted = quota.hour_used >= quota.hour_limit
+  const dayExhausted = quota.day_used >= quota.day_limit
+  if (!hourExhausted && !dayExhausted) return false
+  if (quota.resetAtMs != null && nowMs >= quota.resetAtMs) return false
+  return true
+}
+
+function buildRateLimitNotice(quota) {
+  if (!isRateQuotaExhausted(quota)) return null
+  const hourUsed = quota?.hour_used ?? DEFAULT_SETTINGS.chat.rate_per_hour
+  const hourLimit = quota?.hour_limit ?? DEFAULT_SETTINGS.chat.rate_per_hour
+  const dayUsed = quota?.day_used ?? DEFAULT_SETTINGS.chat.rate_per_day
+  const dayLimit = quota?.day_limit ?? DEFAULT_SETTINGS.chat.rate_per_day
+  const formattedReset = quota?.reset_at ? formatResetTime(quota.reset_at) : null
+  const resetLabel = formattedReset && formattedReset !== 'shortly' ? formattedReset : null
+  const isHourLimit = hourUsed >= hourLimit || dayUsed < dayLimit
+
+  return {
+    title: isHourLimit
+      ? `Hourly message limit reached (${hourUsed}/${hourLimit})`
+      : `Daily message limit reached (${dayUsed}/${dayLimit})`,
+    body: resetLabel
+      ? `To ensure fair access for all students, please wait until ${resetLabel} before sending your next inquiry.`
+      : 'To ensure fair access for all students, please wait until your quota resets before sending your next inquiry.',
+    resetLabel,
+  }
+}
+
 function RecommendationCarousel({ count, children }) {
   const trackRef = useRef(null)
   const [activeIndex, setActiveIndex] = useState(0)
@@ -229,7 +288,6 @@ export function AssistantPage({
   const [input, setInput] = useState('')
   const [sending, setSending] = useState(false)
   const [streamingMsgId, setStreamingMsgId] = useState(null)
-  const [rateLimitError, setRateLimitError] = useState(null)
   const [rateQuota, setRateQuota] = useState(null)
   const [generalError, setGeneralError] = useState(null)
   const [actionToast, setActionToast] = useState(null)
@@ -254,7 +312,9 @@ export function AssistantPage({
 
   const charCount = input.length
   const isOverLimit = charCount > CHAT_MAX_MESSAGE_CHARS
-  const canSend = !sending && input.trim().length > 0 && !isOverLimit
+  const rateLimitNotice = buildRateLimitNotice(rateQuota)
+  const isQuotaReached = Boolean(rateLimitNotice)
+  const canSend = !sending && !isQuotaReached && input.trim().length > 0 && !isOverLimit
 
   useEffect(() => {
     if (initialPrompt && initialPrompt.trim()) {
@@ -326,9 +386,31 @@ export function AssistantPage({
     setLoadingChats(false)
   }, [uid])
 
+  const loadRateQuota = useCallback(async () => {
+    if (!uid) return
+    try {
+      const data = await api.invoke('chat-send', { check_only: true })
+      if (data?.rate_limit) {
+        setRateQuota(normalizeRateQuota(data.rate_limit))
+      }
+    } catch {
+      // Non-fatal: server still enforces rate limits on send
+    }
+  }, [uid])
+
   useEffect(() => {
     loadChats()
-  }, [loadChats])
+    loadRateQuota()
+  }, [loadChats, loadRateQuota])
+
+  useEffect(() => {
+    if (!rateQuota?.resetAtMs) return undefined
+    const delay = Math.max(0, rateQuota.resetAtMs - Date.now())
+    const timer = window.setTimeout(() => {
+      loadRateQuota()
+    }, delay + 500)
+    return () => window.clearTimeout(timer)
+  }, [rateQuota?.resetAtMs, loadRateQuota])
 
   const loadMessagesForChat = useCallback(
     async (chatId) => {
@@ -369,7 +451,6 @@ export function AssistantPage({
     setActiveChatId(chatId)
     setOpenMenuChatId(null)
     setSidebarOpen(false)
-    setRateLimitError(null)
     setGeneralError(null)
     await loadMessagesForChat(chatId)
   }
@@ -380,7 +461,6 @@ export function AssistantPage({
     setMessages([])
     setStreamingMsgId(null)
     setSidebarOpen(false)
-    setRateLimitError(null)
     setGeneralError(null)
     inputRef.current?.focus()
   }
@@ -438,7 +518,7 @@ export function AssistantPage({
 
   const handleSend = async (e) => {
     e?.preventDefault()
-    if (!canSend) return
+    if (!canSend || isRateQuotaExhausted(rateQuota)) return
 
     const draft = input.trim()
     const tempUserId = `temp-user-${Date.now()}`
@@ -453,7 +533,6 @@ export function AssistantPage({
     }
 
     setSending(true)
-    setRateLimitError(null)
     setGeneralError(null)
     setActionToast(null)
     setMessages((prev) => [...prev, optimisticUserMsg])
@@ -482,7 +561,7 @@ export function AssistantPage({
       }
 
       if (data.rate_limit) {
-        setRateQuota(data.rate_limit)
+        setRateQuota(normalizeRateQuota(data.rate_limit))
       }
 
       setMessages((prev) => [
@@ -499,12 +578,13 @@ export function AssistantPage({
       setInput(draft)
 
       if (err.reason === 'RATE_LIMITED') {
-        const resetAt = err.details?.reset_at
-        const hourUsed = err.details?.hour_used ?? DEFAULT_SETTINGS.chat.rate_per_hour
-        const hourLimit = err.details?.hour_limit ?? DEFAULT_SETTINGS.chat.rate_per_hour
-        setRateLimitError(
-          `Hourly message limit reached (${hourUsed}/${hourLimit}). To ensure fair access for all students, please wait until ${formatResetTime(resetAt)} before sending your next inquiry.`,
+        const nextQuota = normalizeRateQuota(
+          err.details ?? {
+            hour_used: DEFAULT_SETTINGS.chat.rate_per_hour,
+            hour_limit: DEFAULT_SETTINGS.chat.rate_per_hour,
+          },
         )
+        setRateQuota(nextQuota)
       } else {
         setGeneralError(err.message || 'Unable to reach ShelfHelp AI right now. Please try again.')
       }
@@ -1081,10 +1161,25 @@ export function AssistantPage({
                 </span>
               </div>
             )}
-            {rateLimitError && (
-              <div className="sh-ai-notice-banner error" role="alert" style={{ margin: '0 0 10px' }}>
-                {rateLimitError}
-              </div>
+            {rateLimitNotice && (
+              <section className="sh-ai-limit-alert" role="alert">
+                <span className="sh-ai-limit-alert-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 7v6l4 2" />
+                  </svg>
+                </span>
+                <div className="sh-ai-limit-alert-copy">
+                  <strong>{rateLimitNotice.title}</strong>
+                  <p>{rateLimitNotice.body}</p>
+                </div>
+                {rateLimitNotice.resetLabel && (
+                  <div className="sh-ai-limit-alert-aside">
+                    <span>Resets at</span>
+                    <strong>{rateLimitNotice.resetLabel}</strong>
+                  </div>
+                )}
+              </section>
             )}
             {generalError && (
               <div className="sh-ai-notice-banner error" role="alert" style={{ margin: '0 0 10px' }}>
@@ -1102,10 +1197,7 @@ export function AssistantPage({
                 rows={1}
                 value={input}
                 disabled={sending}
-                onChange={(e) => {
-                  setInput(e.target.value)
-                  if (rateLimitError) setRateLimitError(null)
-                }}
+                onChange={(e) => setInput(e.target.value)}
                 onKeyDown={handleKeyDown}
                 placeholder="Ask about books, topics, or coursework…"
                 aria-label="Message ShelfHelp AI"
@@ -1128,7 +1220,7 @@ export function AssistantPage({
                 {charCount.toLocaleString('en-US')} / {CHAT_MAX_MESSAGE_CHARS.toLocaleString('en-US')} characters
               </span>
               {rateQuota && (
-                <span>
+                <span className={`sh-ai-quota-counter ${isQuotaReached ? 'over' : ''}`}>
                   {rateQuota.hour_used} / {rateQuota.hour_limit} messages this hour
                 </span>
               )}

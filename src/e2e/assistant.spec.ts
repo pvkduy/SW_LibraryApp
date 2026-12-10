@@ -57,6 +57,19 @@ test('TS-56 & TS-57: char limit, grounded recommendations, fallback, no-match su
   // 2. Grounded recommendation response with live availability & Option A actions (TS-56)
   let callCount = 0
   await page.route('**/functions/v1/chat-send', async (route) => {
+    const postData = route.request().postDataJSON?.()
+    if (postData?.check_only) {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          success: true,
+          rate_limit: { hour_used: 0, hour_limit: 20, day_used: 0, day_limit: 100, reset_at: null },
+        }),
+      })
+      return
+    }
+
     callCount++
     if (callCount === 1) {
       await route.fulfill({
@@ -186,69 +199,69 @@ test('TS-56 & TS-57: char limit, grounded recommendations, fallback, no-match su
     }
 
     if (callCount === 3) {
-      // Rate limit 429 preserving user input (TS-57, UC-17 §2.2.2)
+      // No-match fallback offering UC-16 suggestion (TS-56, UC-17 §2.2.1)
       await route.fulfill({
-        status: 429,
+        status: 200,
         contentType: 'application/json',
         body: JSON.stringify({
-          error: {
-            reason: 'RATE_LIMITED',
-            message: 'Hourly message limit reached (20/20).',
-            details: {
-              hour_used: 20,
-              hour_limit: 20,
-              day_used: 20,
-              day_limit: 100,
-              reset_at: new Date(Date.now() + 15 * 60_000).toISOString(),
-            },
+          success: true,
+          chat: {
+            id: '11111111-2222-3333-4444-555555555555',
+            title: 'HCI cognitive load books',
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+            expires_at: new Date(Date.now() + 86400_000 * 30).toISOString(),
           },
+          user_message: {
+            id: 'msg-u-3',
+            chat_id: '11111111-2222-3333-4444-555555555555',
+            role: 'user',
+            text: 'Quantum underwater basket weaving',
+            book_ids: [],
+            metadata: {},
+            created_at: new Date().toISOString(),
+          },
+          assistant_message: {
+            id: 'msg-a-3',
+            chat_id: '11111111-2222-3333-4444-555555555555',
+            role: 'assistant',
+            text: 'The library currently does not have specialized holdings covering this specific subtopic.',
+            book_ids: [],
+            metadata: {
+              reading_order: null,
+              recommendations: [],
+              degraded_mode: null,
+              no_match: true,
+              suggestion_prefill: {
+                title: 'Quantum underwater basket weaving',
+                reason: 'Requested via ShelfHelp AI research assistant',
+              },
+            },
+            created_at: new Date().toISOString(),
+          },
+          books: [],
+          rate_limit: { hour_used: 3, hour_limit: 20, day_used: 3, day_limit: 100, reset_at: null },
         }),
       })
       return
     }
 
-    // No-match fallback offering UC-16 suggestion (TS-56, UC-17 §2.2.1)
+    // Rate limit 429 preserving user input (TS-57, UC-17 §2.2.2)
     await route.fulfill({
-      status: 200,
+      status: 429,
       contentType: 'application/json',
       body: JSON.stringify({
-        success: true,
-        chat: {
-          id: '11111111-2222-3333-4444-555555555555',
-          title: 'HCI cognitive load books',
-          created_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-          expires_at: new Date(Date.now() + 86400_000 * 30).toISOString(),
-        },
-        user_message: {
-          id: 'msg-u-4',
-          chat_id: '11111111-2222-3333-4444-555555555555',
-          role: 'user',
-          text: 'Quantum underwater basket weaving',
-          book_ids: [],
-          metadata: {},
-          created_at: new Date().toISOString(),
-        },
-        assistant_message: {
-          id: 'msg-a-4',
-          chat_id: '11111111-2222-3333-4444-555555555555',
-          role: 'assistant',
-          text: 'The library currently does not have specialized holdings covering this specific subtopic.',
-          book_ids: [],
-          metadata: {
-            reading_order: null,
-            recommendations: [],
-            degraded_mode: null,
-            no_match: true,
-            suggestion_prefill: {
-              title: 'Quantum underwater basket weaving',
-              reason: 'Requested via ShelfHelp AI research assistant',
-            },
+        error: {
+          reason: 'RATE_LIMITED',
+          message: 'Hourly message limit reached (20/20).',
+          details: {
+            hour_used: 20,
+            hour_limit: 20,
+            day_used: 20,
+            day_limit: 100,
+            reset_at: new Date(Date.now() + 15 * 60_000).toISOString(),
           },
-          created_at: new Date().toISOString(),
         },
-        books: [],
-        rate_limit: { hour_used: 3, hour_limit: 20, day_used: 3, day_limit: 100, reset_at: null },
       }),
     })
   })
@@ -269,15 +282,30 @@ test('TS-56 & TS-57: char limit, grounded recommendations, fallback, no-match su
   await sendBtn.click()
   await expect(page.getByText(/AI explanations are unavailable/i).first()).toBeVisible()
 
-  // 4. Rate limit preserves typed input
+  // 4. No-match shows suggestion CTA
+  await textarea.fill('Quantum underwater basket weaving')
+  await sendBtn.click()
+  await expect(page.getByRole('button', { name: /Suggest a new book to the library/i })).toBeVisible()
+
+  // 5. Rate limit shows persistent alert, preserves typed input, and disables sending without animation
   await textarea.fill('Preserve my query please')
   await sendBtn.click()
   await expect(page.getByRole('alert')).toContainText('Hourly message limit reached (20/20)')
   await expect(textarea).toHaveValue('Preserve my query please')
+  await expect(sendBtn).toBeDisabled()
+  expect(callCount).toBe(4)
 
-  // 5. No-match redirects to /suggestions with prefilled title
-  await textarea.fill('Quantum underwater basket weaving')
-  await sendBtn.click()
+  // Editing input keeps the persistent limit alert visible and Enter does not trigger a send animation
+  await textarea.fill('Blocked locally at 20/20')
+  await textarea.press('Enter')
+  await expect(page.getByRole('alert')).toContainText('Hourly message limit reached (20/20)')
+  await expect(textarea).toHaveValue('Blocked locally at 20/20')
+  await expect(sendBtn).toBeDisabled()
+  await expect(page.locator('.sh-ai-typing')).toHaveCount(0)
+  await expect(page.locator('.sh-ai-bubble-user', { hasText: 'Blocked locally at 20/20' })).toHaveCount(0)
+  expect(callCount).toBe(4)
+
+  // 6. No-match CTA redirects to /suggestions with prefilled title
   await page.getByRole('button', { name: /Suggest a new book to the library/i }).click()
   await expect(page.getByRole('heading', { name: /Procurement Suggestion/i })).toBeVisible()
   await expect(page.getByLabel(/Book Title/i)).toHaveValue('Quantum underwater basket weaving')

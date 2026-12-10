@@ -408,6 +408,84 @@
   animation: shAiToastIn 0.24s ease-out forwards;
 }
 
+/* Persistent rate-limit alert card (matches .sh-debt-alert across Profile, Fines, Cart, Book Detail) */
+.sh-ai-limit-alert {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 10px;
+  padding: 14px 16px;
+  border: 1px solid #dfb9aa;
+  border-radius: 14px;
+  background: #f9ece7;
+  color: #8c3f23;
+  box-sizing: border-box;
+}
+
+.sh-ai-limit-alert-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  color: #8c3f23;
+}
+
+.sh-ai-limit-alert-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.sh-ai-limit-alert-copy strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  color: #8c3f23;
+}
+
+.sh-ai-limit-alert-copy p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #8c3f23;
+}
+
+.sh-ai-limit-alert-aside {
+  flex: 0 0 auto;
+  align-self: center;
+  text-align: right;
+}
+
+.sh-ai-limit-alert-aside span {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: #8c3f23;
+  opacity: 0.8;
+}
+
+.sh-ai-limit-alert-aside strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+  color: #8c3f23;
+}
+
+@media (max-width: 520px) {
+  .sh-ai-limit-alert {
+    flex-wrap: wrap;
+  }
+
+  .sh-ai-limit-alert-aside {
+    width: 100%;
+    padding-top: 8px;
+    border-top: 1px solid #e6c6b8;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
+  }
+}
+
 .sh-ai-toast.leaving {
   animation: shAiToastOut 0.3s ease-in forwards;
   pointer-events: none;
@@ -1172,7 +1250,8 @@
   color: #7d7065;
 }
 
-.sh-ai-char-counter.over {
+.sh-ai-char-counter.over,
+.sh-ai-quota-counter.over {
   color: #8c3f23;
   font-weight: 700;
 }
