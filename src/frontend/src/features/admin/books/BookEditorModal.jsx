@@ -107,16 +107,21 @@ export function BookEditorModal({ book, onClose, onSaved }) {
     }
     setLookupState('loading')
     setLookupWarning('')
+    setConflict(null)
     setFeedback(null)
     try {
       const response = await api.invoke('lookup-isbn', { isbn })
       const data = response.data ?? {}
+      const typedDigits = isbn.replace(/[^0-9]/g, '')
+      const typedIsbn13 = typedDigits.length === 13 ? typedDigits : ''
+      const typedIsbn10 = isbn.replace(/[^0-9Xx]/g, '').length === 10 ? isbn.replace(/[^0-9Xx]/g, '').toUpperCase() : ''
+
       setForm((current) => ({
         ...current,
         title: data.title || current.title,
         authors: Array.isArray(data.authors) && data.authors.length ? data.authors.join(', ') : current.authors,
-        isbn10: data.isbn10 || current.isbn10,
-        isbn13: data.isbn13 || current.isbn13,
+        isbn10: typedIsbn10 || data.isbn10 || current.isbn10,
+        isbn13: typedIsbn13 || data.isbn13 || current.isbn13,
         publisher: data.publisher || current.publisher,
         year: data.year || current.year,
         language: data.language || current.language,
@@ -125,7 +130,21 @@ export function BookEditorModal({ book, onClose, onSaved }) {
         cover_path: data.cover_url || current.cover_path,
       }))
       setLookupState('done')
-      setFeedback({ type: 'success', message: `Metadata found via ${data.source === 'open_library' ? 'Open Library' : 'Google Books'}. Review the fields before saving.` })
+
+      if (data.source === 'catalog_db' && data.existing_book_id && data.existing_book_id !== resolvedBookId) {
+        setConflict({
+          message: `This ISBN is already registered in the catalog as "${data.title}".`,
+          existingBookId: data.existing_book_id,
+        })
+      } else {
+        const sourceLabel =
+          data.source === 'catalog_db'
+            ? 'Catalog Database'
+            : data.source === 'open_library'
+              ? 'Open Library'
+              : 'Google Books'
+        setFeedback({ type: 'success', message: `Metadata found via ${sourceLabel}. Review the fields before saving.` })
+      }
     } catch (error) {
       // UC-19 §2.2.1: keep the typed ISBN and let the manual form carry on.
       setLookupState('failed')
@@ -281,7 +300,7 @@ export function BookEditorModal({ book, onClose, onSaved }) {
           </div>
         )}
 
-        <form className="books-modal-body" onSubmit={handleSubmit}>
+        <form id="book-editor-form" className="books-modal-body" onSubmit={handleSubmit}>
           {activeTab === 'metadata' && (
             <>
               <div className="books-lookup-row">
@@ -457,13 +476,14 @@ export function BookEditorModal({ book, onClose, onSaved }) {
             </div>
           )}
 
-          <div className="books-modal-actions">
-            <button type="button" className="admin-btn-outline books-btn-ghost" onClick={onClose} disabled={saving}>Cancel</button>
-            <button type="submit" className="admin-btn-primary" disabled={saving}>
-              {saving ? 'Saving…' : editing ? 'Save changes' : 'Save and create copies'}
-            </button>
-          </div>
         </form>
+
+        <div className="books-modal-actions">
+          <button type="button" className="admin-btn-outline books-btn-ghost" onClick={onClose} disabled={saving}>Cancel</button>
+          <button type="submit" form="book-editor-form" className="admin-btn-primary" disabled={saving}>
+            {saving ? 'Saving…' : editing ? 'Save changes' : 'Save and create copies'}
+          </button>
+        </div>
       </div>
     </div>
   )

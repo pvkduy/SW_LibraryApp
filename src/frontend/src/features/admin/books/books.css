@@ -565,6 +565,28 @@
 
 .books-modal-wide {
   max-width: 900px;
+  height: min(72vh, 580px);
+  max-height: calc(100vh - 40px);
+  overflow: hidden;
+}
+
+.books-modal-wide .books-modal-head,
+.books-modal-wide .books-modal-tabs,
+.books-modal-wide .books-modal-actions {
+  flex-shrink: 0;
+}
+
+.books-modal-wide .books-modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+
+.books-modal-wide .books-modal-actions {
+  padding: 14px 20px;
+  border-top: 1px solid var(--admin-border);
+  background: #fdfbf7;
 }
 
 .books-modal-head,

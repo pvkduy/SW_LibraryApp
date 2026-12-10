@@ -19,7 +19,8 @@ type IsbnMetadata = {
   category: string | null
   description: string | null
   cover_url: string | null
-  source: 'google_books' | 'open_library'
+  source: 'catalog_db' | 'google_books' | 'open_library'
+  existing_book_id?: string | null
 }
 
 function normalizeIsbn(raw: string): string | null {
@@ -123,18 +124,62 @@ Deno.serve(async (req: Request) => {
     return fail('VALIDATION_FAILED', 'Enter a valid 10- or 13-digit ISBN')
   }
 
+  // 0. Check local catalog DB first (ground truth) before calling external APIs
+  const { data: existingBook } = await auth.supabaseAdmin
+    .from('books')
+    .select('id, title, authors, isbn10, isbn13, publisher, year, language, category, description, cover_path')
+    .or(isbn.length === 13 ? `isbn13.eq.${isbn}` : `isbn10.eq.${isbn}`)
+    .limit(1)
+    .maybeSingle()
+
+  if (existingBook) {
+    return json({
+      success: true,
+      data: {
+        title: existingBook.title,
+        authors: existingBook.authors ?? [],
+        isbn10: existingBook.isbn10 ?? (isbn.length === 10 ? isbn : null),
+        isbn13: existingBook.isbn13 ?? (isbn.length === 13 ? isbn : null),
+        publisher: existingBook.publisher ?? null,
+        year: existingBook.year ?? null,
+        language: existingBook.language ?? null,
+        category: existingBook.category ?? null,
+        description: existingBook.description ?? null,
+        cover_url: existingBook.cover_path ?? null,
+        source: 'catalog_db',
+        existing_book_id: existingBook.id,
+      },
+    })
+  }
+
+  // 1. Google Books fallback; preserve caller's exact 13-digit/10-digit ISBN
   const google = googleBooksResult(await fetchJson(
     `https://www.googleapis.com/books/v1/volumes?q=isbn:${encodeURIComponent(isbn)}&maxResults=1`,
   ))
   if (google) {
-    return json({ success: true, data: { ...google, isbn13: google.isbn13 ?? (isbn.length === 13 ? isbn : null), isbn10: google.isbn10 ?? (isbn.length === 10 ? isbn : null) } })
+    return json({
+      success: true,
+      data: {
+        ...google,
+        isbn13: isbn.length === 13 ? isbn : (google.isbn13 ?? null),
+        isbn10: isbn.length === 10 ? isbn : (google.isbn10 ?? null),
+      },
+    })
   }
 
+  // 2. Open Library fallback; never let community isbn_13[0] overwrite caller's ISBN-13
   const openLibrary = openLibraryResult(await fetchJson(
     `https://openlibrary.org/api/books?bibkeys=ISBN:${encodeURIComponent(isbn)}&format=json&jscmd=data`,
   ))
   if (openLibrary) {
-    return json({ success: true, data: { ...openLibrary, isbn13: openLibrary.isbn13 ?? (isbn.length === 13 ? isbn : null), isbn10: openLibrary.isbn10 ?? (isbn.length === 10 ? isbn : null) } })
+    return json({
+      success: true,
+      data: {
+        ...openLibrary,
+        isbn13: isbn.length === 13 ? isbn : (openLibrary.isbn13 ?? null),
+        isbn10: isbn.length === 10 ? isbn : (openLibrary.isbn10 ?? null),
+      },
+    })
   }
 
   return fail('NOT_FOUND', 'No metadata found for ISBN. Please enter book details manually.')

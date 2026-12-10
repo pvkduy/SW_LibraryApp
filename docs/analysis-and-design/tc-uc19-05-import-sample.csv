@@ -1,0 +1,4 @@
+isbn13,title,authors,publisher,year,language,category,field,collection,description,keywords,replacement_price,shelf_location,copies
+9786047777778,Introduction to Software Testing,Paul Ammann,Cambridge University Press,2016,en,Computer Science,Software Engineering,standard,Comprehensive textbook on software testing techniques.,testing;qa,220000,CS-B3,2
+9786047777785,Giáo trình Nhập môn Công nghệ Phần mềm,Trần Văn B,NXB Đại học Quốc gia TP.HCM,2024,vi,Computer Science,Software Engineering,standard,Tài liệu học tập quy trình phát triển phần mềm.,cnpm;vnuhcm,120000,CS-B4,1
+12345,,Unknown Author,Test Press,2025,en,Computer Science,Software Engineering,standard,Invalid ISBN and missing required title.,test,100000,CS-B5,1
