@@ -573,778 +573,786 @@ on conflict (id) do nothing;
 -- BEGIN GENERATED BOOK SEED (SCRUM-81) — DO NOT EDIT MANUALLY
 -- Regenerate with: node src/scripts/seed-books.mjs
 -- =============================================================================
--- 191 synthetic books (+ 9 existing fixtures = 200 total titles, SRS §10.6)
+-- 191 real books (+ 9 existing fixtures = 200 total titles, SRS §10.6)
 insert into public.books (
   title, authors, isbn10, isbn13, publisher, year, pages, language, category, field,
-  description, toc, keywords, collection, replacement_price, shelf_location, status,
+  description, toc, keywords, collection, replacement_price, shelf_location, cover_path, status,
   rating_avg, rating_count, popularity_score, borrow_count, added_at
 )
 values
-  ('Designing Reliable Microservices', array['Peter Norvig'], '1968100016', '9781968100018', 'Manning Publications', 2021, 368, 'English', 'Computer Science', 'Distributed Systems', 'Designing Reliable Microservices offers a structured, practical exploration of Distributed Systems with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Distributed Systems
+  ('Software Engineering', array['Roger S. Pressman', 'Bruce Maxim'], '0071127798', '9780071127790', 'McGraw Hill Publishing Company', 1982, 840, 'English', 'Computer Science', 'Software engineering', '"Have you ever noticed how the invention of one technology can have profound and unexpected effects on other seemingly unrelated technologies, on commercial enterprises, on people, and even on culture as a whole?" Software Engineering offers a structured, practical exploration of Software engineering with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Software engineering
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['microservices', 'distributed', 'architecture', 'resilience'], 'premium', 395000, 'Floor 2 • Shelf CS-01 (West Wing)', 'active', 4.17, 18, 53.2, 22, now() - interval '3 days'),
-  ('Pragmatic Type Systems', array['Barbara Liskov'], '1968100024', '9781968100025', 'Manning Publications', 2014, 704, 'English', 'Computer Science', 'Software Engineering', 'Pragmatic Type Systems offers a structured, practical exploration of Software Engineering with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Software Engineering
+4. Practice Problems and Further Reading', array['software', 'engineering', 'electronic', 'digital', 'computers'], 'premium', 290000, 'Floor 2 • Shelf CS-01 (West Wing)', 'https://covers.openlibrary.org/b/id/66176-L.jpg', 'active', 4.53, 140, 80.2, 16, now() - interval '3 days'),
+  ('The Mythical Man-Month', array['Frederick P. Brooks'], '7115156174', '9787115156174', 'Ren min you dian chu ban she', 1974, 195, 'English', 'Computer Science', 'Computer programming management', 'In many ways, managing a large computer programming project is like managing any other large undertaking—in more than most programmers believe. The Mythical Man-Month offers a structured, practical exploration of Computer programming management with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Computer programming management
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['typescript', 'types', 'compilers', 'software'], 'premium', 185000, 'Floor 2 • Shelf CS-02 (West Wing)', 'active', 4.61, 164, 43.4, 57, now() - interval '5 days'),
-  ('Modern Relational Internals', array['Raghuram Rajan', 'Rachel Carson'], '1968100032', '9781968100032', 'OReilly Media', 2008, 816, 'English', 'Computer Science', 'Databases', 'Modern Relational Internals offers a structured, practical exploration of Databases with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Databases
+4. Practice Problems and Further Reading', array['mythical', 'man', 'month', 'computer', 'programming'], 'standard', 175000, 'Floor 2 • Shelf CS-02 (West Wing)', 'https://covers.openlibrary.org/b/id/6915361-L.jpg', 'active', 3.84, 47, 46.1, 36, now() - interval '5 days'),
+  ('Advances in Computers, Volume 49 (Advances in Computers)', array['Marvin V. Zelkowitz', 'Marshall C. Yovits'], '0120121409', '9780120121403', 'Elsevier Science & Technology', 1995, 345, 'English', 'Computer Science', 'Computers, periodicals', 'Distributed computing helps improve application performance through multi-processing; reliability and availability through replication; scalability, extensibility, and portability through modularity; and cost effectiveness though resources sharing and open systems. Advances in Computers, Volume 49 (Advances in Computers) offers a structured, practical exploration of Computers, periodicals with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Computers, periodicals
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['postgres', 'sql', 'storage', 'indexing'], 'premium', 290000, 'Floor 2 • Shelf CS-03 (West Wing)', 'active', 4.46, 137, 29.4, 18, now() - interval '7 days'),
-  ('Practical Deep Learning Foundations', array['Marty Cagan'], '1968100040', '9781968100049', 'OReilly Media', 2002, 616, 'English', 'Computer Science', 'Artificial Intelligence', 'Practical Deep Learning Foundations offers a structured, practical exploration of Artificial Intelligence with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Artificial Intelligence
+4. Practice Problems and Further Reading', array['advances', 'computers', 'volume', 'periodicals', 'electronic'], 'standard', 175000, 'Floor 2 • Shelf CS-03 (West Wing)', 'https://covers.openlibrary.org/b/id/1094406-L.jpg', 'active', 4.40, 127, 33.6, 14, now() - interval '7 days'),
+  ('Numerical methods for engineers', array['Steven C. Chapra', 'Raymond P. Canale'], '0070664374', '9780070664371', 'McGraw Hill', 1985, 944, 'English', 'Computer Science', 'Data processing', 'Numerical methods are techniques by which mathematical problems are formulated so that they can be solved with arithmetic operations. Numerical methods for engineers offers a structured, practical exploration of Data processing with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Data processing
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['deep learning', 'neural networks', 'ai', 'tensors'], 'standard', 395000, 'Floor 2 • Shelf CS-04 (West Wing)', 'active', 4.82, 87, 68.2, 50, now() - interval '9 days'),
-  ('Zero-Trust Network Defense', array['Cathy ONeil', 'Octavia Butler'], '1968100059', '9781968100056', 'Pragmatic Press', 2021, 456, 'English', 'Computer Science', 'Cybersecurity', 'Zero-Trust Network Defense offers a structured, practical exploration of Cybersecurity with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Cybersecurity
+4. Practice Problems and Further Reading', array['numerical', 'methods', 'engineers', 'data', 'processing'], 'standard', 350000, 'Floor 2 • Shelf CS-04 (West Wing)', 'https://covers.openlibrary.org/b/id/63301-L.jpg', 'active', 4.55, 49, 84.4, 5, now() - interval '9 days'),
+  ('Classical and object-oriented software engineering', array['Stephen R. Schach'], '0071147632', '9780071147637', 'McGraw-Hill Science/Engineering/Math', 1996, 628, 'English', 'Computer Science', 'Software engineering', 'A well-known story tells of an executive who received a computer-generated bill for $0.00. Classical and object-oriented software engineering offers a structured, practical exploration of Software engineering with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Software engineering
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['security', 'cryptography', 'zero-trust', 'defense'], 'premium', 335000, 'Floor 2 • Shelf CS-05 (West Wing)', 'active', 3.76, 56, 48.2, 26, now() - interval '11 days'),
-  ('Concurrency in Systems Programming', array['Judea Pearl'], '1968100067', '9781968100063', 'No Starch Press', 2024, 704, 'English', 'Computer Science', 'Operating Systems', 'Concurrency in Systems Programming offers a structured, practical exploration of Operating Systems with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Operating Systems
+4. Practice Problems and Further Reading', array['classical', 'object', 'oriented', 'software', 'engineering'], 'premium', 270000, 'Floor 2 • Shelf CS-05 (West Wing)', 'https://covers.openlibrary.org/b/id/3888779-L.jpg', 'active', 4.18, 158, 29.1, 44, now() - interval '11 days'),
+  ('The art of doing science and engineering', array['Richard Hamming', 'Bret Victor'], '1482283190', '9781482283198', 'Stripe Press', 1996, 376, 'English', 'Computer Science', 'Science', 'The purpose of this course is to prepare you for your technical future. The art of doing science and engineering offers a structured, practical exploration of Science with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Science
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['concurrency', 'threads', 'kernels', 'systems'], 'standard', 325000, 'Floor 2 • Shelf CS-06 (West Wing)', 'active', 4.38, 136, 52.9, 50, now() - interval '13 days'),
-  ('Graph Algorithms in Practice', array['Ursula Le Guin'], '1968100075', '9781968100070', 'Pragmatic Press', 2022, 464, 'English', 'Computer Science', 'Algorithms & Data Structures', 'Graph Algorithms in Practice offers a structured, practical exploration of Algorithms & Data Structures with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Algorithms & Data Structures
+4. Practice Problems and Further Reading', array['art', 'doing', 'science', 'engineering', 'popular'], 'standard', 315000, 'Floor 2 • Shelf CS-06 (West Wing)', 'https://covers.openlibrary.org/b/id/14153910-L.jpg', 'active', 3.98, 9, 75.4, 69, now() - interval '13 days'),
+  ('Object-oriented software construction', array['Bertrand Meyer'], '0136290493', '9780136290490', 'Prentice-Hall', 1988, 894, 'English', 'Computer Science', 'Development', 'The principal aim of software engineering is to help produce quality software. Object-oriented software construction offers a structured, practical exploration of Development with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Development
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['graphs', 'algorithms', 'shortest path', 'optimization'], 'standard', 395000, 'Floor 2 • Shelf CS-07 (West Wing)', 'active', 4.46, 38, 79.8, 13, now() - interval '14 days'),
-  ('Event-Driven Platform Engineering', array['Hannah Fry'], '1968100083', '9781968100087', 'MIT Press', 2017, 528, 'English', 'Computer Science', 'Cloud Architecture', 'Event-Driven Platform Engineering offers a structured, practical exploration of Cloud Architecture with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Cloud Architecture
+4. Practice Problems and Further Reading', array['object', 'oriented', 'software', 'construction', 'development'], 'premium', 175000, 'Floor 2 • Shelf CS-07 (West Wing)', 'https://covers.openlibrary.org/b/id/91282-L.jpg', 'active', 4.44, 155, 82.1, 61, now() - interval '14 days'),
+  ('Usability Engineering (Interactive Technologies)', array['Jakob Nielsen'], '0125184069', '9780125184069', 'Morgan Kaufmann Publishers', 1993, 373, 'English', 'Computer Science', 'Development', 'Have you ever seen one of the people who will be users of your current project? Usability Engineering (Interactive Technologies) offers a structured, practical exploration of Development with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Development
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['events', 'streaming', 'kafka', 'cloud'], 'standard', 145000, 'Floor 2 • Shelf CS-08 (West Wing)', 'active', 4.02, 32, 76.0, 63, now() - interval '16 days'),
-  ('Compiler Construction Essentials', array['Kent Beck', 'Barbara Liskov'], '1968100091', '9781968100094', 'Pragmatic Press', 2012, 384, 'English', 'Computer Science', 'Software Engineering', 'Compiler Construction Essentials offers a structured, practical exploration of Software Engineering with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Software Engineering
+4. Practice Problems and Further Reading', array['usability', 'engineering', 'interactive', 'technologies', 'development'], 'standard', 280000, 'Floor 2 • Shelf CS-08 (West Wing)', 'https://covers.openlibrary.org/b/id/80227-L.jpg', 'active', 4.55, 37, 64.6, 72, now() - interval '16 days'),
+  ('Software Science and Engineering', array['Ikuo Nakata'], '981020776X', '9789810207762', 'Not Avail', 1991, 251, 'English', 'Computer Science', 'Computer software', 'A set of rewrite rules is called a term rewriting system or TRS. Software Science and Engineering offers a structured, practical exploration of Computer software with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Computer software
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['compilers', 'ast', 'parsers', 'llvm'], 'standard', 335000, 'Floor 2 • Shelf CS-09 (West Wing)', 'active', 4.10, 152, 41.4, 37, now() - interval '18 days'),
-  ('Distributed Consensus Explained', array['Martin Kleppmann', 'Christopher Alexander'], '1968100105', '9781968100100', 'Manning Publications', 2012, 608, 'English', 'Computer Science', 'Distributed Systems', 'Distributed Consensus Explained offers a structured, practical exploration of Distributed Systems with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Distributed Systems
+4. Practice Problems and Further Reading', array['software', 'science', 'engineering', 'computer', 'programming'], 'standard', 310000, 'Floor 2 • Shelf CS-09 (West Wing)', 'https://covers.openlibrary.org/b/id/3357186-L.jpg', 'active', 4.13, 118, 28.3, 18, now() - interval '18 days'),
+  ('Software Defined Radio', array['Wally H. W. Tuttlebee'], '0470843187', '9780470843185', 'Wiley', 2002, 384, 'English', 'Computer Science', 'Software radio', 'This chapter offers an introduction to software based radio (SBR), discusses some top-level global drivers for (SBR) designs, and postulates potential evolutionary implications for software radio in one key market space (commercial wireless). Software Defined Radio offers a structured, practical exploration of Software radio with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Software radio
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['raft', 'paxos', 'replication', 'fault tolerance'], 'standard', 165000, 'Floor 2 • Shelf CS-10 (West Wing)', 'active', 4.03, 139, 78.4, 30, now() - interval '20 days'),
-  ('Applied Natural Language Processing', array['Steven Strogatz'], '1968100113', '9781968100117', 'Addison-Wesley', 2013, 528, 'English', 'Computer Science', 'Artificial Intelligence', 'Applied Natural Language Processing offers a structured, practical exploration of Artificial Intelligence with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Artificial Intelligence
+4. Practice Problems and Further Reading', array['software', 'defined', 'radio', 'transmitters', 'transmission'], 'premium', 230000, 'Floor 2 • Shelf CS-10 (West Wing)', 'https://covers.openlibrary.org/b/id/299988-L.jpg', 'active', 4.15, 70, 81.1, 22, now() - interval '20 days'),
+  ('Affective Computing', array['Rosalind W. Picard'], '0262661152', '9780262661157', 'The MIT Press', 1997, 298, 'English', 'Computer Science', 'Human-computer interaction', 'How do you recognize another person''s emotional state? Affective Computing offers a structured, practical exploration of Human-computer interaction with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Human-computer interaction
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['nlp', 'transformers', 'embeddings', 'llm'], 'premium', 365000, 'Floor 2 • Shelf CS-11 (West Wing)', 'active', 3.97, 18, 78.2, 13, now() - interval '22 days'),
-  ('Web Performance Engineering', array['Amartya Sen', 'Dieter Rams'], '1968100121', '9781968100124', 'Manning Publications', 2014, 728, 'English', 'Computer Science', 'Software Engineering', 'Web Performance Engineering offers a structured, practical exploration of Software Engineering with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Software Engineering
+4. Practice Problems and Further Reading', array['affective', 'computing', 'human', 'computer', 'interaction'], 'standard', 400000, 'Floor 2 • Shelf CS-11 (West Wing)', 'https://covers.openlibrary.org/b/id/150480-L.jpg', 'active', 4.50, 137, 73.9, 45, now() - interval '22 days'),
+  ('Verification of computer codes in computational science and engineering', array['Patrick M. Knupp', 'Patrick Knupp', 'Kambiz Salari'], '0429122756', '9780429122750', 'Chapman & Hall/CRC', 2002, 160, 'English', 'Computer Science', 'Numerical calculations', 'A significant development of the Scientific Revolution was the discovery and derivation of mathematical equations that could be used to describe the behavior of physical systems. Verification of computer codes in computational science and engineering offers a structured, practical exploration of Numerical calculations with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Numerical calculations
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['web', 'rendering', 'caching', 'latency'], 'standard', 320000, 'Floor 2 • Shelf CS-12 (West Wing)', 'active', 3.91, 13, 30.9, 16, now() - interval '24 days'),
-  ('Linux Kernel Internals', array['Eric Evans'], '196810013X', '9781968100131', 'No Starch Press', 2024, 696, 'English', 'Computer Science', 'Operating Systems', 'Linux Kernel Internals offers a structured, practical exploration of Operating Systems with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Operating Systems
+4. Practice Problems and Further Reading', array['verification', 'computer', 'codes', 'computational', 'science'], 'standard', 310000, 'Floor 2 • Shelf CS-12 (West Wing)', 'https://covers.openlibrary.org/b/id/8732218-L.jpg', 'active', 4.48, 88, 76.1, 54, now() - interval '24 days'),
+  ('Data structures and algorithms in C++', array['Adam Drozdek'], '0534949746', '9780534949747', 'PWS-Kent', 1995, 635, 'English', 'Computer Science', 'Computer algorithms', 'Before a program is written, we should have a fairly good idea how to accomplish the task being implemented by this program. Data structures and algorithms in C++ offers a structured, practical exploration of Computer algorithms with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Computer algorithms
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['linux', 'kernel', 'memory', 'schedulers'], 'standard', 160000, 'Floor 2 • Shelf CS-01 (West Wing)', 'active', 4.27, 106, 82.9, 47, now() - interval '26 days'),
-  ('Query Optimization Patterns', array['Edward Wilson', 'Ed Yong'], '1968100148', '9781968100148', 'Manning Publications', 2007, 584, 'English', 'Computer Science', 'Databases', 'Query Optimization Patterns offers a structured, practical exploration of Databases with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Databases
+4. Practice Problems and Further Reading', array['data', 'structures', 'algorithms', 'computer', 'program'], 'standard', 240000, 'Floor 2 • Shelf CS-01 (West Wing)', 'https://covers.openlibrary.org/b/id/1274082-L.jpg', 'active', 4.19, 108, 35.9, 18, now() - interval '26 days'),
+  ('Data structures and algorithms in Java', array['Michael T. Goodrich', 'Roberto Tamassia'], '0471644528', '9780471644521', 'John Wiley', 2001, 689, 'English', 'Computer Science', 'Computer algorithms', 'Building data structures and algorithms requires that we communicate detailed instructions to a computer, and an excellent way to perform such communication is using a high-level computer language, such as Java. Data structures and algorithms in Java offers a structured, practical exploration of Computer algorithms with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Computer algorithms
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['databases', 'query planner', 'btree', 'transactions'], 'standard', 255000, 'Floor 2 • Shelf CS-02 (West Wing)', 'active', 3.84, 72, 54.7, 66, now() - interval '27 days'),
-  ('Protocol Design for Modern Networks', array['Christopher Bishop'], '1968100156', '9781968100155', 'Pragmatic Press', 2003, 368, 'English', 'Computer Science', 'Computer Networks', 'Protocol Design for Modern Networks offers a structured, practical exploration of Computer Networks with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Computer Networks
+4. Practice Problems and Further Reading', array['data', 'structures', 'algorithms', 'java', 'computer'], 'standard', 390000, 'Floor 2 • Shelf CS-02 (West Wing)', 'https://covers.openlibrary.org/b/id/9671168-L.jpg', 'active', 4.72, 58, 54.2, 55, now() - interval '27 days'),
+  ('Algorithms in C, Parts 1-4', array['Robert Sedgewick'], '0201314525', '9780201314526', 'Addison-Wesley Professional', 1997, 720, 'English', 'Computer Science', 'Computer algorithms', 'THE OBJECTIVE OF this book is to study a broad variety of important and useful algorithms: methods for solving problems that are suited for computer implementation. Algorithms in C, Parts 1-4 offers a structured, practical exploration of Computer algorithms with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Computer algorithms
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['tcp', 'http3', 'quic', 'networking'], 'standard', 240000, 'Floor 2 • Shelf CS-03 (West Wing)', 'active', 4.90, 94, 64.2, 77, now() - interval '29 days'),
-  ('Automated Testing at Scale', array['Edward Wilson', 'Arthur Clarke'], '1968100164', '9781968100162', 'Addison-Wesley', 2017, 784, 'English', 'Computer Science', 'Software Engineering', 'Automated Testing at Scale offers a structured, practical exploration of Software Engineering with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Software Engineering
+4. Practice Problems and Further Reading', array['algorithms', 'parts', 'computer', 'program', 'language'], 'standard', 145000, 'Floor 2 • Shelf CS-03 (West Wing)', 'https://covers.openlibrary.org/b/id/134366-L.jpg', 'active', 4.02, 32, 76.0, 63, now() - interval '29 days'),
+  ('Beginning programming for dummies', array['Wallace Wang', 'Olivier Engler'], '1118051076', '9781118051078', 'I D G Books Worldwide', 1996, 408, 'English', 'Computer Science', 'Computer programming', 'Despite what you may have heard, programming a computer isn''t difficult. Beginning programming for dummies offers a structured, practical exploration of Computer programming with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Computer programming
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['testing', 'ci', 'playwright', 'quality'], 'standard', 300000, 'Floor 2 • Shelf CS-04 (West Wing)', 'active', 4.52, 136, 55.6, 76, now() - interval '31 days'),
-  ('Cryptography for Application Engineers', array['Rachel Carson'], '1968100172', '9781968100179', 'MIT Press', 2007, 432, 'English', 'Computer Science', 'Cybersecurity', 'Cryptography for Application Engineers offers a structured, practical exploration of Cybersecurity with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Cybersecurity
+4. Practice Problems and Further Reading', array['beginning', 'programming', 'dummies', 'computer', 'qbasic'], 'premium', 165000, 'Floor 2 • Shelf CS-04 (West Wing)', 'https://covers.openlibrary.org/b/id/520470-L.jpg', 'active', 3.88, 98, 40.3, 42, now() - interval '31 days'),
+  ('C How to Program', array['Paul J. Deitel', 'Harvey M. Deitel'], '0132404168', '9780132404167', 'Pearson Prentice Hall', 2007, 1008, 'English', 'Computer Science', 'Java (Computer program language)', 'Welcome to C—one of the world’s most senior computer programming languages and, according to the Tiobe Index, the world’s most popular.1 You’re probably famil- iar with many of the powerful tasks computers perform. In this textbook, you’ll get intensive, hands-on experience writing C instructions that command computers to perform those and other tasks. Software (that is, the C instructions you write, which are also called code) controls hardware (that is, computers and related devices). C How to Program offers a structured, practical exploration of Java (Computer program language) with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Java (Computer program language)
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['encryption', 'tls', 'hashing', 'authentication'], 'standard', 155000, 'Floor 2 • Shelf CS-05 (West Wing)', 'active', 3.84, 105, 69.6, 69, now() - interval '33 days'),
-  ('Reinforcement Learning Studio', array['Andy Weir', 'Ernst Gombrich'], '1968100180', '9781968100186', 'MIT Press', 2019, 368, 'English', 'Computer Science', 'Artificial Intelligence', 'Reinforcement Learning Studio offers a structured, practical exploration of Artificial Intelligence with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Artificial Intelligence
+4. Practice Problems and Further Reading', array['how', 'program', 'java', 'computer', 'language'], 'standard', 335000, 'Floor 2 • Shelf CS-05 (West Wing)', 'https://covers.openlibrary.org/b/id/11603839-L.jpg', 'active', 4.10, 152, 41.4, 37, now() - interval '33 days'),
+  ('How to Design Programs', array['Matthias Felleisen'], '0262344114', '9780262344111', 'The MIT Press', 2001, 728, 'English', 'Computer Science', 'Electronic data processing', 'Getting Started We learn to compute at a young age. How to Design Programs offers a structured, practical exploration of Electronic data processing with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Electronic data processing
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['rl', 'agents', 'policy gradient', 'ai'], 'premium', 385000, 'Floor 2 • Shelf CS-06 (West Wing)', 'active', 4.10, 127, 35.4, 34, now() - interval '35 days'),
-  ('Cloud-Native Observability', array['Hannah Fry'], '1968100199', '9781968100193', 'Addison-Wesley', 2013, 440, 'English', 'Computer Science', 'Cloud Architecture', 'Cloud-Native Observability offers a structured, practical exploration of Cloud Architecture with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Cloud Architecture
+4. Practice Problems and Further Reading', array['how', 'design', 'programs', 'electronic', 'data'], 'premium', 185000, 'Floor 2 • Shelf CS-06 (West Wing)', 'https://covers.openlibrary.org/b/id/8126199-L.jpg', 'active', 4.56, 121, 62.0, 42, now() - interval '35 days'),
+  ('Computer science', array['J. Glenn Brookshear', 'Brookshear'], '0805309004', '9780805309003', 'Addison-Wesley', 1985, 517, 'English', 'Computer Science', 'Computer science', 'Computer science offers a structured, practical exploration of Computer science with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Computer science
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['metrics', 'tracing', 'logging', 'sre'], 'standard', 400000, 'Floor 2 • Shelf CS-07 (West Wing)', 'active', 3.91, 112, 50.4, 49, now() - interval '37 days'),
-  ('Functional Programming Patterns', array['Octavia Butler'], '1968100202', '9781968100209', 'OReilly Media', 2000, 272, 'English', 'Computer Science', 'Software Engineering', 'Functional Programming Patterns offers a structured, practical exploration of Software Engineering with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Software Engineering
+4. Practice Problems and Further Reading', array['computer', 'science', 'electronic', 'digital', 'computers'], 'standard', 165000, 'Floor 2 • Shelf CS-07 (West Wing)', 'https://covers.openlibrary.org/b/id/193281-L.jpg', 'active', 4.03, 139, 78.4, 30, now() - interval '37 days'),
+  ('Transactions on Engineering Technologies', array['Sio-Iong Ao', 'Haeng Kon Kim', 'Oscar Castillo'], '9401795894', '9789401795890', 'Springer', 2013, 474, 'English', 'Computer Science', 'Computer engineering', 'Transactions on Engineering Technologies offers a structured, practical exploration of Computer engineering with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Computer engineering
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['functional', 'immutability', 'monads', 'composition'], 'premium', 350000, 'Floor 2 • Shelf CS-08 (West Wing)', 'active', 3.97, 39, 73.8, 35, now() - interval '39 days'),
-  ('Data Structures for Competitive Coding', array['Arthur Clarke', 'David Thomas'], '1968100210', '9781968100216', 'MIT Press', 2000, 520, 'English', 'Computer Science', 'Algorithms & Data Structures', 'Data Structures for Competitive Coding offers a structured, practical exploration of Algorithms & Data Structures with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Algorithms & Data Structures
+4. Practice Problems and Further Reading', array['transactions', 'engineering', 'technologies', 'computer', 'software'], 'standard', 400000, 'Floor 2 • Shelf CS-08 (West Wing)', 'https://covers.openlibrary.org/b/id/9334768-L.jpg', 'active', 4.26, 94, 74.9, 37, now() - interval '39 days'),
+  ('Object-Oriented Software Engineering', array['Ivar Jacobson'], '0201544350', '9780201544350', 'Addison-Wesley Pub (Sd)', 1992, 526, 'English', 'Computer Science', 'Development', 'Object-Oriented Software Engineering offers a structured, practical exploration of Development with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Development
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['trees', 'heaps', 'dynamic programming', 'algorithms'], 'standard', 210000, 'Floor 2 • Shelf CS-09 (West Wing)', 'active', 4.00, 96, 74.4, 41, now() - interval '40 days'),
-  ('Container Runtime Internals', array['Kazuo Ishiguro', 'Martin Kleppmann'], '1968100229', '9781968100223', 'Pragmatic Press', 2020, 472, 'English', 'Computer Science', 'Cloud Architecture', 'Container Runtime Internals offers a structured, practical exploration of Cloud Architecture with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Cloud Architecture
+4. Practice Problems and Further Reading', array['object', 'oriented', 'software', 'engineering', 'development'], 'premium', 205000, 'Floor 2 • Shelf CS-09 (West Wing)', 'https://covers.openlibrary.org/b/id/135140-L.jpg', 'active', 3.83, 27, 32.2, 70, now() - interval '40 days'),
+  ('Invitation to Computer Science', array['G. Michael Schneider', 'Judith L. Gersting', 'Judith Gersting'], '1305075773', '9781305075771', 'Course Technology', 1995, 734, 'English', 'Computer Science', 'Computer science', 'Invitation to Computer Science offers a structured, practical exploration of Computer science with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Computer science
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['docker', 'containers', 'cgroups', 'namespaces'], 'premium', 160000, 'Floor 2 • Shelf CS-10 (West Wing)', 'active', 4.60, 165, 55.3, 34, now() - interval '42 days'),
-  ('Cấu trúc dữ liệu và giải thuật ứng dụng', array['Tô Khánh Vy'], '604810023X', '9786048100230', 'NXB Đại học Quốc gia TP.HCM', 2006, 360, 'Vietnamese', 'Computer Science', 'Algorithms & Data Structures', 'Cấu trúc dữ liệu và giải thuật ứng dụng cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Algorithms & Data Structures, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Algorithms & Data Structures
+4. Practice Problems and Further Reading', array['invitation', 'computer', 'science', 'java', 'program'], 'standard', 405000, 'Floor 2 • Shelf CS-10 (West Wing)', 'https://covers.openlibrary.org/b/id/8524066-L.jpg', 'active', 4.63, 99, 64.4, 63, now() - interval '42 days'),
+  ('Thân phận của tình yêu', array['Bảo Ninh'], '009948353X', '9780099483533', 'Riverhead Books', 1990, 233, 'Vietnamese', 'Computer Science', 'Vietnamese Conflict, 1961-1975', 'On the banks of the Ya Crong Poco river, on the northern flank of the B3 battlefield in the Central Highlands, the Missing In Action Remains-Gathering Team awaits the dry season of 1975. Thân phận của tình yêu cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Vietnamese Conflict, 1961-1975, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Vietnamese Conflict, 1961-1975
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['giải thuật', 'cấu trúc dữ liệu', 'lập trình', 'tối ưu'], 'standard', 245000, 'Floor 2 • Shelf CS-11 (West Wing)', 'draft', 4.07, 0, 0.0, 0, now() - interval '44 days'),
-  ('Kiến trúc hệ thống phân tán hiện đại', array['Châu Thành Đạt', 'Lý Quang Khải'], '6048100248', '9786048100247', 'NXB Bách Khoa Hà Nội', 2001, 704, 'Vietnamese', 'Computer Science', 'Distributed Systems', 'Kiến trúc hệ thống phân tán hiện đại cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Distributed Systems, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Distributed Systems
+4. Bài tập ứng dụng và tài liệu tham khảo', array['thân', 'phận', 'tình', 'yêu', 'vietnamese'], 'premium', 280000, 'Floor 2 • Shelf CS-11 (West Wing)', 'https://covers.openlibrary.org/b/id/824217-L.jpg', 'draft', 3.80, 0, 0.0, 0, now() - interval '44 days'),
+  ('ALA từ điển giải nghĩa thư viện học và tin học Anh-Việt', array['Vĩnh-Thế Lâm', 'Thị Nga Nguyễn'], '1883620155', '9781883620158', 'Galen Press', 1996, 279, 'Vietnamese', 'Computer Science', 'Information science', 'ALA từ điển giải nghĩa thư viện học và tin học Anh-Việt cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Information science, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Information science
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['hệ phân tán', 'kiến trúc', 'mở rộng', 'đồng bộ'], 'premium', 360000, 'Floor 2 • Shelf CS-12 (West Wing)', 'active', 4.51, 73, 74.6, 51, now() - interval '46 days'),
-  ('Nhập môn trí tuệ nhân tạo thực hành', array['Nguyễn Thị Hồng Nhung'], '6048100256', '9786048100254', 'NXB Trẻ', 2013, 776, 'Vietnamese', 'Computer Science', 'Artificial Intelligence', 'Nhập môn trí tuệ nhân tạo thực hành cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Artificial Intelligence, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Artificial Intelligence
+4. Bài tập ứng dụng và tài liệu tham khảo', array['ala', 'điển', 'giải', 'nghĩa', 'thư'], 'premium', 195000, 'Floor 2 • Shelf CS-12 (West Wing)', 'https://covers.openlibrary.org/b/id/14438823-L.jpg', 'active', 4.15, 14, 80.5, 76, now() - interval '46 days'),
+  ('Món ăn Việt Nam', array['Văn Châu'], '604926242X', '9786049262425', 'Phụ nữ', 2013, 79, 'Vietnamese', 'Computer Science', 'Vietnamese Cooking', 'Món ăn Việt Nam cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Vietnamese Cooking, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Vietnamese Cooking
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['trí tuệ nhân tạo', 'học máy', 'dữ liệu', 'mô hình'], 'standard', 250000, 'Floor 2 • Shelf CS-01 (West Wing)', 'active', 4.78, 70, 64.1, 67, now() - interval '48 days'),
-  ('Thiết kế cơ sở dữ liệu quan hệ', array['Trần Văn Kiên', 'Phạm Anh Thư'], '6048100264', '9786048100261', 'NXB Bách Khoa Hà Nội', 2007, 344, 'Vietnamese', 'Computer Science', 'Databases', 'Thiết kế cơ sở dữ liệu quan hệ cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Databases, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Databases
+4. Bài tập ứng dụng và tài liệu tham khảo', array['việt', 'nam', 'vietnamese', 'cooking', 'matlagning'], 'premium', 345000, 'Floor 2 • Shelf CS-01 (West Wing)', 'https://covers.openlibrary.org/b/id/12136877-L.jpg', 'active', 4.20, 81, 60.8, 50, now() - interval '48 days'),
+  ('Bí mật Việt Nam qua hồ sơ Wikileaks', array['Khôi Nguyên', 'Tường Cát Hà'], '0974447161', '9780974447162', 'Người Việt', 2011, 304, 'Vietnamese', 'Computer Science', 'Official secrets', 'Bí mật Việt Nam qua hồ sơ Wikileaks cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Official secrets, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Official secrets
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['cơ sở dữ liệu', 'sql', 'ràng buộc', 'chỉ mục'], 'standard', 180000, 'Floor 2 • Shelf CS-02 (West Wing)', 'active', 3.81, 21, 49.5, 62, now() - interval '50 days'),
-  ('An toàn thông tin và mật mã ứng dụng', array['Đặng Thu Hà'], '6048100272', '9786048100278', 'NXB Trẻ', 2020, 648, 'Vietnamese', 'Computer Science', 'Cybersecurity', 'An toàn thông tin và mật mã ứng dụng cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Cybersecurity, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Cybersecurity
+4. Bài tập ứng dụng và tài liệu tham khảo', array['mật', 'việt', 'nam', 'qua', 'wikileaks'], 'premium', 405000, 'Floor 2 • Shelf CS-02 (West Wing)', 'https://covers.openlibrary.org/b/id/12938809-L.jpg', 'active', 4.32, 79, 46.3, 63, now() - interval '50 days'),
+  ('Việt-nam phong-tuc =', array['Phan, Ké̂ Bính'], '2855395364', '9782855395364', 'École française d''Extrême-Orient', 1975, 304, 'Vietnamese', 'Computer Science', 'Social life and customs', 'Việt-nam phong-tuc = cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Social life and customs, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Social life and customs
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['an toàn thông tin', 'mật mã', 'bảo mật', 'mạng'], 'standard', 350000, 'Floor 2 • Shelf CS-03 (West Wing)', 'active', 4.45, 28, 40.5, 13, now() - interval '51 days'),
-  ('Nguyên lý hệ điều hành và tiến trình', array['Phan Nhật Ánh'], '6048100280', '9786048100285', 'NXB Bách Khoa Hà Nội', 2001, 304, 'Vietnamese', 'Computer Science', 'Operating Systems', 'Nguyên lý hệ điều hành và tiến trình cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Operating Systems, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Operating Systems
+4. Bài tập ứng dụng và tài liệu tham khảo', array['việt', 'nam', 'phong', 'tuc', 'social'], 'standard', 290000, 'Floor 2 • Shelf CS-03 (West Wing)', 'https://covers.openlibrary.org/b/id/13053787-L.jpg', 'active', 4.24, 18, 75.1, 34, now() - interval '51 days'),
+  ('Các thú tiêu khiển Việt Nam', array['Toan Ánh'], '6041001597', '9786041001596', 'Nhà xuất bản Trẻ', 2011, 235, 'Vietnamese', 'Computer Science', 'Amusements', 'Các thú tiêu khiển Việt Nam cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Amusements, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Amusements
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['hệ điều hành', 'tiến trình', 'bộ nhớ', 'lập lịch'], 'standard', 220000, 'Floor 2 • Shelf CS-04 (West Wing)', 'active', 4.07, 103, 39.2, 75, now() - interval '53 days'),
-  ('Mạng máy tính và giao thức truyền tin', array['Đặng Thu Hà'], '6048100299', '9786048100292', 'NXB Trẻ', 2021, 296, 'Vietnamese', 'Computer Science', 'Computer Networks', 'Mạng máy tính và giao thức truyền tin cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Computer Networks, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Computer Networks
+4. Bài tập ứng dụng và tài liệu tham khảo', array['thú', 'tiêu', 'khiển', 'việt', 'nam'], 'standard', 270000, 'Floor 2 • Shelf CS-04 (West Wing)', 'https://covers.openlibrary.org/b/id/10656905-L.jpg', 'active', 4.02, 95, 38.5, 18, now() - interval '53 days'),
+  ('Phát Triên Thng Mai Bên Vng Trên Ia Bàn Tinh Thái Nguyên T Lý Luân ên Thc Tiên', array['Thi Tình Dng'], '6049153523', '9786049153525', 'Unknown Publisher', 2016, 304, 'Vietnamese', 'Computer Science', 'Software Engineering', 'Phát Triên Thng Mai Bên Vng Trên Ia Bàn Tinh Thái Nguyên T Lý Luân ên Thc Tiên cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Software Engineering, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Software Engineering
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['mạng máy tính', 'giao thức', 'định tuyến', 'internet'], 'premium', 220000, 'Floor 2 • Shelf CS-05 (West Wing)', 'active', 4.67, 108, 81.1, 37, now() - interval '55 days'),
-  ('Kỹ nghệ phần mềm hướng kiểm thử', array['Phan Nhật Ánh'], '6048100302', '9786048100308', 'NXB Thông tin và Truyền thông', 2015, 568, 'Vietnamese', 'Computer Science', 'Software Engineering', 'Kỹ nghệ phần mềm hướng kiểm thử cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Software Engineering, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Software Engineering
+4. Bài tập ứng dụng và tài liệu tham khảo', array['phát', 'triên', 'thng', 'mai', 'bên'], 'standard', 240000, 'Floor 2 • Shelf CS-05 (West Wing)', null, 'active', 4.90, 94, 64.2, 77, now() - interval '55 days'),
+  ('Én liệng Truông Mây', array['Vũ Thanh'], '6041055379', '9786041055377', 'NXB Tổng hợp TP.HCM', 2014, 442, 'Vietnamese', 'Computer Science', 'Fiction', 'Én liệng Truông Mây cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Fiction, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Fiction
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['kiểm thử', 'phần mềm', 'quy trình', 'chất lượng'], 'premium', 160000, 'Floor 2 • Shelf CS-06 (West Wing)', 'active', 3.82, 146, 28.4, 50, now() - interval '57 days'),
-  ('Lập trình web toàn diện với JavaScript', array['Mai Xuân Trường'], '6048100310', '9786048100315', 'NXB Thông tin và Truyền thông', 2010, 656, 'Vietnamese', 'Computer Science', 'Software Engineering', 'Lập trình web toàn diện với JavaScript cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Software Engineering, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Software Engineering
+4. Bài tập ứng dụng và tài liệu tham khảo', array['liệng', 'truông', 'mây', 'fiction', 'vietnamese'], 'standard', 160000, 'Floor 2 • Shelf CS-06 (West Wing)', null, 'active', 4.37, 66, 78.6, 54, now() - interval '57 days'),
+  ('Nghề mây tre đan của người Cống ở huyện Mường Tè, tỉnh Lai Châu', array['Hồng Nhi Vũ', 'Hội văn học nghệ thuật các dân tộc thiẻ̂u só̂ Việt Nam'], '6047025064', '9786047025060', 'Nhà xuất bản Văn hóa dân tộc', 2019, 301, 'Vietnamese', 'Computer Science', 'Handicraft', 'Nghề mây tre đan của người Cống ở huyện Mường Tè, tỉnh Lai Châu cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Handicraft, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Handicraft
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['javascript', 'lập trình web', 'frontend', 'backend'], 'premium', 320000, 'Floor 2 • Shelf CS-07 (West Wing)', 'active', 4.81, 66, 42.4, 28, now() - interval '59 days'),
-  ('Điện toán đám mây cho kỹ sư trẻ', array['Châu Thành Đạt', 'Phan Nhật Ánh'], '6048100329', '9786048100322', 'NXB Đại học Quốc gia TP.HCM', 1999, 320, 'Vietnamese', 'Computer Science', 'Cloud Architecture', 'Điện toán đám mây cho kỹ sư trẻ cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Cloud Architecture, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Cloud Architecture
+4. Bài tập ứng dụng và tài liệu tham khảo', array['nghề', 'mây', 'tre', 'đan', 'người'], 'standard', 300000, 'Floor 2 • Shelf CS-07 (West Wing)', null, 'active', 4.52, 136, 55.6, 76, now() - interval '59 days'),
+  ('Những điệp viên may mắn', array['Văn Tàu Nguyễn'], '6041095397', '9786041095397', 'Nhà Xuất Bản Trẻ', 2017, 207, 'Vietnamese', 'Computer Science', 'Military intelligence', 'Những điệp viên may mắn cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Military intelligence, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Military intelligence
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['đám mây', 'triển khai', 'hạ tầng', 'devops'], 'standard', 205000, 'Floor 2 • Shelf CS-08 (West Wing)', 'active', 3.94, 161, 83.7, 25, now() - interval '61 days'),
-  ('Học sâu và thị giác máy tính', array['Lê Minh Triết', 'Dương Hải Yến'], '6048100337', '9786048100339', 'NXB Trẻ', 2005, 760, 'Vietnamese', 'Computer Science', 'Artificial Intelligence', 'Học sâu và thị giác máy tính cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Artificial Intelligence, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Artificial Intelligence
+4. Bài tập ứng dụng và tài liệu tham khảo', array['điệp', 'viên', 'may', 'mắn', 'military'], 'standard', 405000, 'Floor 2 • Shelf CS-08 (West Wing)', null, 'active', 4.03, 60, 30.6, 24, now() - interval '61 days'),
+  ('Tình khúc Vũ Thành An', array['Thành An Vũ'], '6046821363', '9786046821366', 'Phương Nam', 2015, 93, 'Vietnamese', 'Computer Science', 'Popular music', 'Tình khúc Vũ Thành An cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Popular music, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Popular music
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['học sâu', 'thị giác máy tính', 'mạng nơ-ron', 'ai'], 'standard', 215000, 'Floor 2 • Shelf CS-09 (West Wing)', 'active', 4.59, 52, 76.7, 74, now() - interval '63 days'),
-  ('Tối ưu truy vấn và hiệu năng SQL', array['Đinh Văn Sơn', 'Trần Đức Hùng'], '6048100345', '9786048100346', 'NXB Thông tin và Truyền thông', 2005, 536, 'Vietnamese', 'Computer Science', 'Databases', 'Tối ưu truy vấn và hiệu năng SQL cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Databases, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Databases
+4. Bài tập ứng dụng và tài liệu tham khảo', array['tình', 'khúc', 'thành', 'popular', 'music'], 'premium', 340000, 'Floor 2 • Shelf CS-09 (West Wing)', null, 'active', 4.44, 147, 38.1, 58, now() - interval '63 days'),
+  ('Nửa thế kỷ công nghệ thông tin Việt Nam', array['Lê Thắng Thái'], '6047760309', '9786047760305', 'Nhà xuất bản Thế giới', 2019, 642, 'Vietnamese', 'Computer Science', 'Information technology', 'Nửa thế kỷ công nghệ thông tin Việt Nam cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Information technology, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Information technology
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['sql', 'hiệu năng', 'truy vấn', 'giao dịch'], 'standard', 330000, 'Floor 2 • Shelf CS-10 (West Wing)', 'active', 4.27, 124, 63.7, 26, now() - interval '64 days'),
-  ('Phân tích thiết kế hướng đối tượng', array['Mai Xuân Trường', 'Phan Trọng Nghĩa'], '6048100353', '9786048100353', 'NXB Bách Khoa Hà Nội', 2025, 304, 'Vietnamese', 'Computer Science', 'Software Engineering', 'Phân tích thiết kế hướng đối tượng cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Software Engineering, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Software Engineering
+4. Bài tập ứng dụng và tài liệu tham khảo', array['nửa', 'công', 'nghệ', 'thông', 'tin'], 'standard', 330000, 'Floor 2 • Shelf CS-10 (West Wing)', null, 'active', 4.06, 129, 78.8, 16, now() - interval '64 days'),
+  ('Sách trắng công nghệ thông tin và truyền thông Việt Nam 2020', array['Vietnam. Bộ thông tin và truyền thông'], '6048051042', '9786048051044', 'Nhà xuất bản Thông tin và truyền thông', 2021, 91, 'Vietnamese', 'Computer Science', 'Information technology', 'Sách trắng công nghệ thông tin và truyền thông Việt Nam 2020 cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Information technology, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Information technology
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['hướng đối tượng', 'uml', 'thiết kế', 'kiến trúc'], 'premium', 375000, 'Floor 2 • Shelf CS-11 (West Wing)', 'active', 4.58, 169, 43.8, 44, now() - interval '66 days'),
-  ('Xây dựng API bền vững và bảo mật', array['Đinh Văn Sơn', 'Kiều Hữu Phước'], '6048100361', '9786048100360', 'NXB Đại học Quốc gia TP.HCM', 2007, 672, 'Vietnamese', 'Computer Science', 'Software Engineering', 'Xây dựng API bền vững và bảo mật cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Software Engineering, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Software Engineering
+4. Bài tập ứng dụng và tài liệu tham khảo', array['sách', 'trắng', 'công', 'nghệ', 'thông'], 'standard', 175000, 'Floor 2 • Shelf CS-11 (West Wing)', null, 'active', 4.60, 71, 80.6, 12, now() - interval '66 days'),
+  ('Sách trắng công nghệ thông tin và truyền thông Việt Nam 2019', array['Vietnam. Bộ thông tin và truyền thông'], '604804335X', '9786048043353', 'Nhà xuất bản Thông tin và truyền thông', 2019, 85, 'Vietnamese', 'Computer Science', 'Information technology', 'Sách trắng công nghệ thông tin và truyền thông Việt Nam 2019 cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Information technology, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Information technology
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['api', 'rest', 'xác thực', 'bảo mật'], 'standard', 395000, 'Floor 2 • Shelf CS-12 (West Wing)', 'active', 4.42, 7, 62.6, 60, now() - interval '68 days'),
-  ('Quantum Fields Demystified', array['Edward Wilson'], '1968100377', '9781968100377', 'Basic Press', 1998, 240, 'English', 'Science', 'Quantum Mechanics', 'Quantum Fields Demystified offers a structured, practical exploration of Quantum Mechanics with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Quantum Mechanics
+4. Bài tập ứng dụng và tài liệu tham khảo', array['sách', 'trắng', 'công', 'nghệ', 'thông'], 'standard', 375000, 'Floor 2 • Shelf CS-12 (West Wing)', null, 'active', 4.38, 56, 67.3, 75, now() - interval '68 days'),
+  ('Quantum cosmology', array['Li Zhi Fang', 'Remo Ruffini'], '9971502933', '9789971502935', 'World Scientific Publishing', 1987, 335, 'English', 'Science', 'Quantum theory', 'The standard Big Bang cosmological model is a successful theory to explain the most important astronomical observations, namely, Hubble''s redshsift law, the cosmic helium abundance and the cosmic microwave background. Quantum cosmology offers a structured, practical exploration of Quantum theory with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Quantum theory
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['quantum', 'physics', 'fields', 'particles'], 'standard', 350000, 'Floor 2 • Shelf SC-01 (East Wing)', 'active', 4.19, 163, 70.6, 10, now() - interval '70 days'),
-  ('Linear Algebra for Data Scientists', array['Cathy ONeil'], '1968100385', '9781968100384', 'Basic Press', 2022, 640, 'English', 'Science', 'Mathematics', 'Linear Algebra for Data Scientists offers a structured, practical exploration of Mathematics with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Mathematics
+4. Practice Problems and Further Reading', array['quantum', 'cosmology', 'theory', 'gravity', 'wave'], 'standard', 155000, 'Floor 2 • Shelf SC-01 (East Wing)', 'https://covers.openlibrary.org/b/id/2305052-L.jpg', 'active', 4.43, 69, 64.1, 48, now() - interval '70 days'),
+  ('Other Worlds', array['Paul Davies'], '0671422278', '9780671422271', 'Simon and Schuster', 1980, 207, 'English', 'Science', 'Quantum theory', 'In the early 1920s an American physicist, Clinton Joseph Davisson, began a series of investigations for the Bell Telephone Company in which nickel crystals were bombarded by a beam of electrons, similar to the beam which produces an image on a television screen. Other Worlds offers a structured, practical exploration of Quantum theory with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Quantum theory
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['linear algebra', 'matrices', 'eigenvalues', 'math'], 'premium', 225000, 'Floor 2 • Shelf SC-02 (East Wing)', 'active', 4.13, 62, 54.5, 73, now() - interval '72 days'),
-  ('Bayesian Thinking in Practice', array['Yuval Harari'], '1968100393', '9781968100391', 'Basic Press', 2001, 248, 'English', 'Science', 'Statistics', 'Bayesian Thinking in Practice offers a structured, practical exploration of Statistics with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Statistics
+4. Practice Problems and Further Reading', array['other', 'worlds', 'quantum', 'theory', 'philosophy'], 'premium', 140000, 'Floor 2 • Shelf SC-02 (East Wing)', 'https://covers.openlibrary.org/b/id/95563-L.jpg', 'active', 3.77, 128, 39.3, 12, now() - interval '72 days'),
+  ('Planck scale effects in astrophysics and cosmology', array['Giovanni Amelino-Camelia', 'Jurek Kowalski-Glikman'], '3540252630', '9783540252634', 'Springer', 2005, 413, 'English', 'Science', 'Astrophysics', 'Abstract. Quite unexpectedly, to many of us at least, Planck scale physics has in last years made irruption in present experimental physics. Planck scale effects in astrophysics and cosmology offers a structured, practical exploration of Astrophysics with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Astrophysics
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['bayesian', 'probability', 'inference', 'statistics'], 'standard', 280000, 'Floor 2 • Shelf SC-03 (East Wing)', 'active', 4.08, 46, 38.6, 71, now() - interval '74 days'),
-  ('The Fabric of Cosmology', array['Dieter Rams'], '1968100407', '9781968100407', 'Princeton University Press', 2025, 320, 'English', 'Science', 'Astronomy', 'The Fabric of Cosmology offers a structured, practical exploration of Astronomy with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Astronomy
+4. Practice Problems and Further Reading', array['planck', 'scale', 'effects', 'astrophysics', 'cosmology'], 'standard', 170000, 'Floor 2 • Shelf SC-03 (East Wing)', 'https://covers.openlibrary.org/b/id/2220136-L.jpg', 'active', 4.66, 49, 30.0, 45, now() - interval '74 days'),
+  ('Introduction to General Relativity and Cosmology', array['Jerzy Plebanski', 'Andrzej Krasinski'], '0511241259', '9780511241253', 'University of Cambridge ESOL Examinations', 2006, 546, 'English', 'Science', 'Cosmology', 'The name ''relativity'' covers two physical theories. Introduction to General Relativity and Cosmology offers a structured, practical exploration of Cosmology with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Cosmology
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['cosmology', 'galaxies', 'astrophysics', 'space'], 'premium', 145000, 'Floor 2 • Shelf SC-04 (East Wing)', 'active', 4.18, 148, 37.6, 24, now() - interval '76 days'),
-  ('Mapping the Human Connectome', array['Rob Pike'], '1968100415', '9781968100414', 'Basic Press', 2002, 536, 'English', 'Science', 'Neuroscience', 'Mapping the Human Connectome offers a structured, practical exploration of Neuroscience with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Neuroscience
+4. Practice Problems and Further Reading', array['general', 'relativity', 'cosmology', 'astrophysics', 'physics'], 'premium', 195000, 'Floor 2 • Shelf SC-04 (East Wing)', 'https://covers.openlibrary.org/b/id/359671-L.jpg', 'active', 4.24, 43, 40.4, 67, now() - interval '76 days'),
+  ('Theoretical and Observational Cosmology (NATO Science Series C: (closed))', array['Marc Lachièze-Rey'], '0792359461', '9780792359463', 'Springer', 1999, 420, 'English', 'Science', 'Cosmology', 'A cosmological model represents the universe at a particular scale. Theoretical and Observational Cosmology (NATO Science Series C: (closed)) offers a structured, practical exploration of Cosmology with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Cosmology
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['neuroscience', 'brain', 'synapses', 'cognition'], 'standard', 310000, 'Floor 2 • Shelf SC-05 (East Wing)', 'active', 4.75, 38, 34.1, 29, now() - interval '77 days'),
-  ('Statistical Learning and Prediction', array['Daron Acemoglu'], '1968100423', '9781968100421', 'Oxford University Press', 2018, 584, 'English', 'Science', 'Data Science', 'Statistical Learning and Prediction offers a structured, practical exploration of Data Science with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Data Science
+4. Practice Problems and Further Reading', array['theoretical', 'observational', 'cosmology', 'nato', 'science'], 'standard', 250000, 'Floor 2 • Shelf SC-05 (East Wing)', 'https://covers.openlibrary.org/b/id/1498843-L.jpg', 'active', 4.67, 18, 28.4, 48, now() - interval '77 days'),
+  ('Elements of Newtonian mechanics', array['J. M. Knudsen', 'Jens M. Knudsen', 'Poul G. Hjorth'], '3540608419', '9783540608417', 'Springer', 1995, 435, 'English', 'Science', 'Mechanics', 'It was an important event in the history of physics when Sir Isaac Newton in 1687 published his book Philosophiae Naturalis Principia Mathematica. Elements of Newtonian mechanics offers a structured, practical exploration of Mechanics with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Mechanics
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['regression', 'classification', 'data science', 'modeling'], 'standard', 125000, 'Floor 2 • Shelf SC-06 (East Wing)', 'active', 4.45, 31, 73.1, 75, now() - interval '79 days'),
-  ('Thermodynamics and Entropy', array['Neal Stephenson'], '1968100431', '9781968100438', 'Oxford University Press', 2002, 472, 'English', 'Science', 'Physics', 'Thermodynamics and Entropy offers a structured, practical exploration of Physics with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Physics
+4. Practice Problems and Further Reading', array['elements', 'newtonian', 'mechanics', 'problems', 'exercises'], 'standard', 275000, 'Floor 2 • Shelf SC-06 (East Wing)', 'https://covers.openlibrary.org/b/id/2225977-L.jpg', 'active', 4.16, 14, 70.6, 11, now() - interval '79 days'),
+  ('The Physics of the Early Universe', array['E. Papantonopoulos'], '3540227121', '9783540227120', 'Springer', 2005, 300, 'English', 'Science', 'Nuclear astrophysics', 'In a restricted sense Cosmology is the study of the large scale structure of the universe. The Physics of the Early Universe offers a structured, practical exploration of Nuclear astrophysics with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Nuclear astrophysics
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['thermodynamics', 'energy', 'entropy', 'mechanics'], 'premium', 140000, 'Floor 2 • Shelf SC-07 (East Wing)', 'active', 4.68, 64, 59.3, 25, now() - interval '81 days'),
-  ('Calculus of Variations', array['Edward Tufte'], '196810044X', '9781968100445', 'Basic Press', 2007, 656, 'English', 'Science', 'Mathematics', 'Calculus of Variations offers a structured, practical exploration of Mathematics with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Mathematics
+4. Practice Problems and Further Reading', array['physics', 'early', 'universe', 'nuclear', 'astrophysics'], 'standard', 350000, 'Floor 2 • Shelf SC-07 (East Wing)', 'https://covers.openlibrary.org/b/id/2219184-L.jpg', 'active', 4.29, 79, 32.4, 45, now() - interval '81 days'),
+  ('Krylov solvers for linear algebraic systems', array['Charles George Broyden', 'Maria Teresa Vespucci'], '0080478875', '9780080478876', 'Elsevier Science', 2004, 342, 'English', 'Science', 'Numerical solutions', 'We wish to solve the system of linear equations Ax = b where A Rm xn is a real large sparse matrix and b is a real vector. Krylov solvers for linear algebraic systems offers a structured, practical exploration of Numerical solutions with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Numerical solutions
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['calculus', 'analysis', 'optimization', 'differential'], 'premium', 275000, 'Floor 2 • Shelf SC-08 (East Wing)', 'active', 4.24, 69, 28.3, 76, now() - interval '83 days'),
-  ('Planetary Climate Dynamics', array['John Berger'], '1968100458', '9781968100452', 'Basic Press', 2011, 288, 'English', 'Science', 'Climate Science', 'Planetary Climate Dynamics offers a structured, practical exploration of Climate Science with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Climate Science
+4. Practice Problems and Further Reading', array['krylov', 'solvers', 'linear', 'algebraic', 'systems'], 'premium', 185000, 'Floor 2 • Shelf SC-08 (East Wing)', 'https://covers.openlibrary.org/b/id/1233060-L.jpg', 'active', 4.17, 145, 32.5, 24, now() - interval '83 days'),
+  ('Differential equations, dynamical systems, and an introduction to chaos', array['Morris W. Hirsch', 'Morris W. Hirsch', 'Stephen Smale'], '0123820103', '9780123820105', 'Elsevier Science & Technology', 2003, 425, 'English', 'Science', 'Chaotic behavior in systems', 'The differential equation familiar to all calculus students dx/dt = ax is the simplest differential equation. Differential equations, dynamical systems, and an introduction to chaos offers a structured, practical exploration of Chaotic behavior in systems with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Chaotic behavior in systems
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['climate', 'atmosphere', 'oceans', 'modeling'], 'standard', 280000, 'Floor 2 • Shelf SC-09 (East Wing)', 'active', 3.98, 76, 37.2, 30, now() - interval '85 days'),
-  ('Signals, Noise, and Information', array['Arthur Clarke', 'Christopher Bishop'], '1968100466', '9781968100469', 'Basic Press', 2002, 488, 'English', 'Science', 'Data Science', 'Signals, Noise, and Information offers a structured, practical exploration of Data Science with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Data Science
+4. Practice Problems and Further Reading', array['differential', 'equations', 'dynamical', 'systems', 'chaos'], 'standard', 260000, 'Floor 2 • Shelf SC-09 (East Wing)', 'https://covers.openlibrary.org/b/id/14403477-L.jpg', 'active', 4.26, 23, 73.2, 60, now() - interval '85 days'),
+  ('Convolution operators and factorization of almost periodic matrix functions', array['Albrecht Böttcher', 'Yuri I. Karlovich', 'Ilya M. Spitkovsky'], '3034881525', '9783034881524', 'Birkhäuser Basel', 2002, 473, 'English', 'Science', 'Factorization (Mathematics)', 'In this chapter we introduce convolution operators on the line, on a half-line, and on finite intervals. Convolution operators and factorization of almost periodic matrix functions offers a structured, practical exploration of Factorization (Mathematics) with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Factorization (Mathematics)
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['information theory', 'signals', 'entropy', 'analytics'], 'premium', 310000, 'Floor 2 • Shelf SC-10 (East Wing)', 'active', 4.53, 149, 75.8, 30, now() - interval '87 days'),
-  ('Relativity and Curved Spacetime', array['Marty Cagan', 'Malcolm Gladwell'], '1968100474', '9781968100476', 'Princeton University Press', 2017, 320, 'English', 'Science', 'Physics', 'Relativity and Curved Spacetime offers a structured, practical exploration of Physics with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Physics
+4. Practice Problems and Further Reading', array['convolution', 'operators', 'factorization', 'almost', 'periodic'], 'standard', 135000, 'Floor 2 • Shelf SC-10 (East Wing)', 'https://covers.openlibrary.org/b/id/5364675-L.jpg', 'active', 4.22, 108, 44.3, 65, now() - interval '87 days'),
+  ('Physics for scientists and engineers with modern physics', array['Douglas C. Giancoli'], '0136740529', '9780136740520', 'Pearson College Div', 1988, 1088, 'English', 'Science', 'Physics', 'Physics for scientists and engineers with modern physics offers a structured, practical exploration of Physics with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Physics
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['relativity', 'gravity', 'spacetime', 'einstein'], 'standard', 165000, 'Floor 2 • Shelf SC-11 (East Wing)', 'draft', 4.66, 0, 0.0, 0, now() - interval '88 days'),
-  ('Number Theory and Prime Mysteries', array['Steven Strogatz'], '1968100482', '9781968100483', 'Penguin Science', 2016, 616, 'English', 'Science', 'Mathematics', 'Number Theory and Prime Mysteries offers a structured, practical exploration of Mathematics with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Mathematics
+4. Practice Problems and Further Reading', array['physics', 'scientists', 'engineers', 'textbooks', 'natuurkunde'], 'standard', 285000, 'Floor 2 • Shelf SC-11 (East Wing)', 'https://covers.openlibrary.org/b/id/81753-L.jpg', 'draft', 4.37, 0, 0.0, 0, now() - interval '88 days'),
+  ('Quantum gravity, quantum cosmology, and Lorentzian geometries', array['Giampiero Esposito'], '0387558365', '9780387558363', 'Springer Verlag', 1992, 349, 'English', 'Science', 'Quantum gravity', 'Quantum gravity, quantum cosmology, and Lorentzian geometries offers a structured, practical exploration of Quantum gravity with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Quantum gravity
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['primes', 'number theory', 'modular', 'proofs'], 'premium', 310000, 'Floor 2 • Shelf SC-12 (East Wing)', 'active', 4.85, 164, 46.2, 47, now() - interval '90 days'),
-  ('Exoplanets Beyond the Solar Rim', array['Margaret Atwood'], '1968100490', '9781968100490', 'Penguin Science', 2013, 248, 'English', 'Science', 'Astronomy', 'Exoplanets Beyond the Solar Rim offers a structured, practical exploration of Astronomy with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Astronomy
+4. Practice Problems and Further Reading', array['quantum', 'gravity', 'cosmology', 'lorentzian', 'geometries'], 'standard', 325000, 'Floor 2 • Shelf SC-12 (East Wing)', 'https://covers.openlibrary.org/b/id/8712446-L.jpg', 'active', 4.67, 153, 76.2, 33, now() - interval '90 days'),
+  ('Quantum cosmology and baby universes', array['Jerusalem Winter School for Theoretical Physics. (7th 1989-1990 Jerusalem)', 'S. Coleman', 'J. B. Hartle'], '1322063664', '9781322063669', 'World Scientific Pub Co Inc', 1991, 300, 'English', 'Science', 'Congresses', 'Quantum cosmology and baby universes offers a structured, practical exploration of Congresses with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Congresses
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['exoplanets', 'telescopes', 'astronomy', 'orbits'], 'standard', 175000, 'Floor 2 • Shelf SC-01 (East Wing)', 'active', 3.75, 148, 68.4, 11, now() - interval '92 days'),
-  ('Memory, Sleep, and Neural Plasticity', array['Isaac Asimov', 'Brian Greene'], '1968100504', '9781968100506', 'Princeton University Press', 2014, 544, 'English', 'Science', 'Neuroscience', 'Memory, Sleep, and Neural Plasticity offers a structured, practical exploration of Neuroscience with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Neuroscience
+4. Practice Problems and Further Reading', array['quantum', 'cosmology', 'baby', 'universes', 'congresses'], 'premium', 270000, 'Floor 2 • Shelf SC-01 (East Wing)', 'https://covers.openlibrary.org/b/id/8662328-L.jpg', 'active', 4.56, 133, 46.1, 39, now() - interval '92 days'),
+  ('Relativistic cosmology', array['George F. R. Ellis'], '113921053X', '9781139210539', 'Cambridge University Press', 2012, 622, 'English', 'Science', 'SCIENCE / Cosmology', 'Relativistic cosmology offers a structured, practical exploration of SCIENCE / Cosmology with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of SCIENCE / Cosmology
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['memory', 'neurobiology', 'sleep', 'plasticity'], 'standard', 280000, 'Floor 2 • Shelf SC-02 (East Wing)', 'active', 4.26, 163, 59.9, 80, now() - interval '94 days'),
-  ('Causal Inference for Researchers', array['Nassim Taleb', 'Jane Goodall'], '1968100512', '9781968100513', 'Penguin Science', 2020, 248, 'English', 'Science', 'Statistics', 'Causal Inference for Researchers offers a structured, practical exploration of Statistics with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Statistics
+4. Practice Problems and Further Reading', array['relativistic', 'cosmology', 'science', 'astrophysics', 'quantum'], 'premium', 155000, 'Floor 2 • Shelf SC-02 (East Wing)', 'https://covers.openlibrary.org/b/id/8714546-L.jpg', 'active', 4.13, 15, 72.6, 10, now() - interval '94 days'),
+  ('Lost in math', array['Sabine Hossenfelder'], '8378864596', '9788378864592', 'Copernicus Center Press', 2018, 326, 'English', 'Science', 'Quantum theory', 'Lost in math offers a structured, practical exploration of Quantum theory with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Quantum theory
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['causality', 'experiments', 'statistics', 'econometrics'], 'premium', 205000, 'Floor 2 • Shelf SC-03 (East Wing)', 'active', 4.54, 97, 81.6, 51, now() - interval '96 days'),
-  ('Optics and Photonics Fundamentals', array['Donald Knuth'], '1968100520', '9781968100520', 'Oxford University Press', 2001, 376, 'English', 'Science', 'Physics', 'Optics and Photonics Fundamentals offers a structured, practical exploration of Physics with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Physics
+4. Practice Problems and Further Reading', array['lost', 'math', 'quantum', 'theory', 'aesthetics'], 'standard', 210000, 'Floor 2 • Shelf SC-03 (East Wing)', 'https://covers.openlibrary.org/b/id/12391450-L.jpg', 'active', 3.92, 155, 65.8, 62, now() - interval '96 days'),
+  ('Lectures on Particle Physics, Astrophysics and Cosmology', array['Carlos Merino'], '3319122371', '9783319122373', 'Springer', 2014, 480, 'English', 'Science', 'Astrophysics', 'Lectures on Particle Physics, Astrophysics and Cosmology offers a structured, practical exploration of Astrophysics with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Astrophysics
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['optics', 'lasers', 'photonics', 'waves'], 'premium', 315000, 'Floor 2 • Shelf SC-04 (East Wing)', 'active', 4.90, 110, 45.0, 48, now() - interval '98 days'),
-  ('Stochastic Processes Made Clear', array['Rachel Carson'], '1968100539', '9781968100537', 'Basic Press', 2026, 432, 'English', 'Science', 'Mathematics', 'Stochastic Processes Made Clear offers a structured, practical exploration of Mathematics with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Mathematics
+4. Practice Problems and Further Reading', array['lectures', 'particle', 'physics', 'astrophysics', 'cosmology'], 'standard', 295000, 'Floor 2 • Shelf SC-04 (East Wing)', 'https://covers.openlibrary.org/b/id/10211799-L.jpg', 'active', 4.45, 28, 40.5, 13, now() - interval '98 days'),
+  ('Relativistic astrophysics and cosmology', array['Peter Höyng'], '1402045212', '9781402045219', 'Springer', 2006, 291, 'English', 'Science', 'Relativistic astrophysics', 'Relativistic astrophysics and cosmology offers a structured, practical exploration of Relativistic astrophysics with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Relativistic astrophysics
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['markov', 'stochastic', 'random', 'probability'], 'standard', 295000, 'Floor 2 • Shelf SC-05 (East Wing)', 'active', 4.32, 95, 84.3, 37, now() - interval '100 days'),
-  ('Computational Astrophysics', array['Kazuo Ishiguro'], '1968100547', '9781968100544', 'Penguin Science', 1998, 504, 'English', 'Science', 'Astronomy', 'Computational Astrophysics offers a structured, practical exploration of Astronomy with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Astronomy
+4. Practice Problems and Further Reading', array['relativistic', 'astrophysics', 'cosmology', 'physics', 'astronomy'], 'standard', 285000, 'Floor 2 • Shelf SC-05 (East Wing)', 'https://covers.openlibrary.org/b/id/8714541-L.jpg', 'active', 4.06, 28, 43.6, 8, now() - interval '100 days'),
+  ('Quantum', array['Edgard Elbaz'], '3642643272', '9783642643279', 'Springer Berlin Heidelberg', 1998, 613, 'English', 'Science', 'Quantum theory', 'Quantum offers a structured, practical exploration of Quantum theory with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Quantum theory
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['simulations', 'stars', 'astrophysics', 'numerical'], 'premium', 295000, 'Floor 2 • Shelf SC-06 (East Wing)', 'active', 3.97, 21, 65.4, 3, now() - interval '101 days'),
-  ('Experimental Design Essentials', array['Ted Chiang', 'Ursula Le Guin'], '1968100555', '9781968100551', 'Basic Press', 2013, 520, 'English', 'Science', 'Statistics', 'Experimental Design Essentials offers a structured, practical exploration of Statistics with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Statistics
+4. Practice Problems and Further Reading', array['quantum', 'theory', 'astronomy', 'physics', 'astrophysics'], 'premium', 275000, 'Floor 2 • Shelf SC-06 (East Wing)', 'https://covers.openlibrary.org/b/id/8712606-L.jpg', 'active', 4.43, 159, 47.6, 18, now() - interval '101 days'),
+  ('Quantum Gravity and Quantum Cosmology', array['Gianluca Calcagni'], '3642330363', '9783642330360', 'Springer Berlin Heidelberg', 2013, 399, 'English', 'Science', 'Astronomy', 'Quantum Gravity and Quantum Cosmology offers a structured, practical exploration of Astronomy with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Astronomy
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['ab testing', 'experiments', 'sampling', 'hypothesis'], 'standard', 240000, 'Floor 2 • Shelf SC-07 (East Wing)', 'active', 4.07, 31, 38.9, 59, now() - interval '103 days'),
-  ('Electromagnetism in Modern Tech', array['Judea Pearl'], '1968100563', '9781968100568', 'Princeton University Press', 2006, 592, 'English', 'Science', 'Physics', 'Electromagnetism in Modern Tech offers a structured, practical exploration of Physics with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Physics
+4. Practice Problems and Further Reading', array['quantum', 'gravity', 'cosmology', 'astronomy', 'relativity'], 'standard', 160000, 'Floor 2 • Shelf SC-07 (East Wing)', 'https://covers.openlibrary.org/b/id/8712445-L.jpg', 'active', 4.68, 15, 39.0, 24, now() - interval '103 days'),
+  ('Beyond Einstein Gravity', array['Valerio Faraoni'], '9400701640', '9789400701649', 'Springer Science+Business Media B.V.', 2010, 448, 'English', 'Science', 'Mathematics', 'Beyond Einstein Gravity offers a structured, practical exploration of Mathematics with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Mathematics
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['electromagnetism', 'maxwell', 'circuits', 'waves'], 'standard', 315000, 'Floor 2 • Shelf SC-08 (East Wing)', 'active', 3.79, 140, 36.9, 9, now() - interval '105 days'),
-  ('Topology Through Visual Intuition', array['Rob Pike', 'Christopher Alexander'], '1968100571', '9781968100575', 'Basic Press', 2012, 480, 'English', 'Science', 'Mathematics', 'Topology Through Visual Intuition offers a structured, practical exploration of Mathematics with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Mathematics
+4. Practice Problems and Further Reading', array['beyond', 'einstein', 'gravity', 'mathematics', 'astronomy'], 'standard', 310000, 'Floor 2 • Shelf SC-08 (East Wing)', 'https://covers.openlibrary.org/b/id/8623007-L.jpg', 'active', 4.26, 156, 84.7, 59, now() - interval '105 days'),
+  ('Particle Physics and Astrophysics Current Viewpoints', array['Heinrich Mitter'], '3642743935', '9783642743931', 'Springer Berlin Heidelberg', 1989, 309, 'English', 'Science', 'Quantum theory', 'Particle Physics and Astrophysics Current Viewpoints offers a structured, practical exploration of Quantum theory with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Quantum theory
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['topology', 'geometry', 'manifolds', 'spaces'], 'standard', 320000, 'Floor 2 • Shelf SC-09 (East Wing)', 'active', 4.79, 58, 49.2, 11, now() - interval '107 days'),
-  ('Vật lý lượng tử cho người mới bắt đầu', array['Đỗ Mỹ Duyên', 'Trần Văn Kiên'], '6048100582', '9786048100582', 'NXB Giáo dục Việt Nam', 2008, 608, 'Vietnamese', 'Science', 'Quantum Mechanics', 'Vật lý lượng tử cho người mới bắt đầu cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Quantum Mechanics, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Quantum Mechanics
+4. Practice Problems and Further Reading', array['particle', 'physics', 'astrophysics', 'current', 'viewpoints'], 'standard', 285000, 'Floor 2 • Shelf SC-09 (East Wing)', 'https://covers.openlibrary.org/b/id/9324925-L.jpg', 'active', 4.35, 15, 31.5, 26, now() - interval '107 days'),
+  ('Văn học hiện đại', array['Thiên Thụ Nguyễn'], '0978082125', '9780978082123', 'Gia Hội', 2006, 304, 'Vietnamese', 'Science', 'Vietnamese literature', 'Văn học hiện đại cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Vietnamese literature, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Vietnamese literature
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['lượng tử', 'vật lý', 'nguyên tử', 'năng lượng'], 'standard', 305000, 'Floor 2 • Shelf SC-10 (East Wing)', 'active', 4.01, 104, 79.8, 59, now() - interval '109 days'),
-  ('Đại số tuyến tính và ứng dụng kỹ thuật', array['Lý Quang Khải'], '6048100590', '9786048100599', 'NXB Giáo dục Việt Nam', 2002, 432, 'Vietnamese', 'Science', 'Mathematics', 'Đại số tuyến tính và ứng dụng kỹ thuật cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Mathematics, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Mathematics
+4. Bài tập ứng dụng và tài liệu tham khảo', array['văn', 'học', 'hiện', 'đại', 'vietnamese'], 'standard', 325000, 'Floor 2 • Shelf SC-10 (East Wing)', 'https://covers.openlibrary.org/b/id/12943003-L.jpg', 'active', 3.76, 146, 71.4, 42, now() - interval '109 days'),
+  ('Kinh Việt', array['Nam Thiên'], '1875413006', '9781875413003', 'Hoa Tiên Rò̂ng', 1993, 534, 'Vietnamese', 'Science', 'History', 'Kinh Việt cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực History, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về History
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['đại số tuyến tính', 'ma trận', 'vectơ', 'toán học'], 'premium', 165000, 'Floor 2 • Shelf SC-11 (East Wing)', 'active', 4.67, 57, 73.2, 54, now() - interval '111 days'),
-  ('Xác suất thống kê trong phân tích dữ liệu', array['Bùi Thanh Tùng'], '6048100604', '9786048100605', 'NXB Đại học Quốc gia Hà Nội', 2010, 416, 'Vietnamese', 'Science', 'Statistics', 'Xác suất thống kê trong phân tích dữ liệu cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Statistics, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Statistics
+4. Bài tập ứng dụng và tài liệu tham khảo', array['kinh', 'việt', 'history', 'vietnamese', 'national'], 'standard', 220000, 'Floor 2 • Shelf SC-11 (East Wing)', 'https://covers.openlibrary.org/b/id/10772888-L.jpg', 'active', 4.48, 9, 49.4, 75, now() - interval '111 days'),
+  ('Gạch ngói và vật liệu trang trí trên mái thời Lý-Trần-Hồ', array['Hồng Sơn Đặng'], '6047717438', '9786047717439', 'Nhà xuất bản Thế giới', 2016, 581, 'Vietnamese', 'Science', 'Architectural Decoration and ornament', 'Gạch ngói và vật liệu trang trí trên mái thời Lý-Trần-Hồ cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Architectural Decoration and ornament, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Architectural Decoration and ornament
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['xác suất', 'thống kê', 'dữ liệu', 'suy luận'], 'standard', 250000, 'Floor 2 • Shelf SC-12 (East Wing)', 'active', 4.10, 149, 50.0, 50, now() - interval '113 days'),
-  ('Thiên văn học và hành trình khám phá vũ trụ', array['Nguyễn Minh Tuấn'], '6048100612', '9786048100612', 'NXB Tri thức', 2018, 632, 'Vietnamese', 'Science', 'Astronomy', 'Thiên văn học và hành trình khám phá vũ trụ cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Astronomy, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Astronomy
+4. Bài tập ứng dụng và tài liệu tham khảo', array['gạch', 'ngói', 'vật', 'liệu', 'trang'], 'premium', 195000, 'Floor 2 • Shelf SC-12 (East Wing)', null, 'active', 3.94, 103, 38.7, 80, now() - interval '113 days'),
+  ('Bang tù sinh vât, lich su, đia lý', array['Helena Korpela', 'Sirpa-Leena Rusanen', 'Helena Samuli'], '9517194056', '9789517194051', 'Ban giáo duc', 1995, 136, 'Vietnamese', 'Science', 'Sanakirjat', 'Bang tù sinh vât, lich su, đia lý cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Sanakirjat, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Sanakirjat
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['thiên văn', 'vũ trụ', 'hành tinh', 'ngân hà'], 'standard', 335000, 'Floor 2 • Shelf SC-01 (East Wing)', 'active', 4.18, 166, 74.1, 22, now() - interval '114 days'),
-  ('Thần kinh học về trí nhớ và tập trung', array['Phan Trọng Nghĩa', 'Đặng Công Danh'], '6048100620', '9786048100629', 'NXB Giáo dục Việt Nam', 2012, 216, 'Vietnamese', 'Science', 'Neuroscience', 'Thần kinh học về trí nhớ và tập trung cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Neuroscience, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Neuroscience
+4. Bài tập ứng dụng và tài liệu tham khảo', array['bang', 'sinh', 'vât', 'lich', 'đia'], 'premium', 130000, 'Floor 2 • Shelf SC-01 (East Wing)', null, 'active', 3.99, 65, 82.5, 15, now() - interval '114 days'),
+  ('Đế quốc An Nam và người dân An Nam', array['J. Silvestre', 'Tín Dụng Phan'], '6048451709', '9786048451707', 'Nhà xuất bản Đà Nẵng', 2020, 342, 'Vietnamese', 'Science', 'Description and travel', 'Đế quốc An Nam và người dân An Nam cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Description and travel, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Description and travel
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['thần kinh', 'não bộ', 'trí nhớ', 'nhận thức'], 'premium', 320000, 'Floor 2 • Shelf SC-02 (East Wing)', 'active', 3.96, 30, 72.4, 11, now() - interval '116 days'),
-  ('Giải tích nhiều biến và phương trình vi phân', array['Kiều Hữu Phước', 'Đinh Văn Sơn'], '6048100639', '9786048100636', 'NXB Thế giới', 2016, 488, 'Vietnamese', 'Science', 'Mathematics', 'Giải tích nhiều biến và phương trình vi phân cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Mathematics, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Mathematics
+4. Bài tập ứng dụng và tài liệu tham khảo', array['quốc', 'nam', 'người', 'dân', 'description'], 'standard', 190000, 'Floor 2 • Shelf SC-02 (East Wing)', null, 'active', 3.75, 131, 73.3, 27, now() - interval '116 days'),
+  ('Hang công chúa', array['A Kiều Lý', 'Hội văn học nghệ thuật các dân tộc thiẻ̂u só̂ Việt Nam'], '6049771804', '9786049771804', 'Nhà xuất bản Hội nhà văn', 2019, 251, 'Vietnamese', 'Science', 'Vietnamese Short stories', 'Hang công chúa cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Vietnamese Short stories, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Vietnamese Short stories
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['giải tích', 'vi phân', 'tích phân', 'toán cao cấp'], 'standard', 285000, 'Floor 2 • Shelf SC-03 (East Wing)', 'active', 4.90, 137, 48.3, 19, now() - interval '118 days'),
-  ('Biến đổi khí hậu và năng lượng tái tạo', array['Phan Nhật Ánh', 'Lương Thảo Nguyên'], '6048100647', '9786048100643', 'NXB Giáo dục Việt Nam', 2026, 360, 'Vietnamese', 'Science', 'Climate Science', 'Biến đổi khí hậu và năng lượng tái tạo cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Climate Science, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Climate Science
+4. Bài tập ứng dụng và tài liệu tham khảo', array['hang', 'công', 'chúa', 'vietnamese', 'short'], 'standard', 185000, 'Floor 2 • Shelf SC-03 (East Wing)', null, 'active', 4.03, 151, 44.2, 60, now() - interval '118 days'),
+  ('Em, facebook và tôi', array['Quang Minh Lưu'], '6046929830', '9786046929833', 'NXB Tổng hợp TP.HCM', 2014, 215, 'Vietnamese', 'Science', 'Vietnamese Short stories', 'Em, facebook và tôi cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Vietnamese Short stories, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Vietnamese Short stories
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['khí hậu', 'năng lượng', 'môi trường', 'bền vững'], 'standard', 320000, 'Floor 2 • Shelf SC-04 (East Wing)', 'active', 4.87, 47, 48.3, 63, now() - interval '120 days'),
-  ('Cơ học cổ điển và dao động sóng', array['Phạm Quốc Bảo'], '6048100655', '9786048100650', 'NXB Giáo dục Việt Nam', 2007, 656, 'Vietnamese', 'Science', 'Physics', 'Cơ học cổ điển và dao động sóng cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Physics, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Physics
+4. Bài tập ứng dụng và tài liệu tham khảo', array['facebook', 'tôi', 'vietnamese', 'short', 'stories'], 'standard', 340000, 'Floor 2 • Shelf SC-04 (East Wing)', null, 'active', 3.84, 85, 66.5, 6, now() - interval '120 days'),
+  ('24 cung bậc trái tim', array['Trang Thơ', 'Lâm Moon', 'Xuân Oanh'], '6041045225', '9786041045224', 'NXB Tổng hợp TP.HCM', 2014, 224, 'Vietnamese', 'Science', 'Vietnamese Short stories', '24 cung bậc trái tim cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Vietnamese Short stories, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Vietnamese Short stories
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['cơ học', 'dao động', 'sóng', 'vật lý'], 'standard', 175000, 'Floor 2 • Shelf SC-05 (East Wing)', 'active', 4.54, 85, 41.4, 76, now() - interval '122 days'),
-  ('Phân tích dữ liệu từ lý thuyết đến mô hình', array['Tô Khánh Vy'], '6048100663', '9786048100667', 'NXB Đại học Quốc gia Hà Nội', 2013, 592, 'Vietnamese', 'Science', 'Data Science', 'Phân tích dữ liệu từ lý thuyết đến mô hình cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Data Science, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Data Science
+4. Bài tập ứng dụng và tài liệu tham khảo', array['cung', 'bậc', 'trái', 'tim', 'vietnamese'], 'standard', 180000, 'Floor 2 • Shelf SC-05 (East Wing)', null, 'active', 4.52, 68, 69.7, 38, now() - interval '122 days'),
+  ('Mùa giã cốm', array['Nguyễn Anh Trần'], '604989535X', '9786049895357', 'Nhà xuất bản Văn học', 2020, 238, 'Vietnamese', 'Science', 'Social life and customs', 'Mùa giã cốm cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Social life and customs, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Social life and customs
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['dữ liệu', 'mô hình', 'phân tích', 'dự báo'], 'premium', 235000, 'Floor 2 • Shelf SC-06 (East Wing)', 'active', 4.74, 65, 54.4, 25, now() - interval '124 days'),
-  ('Toán rời rạc và logic hình thức', array['Phạm Anh Thư', 'Bùi Thanh Tùng'], '6048100671', '9786048100674', 'NXB Thế giới', 2021, 408, 'Vietnamese', 'Science', 'Mathematics', 'Toán rời rạc và logic hình thức cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Mathematics, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Mathematics
+4. Bài tập ứng dụng và tài liệu tham khảo', array['mùa', 'giã', 'cốm', 'social', 'life'], 'standard', 190000, 'Floor 2 • Shelf SC-06 (East Wing)', null, 'active', 3.87, 91, 50.0, 30, now() - interval '124 days'),
+  ('Tâm bệnh học', array['Toàn Phạm'], '145077783X', '9781450777834', 'Toàn Phạm', 2011, 404, 'Vietnamese', 'Science', 'Psychiatry', 'Tâm bệnh học cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Psychiatry, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Psychiatry
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['toán rời rạc', 'logic', 'tổ hợp', 'đồ thị'], 'standard', 225000, 'Floor 2 • Shelf SC-07 (East Wing)', 'active', 4.72, 82, 68.3, 23, now() - interval '125 days'),
-  ('Quang học ứng dụng và công nghệ laser', array['Ngô Gia Huy'], '604810068X', '9786048100681', 'NXB Giáo dục Việt Nam', 2023, 248, 'Vietnamese', 'Science', 'Physics', 'Quang học ứng dụng và công nghệ laser cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Physics, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Physics
+4. Bài tập ứng dụng và tài liệu tham khảo', array['tâm', 'bệnh', 'học', 'psychiatry', 'mental'], 'premium', 345000, 'Floor 2 • Shelf SC-07 (East Wing)', null, 'active', 4.72, 44, 85.3, 59, now() - interval '125 days'),
+  ('Anh Thơ toàn tập', array['Anh Thơ', 'Cẩm Thơ'], '6049760438', '9786049760433', 'Nhà xuất bản Văn học', 2018, 304, 'Vietnamese', 'Science', 'Vietnamese Poets', 'Anh Thơ toàn tập cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Vietnamese Poets, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Vietnamese Poets
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['quang học', 'ánh sáng', 'laser', 'vật lý'], 'standard', 345000, 'Floor 2 • Shelf SC-08 (East Wing)', 'active', 3.87, 50, 73.1, 66, now() - interval '127 days'),
-  ('Phân tích chuỗi thời gian hiện đại', array['Vũ Bảo Ngọc', 'Phan Trọng Nghĩa'], '6048100698', '9786048100698', 'NXB Đại học Quốc gia Hà Nội', 2008, 520, 'Vietnamese', 'Science', 'Statistics', 'Phân tích chuỗi thời gian hiện đại cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Statistics, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Statistics
+4. Bài tập ứng dụng và tài liệu tham khảo', array['anh', 'thơ', 'toàn', 'vietnamese', 'poets'], 'premium', 245000, 'Floor 2 • Shelf SC-08 (East Wing)', null, 'active', 3.77, 85, 66.3, 40, now() - interval '127 days'),
+  ('Vũ Trụ Từ Hư Không', array['Dong Dong Yen'], '198198528X', '9781981985289', 'CreateSpace Independent Publishing Platform', 2017, 244, 'Vietnamese', 'Science', 'Physics', 'Vũ Trụ Từ Hư Không cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Physics, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Physics
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['chuỗi thời gian', 'dự báo', 'thống kê', 'mô hình'], 'standard', 120000, 'Floor 2 • Shelf SC-09 (East Wing)', 'active', 4.48, 40, 57.7, 44, now() - interval '129 days'),
-  ('Địa vật lý và cấu trúc hành tinh', array['Phan Nhật Ánh'], '6048100701', '9786048100704', 'NXB Tri thức', 2015, 416, 'Vietnamese', 'Science', 'Astronomy', 'Địa vật lý và cấu trúc hành tinh cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Astronomy, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Astronomy
+4. Bài tập ứng dụng và tài liệu tham khảo', array['trụ', 'không', 'science', 'physics', 'mathematics'], 'standard', 120000, 'Floor 2 • Shelf SC-09 (East Wing)', null, 'active', 4.54, 156, 61.9, 46, now() - interval '129 days'),
+  ('Cuốn Sách Lớn đầu tiên của tớ', array['Catherine D. Hughes'], '6042011855', '9786042011853', 'NXB Tổng hợp TP.HCM', 2015, 127, 'Vietnamese', 'Science', 'Juvenile literature', 'Cuốn Sách Lớn đầu tiên của tớ cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Juvenile literature, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Juvenile literature
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['địa vật lý', 'trái đất', 'hành tinh', 'kiến tạo'], 'standard', 155000, 'Floor 2 • Shelf SC-10 (East Wing)', 'active', 4.66, 43, 30.4, 57, now() - interval '131 days'),
-  ('Deep Focus in a Noisy Era', array['Peter Norvig'], '1968100717', '9781968100711', 'Simon & Schuster', 2010, 216, 'English', 'Non-Fiction', 'Productivity', 'Deep Focus in a Noisy Era offers a structured, practical exploration of Productivity with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Productivity
+4. Bài tập ứng dụng và tài liệu tham khảo', array['cuốn', 'sách', 'lớn', 'đầu', 'tiên'], 'standard', 120000, 'Floor 2 • Shelf SC-10 (East Wing)', null, 'active', 4.44, 123, 78.7, 41, now() - interval '131 days'),
+  ('The Psychology of Everyday Things', array['Donald A. Norman'], '0465072992', '9780465072996', 'MIT Press', 1988, 271, 'English', 'Non-Fiction', 'Ergonomie', '"You would need an engineering degree from MIT to work this," someone once told me, shaking his head in puzzlement over his brand new digital watch. The Psychology of Everyday Things offers a structured, practical exploration of Ergonomie with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Ergonomie
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['focus', 'deep work', 'attention', 'habits'], 'standard', 175000, 'Floor 1 • Shelf NF-01 (North Wing)', 'draft', 4.11, 0, 0.0, 0, now() - interval '133 days'),
-  ('Behavioral Economics Explained', array['Julie Zhuo'], '1968100725', '9781968100728', 'Penguin Random House', 2004, 384, 'English', 'Non-Fiction', 'Economics', 'Behavioral Economics Explained offers a structured, practical exploration of Economics with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Economics
+4. Practice Problems and Further Reading', array['psychology', 'everyday', 'things', 'ergonomie', 'industrial'], 'premium', 95000, 'Floor 1 • Shelf NF-01 (North Wing)', 'https://covers.openlibrary.org/b/id/10007224-L.jpg', 'draft', 4.85, 0, 0.0, 0, now() - interval '133 days'),
+  ('The psychology of decision making', array['Lee Roy Beach', 'Lee R. (Roy) Beach', 'Terry Connolly'], '1322283230', '9781322283234', 'SAGE Publications, Incorporated', 1997, 228, 'English', 'Non-Fiction', 'Decision making', 'To better understand the problems Ralph faces, we need way of structuring our thinking. The psychology of decision making offers a structured, practical exploration of Decision making with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Decision making
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['behavioral', 'decisions', 'markets', 'incentives'], 'standard', 190000, 'Floor 1 • Shelf NF-02 (North Wing)', 'active', 4.62, 98, 68.4, 8, now() - interval '135 days'),
-  ('Systems Thinking for Leaders', array['Andy Weir', 'Barbara Liskov'], '1968100733', '9781968100735', 'HarperCollins', 2010, 288, 'English', 'Non-Fiction', 'Management', 'Systems Thinking for Leaders offers a structured, practical exploration of Management with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Management
+4. Practice Problems and Further Reading', array['psychology', 'decision', 'making', 'organization', 'management'], 'standard', 205000, 'Floor 1 • Shelf NF-02 (North Wing)', 'https://covers.openlibrary.org/b/id/511355-L.jpg', 'active', 4.85, 22, 54.2, 60, now() - interval '135 days'),
+  ('Behavioral Insights', array['Michael Hallsworth', 'Elspeth Kirkman'], '0262539403', '9780262539401', 'MIT Press', 2020, 140, 'English', 'Non-Fiction', 'Social history', 'The idea of a “behavioral” solution or approach should become meaningless, since the principles will have become absorbed into standard ways of working. Behavioral Insights offers a structured, practical exploration of Social history with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Social history
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['systems', 'strategy', 'leadership', 'organizations'], 'premium', 145000, 'Floor 1 • Shelf NF-03 (North Wing)', 'active', 4.18, 145, 55.8, 36, now() - interval '137 days'),
-  ('The Silk Roads of Innovation', array['Sean Carroll'], '1968100741', '9781968100742', 'Riverhead Press', 2003, 416, 'English', 'Non-Fiction', 'History', 'The Silk Roads of Innovation offers a structured, practical exploration of History with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of History
+4. Practice Problems and Further Reading', array['behavioral', 'insights', 'social', 'history', 'political'], 'standard', 270000, 'Floor 1 • Shelf NF-03 (North Wing)', 'https://covers.openlibrary.org/b/id/13753112-L.jpg', 'active', 4.70, 155, 42.5, 37, now() - interval '137 days'),
+  ('Why Smart People Make Big Money Mistakes - And How to Correct Them', array['Gary Belsky', 'Thomas Gilovich'], '0684859386', '9780684859385', 'Simon & Schuster', 2000, 220, 'English', 'Non-Fiction', 'Personal Finance', 'By the third day of their honeymoon in Las Vegas, the newlyweds had lost their $1,000 gambling allowance. Why Smart People Make Big Money Mistakes - And How to Correct Them offers a structured, practical exploration of Personal Finance with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Personal Finance
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['trade', 'history', 'civilizations', 'innovation'], 'premium', 150000, 'Floor 1 • Shelf NF-04 (North Wing)', 'active', 4.70, 94, 48.5, 40, now() - interval '138 days'),
-  ('Cognitive Biases and Clear Judgment', array['Octavia Butler', 'Neal Stephenson'], '196810075X', '9781968100759', 'Portfolio Press', 2024, 224, 'English', 'Non-Fiction', 'Psychology', 'Cognitive Biases and Clear Judgment offers a structured, practical exploration of Psychology with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Psychology
+4. Practice Problems and Further Reading', array['why', 'smart', 'people', 'make', 'big'], 'standard', 160000, 'Floor 1 • Shelf NF-04 (North Wing)', 'https://covers.openlibrary.org/b/id/428102-L.jpg', 'active', 4.79, 81, 45.2, 38, now() - interval '138 days'),
+  ('Resource-allocation behavior', array['Harvey J. Langholtz', 'Antoinette T. Marty', 'Christopher T. Ball'], '1402072279', '9781402072277', 'Springer London, Limited', 2002, 248, 'English', 'Non-Fiction', 'Resource allocation', 'How do people make decisions about the allocation of resources? Resource-allocation behavior offers a structured, practical exploration of Resource allocation with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Resource allocation
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['psychology', 'bias', 'reasoning', 'mind'], 'standard', 120000, 'Floor 1 • Shelf NF-05 (North Wing)', 'active', 3.79, 144, 69.2, 62, now() - interval '140 days'),
-  ('Product Discovery Playbook', array['Andrew Hunt'], '1968100768', '9781968100766', 'Riverhead Press', 2024, 488, 'English', 'Non-Fiction', 'UX & Design', 'Product Discovery Playbook offers a structured, practical exploration of UX & Design with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of UX & Design
+4. Practice Problems and Further Reading', array['resource', 'allocation', 'behavior', 'decision', 'making'], 'premium', 275000, 'Floor 1 • Shelf NF-05 (North Wing)', 'https://covers.openlibrary.org/b/id/1734712-L.jpg', 'active', 3.85, 115, 44.5, 77, now() - interval '140 days'),
+  ('The Art of War', array['孙武 (Sun Tzu)'], null, '9798640575125', 'Shi jie shu ju', 2016, 90, 'English', 'Non-Fiction', 'Open Library Staff Picks', 'SUN TZU SAID: The military is a great matter of the state. The Art of War offers a structured, practical exploration of Open Library Staff Picks with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Open Library Staff Picks
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['product', 'discovery', 'users', 'prototyping'], 'standard', 285000, 'Floor 1 • Shelf NF-06 (North Wing)', 'active', 4.34, 170, 37.2, 58, now() - interval '142 days'),
-  ('Ethics in the Age of Automation', array['Dieter Rams', 'Steven Strogatz'], '1968100776', '9781968100773', 'Penguin Random House', 2004, 384, 'English', 'Non-Fiction', 'Philosophy', 'Ethics in the Age of Automation offers a structured, practical exploration of Philosophy with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Philosophy
+4. Practice Problems and Further Reading', array['art', 'war', 'open', 'library', 'staff'], 'standard', 145000, 'Floor 1 • Shelf NF-06 (North Wing)', 'https://covers.openlibrary.org/b/id/4849549-L.jpg', 'active', 3.96, 123, 58.9, 56, now() - interval '142 days'),
+  ('The Prince', array['Niccolò Machiavelli'], null, '9798747013209', 'Sensoni', 2016, 156, 'English', 'Non-Fiction', 'Political science, early works to 1800', 'All the states, all the dominions that have held over men, have been either republics or principalities. The Prince offers a structured, practical exploration of Political science, early works to 1800 with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Political science, early works to 1800
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['ethics', 'philosophy', 'technology', 'society'], 'standard', 95000, 'Floor 1 • Shelf NF-07 (North Wing)', 'active', 4.77, 147, 57.7, 16, now() - interval '144 days'),
-  ('Macroeconomics and Global Trade', array['Kazuo Ishiguro'], '1968100784', '9781968100780', 'Simon & Schuster', 2018, 280, 'English', 'Non-Fiction', 'Economics', 'Macroeconomics and Global Trade offers a structured, practical exploration of Economics with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Economics
+4. Practice Problems and Further Reading', array['prince', 'political', 'science', 'early', 'works'], 'premium', 280000, 'Floor 1 • Shelf NF-07 (North Wing)', 'https://covers.openlibrary.org/b/id/12726168-L.jpg', 'active', 3.87, 9, 78.0, 32, now() - interval '144 days'),
+  ('Misbehaving', array['Richard H. Thaler'], '039335279X', '9780393352795', 'Norton & Company, Incorporated, W. W.', 2015, 432, 'English', 'Non-Fiction', 'behavioral economics', 'Misbehaving offers a structured, practical exploration of behavioral economics with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of behavioral economics
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['macroeconomics', 'inflation', 'trade', 'policy'], 'standard', 260000, 'Floor 1 • Shelf NF-08 (North Wing)', 'active', 4.78, 108, 68.0, 76, now() - interval '146 days'),
-  ('Urban Sociology and Public Space', array['Barbara Liskov'], '1968100792', '9781968100797', 'HarperCollins', 2003, 480, 'English', 'Non-Fiction', 'Sociology', 'Urban Sociology and Public Space offers a structured, practical exploration of Sociology with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Sociology
+4. Practice Problems and Further Reading', array['misbehaving', 'behavioral', 'economics', 'psychology', 'decision'], 'premium', 150000, 'Floor 1 • Shelf NF-08 (North Wing)', 'https://covers.openlibrary.org/b/id/8270508-L.jpg', 'active', 4.12, 33, 36.8, 68, now() - interval '146 days'),
+  ('Thinking in Bets', array['Annie Duke'], '0735216371', '9780735216372', 'Mediacat Kitaplari', 2018, 276, 'English', 'Non-Fiction', 'Management games', 'Thinking in Bets offers a structured, practical exploration of Management games with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Management games
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['cities', 'communities', 'sociology', 'urban'], 'standard', 205000, 'Floor 1 • Shelf NF-09 (North Wing)', 'active', 3.95, 32, 46.2, 77, now() - interval '148 days'),
-  ('Negotiation Without Compromise', array['Jane Goodall', 'Barbara Liskov'], '1968100806', '9781968100803', 'HarperCollins', 2019, 200, 'English', 'Non-Fiction', 'Management', 'Negotiation Without Compromise offers a structured, practical exploration of Management with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Management
+4. Practice Problems and Further Reading', array['thinking', 'bets', 'management', 'games', 'decision'], 'standard', 230000, 'Floor 1 • Shelf NF-09 (North Wing)', 'https://covers.openlibrary.org/b/id/8792782-L.jpg', 'active', 4.71, 149, 47.5, 18, now() - interval '148 days'),
+  ('Nudge', array['Richard H. Thaler', 'Cass R. Sunstein'], '0141976101', '9780141976105', 'Yale University Press', 2008, 312, 'English', 'Non-Fiction', 'Business', 'Nudge offers a structured, practical exploration of Business with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Business
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['negotiation', 'communication', 'strategy', 'leadership'], 'standard', 280000, 'Floor 1 • Shelf NF-10 (North Wing)', 'active', 3.99, 161, 64.0, 64, now() - interval '150 days'),
-  ('Research Methods in Human Factors', array['Haruki Murakami', 'Stuart Russell'], '1968100814', '9781968100810', 'Simon & Schuster', 1998, 496, 'English', 'Non-Fiction', 'UX & Design', 'Research Methods in Human Factors offers a structured, practical exploration of UX & Design with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of UX & Design
+4. Practice Problems and Further Reading', array['nudge', 'business', 'choice', 'psychology', 'consumer'], 'standard', 115000, 'Floor 1 • Shelf NF-10 (North Wing)', 'https://covers.openlibrary.org/b/id/6402116-L.jpg', 'active', 4.82, 42, 74.3, 57, now() - interval '150 days'),
+  ('Predictably Irrational', array['Dan Ariely'], '006135323X', '9780061353239', 'Harper Perennial', 2008, 368, 'English', 'Non-Fiction', 'Psychological aspects of Economics', 'Predictably Irrational offers a structured, practical exploration of Psychological aspects of Economics with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Psychological aspects of Economics
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['ux research', 'interviews', 'usability', 'design'], 'premium', 100000, 'Floor 1 • Shelf NF-11 (North Wing)', 'active', 3.85, 63, 60.9, 57, now() - interval '151 days'),
-  ('The Craft of Clear Technical Writing', array['Ed Yong'], '1968100822', '9781968100827', 'Penguin Random House', 2021, 368, 'English', 'Non-Fiction', 'Productivity', 'The Craft of Clear Technical Writing offers a structured, practical exploration of Productivity with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Productivity
+4. Practice Problems and Further Reading', array['predictably', 'irrational', 'psychological', 'aspects', 'economics'], 'standard', 95000, 'Floor 1 • Shelf NF-11 (North Wing)', 'https://covers.openlibrary.org/b/id/2314080-L.jpg', 'active', 4.45, 31, 73.1, 75, now() - interval '151 days'),
+  ('A course in behavioral economics', array['Erik Angner'], '113751292X', '9781137512925', 'Red Globe Press', 2012, 336, 'English', 'Non-Fiction', 'Economics', 'A course in behavioral economics offers a structured, practical exploration of Economics with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Economics
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['writing', 'clarity', 'documentation', 'communication'], 'standard', 280000, 'Floor 1 • Shelf NF-12 (North Wing)', 'active', 3.99, 13, 53.6, 14, now() - interval '153 days'),
-  ('Stoic Principles for Modern Work', array['Steven Strogatz'], '1968100830', '9781968100834', 'Simon & Schuster', 2008, 520, 'English', 'Non-Fiction', 'Philosophy', 'Stoic Principles for Modern Work offers a structured, practical exploration of Philosophy with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Philosophy
+4. Practice Problems and Further Reading', array['course', 'behavioral', 'economics', 'business', 'general'], 'standard', 245000, 'Floor 1 • Shelf NF-12 (North Wing)', 'https://covers.openlibrary.org/b/id/10326568-L.jpg', 'active', 4.04, 29, 33.2, 46, now() - interval '153 days'),
+  ('Handbook of behavioral economics', array['Benjamin Gilad', 'Stanley Kaish'], '0892327014', '9780892327010', 'Jai', 1986, 376, 'English', 'Non-Fiction', 'Economics', 'Handbook of behavioral economics offers a structured, practical exploration of Economics with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Economics
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['stoicism', 'resilience', 'philosophy', 'mindset'], 'standard', 215000, 'Floor 1 • Shelf NF-01 (North Wing)', 'active', 4.47, 146, 40.5, 14, now() - interval '155 days'),
-  ('Financial Markets and Valuation', array['Daniel Kahneman'], '1968100849', '9781968100841', 'Portfolio Press', 2003, 336, 'English', 'Non-Fiction', 'Economics', 'Financial Markets and Valuation offers a structured, practical exploration of Economics with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Economics
+4. Practice Problems and Further Reading', array['behavioral', 'economics', 'handbooks', 'manuals', 'psychological'], 'standard', 125000, 'Floor 1 • Shelf NF-01 (North Wing)', 'https://covers.openlibrary.org/b/id/4761405-L.jpg', 'active', 4.15, 53, 55.5, 45, now() - interval '155 days'),
+  ('Psychological foundations of marketing', array['Allan J. Kimmel'], '1315436078', '9781315436074', 'Taylor & Francis Group', 2012, 376, 'English', 'Non-Fiction', 'Marketing', 'Psychological foundations of marketing offers a structured, practical exploration of Marketing with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Marketing
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['finance', 'markets', 'valuation', 'investing'], 'standard', 285000, 'Floor 1 • Shelf NF-02 (North Wing)', 'active', 4.87, 89, 57.2, 60, now() - interval '157 days'),
-  ('Maritime Empires of Southeast Asia', array['Kazuo Ishiguro', 'Rachel Carson'], '1968100857', '9781968100858', 'Riverhead Press', 2015, 376, 'English', 'Non-Fiction', 'History', 'Maritime Empires of Southeast Asia offers a structured, practical exploration of History with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of History
+4. Practice Problems and Further Reading', array['psychological', 'foundations', 'marketing', 'aspects', 'aspect'], 'standard', 240000, 'Floor 1 • Shelf NF-02 (North Wing)', 'https://covers.openlibrary.org/b/id/13614454-L.jpg', 'active', 4.11, 162, 31.4, 53, now() - interval '157 days'),
+  ('Real-World Decision Making', array['Morris Altman'], '1440828156', '9781440828157', 'Greenwood, An imprint of ABC-CLIO, LLC', 2015, 499, 'English', 'Non-Fiction', 'Economics, psychological aspects', 'Real-World Decision Making offers a structured, practical exploration of Economics, psychological aspects with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Economics, psychological aspects
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['southeast asia', 'maritime', 'history', 'trade'], 'premium', 265000, 'Floor 1 • Shelf NF-03 (North Wing)', 'active', 4.84, 72, 80.8, 64, now() - interval '159 days'),
-  ('Team Topologies and Collaboration', array['Margaret Atwood', 'Yuval Harari'], '1968100865', '9781968100865', 'Portfolio Press', 2015, 288, 'English', 'Non-Fiction', 'Management', 'Team Topologies and Collaboration offers a structured, practical exploration of Management with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Management
+4. Practice Problems and Further Reading', array['real', 'world', 'decision', 'making', 'economics'], 'standard', 175000, 'Floor 1 • Shelf NF-03 (North Wing)', 'https://covers.openlibrary.org/b/id/14308203-L.jpg', 'active', 4.83, 6, 71.9, 28, now() - interval '159 days'),
+  ('Neuroeconomics', array['Paul W. Glimcher', 'Colin F. Camerer', 'Ernst Fehr'], '0123741769', '9780123741769', 'Academic Press', 2008, 549, 'English', 'Non-Fiction', 'Neuroeconomics', 'Neuroeconomics offers a structured, practical exploration of Neuroeconomics with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Neuroeconomics
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['teams', 'organization', 'collaboration', 'agile'], 'standard', 265000, 'Floor 1 • Shelf NF-04 (North Wing)', 'active', 4.79, 75, 33.2, 26, now() - interval '161 days'),
-  ('The Psychology of Motivation', array['Martin Kleppmann'], '1968100873', '9781968100872', 'Simon & Schuster', 2017, 208, 'English', 'Non-Fiction', 'Psychology', 'The Psychology of Motivation offers a structured, practical exploration of Psychology with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Psychology
+4. Practice Problems and Further Reading', array['neuroeconomics', 'economic', 'man', 'decision', 'making'], 'standard', 270000, 'Floor 1 • Shelf NF-04 (North Wing)', 'https://covers.openlibrary.org/b/id/6756470-L.jpg', 'active', 3.94, 116, 39.7, 53, now() - interval '161 days'),
+  ('Behavioral finance and investor types', array['Michael M. Pompian'], '1118011503', '9781118011508', 'Wiley', 2012, 256, 'English', 'Non-Fiction', 'Investments', 'Behavioral finance and investor types offers a structured, practical exploration of Investments with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Investments
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['motivation', 'flow', 'intrinsic', 'learning'], 'standard', 165000, 'Floor 1 • Shelf NF-05 (North Wing)', 'active', 4.01, 19, 36.4, 37, now() - interval '162 days'),
-  ('Critical Thinking Toolkit', array['Malcolm Gladwell', 'Jane Goodall'], '1968100881', '9781968100889', 'HarperCollins', 2025, 376, 'English', 'Non-Fiction', 'Philosophy', 'Critical Thinking Toolkit offers a structured, practical exploration of Philosophy with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Philosophy
+4. Practice Problems and Further Reading', array['behavioral', 'finance', 'investor', 'types', 'business'], 'standard', 180000, 'Floor 1 • Shelf NF-05 (North Wing)', 'https://covers.openlibrary.org/b/id/7268872-L.jpg', 'active', 3.93, 30, 40.7, 45, now() - interval '162 days'),
+  ('Why smart people make big money mistakes--and how to correct them', array['Gary Belsky'], '0684844931', '9780684844930', 'Simon & Schuster', 1999, 220, 'English', 'Non-Fiction', 'Personal Finance', 'Why smart people make big money mistakes--and how to correct them offers a structured, practical exploration of Personal Finance with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Personal Finance
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['logic', 'arguments', 'critical thinking', 'evidence'], 'standard', 155000, 'Floor 1 • Shelf NF-06 (North Wing)', 'active', 4.65, 50, 66.0, 7, now() - interval '164 days'),
-  ('Digital Economy and Platform Strategy', array['Arthur Clarke', 'Marty Cagan'], '196810089X', '9781968100896', 'Portfolio Press', 2005, 480, 'English', 'Non-Fiction', 'Economics', 'Digital Economy and Platform Strategy offers a structured, practical exploration of Economics with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Economics
+4. Practice Problems and Further Reading', array['why', 'smart', 'people', 'make', 'big'], 'premium', 275000, 'Floor 1 • Shelf NF-06 (North Wing)', 'https://covers.openlibrary.org/b/id/6797994-L.jpg', 'active', 4.43, 136, 67.3, 24, now() - interval '164 days'),
+  ('Modern developments in behavioral economics', array['J. Malcolm Dowling', 'John Malcolm Dowling', 'Yap Chin-Fang'], '9813203374', '9789813203372', 'World Scientific Publishing Company', 2007, 453, 'English', 'Non-Fiction', 'Behaviorisme', 'Modern developments in behavioral economics offers a structured, practical exploration of Behaviorisme with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Behaviorisme
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['platforms', 'network effects', 'economics', 'digital'], 'standard', 255000, 'Floor 1 • Shelf NF-07 (North Wing)', 'active', 4.36, 52, 48.6, 30, now() - interval '166 days'),
-  ('Social Networks and Collective Behavior', array['Donald Knuth'], '1968100903', '9781968100902', 'Riverhead Press', 2010, 464, 'English', 'Non-Fiction', 'Sociology', 'Social Networks and Collective Behavior offers a structured, practical exploration of Sociology with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Sociology
+4. Practice Problems and Further Reading', array['developments', 'behavioral', 'economics', 'behaviorisme', 'besliskunde'], 'standard', 265000, 'Floor 1 • Shelf NF-07 (North Wing)', 'https://covers.openlibrary.org/b/id/3358408-L.jpg', 'active', 4.70, 24, 46.0, 67, now() - interval '166 days'),
+  ('Decision Making in the Workplace', array['Lee Roy Beach'], '1317779282', '9781317779285', 'Lawrence Erlbaum Associates', 1996, 224, 'English', 'Non-Fiction', 'Verbeelding', 'Decision Making in the Workplace offers a structured, practical exploration of Verbeelding with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Verbeelding
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['networks', 'influence', 'society', 'behavior'], 'standard', 140000, 'Floor 1 • Shelf NF-08 (North Wing)', 'active', 4.28, 30, 69.8, 62, now() - interval '168 days'),
-  ('Accessible Digital Interfaces', array['Brian Greene', 'Haruki Murakami'], '1968100911', '9781968100919', 'Penguin Random House', 2012, 192, 'English', 'Non-Fiction', 'UX & Design', 'Accessible Digital Interfaces offers a structured, practical exploration of UX & Design with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of UX & Design
+4. Practice Problems and Further Reading', array['decision', 'making', 'workplace', 'verbeelding', 'moral'], 'standard', 200000, 'Floor 1 • Shelf NF-08 (North Wing)', 'https://covers.openlibrary.org/b/id/4695662-L.jpg', 'active', 4.01, 36, 74.1, 33, now() - interval '168 days'),
+  ('Handbook of consumer psychology', array['Paul M. Herr', 'Frank R. Kardes'], '1317300785', '9781317300786', 'Routledge', 2007, 1296, 'English', 'Non-Fiction', 'Marketing', 'Handbook of consumer psychology offers a structured, practical exploration of Marketing with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Marketing
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['accessibility', 'wcag', 'inclusive design', 'ui'], 'premium', 115000, 'Floor 1 • Shelf NF-09 (North Wing)', 'active', 4.79, 41, 41.7, 15, now() - interval '170 days'),
-  ('Kinh tế học vi mô và quyết định thị trường', array['Lê Minh Triết'], '6048100922', '9786048100926', 'NXB Trẻ', 2020, 328, 'Vietnamese', 'Non-Fiction', 'Economics', 'Kinh tế học vi mô và quyết định thị trường cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Economics, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Economics
+4. Practice Problems and Further Reading', array['consumer', 'psychology', 'marketing', 'behavior', 'advertising'], 'standard', 280000, 'Floor 1 • Shelf NF-09 (North Wing)', 'https://covers.openlibrary.org/b/id/2641086-L.jpg', 'active', 4.50, 113, 73.7, 69, now() - interval '170 days'),
+  ('Nhất thống sơn hà', array['Vũ Thanh'], '099611131X', '9780996111317', 'Nhà xuất bản Hội nhà văn', 2015, 422, 'Vietnamese', 'Non-Fiction', 'Fiction', 'Nhất thống sơn hà cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Fiction, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Fiction
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['kinh tế vi mô', 'thị trường', 'cung cầu', 'chiến lược'], 'standard', 185000, 'Floor 1 • Shelf NF-10 (North Wing)', 'active', 4.76, 87, 77.7, 57, now() - interval '172 days'),
-  ('Tâm lý học hành vi trong đời sống hiện đại', array['Lý Quang Khải'], '6048100930', '9786048100933', 'NXB Trẻ', 2020, 472, 'Vietnamese', 'Non-Fiction', 'Psychology', 'Tâm lý học hành vi trong đời sống hiện đại cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Psychology, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Psychology
+4. Bài tập ứng dụng và tài liệu tham khảo', array['nhất', 'thống', 'sơn', 'fiction', 'history'], 'standard', 145000, 'Floor 1 • Shelf NF-10 (North Wing)', 'https://covers.openlibrary.org/b/id/12464849-L.jpg', 'active', 4.86, 100, 81.5, 27, now() - interval '172 days'),
+  ('Tìm hiêʼu nưó̓c Mỹ', array['Dúʼc Trí Tạ'], '0991093720', '9780991093724', 'Việt Tide', 2015, 206, 'Vietnamese', 'Non-Fiction', 'History', 'Tìm hiêʼu nưó̓c Mỹ cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực History, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về History
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['tâm lý học', 'hành vi', 'quyết định', 'nhận thức'], 'standard', 265000, 'Floor 1 • Shelf NF-11 (North Wing)', 'active', 4.18, 62, 52.0, 36, now() - interval '174 days'),
-  ('Phương pháp quản lý thời gian cho sinh viên', array['Đinh Văn Sơn'], '6048100949', '9786048100940', 'NXB Lao động', 2009, 488, 'Vietnamese', 'Non-Fiction', 'Productivity', 'Phương pháp quản lý thời gian cho sinh viên cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Productivity, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Productivity
+4. Bài tập ứng dụng và tài liệu tham khảo', array['tìm', 'hiê', 'nưó', 'history', 'politics'], 'standard', 215000, 'Floor 1 • Shelf NF-11 (North Wing)', 'https://covers.openlibrary.org/b/id/12940060-L.jpg', 'active', 4.36, 19, 48.0, 20, now() - interval '174 days'),
+  ('Trié̂t học là gì?', array['Công Tié̂n Trà̂n'], '0966854241', '9780966854244', 'Văn Gia', 1999, 60, 'Vietnamese', 'Non-Fiction', 'Philosophy', 'Trié̂t học là gì? cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Philosophy, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Philosophy
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['quản lý thời gian', 'hiệu suất', 'tập trung', 'kỹ năng'], 'standard', 210000, 'Floor 1 • Shelf NF-12 (North Wing)', 'active', 4.40, 74, 46.4, 21, now() - interval '175 days'),
-  ('Lịch sử thương mại Đông Nam Á cổ trung đại', array['Ngô Gia Huy'], '6048100957', '9786048100957', 'NXB Trẻ', 1999, 472, 'Vietnamese', 'Non-Fiction', 'History', 'Lịch sử thương mại Đông Nam Á cổ trung đại cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực History, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về History
+4. Bài tập ứng dụng và tài liệu tham khảo', array['trié', 'học', 'philosophy', 'non-fiction', 'history'], 'standard', 95000, 'Floor 1 • Shelf NF-12 (North Wing)', 'https://covers.openlibrary.org/b/id/12754745-L.jpg', 'active', 3.87, 120, 58.7, 5, now() - interval '175 days'),
+  ('Top 10 kỹ năng mềm cho bạn trẻ', array['Vĩnh Thắng'], '6041003514', '9786041003514', 'Nhà xuất bản Trẻ', 2012, 154, 'Vietnamese', 'Non-Fiction', 'Interpersonal relations', 'Top 10 kỹ năng mềm cho bạn trẻ cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Interpersonal relations, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Interpersonal relations
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['lịch sử', 'đông nam á', 'thương mại', 'biển đảo'], 'standard', 150000, 'Floor 1 • Shelf NF-01 (North Wing)', 'draft', 4.13, 0, 0.0, 0, now() - interval '177 days'),
-  ('Tư duy phản biện và lập luận sắc bén', array['Ngô Tấn Phát', 'Đặng Thu Hà'], '6048100965', '9786048100964', 'NXB Trẻ', 2024, 288, 'Vietnamese', 'Non-Fiction', 'Philosophy', 'Tư duy phản biện và lập luận sắc bén cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Philosophy, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Philosophy
+4. Bài tập ứng dụng và tài liệu tham khảo', array['top', 'năng', 'mềm', 'bạn', 'trẻ'], 'standard', 170000, 'Floor 1 • Shelf NF-01 (North Wing)', 'https://covers.openlibrary.org/b/id/10651810-L.jpg', 'draft', 4.39, 0, 0.0, 0, now() - interval '177 days'),
+  ('15 kỹ năng sinh tồn trong công sở', array['Debra Fine'], '6046517087', '9786046517085', 'Nhà xuá̂t bản Lao động-xã hội', 2014, 238, 'Vietnamese', 'Non-Fiction', 'Business communication', '15 kỹ năng sinh tồn trong công sở cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Business communication, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Business communication
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['tư duy phản biện', 'lập luận', 'triết học', 'logic'], 'standard', 185000, 'Floor 1 • Shelf NF-02 (North Wing)', 'active', 4.86, 95, 44.4, 5, now() - interval '179 days'),
-  ('Thiết kế trải nghiệm người dùng thực chiến', array['Lê Minh Triết'], '6048100973', '9786048100971', 'NXB Trẻ', 2013, 208, 'Vietnamese', 'Non-Fiction', 'UX & Design', 'Thiết kế trải nghiệm người dùng thực chiến cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực UX & Design, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về UX & Design
+4. Bài tập ứng dụng và tài liệu tham khảo', array['năng', 'sinh', 'tồn', 'công', 'business'], 'standard', 230000, 'Floor 1 • Shelf NF-02 (North Wing)', 'https://covers.openlibrary.org/b/id/10726123-L.jpg', 'active', 4.14, 79, 85.3, 77, now() - interval '179 days'),
+  ('Kinh tế Việt Nam năm 2012', array['Ké̂ Tuá̂n Nguyễn', 'Trường đại học kinh tế quốc dân Hà Nội'], '6049274592', '9786049274596', 'Nhà xuất bản Đại học kinh tế quốc dân', 2013, 263, 'Vietnamese', 'Non-Fiction', 'Economic conditions', 'Kinh tế Việt Nam năm 2012 cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Economic conditions, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Economic conditions
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['trải nghiệm người dùng', 'ux', 'giao diện', 'nghiên cứu'], 'premium', 165000, 'Floor 1 • Shelf NF-03 (North Wing)', 'active', 4.12, 114, 49.7, 30, now() - interval '181 days'),
-  ('Quản trị dự án tinh gọn trong doanh nghiệp', array['Trịnh Ngọc Bích'], '6048100981', '9786048100988', 'NXB Trẻ', 2000, 424, 'Vietnamese', 'Non-Fiction', 'Management', 'Quản trị dự án tinh gọn trong doanh nghiệp cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Management, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Management
+4. Bài tập ứng dụng và tài liệu tham khảo', array['kinh', 'việt', 'nam', 'năm', '2012'], 'premium', 200000, 'Floor 1 • Shelf NF-03 (North Wing)', null, 'active', 4.13, 85, 73.2, 49, now() - interval '181 days'),
+  ('Một tư duy khác về kinh tế và xã hội Việt Nam', array['Alan Phan'], '6046500230', '9786046500230', 'ThaiHaBooks', 2011, 183, 'Vietnamese', 'Non-Fiction', 'Economic conditions', 'Một tư duy khác về kinh tế và xã hội Việt Nam cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Economic conditions, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Economic conditions
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['quản trị dự án', 'agile', 'lãnh đạo', 'nhóm'], 'premium', 205000, 'Floor 1 • Shelf NF-04 (North Wing)', 'active', 4.14, 11, 71.3, 63, now() - interval '183 days'),
-  ('Xã hội học đô thị và không gian cộng đồng', array['Trần Văn Kiên', 'Kiều Hữu Phước'], '604810099X', '9786048100995', 'NXB Tri thức', 2021, 248, 'Vietnamese', 'Non-Fiction', 'Sociology', 'Xã hội học đô thị và không gian cộng đồng cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Sociology, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Sociology
+4. Bài tập ứng dụng và tài liệu tham khảo', array['duy', 'khác', 'kinh', 'hội', 'việt'], 'standard', 110000, 'Floor 1 • Shelf NF-04 (North Wing)', null, 'active', 3.91, 119, 63.9, 46, now() - interval '183 days'),
+  ('Cư dân Faifo-Hội An trong lịch sử', array['Chí Trung Nguyẽ̂n'], '604620058X', '9786046200581', 'Nhà xuất bản Đại học quốc gia Hà Nội', 2010, 379, 'Vietnamese', 'Non-Fiction', 'Social life and customs', 'Cư dân Faifo-Hội An trong lịch sử cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Social life and customs, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Social life and customs
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['xã hội học', 'đô thị', 'cộng đồng', 'phát triển'], 'standard', 110000, 'Floor 1 • Shelf NF-05 (North Wing)', 'active', 4.18, 119, 45.2, 78, now() - interval '185 days'),
-  ('Tài chính cá nhân và đầu tư bền vững', array['Bùi Thanh Tùng'], '6048101007', '9786048101008', 'NXB Tổng hợp TP.HCM', 2024, 376, 'Vietnamese', 'Non-Fiction', 'Economics', 'Tài chính cá nhân và đầu tư bền vững cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Economics, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Economics
+4. Bài tập ứng dụng và tài liệu tham khảo', array['dân', 'faifo', 'hội', 'lịch', 'social'], 'standard', 275000, 'Floor 1 • Shelf NF-05 (North Wing)', null, 'active', 3.89, 56, 48.1, 11, now() - interval '185 days'),
+  ('Lịch sử Việt Nam', array['Ngọc Liễn Tạ'], '6049021686', '9786049021688', 'Khoa học xã hội', 2007, 304, 'Vietnamese', 'Non-Fiction', 'History', 'Lịch sử Việt Nam cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực History, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về History
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['tài chính', 'đầu tư', 'tiết kiệm', 'quản lý'], 'premium', 130000, 'Floor 1 • Shelf NF-06 (North Wing)', 'active', 4.60, 149, 32.8, 40, now() - interval '187 days'),
-  ('Nghệ thuật thuyết trình và giao tiếp thuyết phục', array['Kiều Hữu Phước'], '6048101015', '9786048101015', 'NXB Trẻ', 1999, 288, 'Vietnamese', 'Non-Fiction', 'Productivity', 'Nghệ thuật thuyết trình và giao tiếp thuyết phục cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Productivity, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Productivity
+4. Bài tập ứng dụng và tài liệu tham khảo', array['lịch', 'việt', 'nam', 'history', 'non-fiction'], 'premium', 255000, 'Floor 1 • Shelf NF-06 (North Wing)', null, 'active', 4.90, 110, 45.0, 48, now() - interval '187 days'),
+  ('Điện Biên Phủ, điẻ̂m hẹn lịch sử', array['Võ, Nguyên Giáp', 'Nguyên Giáp Võ'], '9800117482', '9789800117484', 'Nha xuat ban Quân đội nhân dân', 2000, 474, 'Vietnamese', 'Non-Fiction', 'Indochinese War, 1946-1954', 'Điện Biên Phủ, điẻ̂m hẹn lịch sử cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Indochinese War, 1946-1954, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Indochinese War, 1946-1954
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['giao tiếp', 'thuyết trình', 'kỹ năng mềm', 'tự tin'], 'standard', 270000, 'Floor 1 • Shelf NF-07 (North Wing)', 'active', 4.07, 68, 40.5, 65, now() - interval '188 days'),
-  ('Lịch sử giáo dục đại học thế giới', array['Vũ Bảo Ngọc'], '6048101023', '9786048101022', 'NXB Trẻ', 2013, 304, 'Vietnamese', 'Non-Fiction', 'History', 'Lịch sử giáo dục đại học thế giới cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực History, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về History
+4. Bài tập ứng dụng và tài liệu tham khảo', array['đie', 'bie', 'phu', 'dien', 'bien'], 'standard', 170000, 'Floor 1 • Shelf NF-07 (North Wing)', null, 'active', 4.78, 167, 70.6, 39, now() - interval '188 days'),
+  ('Tâm lý xã hội', array['Vũ, Dũng (Professor of psychology)'], '6049004315', '9786049004315', 'Nhà xuất bản Từ điển bách khoa', 2011, 258, 'Vietnamese', 'Non-Fiction', 'Social psychology', 'Tâm lý xã hội cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Social psychology, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Social psychology
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['lịch sử', 'giáo dục', 'đại học', 'tri thức'], 'standard', 220000, 'Floor 1 • Shelf NF-08 (North Wing)', 'active', 4.42, 155, 43.2, 44, now() - interval '190 days'),
-  ('Đạo đức công nghệ trong kỷ nguyên số', array['Nguyễn Minh Tuấn'], '6048101031', '9786048101039', 'NXB Tổng hợp TP.HCM', 2016, 200, 'Vietnamese', 'Non-Fiction', 'Philosophy', 'Đạo đức công nghệ trong kỷ nguyên số cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Philosophy, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Philosophy
+4. Bài tập ứng dụng và tài liệu tham khảo', array['tâm', 'hội', 'social', 'psychology', 'non-fiction'], 'standard', 185000, 'Floor 1 • Shelf NF-08 (North Wing)', null, 'active', 4.37, 79, 64.7, 78, now() - interval '190 days'),
+  ('Giáo Trình Nguyên Mẫu Tâm lý Học', array['Philippe Ngo'], '1087968089', '9781087968087', 'Anh, Nhan', 2023, 304, 'Vietnamese', 'Non-Fiction', 'History', 'Giáo Trình Nguyên Mẫu Tâm lý Học cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực History, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về History
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['đạo đức', 'công nghệ', 'triết học', 'xã hội'], 'premium', 135000, 'Floor 1 • Shelf NF-09 (North Wing)', 'active', 4.08, 155, 44.0, 12, now() - interval '192 days'),
-  ('Khởi nghiệp tinh gọn và kiểm chứng thị trường', array['Bùi Thanh Tùng'], '604810104X', '9786048101046', 'NXB Trẻ', 2007, 424, 'Vietnamese', 'Non-Fiction', 'Management', 'Khởi nghiệp tinh gọn và kiểm chứng thị trường cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Management, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Management
+4. Bài tập ứng dụng và tài liệu tham khảo', array['nguyên', 'mẫu', 'tâm', 'học', 'non-fiction'], 'standard', 205000, 'Floor 1 • Shelf NF-09 (North Wing)', null, 'active', 3.79, 109, 41.3, 59, now() - interval '192 days'),
+  ('Lão-tử', array['Ngô, Tá̂t Tó̂'], '2868130208', '9782868130204', 'Institut de l''Asie du Sud-Est', 1987, 116, 'Vietnamese', 'Non-Fiction', 'Taoism', 'Lão-tử cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Taoism, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Taoism
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['khởi nghiệp', 'sản phẩm', 'thị trường', 'đổi mới'], 'standard', 245000, 'Floor 1 • Shelf NF-10 (North Wing)', 'active', 4.29, 7, 78.1, 19, now() - interval '194 days'),
-  ('The Glass Observatory', array['Judea Pearl'], '1968101055', '9781968101053', 'Faber & Faber', 2002, 216, 'English', 'Fiction', 'Sci-Fi', 'The Glass Observatory offers a structured, practical exploration of Sci-Fi with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Sci-Fi
+4. Bài tập ứng dụng và tài liệu tham khảo', array['taoism', 'non-fiction', 'history', 'economics', 'society'], 'premium', 130000, 'Floor 1 • Shelf NF-10 (North Wing)', null, 'active', 3.75, 112, 60.7, 24, now() - interval '194 days'),
+  ('Maurice', array['E. M. Forster'], '2264038470', '9782264038470', 'Audible Studios on Brilliance Audio', 1971, 256, 'English', 'Fiction', 'Fiction', 'Once a term the whole school went for a walk-that is to say the three masters took part as well as all the boys. Maurice offers a structured, practical exploration of Fiction with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Fiction
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['sci-fi', 'space', 'observatory', 'novel'], 'standard', 140000, 'Floor 3 • Shelf FI-01 (South Wing)', 'active', 4.88, 167, 29.9, 3, now() - interval '196 days'),
-  ('Letters from the Harbor', array['Jane Goodall'], '1968101063', '9781968101060', 'Gollancz', 2019, 280, 'English', 'Fiction', 'Literary Fiction', 'Letters from the Harbor offers a structured, practical exploration of Literary Fiction with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Literary Fiction
+4. Practice Problems and Further Reading', array['maurice', 'fiction', 'gay', 'men', 'england'], 'standard', 155000, 'Floor 3 • Shelf FI-01 (South Wing)', 'https://covers.openlibrary.org/b/id/1364882-L.jpg', 'active', 4.35, 113, 84.0, 42, now() - interval '196 days'),
+  ('Pollyanna', array['Eleanor Hodgman Porter', 'Porter', 'Neil Reed'], '1533654980', '9781533654984', 'HarperCollins Publishers Limited', 2016, 194, 'English', 'Fiction', 'Aunts', 'With a frown Miss Polly folded the letter and tucked it into its envelope. Pollyanna offers a structured, practical exploration of Aunts with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Aunts
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['literary', 'letters', 'coastal', 'drama'], 'premium', 235000, 'Floor 3 • Shelf FI-02 (South Wing)', 'active', 4.14, 70, 55.9, 49, now() - interval '198 days'),
-  ('Midnight on the Eastern Express', array['Yuval Harari', 'Kent Beck'], '1968101071', '9781968101077', 'Gollancz', 2000, 272, 'English', 'Fiction', 'Mystery & Thriller', 'Midnight on the Eastern Express offers a structured, practical exploration of Mystery & Thriller with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Mystery & Thriller
+4. Practice Problems and Further Reading', array['pollyanna', 'aunts', 'cheerfulness', 'classic', 'literature'], 'premium', 120000, 'Floor 3 • Shelf FI-02 (South Wing)', 'https://covers.openlibrary.org/b/id/902113-L.jpg', 'active', 4.58, 36, 42.5, 29, now() - interval '198 days'),
+  ('Treasure Island', array['Robert Louis Stevenson'], null, '9798540664516', 'Tutis Digital Publishing Pvt. Limited', 2016, 248, 'English', 'Fiction', 'Fiction', 'SQUIRE TRELAWNEY, le Dr Livesey et le reste de ces messieurs m''ayant demandé d''écrire tous les détails concernant l''île au trésor, du début à la fin, en ne conservant que les coordonnées de l''île, et ce uniquement parce qu''il y a encore un trésor qui n''a pas encore été levé, je prends ma plume en l''an de grâce 17 et remonte jusqu''à l''époque où mon père tenait l''auberge de l''Amiral Benbow et où le vieux marin brun au sabre coupé a pris pour la première fois son logement sous notre toit. Treasure Island offers a structured, practical exploration of Fiction with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Fiction
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['mystery', 'detective', 'suspense', 'train'], 'premium', 110000, 'Floor 3 • Shelf FI-03 (South Wing)', 'active', 4.59, 134, 28.5, 48, now() - interval '199 days'),
-  ('The Cartographer of Amber Coast', array['Mariana Mazzucato'], '196810108X', '9781968101084', 'Tor Publishing', 2014, 360, 'English', 'Fiction', 'Historical Fiction', 'The Cartographer of Amber Coast offers a structured, practical exploration of Historical Fiction with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Historical Fiction
+4. Practice Problems and Further Reading', array['treasure', 'island', 'fiction', 'imaginary', 'place'], 'premium', 145000, 'Floor 3 • Shelf FI-03 (South Wing)', 'https://covers.openlibrary.org/b/id/13859660-L.jpg', 'active', 4.69, 140, 29.9, 58, now() - interval '199 days'),
+  ('Dracula', array['Bram Stoker'], '0754055477', '9780754055471', 'Yoyo Music USA Inc', 2016, 384, 'English', 'Fiction', 'English literature', 'How these papers have been placed in sequence will be made manifest in the reading of them. Dracula offers a structured, practical exploration of English literature with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of English literature
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['historical', 'maps', 'voyage', 'adventure'], 'standard', 150000, 'Floor 3 • Shelf FI-04 (South Wing)', 'active', 4.84, 29, 49.5, 64, now() - interval '201 days'),
-  ('Chronicles of the Silver Spire', array['Kazuo Ishiguro', 'Julie Zhuo'], '1968101098', '9781968101091', 'Orbit Press', 2026, 224, 'English', 'Fiction', 'Fantasy', 'Chronicles of the Silver Spire offers a structured, practical exploration of Fantasy with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Fantasy
+4. Practice Problems and Further Reading', array['dracula', 'english', 'literature', 'fiction', 'horror'], 'premium', 205000, 'Floor 3 • Shelf FI-04 (South Wing)', 'https://covers.openlibrary.org/b/id/12216503-L.jpg', 'active', 3.93, 11, 69.1, 15, now() - interval '201 days'),
+  ('The Secret Garden', array['Frances Hodgson Burnett'], '107456622X', '9781074566227', 'Tutis Digital Publishing Pvt. Limited', 2016, 256, 'English', 'Fiction', 'Fiction, general', 'Near everyone agreed Mary Lennox was a most disagreeable child. The Secret Garden offers a structured, practical exploration of Fiction, general with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Fiction, general
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['fantasy', 'magic', 'kingdom', 'epic'], 'standard', 165000, 'Floor 3 • Shelf FI-05 (South Wing)', 'active', 4.62, 138, 68.3, 35, now() - interval '203 days'),
-  ('Orbits of Quiet Stars', array['Steven Strogatz'], '1968101101', '9781968101107', 'Gollancz', 2002, 408, 'English', 'Fiction', 'Short Stories', 'Orbits of Quiet Stars offers a structured, practical exploration of Short Stories with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Short Stories
+4. Practice Problems and Further Reading', array['secret', 'garden', 'fiction', 'general', 'friendship'], 'standard', 235000, 'Floor 3 • Shelf FI-05 (South Wing)', 'https://covers.openlibrary.org/b/id/12622062-L.jpg', 'active', 4.41, 143, 80.3, 39, now() - interval '203 days'),
+  ('Persuasion', array['Jane Austen'], '8401461642', '9788401461644', 'Murine Publications', 2016, 268, 'English', 'Fiction', 'Fiction, Romance, Historical, Regency', 'SIR WALTER ELLIOT, of Kellynch Hall, in Somersetshire, was a man who, for his own amusement, never took up any book but the Baronetage; there he found occupation for an idle hour, and consolation in a distressed one; there his faculties were roused into admiration and respect, by contemplating the limited remnant of the earliest patents; there any unwelcome sensations, arising from domestic affairs, changed naturally into pity and contempt. Persuasion offers a structured, practical exploration of Fiction, Romance, Historical, Regency with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Fiction, Romance, Historical, Regency
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['anthology', 'short stories', 'sci-fi', 'speculative'], 'standard', 110000, 'Floor 3 • Shelf FI-06 (South Wing)', 'active', 3.99, 13, 29.4, 7, now() - interval '205 days'),
-  ('Echoes Under the Monsoon', array['Arthur Clarke'], '196810111X', '9781968101114', 'Vintage Press', 2001, 376, 'English', 'Fiction', 'Literary Fiction', 'Echoes Under the Monsoon offers a structured, practical exploration of Literary Fiction with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Literary Fiction
+4. Practice Problems and Further Reading', array['persuasion', 'fiction', 'romance', 'historical', 'regency'], 'premium', 125000, 'Floor 3 • Shelf FI-06 (South Wing)', 'https://covers.openlibrary.org/b/id/12824691-L.jpg', 'active', 4.17, 43, 70.4, 74, now() - interval '205 days'),
+  ('Summer', array['Edith Wharton'], '0786172932', '9780786172931', 'G.K. Hall', 2016, 168, 'English', 'Fiction', 'Young women, fiction', 'A girl came out of lawyer Royall''s house, at the end of the one street of North Dormer, and stood on the doorstep. Summer offers a structured, practical exploration of Young women, fiction with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Young women, fiction
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['monsoon', 'family', 'literary', 'memory'], 'standard', 85000, 'Floor 3 • Shelf FI-07 (South Wing)', 'active', 3.95, 47, 46.4, 7, now() - interval '207 days'),
-  ('The Clockmaker Cipher', array['Josef Albers', 'Siddhartha Mukherjee'], '1968101128', '9781968101121', 'Faber & Faber', 2008, 240, 'English', 'Fiction', 'Mystery & Thriller', 'The Clockmaker Cipher offers a structured, practical exploration of Mystery & Thriller with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Mystery & Thriller
+4. Practice Problems and Further Reading', array['summer', 'young', 'women', 'fiction', 'guardian'], 'standard', 95000, 'Floor 3 • Shelf FI-07 (South Wing)', 'https://covers.openlibrary.org/b/id/9329550-L.jpg', 'active', 4.72, 131, 41.1, 56, now() - interval '207 days'),
+  ('Little Women', array['Louisa May Alcott'], null, '9798500433633', 'Dutton', 2016, 416, 'English', 'Fiction', 'Romans', 'CHRISTMAS won''t be Christmas without any pres- " grumbled Jo, lying on the rug. Little Women offers a structured, practical exploration of Romans with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Romans
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['cipher', 'thriller', 'clockwork', 'investigation'], 'premium', 105000, 'Floor 3 • Shelf FI-08 (South Wing)', 'active', 4.02, 76, 85.0, 51, now() - interval '209 days'),
-  ('Starlight Relay Station Nine', array['Sean Carroll'], '1968101136', '9781968101138', 'Orbit Press', 2003, 584, 'English', 'Fiction', 'Sci-Fi', 'Starlight Relay Station Nine offers a structured, practical exploration of Sci-Fi with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Sci-Fi
+4. Practice Problems and Further Reading', array['little', 'women', 'romans', 'jeunes', 'filles'], 'standard', 170000, 'Floor 3 • Shelf FI-08 (South Wing)', 'https://covers.openlibrary.org/b/id/8775559-L.jpg', 'active', 4.78, 170, 30.3, 35, now() - interval '209 days'),
+  ('Nervous Conditions', array['Tsitsi Dangarembga'], '0571368131', '9780571368136', 'Seal', 1988, 205, 'English', 'Fiction', 'African fiction (English)', 'I was not sorry when my brother died. Nervous Conditions offers a structured, practical exploration of African fiction (English) with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of African fiction (English)
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['deep space', 'relay', 'ai', 'sci-fi'], 'standard', 175000, 'Floor 3 • Shelf FI-09 (South Wing)', 'active', 4.50, 52, 53.7, 36, now() - interval '211 days'),
-  ('The Salt Merchant Daughter', array['Dieter Rams'], '1968101144', '9781968101145', 'Faber & Faber', 2002, 512, 'English', 'Fiction', 'Historical Fiction', 'The Salt Merchant Daughter offers a structured, practical exploration of Historical Fiction with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Historical Fiction
+4. Practice Problems and Further Reading', array['nervous', 'conditions', 'african', 'fiction', 'english'], 'standard', 100000, 'Floor 3 • Shelf FI-09 (South Wing)', 'https://covers.openlibrary.org/b/id/7934158-L.jpg', 'active', 3.97, 54, 46.1, 65, now() - interval '211 days'),
+  ('La Peste', array['Albert Camus'], '9579093679', '9789579093675', 'Quality Paperback Book Club', 2016, 278, 'English', 'Fiction', 'Fiction', 'De merkwaardige gebeurtenissen die in deze kroniek worden beschreven, vonden plaats in 194., in Oran. La Peste offers a structured, practical exploration of Fiction with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Fiction
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['historical', 'harbor', 'family', 'century'], 'standard', 195000, 'Floor 3 • Shelf FI-10 (South Wing)', 'active', 4.55, 81, 39.1, 19, now() - interval '212 days'),
-  ('Lanterns of the Sunken Valley', array['Jane Goodall', 'Tim Harford'], '1968101152', '9781968101152', 'Orbit Press', 2013, 376, 'English', 'Fiction', 'Fantasy', 'Lanterns of the Sunken Valley offers a structured, practical exploration of Fantasy with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Fantasy
+4. Practice Problems and Further Reading', array['peste', 'fiction', 'plague', 'literature', 'epidemics'], 'standard', 180000, 'Floor 3 • Shelf FI-10 (South Wing)', 'https://covers.openlibrary.org/b/id/13151272-L.jpg', 'active', 4.50, 44, 52.9, 26, now() - interval '212 days'),
+  ('Giovanni''s Room', array['James Baldwin'], '0385334583', '9780385334587', 'Quality Paperback Book Club', 1956, 224, 'English', 'Fiction', 'Race relations', 'I stand at the window of this great house in the south of France as night falls, the night which is leading me to the most terrible morning of my life. Giovanni''s Room offers a structured, practical exploration of Race relations with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Race relations
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['fantasy', 'folklore', 'journey', 'magic'], 'standard', 90000, 'Floor 3 • Shelf FI-11 (South Wing)', 'active', 4.83, 107, 50.2, 50, now() - interval '214 days'),
-  ('Paper Boats in Winter Rain', array['Daron Acemoglu'], '1968101160', '9781968101169', 'Gollancz', 2011, 232, 'English', 'Fiction', 'Short Stories', 'Paper Boats in Winter Rain offers a structured, practical exploration of Short Stories with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Short Stories
+4. Practice Problems and Further Reading', array['giovanni', 'room', 'race', 'relations', 'african'], 'standard', 145000, 'Floor 3 • Shelf FI-11 (South Wing)', 'https://covers.openlibrary.org/b/id/97395-L.jpg', 'active', 4.89, 56, 63.7, 70, now() - interval '214 days'),
+  ('Emma', array['Jane Austen'], '1402570724', '9781402570728', 'Quiet Vision Pub', 2016, 457, 'English', 'Fiction', 'Social life and customs', 'Emma Woodhouse, handsome, clever, and rich, with a comfortable home and happy disposition, seemed to unite some of the best blessings of existence, and had lived nearly twenty-one years in the world with very little to distress or vex her. Emma offers a structured, practical exploration of Social life and customs with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Social life and customs
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['short stories', 'fiction', 'contemporary', 'vignettes'], 'standard', 215000, 'Floor 3 • Shelf FI-12 (South Wing)', 'active', 4.01, 54, 53.9, 64, now() - interval '216 days'),
-  ('The Silent Archivist', array['Ursula Le Guin'], '1968101179', '9781968101176', 'Orbit Press', 2018, 352, 'English', 'Fiction', 'Mystery & Thriller', 'The Silent Archivist offers a structured, practical exploration of Mystery & Thriller with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Mystery & Thriller
+4. Practice Problems and Further Reading', array['emma', 'social', 'life', 'customs', 'mate'], 'standard', 135000, 'Floor 3 • Shelf FI-12 (South Wing)', 'https://covers.openlibrary.org/b/id/9278312-L.jpg', 'active', 3.78, 125, 80.2, 57, now() - interval '216 days'),
+  ('Vanity Fair', array['William Makepeace Thackeray'], '0671481193', '9780671481193', 'Nelson', 2016, 699, 'English', 'Fiction', 'Social life and customs, fiction', 'WHILE the present century was in its teens, and on one sunshiny morning in June, there drove up to the great iron gate of Miss Pinkerton''s academy for young ladies, on Chiswick Mall, a large family coach, with two fat horses in blazing harness, driven by a fat coachman in a three-cornered hat and wig, at the rate of four miles an hour. Vanity Fair offers a structured, practical exploration of Social life and customs, fiction with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Social life and customs, fiction
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['library', 'archive', 'mystery', 'secret'], 'premium', 120000, 'Floor 3 • Shelf FI-01 (South Wing)', 'active', 4.18, 88, 57.2, 24, now() - interval '218 days'),
-  ('Meridian of Brass and Steam', array['Kent Beck'], '1968101187', '9781968101183', 'Tor Publishing', 2008, 520, 'English', 'Fiction', 'Sci-Fi', 'Meridian of Brass and Steam offers a structured, practical exploration of Sci-Fi with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Sci-Fi
+4. Practice Problems and Further Reading', array['vanity', 'fair', 'social', 'life', 'customs'], 'standard', 220000, 'Floor 3 • Shelf FI-01 (South Wing)', 'https://covers.openlibrary.org/b/id/417329-L.jpg', 'active', 4.18, 166, 74.1, 22, now() - interval '218 days'),
+  ('Jane Eyre', array['Charlotte Brontë'], '1593081170', '9781593081171', 'Dutton', 2016, 480, 'English', 'Fiction', 'Fiction', 'There was no possibility of taking a walk that day. Jane Eyre offers a structured, practical exploration of Fiction with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Fiction
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['steampunk', 'airship', 'invention', 'sci-fi'], 'standard', 155000, 'Floor 3 • Shelf FI-02 (South Wing)', 'active', 4.57, 89, 74.4, 38, now() - interval '220 days'),
-  ('A Garden Across Two Seasons', array['Octavia Butler'], '1968101195', '9781968101190', 'Orbit Press', 2006, 464, 'English', 'Fiction', 'Literary Fiction', 'A Garden Across Two Seasons offers a structured, practical exploration of Literary Fiction with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Literary Fiction
+4. Practice Problems and Further Reading', array['jane', 'eyre', 'fiction', 'romance', 'historical'], 'standard', 100000, 'Floor 3 • Shelf FI-02 (South Wing)', 'https://covers.openlibrary.org/b/id/8235363-L.jpg', 'active', 4.70, 34, 29.2, 42, now() - interval '220 days'),
+  ('The Jungle', array['Upton Sinclair'], '1105982076', '9781105982071', 'Signet', 2016, 350, 'English', 'Fiction', 'Slaughtering and slaughter-houses', 'THERE''S A BOARDINGHOUSE NOT FAR FROM HERE. The Jungle offers a structured, practical exploration of Slaughtering and slaughter-houses with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Slaughtering and slaughter-houses
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['seasons', 'prose', 'literary', 'reflection'], 'standard', 180000, 'Floor 3 • Shelf FI-03 (South Wing)', 'draft', 4.73, 0, 0.0, 0, now() - interval '222 days'),
-  ('The Winter Garrison', array['Martin Fowler'], '1968101209', '9781968101206', 'Vintage Press', 2015, 416, 'English', 'Fiction', 'Historical Fiction', 'The Winter Garrison offers a structured, practical exploration of Historical Fiction with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Historical Fiction
+4. Practice Problems and Further Reading', array['jungle', 'slaughtering', 'slaughter', 'houses', 'sociology'], 'premium', 205000, 'Floor 3 • Shelf FI-03 (South Wing)', 'https://covers.openlibrary.org/b/id/8231790-L.jpg', 'draft', 3.96, 0, 0.0, 0, now() - interval '222 days'),
+  ('The Scarlet Letter', array['Nathaniel Hawthorne'], '1514679884', '9781514679883', 'Dutton', 2016, 272, 'English', 'Fiction', 'Fiction', 'IT IS A LITTLE REMARKABLE THAT-THOUGH DISINCLINED to talk overmuch of myself and my affairs at the fireside, and to my personal friends-an autobiographical impulse should twice in my life have taken possession of me, in addressing the public. The Scarlet Letter offers a structured, practical exploration of Fiction with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Fiction
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['historical', 'frontier', 'winter', 'chronicle'], 'standard', 230000, 'Floor 3 • Shelf FI-04 (South Wing)', 'active', 3.99, 55, 47.3, 68, now() - interval '224 days'),
-  ('Tides of the Jade Archipelago', array['Haruki Murakami'], '1968101217', '9781968101213', 'Vintage Press', 2017, 256, 'English', 'Fiction', 'Fantasy', 'Tides of the Jade Archipelago offers a structured, practical exploration of Fantasy with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Fantasy
+4. Practice Problems and Further Reading', array['scarlet', 'letter', 'fiction', 'puritans', 'history'], 'premium', 100000, 'Floor 3 • Shelf FI-04 (South Wing)', 'https://covers.openlibrary.org/b/id/5654516-L.jpg', 'active', 4.63, 34, 56.0, 54, now() - interval '224 days'),
+  ('The Scarlet Pimpernel', array['Emma Orczy'], '1974195384', '9781974195381', 'Nelson', 2016, 302, 'English', 'Fiction', 'Classic Literature', 'A SURGING, SEETHING, MURMURING CROWD of beings that are human only in name, for to the eye and ear they seem naught but savage creatures, animated by vile passions and by the lust of vengeance and of hate. The Scarlet Pimpernel offers a structured, practical exploration of Classic Literature with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Classic Literature
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['fantasy', 'islands', 'voyage', 'myth'], 'standard', 230000, 'Floor 3 • Shelf FI-05 (South Wing)', 'active', 4.86, 91, 63.7, 11, now() - interval '225 days'),
-  ('Footsteps on the Iron Bridge', array['Tim Harford'], '1968101225', '9781968101220', 'Faber & Faber', 2013, 328, 'English', 'Fiction', 'Mystery & Thriller', 'Footsteps on the Iron Bridge offers a structured, practical exploration of Mystery & Thriller with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Mystery & Thriller
+4. Practice Problems and Further Reading', array['scarlet', 'pimpernel', 'classic', 'literature', 'adventure'], 'standard', 205000, 'Floor 3 • Shelf FI-05 (South Wing)', 'https://covers.openlibrary.org/b/id/479102-L.jpg', 'active', 4.43, 120, 85.8, 76, now() - interval '225 days'),
+  ('The Enchanted Castle', array['Edith Nesbit'], '197637779X', '9781976377792', 'tredition Verlag', 2016, 186, 'English', 'Fiction', 'Fiction', 'There were three of them-Jerry, Jimmy, and Kathleen. Of course, Jerry''s name was Gerald, and not Jeremiah, whatever you may think; and Jimmy''s name was James; and Kathleen was never called by her name at all, but Cathy, or Catty, or Puss Cat, when her brothers were pleased with her, and Scratch Cat when they were not pleased. The Enchanted Castle offers a structured, practical exploration of Fiction with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Fiction
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['noir', 'bridge', 'detective', 'thriller'], 'premium', 145000, 'Floor 3 • Shelf FI-06 (South Wing)', 'active', 3.94, 99, 56.0, 33, now() - interval '227 days'),
-  ('The Memory Weaver', array['Esther Duflo', 'Ted Chiang'], '1968101233', '9781968101237', 'Vintage Press', 2020, 248, 'English', 'Fiction', 'Sci-Fi', 'The Memory Weaver offers a structured, practical exploration of Sci-Fi with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Sci-Fi
+4. Practice Problems and Further Reading', array['enchanted', 'castle', 'fiction', 'fantasy', 'magic'], 'premium', 200000, 'Floor 3 • Shelf FI-06 (South Wing)', 'https://covers.openlibrary.org/b/id/6644514-L.jpg', 'active', 4.15, 22, 63.3, 78, now() - interval '227 days'),
+  ('A Suitable Boy', array['Vikram Seth'], '0948409126', '9780948409127', 'Harper-collins Publishers', 1993, 1408, 'English', 'Fiction', 'Fiction', '''You too will marry a boy I choose,'' said Mrs Rupa Mehra firmly to her younger daughter. A Suitable Boy offers a structured, practical exploration of Fiction with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Fiction
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['memory', 'future', 'cyberpunk', 'sci-fi'], 'standard', 195000, 'Floor 3 • Shelf FI-07 (South Wing)', 'active', 3.96, 107, 33.3, 3, now() - interval '229 days'),
-  ('Postcards from an Old Railway', array['Austin Kleon'], '1968101241', '9781968101244', 'Faber & Faber', 2020, 320, 'English', 'Fiction', 'Short Stories', 'Postcards from an Old Railway offers a structured, practical exploration of Short Stories with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Short Stories
+4. Practice Problems and Further Reading', array['suitable', 'boy', 'fiction', 'india', 'history'], 'standard', 85000, 'Floor 3 • Shelf FI-07 (South Wing)', 'https://covers.openlibrary.org/b/id/911254-L.jpg', 'active', 4.12, 142, 84.6, 37, now() - interval '229 days'),
+  ('Les Misérables', array['Victor Hugo'], '1561799696', '9781561799695', 'Thomas Y. Crowell & Co.', 2016, 520, 'English', 'Fiction', 'Poverty', 'In 1815 Monsieur Charles-Francois-Bienvenu Myriel was Bishop of Digne. Les Misérables offers a structured, practical exploration of Poverty with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Poverty
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['travel', 'railway', 'short stories', 'nostalgia'], 'standard', 140000, 'Floor 3 • Shelf FI-08 (South Wing)', 'active', 3.77, 6, 82.1, 65, now() - interval '231 days'),
-  ('Bến sông chiều cuối thu', array['Đặng Thu Hà', 'Ngô Tấn Phát'], '6048101252', '9786048101251', 'NXB Kim Đồng', 2005, 200, 'Vietnamese', 'Fiction', 'Literary Fiction', 'Bến sông chiều cuối thu cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Literary Fiction, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Literary Fiction
+4. Practice Problems and Further Reading', array['les', 'misérables', 'poverty', 'fiction', 'readers'], 'standard', 115000, 'Floor 3 • Shelf FI-08 (South Wing)', 'https://covers.openlibrary.org/b/id/12721865-L.jpg', 'active', 4.15, 62, 34.9, 13, now() - interval '231 days'),
+  ('Những thiên đường mù', array['Dương, Thu Hương.', 'Thu Huong Duong', 'Nina Mcpherson'], '0140236201', '9780140236200', 'Morrow', 1988, 272, 'Vietnamese', 'Fiction', 'Sino-Vietnamese Conflict, 1979', 'She looked at me and said: "Poor little one. Những thiên đường mù cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Sino-Vietnamese Conflict, 1979, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Sino-Vietnamese Conflict, 1979
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['tiểu thuyết', 'văn học', 'quê hương', 'ký ức'], 'standard', 220000, 'Floor 3 • Shelf FI-09 (South Wing)', 'active', 4.25, 98, 82.2, 40, now() - interval '233 days'),
-  ('Ngọn hải đăng trên đảo sương mù', array['Nguyễn Minh Tuấn'], '6048101260', '9786048101268', 'NXB Văn học', 2023, 488, 'Vietnamese', 'Fiction', 'Mystery & Thriller', 'Ngọn hải đăng trên đảo sương mù cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Mystery & Thriller, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Mystery & Thriller
+4. Bài tập ứng dụng và tài liệu tham khảo', array['thiên', 'đường', 'sino', 'vietnamese', 'conflict'], 'standard', 130000, 'Floor 3 • Shelf FI-09 (South Wing)', 'https://covers.openlibrary.org/b/id/8260736-L.jpg', 'active', 4.03, 81, 56.0, 56, now() - interval '233 days'),
+  ('Truyện ngắn song ngữ', array['Đông Yên'], '1565914791', '9781565914797', 'KONG & PARK, Incorporated', 2011, 384, 'Vietnamese', 'Fiction', 'Korea, description and travel', 'Truyện ngắn song ngữ cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Korea, description and travel, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Korea, description and travel
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['trinh thám', 'bí ẩn', 'hải đăng', 'điều tra'], 'standard', 180000, 'Floor 3 • Shelf FI-10 (South Wing)', 'active', 4.43, 19, 63.7, 19, now() - interval '235 days'),
-  ('Trạm quỹ đạo bình minh', array['Nguyễn Minh Tuấn'], '6048101279', '9786048101275', 'NXB Văn học', 2011, 232, 'Vietnamese', 'Fiction', 'Sci-Fi', 'Trạm quỹ đạo bình minh cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Sci-Fi, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Sci-Fi
+4. Bài tập ứng dụng và tài liệu tham khảo', array['truyện', 'ngắn', 'song', 'ngữ', 'korea'], 'premium', 225000, 'Floor 3 • Shelf FI-10 (South Wing)', 'https://covers.openlibrary.org/b/id/12449031-L.jpg', 'active', 4.90, 94, 58.2, 37, now() - interval '235 days'),
+  ('Dăm ba điseu nghĩ vse văn học nghue thuuat', array['Trần Hồng Châu'], '1886566968', '9781886566965', 'Văn Nghệ xuất bản', 2001, 377, 'Vietnamese', 'Fiction', 'Vietnamese literature', 'Dăm ba điseu nghĩ vse văn học nghue thuuat cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Vietnamese literature, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Vietnamese literature
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['viễn tưởng', 'vũ trụ', 'tương lai', 'phiêu lưu'], 'standard', 175000, 'Floor 3 • Shelf FI-11 (South Wing)', 'active', 4.25, 64, 76.1, 50, now() - interval '236 days'),
-  ('Biên niên sử phố cổ ven sông', array['Đặng Công Danh'], '6048101287', '9786048101282', 'NXB Văn học', 2001, 568, 'Vietnamese', 'Fiction', 'Historical Fiction', 'Biên niên sử phố cổ ven sông cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Historical Fiction, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Historical Fiction
+4. Bài tập ứng dụng và tài liệu tham khảo', array['dăm', 'điseu', 'nghĩ', 'vse', 'văn'], 'standard', 205000, 'Floor 3 • Shelf FI-11 (South Wing)', 'https://covers.openlibrary.org/b/id/10655629-L.jpg', 'active', 3.84, 148, 44.9, 31, now() - interval '236 days'),
+  ('Mấy vấn đề phê bình và lý thuyết văn ho̜c', array['Nguyen Hung Quoc'], '0977596419', '9780977596416', 'Văn Mó̕i in association with Trung Tâm Liên Mạng Tiền Vệ', 2007, 388, 'Vietnamese', 'Fiction', 'Vietnamese literature', 'Mấy vấn đề phê bình và lý thuyết văn ho̜c cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Vietnamese literature, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Vietnamese literature
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['lịch sử', 'phố cổ', 'gia tộc', 'tiểu thuyết'], 'standard', 210000, 'Floor 3 • Shelf FI-12 (South Wing)', 'active', 4.37, 25, 66.4, 49, now() - interval '238 days'),
-  ('Khu rừng của những chiếc đèn lồng', array['Đỗ Mỹ Duyên'], '6048101295', '9786048101299', 'NXB Hội Nhà văn', 2021, 576, 'Vietnamese', 'Fiction', 'Fantasy', 'Khu rừng của những chiếc đèn lồng cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Fantasy, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Fantasy
+4. Bài tập ứng dụng và tài liệu tham khảo', array['mấy', 'vấn', 'phê', 'bình', 'thuyết'], 'premium', 150000, 'Floor 3 • Shelf FI-12 (South Wing)', 'https://covers.openlibrary.org/b/id/10654309-L.jpg', 'active', 4.64, 39, 74.8, 63, now() - interval '238 days'),
+  ('Má̆t bié̂c', array['Nhật Ánh Nguyễn'], '6041005142', '9786041005143', 'Nhà xuất bản Trẻ', 2013, 234, 'Vietnamese', 'Fiction', 'Literary Fiction', 'Má̆t bié̂c cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Literary Fiction, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Literary Fiction
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['kỳ ảo', 'phiêu lưu', 'truyền thuyết', 'rừng sâu'], 'standard', 80000, 'Floor 3 • Shelf FI-01 (South Wing)', 'active', 4.62, 114, 44.0, 25, now() - interval '240 days'),
-  ('Những chuyến tàu đi qua mùa mưa', array['Ngô Gia Huy', 'Phạm Quốc Bảo'], '6048101309', '9786048101305', 'NXB Kim Đồng', 2012, 448, 'Vietnamese', 'Fiction', 'Short Stories', 'Những chuyến tàu đi qua mùa mưa cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Short Stories, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Short Stories
+4. Bài tập ứng dụng và tài liệu tham khảo', array['bié', 'fiction', 'novel', 'literature', 'story'], 'standard', 145000, 'Floor 3 • Shelf FI-01 (South Wing)', 'https://covers.openlibrary.org/b/id/13258074-L.jpg', 'active', 4.65, 145, 43.2, 38, now() - interval '240 days'),
+  ('Ngồi khóc trên cây', array['Nhật Ánh Nguyễn'], '6041021970', '9786041021976', 'Nhà xuất bản Trẻ', 2013, 341, 'Vietnamese', 'Fiction', 'Man-woman relationships', 'Ngồi khóc trên cây cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Man-woman relationships, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Man-woman relationships
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['truyện ngắn', 'tản văn', 'mùa mưa', 'kỷ niệm'], 'premium', 135000, 'Floor 3 • Shelf FI-02 (South Wing)', 'active', 4.11, 139, 79.1, 9, now() - interval '242 days'),
-  ('Bản đồ sao bị thất lạc', array['Ngô Tấn Phát'], '6048101317', '9786048101312', 'NXB Văn học', 2008, 224, 'Vietnamese', 'Fiction', 'Mystery & Thriller', 'Bản đồ sao bị thất lạc cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Mystery & Thriller, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Mystery & Thriller
+4. Bài tập ứng dụng và tài liệu tham khảo', array['ngồi', 'khóc', 'trên', 'cây', 'man'], 'standard', 185000, 'Floor 3 • Shelf FI-02 (South Wing)', 'https://covers.openlibrary.org/b/id/12485840-L.jpg', 'active', 4.08, 19, 33.0, 72, now() - interval '242 days'),
+  ('Phòng trọ ba người', array['Nhật Ánh Nguyễn'], '6041005282', '9786041005280', 'Nhà xuất bản Trẻ', 2012, 236, 'Vietnamese', 'Fiction', 'Literary Fiction', 'Phòng trọ ba người cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Literary Fiction, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Literary Fiction
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['bí mật', 'thám tử', 'bản đồ', 'hồi hộp'], 'standard', 145000, 'Floor 3 • Shelf FI-03 (South Wing)', 'active', 4.43, 167, 29.7, 49, now() - interval '244 days'),
-  ('Thành phố bên kia dải ngân hà', array['Tạ Kim Ngân'], '6048101325', '9786048101329', 'NXB Hội Nhà văn', 1998, 304, 'Vietnamese', 'Fiction', 'Sci-Fi', 'Thành phố bên kia dải ngân hà cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Sci-Fi, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Sci-Fi
+4. Bài tập ứng dụng và tài liệu tham khảo', array['phòng', 'trọ', 'người', 'fiction', 'novel'], 'standard', 225000, 'Floor 3 • Shelf FI-03 (South Wing)', 'https://covers.openlibrary.org/b/id/12758058-L.jpg', 'active', 3.87, 50, 73.1, 66, now() - interval '244 days'),
+  ('Thiên thần nhỏ của tôi', array['Nhật Ánh Nguyễn'], '6041005398', '9786041005396', 'Nhà xuất bản Trẻ', 2013, 131, 'Vietnamese', 'Fiction', 'Vietnamese fiction', 'Thiên thần nhỏ của tôi cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Vietnamese fiction, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Vietnamese fiction
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['viễn tưởng', 'ngân hà', 'hành tinh', 'khám phá'], 'standard', 150000, 'Floor 3 • Shelf FI-04 (South Wing)', 'active', 4.16, 135, 58.5, 45, now() - interval '246 days'),
-  ('Gió bấc trên đồi thông cũ', array['Ngô Tấn Phát'], '6048101333', '9786048101336', 'NXB Trẻ', 2000, 328, 'Vietnamese', 'Fiction', 'Literary Fiction', 'Gió bấc trên đồi thông cũ cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Literary Fiction, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Literary Fiction
+4. Bài tập ứng dụng và tài liệu tham khảo', array['thiên', 'thần', 'nhỏ', 'tôi', 'vietnamese'], 'standard', 110000, 'Floor 3 • Shelf FI-04 (South Wing)', 'https://covers.openlibrary.org/b/id/14373117-L.jpg', 'active', 4.15, 58, 66.0, 30, now() - interval '246 days'),
+  ('Trảng đất trống', array['Robert Dugoni'], '6046491703', '9786046491705', 'Thanh Niên', 2016, 431, 'Vietnamese', 'Fiction', 'Cold cases (Criminal investigation)', 'Trảng đất trống cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Cold cases (Criminal investigation), phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Cold cases (Criminal investigation)
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['văn học hiện đại', 'tuổi trẻ', 'tình bạn', 'đà lạt'], 'standard', 85000, 'Floor 3 • Shelf FI-05 (South Wing)', 'active', 3.95, 68, 56.4, 47, now() - interval '248 days'),
-  ('Người giữ thư viện tầng áp mái', array['Trịnh Ngọc Bích'], '6048101341', '9786048101343', 'NXB Kim Đồng', 2011, 448, 'Vietnamese', 'Fiction', 'Fantasy', 'Người giữ thư viện tầng áp mái cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Fantasy, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Fantasy
+4. Bài tập ứng dụng và tài liệu tham khảo', array['trảng', 'đất', 'cold', 'cases', 'criminal'], 'standard', 75000, 'Floor 3 • Shelf FI-05 (South Wing)', 'https://covers.openlibrary.org/b/id/12569972-L.jpg', 'active', 4.48, 40, 57.7, 44, now() - interval '248 days'),
+  ('Thường Nhé Trà Long', array['Nguyễn Nhật Anh'], '6041056901', '9786041056909', 'Nhà Xuất Bản Trẻ', 2014, 214, 'Vietnamese', 'Fiction', 'Literary Fiction', 'Thường Nhé Trà Long cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Literary Fiction, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Literary Fiction
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['thư viện', 'kỳ ảo', 'bí ẩn', 'giả tưởng'], 'standard', 160000, 'Floor 3 • Shelf FI-06 (South Wing)', 'active', 3.99, 161, 64.7, 75, now() - interval '249 days'),
-  ('Mùa gặt ở thung lũng mây', array['Ngô Gia Huy'], '604810135X', '9786048101350', 'NXB Kim Đồng', 1999, 504, 'Vietnamese', 'Fiction', 'Literary Fiction', 'Mùa gặt ở thung lũng mây cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Literary Fiction, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Literary Fiction
+4. Bài tập ứng dụng và tài liệu tham khảo', array['thường', 'nhé', 'trà', 'long', 'fiction'], 'standard', 160000, 'Floor 3 • Shelf FI-06 (South Wing)', 'https://covers.openlibrary.org/b/id/15611186-L.jpg', 'active', 4.50, 103, 36.6, 37, now() - interval '249 days'),
+  ('Có hai con mèo ngồi bên cửa sổ', array['Nhật Ánh Nguyễn'], '6041015741', '9786041015746', 'Nhà xuất bảnTrẻ', 2012, 208, 'Vietnamese', 'Fiction', 'Animal stories', 'Có hai con mèo ngồi bên cửa sổ cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Animal stories, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Animal stories
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['nông thôn', 'miền núi', 'tiểu thuyết', 'đời sống'], 'standard', 155000, 'Floor 3 • Shelf FI-07 (South Wing)', 'active', 3.95, 11, 35.4, 57, now() - interval '251 days'),
-  ('Mật mã chiếc đồng hồ quả lắc', array['Lý Quang Khải'], '6048101368', '9786048101367', 'NXB Hội Nhà văn', 2021, 320, 'Vietnamese', 'Fiction', 'Mystery & Thriller', 'Mật mã chiếc đồng hồ quả lắc cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Mystery & Thriller, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Mystery & Thriller
+4. Bài tập ứng dụng và tài liệu tham khảo', array['hai', 'con', 'mèo', 'ngồi', 'bên'], 'standard', 155000, 'Floor 3 • Shelf FI-07 (South Wing)', 'https://covers.openlibrary.org/b/id/13436349-L.jpg', 'active', 4.01, 121, 65.0, 6, now() - interval '251 days'),
+  ('Chúc một ngày tốt lành', array['Nhật Ánh Nguyễn'], '6041045896', '9786041045897', 'Nhà xuất bản Trẻ', 2014, 282, 'Vietnamese', 'Fiction', 'Young adult fiction', 'Chúc một ngày tốt lành cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Young adult fiction, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Young adult fiction
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['mật mã', 'trinh thám', 'suy luận', 'kịch tính'], 'standard', 90000, 'Floor 3 • Shelf FI-08 (South Wing)', 'active', 4.34, 101, 39.2, 41, now() - interval '253 days'),
-  ('Tuyển tập truyện ngắn tuổi hai mươi', array['Tô Khánh Vy'], '6048101376', '9786048101374', 'NXB Trẻ', 2016, 184, 'Vietnamese', 'Fiction', 'Short Stories', 'Tuyển tập truyện ngắn tuổi hai mươi cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Short Stories, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Short Stories
+4. Bài tập ứng dụng và tài liệu tham khảo', array['chúc', 'ngày', 'tốt', 'lành', 'young'], 'standard', 100000, 'Floor 3 • Shelf FI-08 (South Wing)', 'https://covers.openlibrary.org/b/id/15611170-L.jpg', 'active', 4.26, 25, 47.8, 35, now() - interval '253 days'),
+  ('Nỗi buồn chiến tranh', array['Bảo Ninh'], '6041001988', '9786041001985', 'NXB Trẻ', 1991, 303, 'Vietnamese', 'Fiction', 'Vietnam War, 1961-1975', 'Nỗi buồn chiến tranh cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Vietnam War, 1961-1975, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Vietnam War, 1961-1975
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['truyện ngắn', 'sinh viên', 'tuổi trẻ', 'tuyển tập'], 'standard', 150000, 'Floor 3 • Shelf FI-09 (South Wing)', 'active', 4.83, 46, 61.5, 38, now() - interval '255 days'),
-  ('Molecular Cell Biology Essentials', array['Josef Albers'], '1968101381', '9781968101381', 'Wiley Science', 2011, 552, 'English', 'Natural Sciences', 'Biology', 'Molecular Cell Biology Essentials offers a structured, practical exploration of Biology with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Biology
+4. Bài tập ứng dụng và tài liệu tham khảo', array['nỗi', 'buồn', 'chiến', 'tranh', 'vietnam'], 'premium', 125000, 'Floor 3 • Shelf FI-09 (South Wing)', null, 'active', 4.68, 32, 63.3, 21, now() - interval '255 days'),
+  ('Biology', array['Sylvia S. Mader'], '0697218325', '9780697218322', 'Wm. C. Brown Pub.', 1985, 809, 'English', 'Natural Sciences', 'Biology', 'From bacteria to bats, toadstools to trees, whippoorwills to whales-the diversity of the living world boggles the mind. Biology offers a structured, practical exploration of Biology with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Biology
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['cells', 'biology', 'proteins', 'metabolism'], 'standard', 160000, 'Floor 2 • Shelf NS-01 (East Wing)', 'active', 4.75, 157, 59.8, 8, now() - interval '257 days'),
-  ('Organic Synthesis Pathways', array['Brian Kernighan', 'Barbara Liskov'], '196810139X', '9781968101398', 'Wiley Science', 2001, 592, 'English', 'Natural Sciences', 'Chemistry', 'Organic Synthesis Pathways offers a structured, practical exploration of Chemistry with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Chemistry
+4. Practice Problems and Further Reading', array['biology', 'study', 'teaching', 'higher', 'textbooks'], 'standard', 220000, 'Floor 2 • Shelf NS-01 (East Wing)', 'https://covers.openlibrary.org/b/id/14616484-L.jpg', 'active', 4.62, 98, 68.4, 8, now() - interval '257 days'),
+  ('Introductory plant biology', array['Kingsley R. Stern'], '0697137953', '9780697137951', 'McGraw-Hill Companies', 1979, 620, 'English', 'Natural Sciences', 'Botany', 'While in high school in southern Africa, I was once invited to a friend''s farm during the spring break. Introductory plant biology offers a structured, practical exploration of Botany with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Botany
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['organic', 'reactions', 'synthesis', 'molecules'], 'standard', 130000, 'Floor 2 • Shelf NS-02 (East Wing)', 'active', 4.25, 87, 47.9, 29, now() - interval '259 days'),
-  ('Tropical Forest Ecosystems', array['Esther Duflo'], '1968101403', '9781968101404', 'Springer Nature', 2022, 464, 'English', 'Natural Sciences', 'Ecology', 'Tropical Forest Ecosystems offers a structured, practical exploration of Ecology with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Ecology
+4. Practice Problems and Further Reading', array['introductory', 'plant', 'biology', 'botany', 'botanique'], 'standard', 115000, 'Floor 2 • Shelf NS-02 (East Wing)', 'https://covers.openlibrary.org/b/id/3862240-L.jpg', 'active', 3.87, 39, 46.9, 36, now() - interval '259 days'),
+  ('Why evolution is true', array['Jerry A. Coyne'], '1440685851', '9781440685859', 'Prószyński i S-ka', 2009, 320, 'English', 'Natural Sciences', 'Science', 'If anything is true about nature, it is that plants and animals seem intricately and almost perfectly designed for living their lives. Why evolution is true offers a structured, practical exploration of Science with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Science
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['ecology', 'biodiversity', 'forests', 'conservation'], 'standard', 140000, 'Floor 2 • Shelf NS-03 (East Wing)', 'active', 4.70, 110, 38.5, 79, now() - interval '261 days'),
-  ('Plate Tectonics and Volcanology', array['Malcolm Gladwell'], '1968101411', '9781968101411', 'Springer Nature', 2002, 376, 'English', 'Natural Sciences', 'Earth Sciences', 'Plate Tectonics and Volcanology offers a structured, practical exploration of Earth Sciences with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Earth Sciences
+4. Practice Problems and Further Reading', array['why', 'evolution', 'true', 'science', 'biology'], 'premium', 170000, 'Floor 2 • Shelf NS-03 (East Wing)', 'https://covers.openlibrary.org/b/id/5549166-L.jpg', 'active', 4.18, 145, 55.8, 36, now() - interval '261 days'),
+  ('The Singularity Is Near', array['Ray Kurzweil'], '0143037889', '9780143037880', 'Penguin (Non-Classics)', 2005, 652, 'English', 'Natural Sciences', 'Brain', 'I am not sure when I first became aware of the Singularity. The Singularity Is Near offers a structured, practical exploration of Brain with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Brain
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['geology', 'tectonics', 'volcanoes', 'earth'], 'standard', 120000, 'Floor 2 • Shelf NS-04 (East Wing)', 'active', 4.55, 81, 32.7, 37, now() - interval '262 days'),
-  ('CRISPR and Genome Engineering', array['Tim Harford'], '196810142X', '9781968101428', 'Springer Nature', 2023, 496, 'English', 'Natural Sciences', 'Biotechnology', 'CRISPR and Genome Engineering offers a structured, practical exploration of Biotechnology with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Biotechnology
+4. Practice Problems and Further Reading', array['singularity', 'near', 'brain', 'evolution', 'genetics'], 'standard', 265000, 'Floor 2 • Shelf NS-04 (East Wing)', 'https://covers.openlibrary.org/b/id/400518-L.jpg', 'active', 4.63, 34, 44.7, 56, now() - interval '262 days'),
+  ('The Blind Watchmaker', array['Richard Dawkins'], '0140291229', '9780140291223', 'Contact', 1986, 368, 'English', 'Natural Sciences', 'Natural selection', 'We animals are the most complicated things in the known universe. The Blind Watchmaker offers a structured, practical exploration of Natural selection with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Natural selection
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['crispr', 'genetics', 'biotech', 'dna'], 'standard', 285000, 'Floor 2 • Shelf NS-05 (East Wing)', 'active', 3.93, 127, 54.4, 67, now() - interval '264 days'),
-  ('Microbial Worlds Around Us', array['Eric Evans'], '1968101438', '9781968101435', 'University of Chicago Press', 2011, 248, 'English', 'Natural Sciences', 'Biology', 'Microbial Worlds Around Us offers a structured, practical exploration of Biology with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Biology
+4. Practice Problems and Further Reading', array['blind', 'watchmaker', 'natural', 'selection', 'evolution'], 'standard', 120000, 'Floor 2 • Shelf NS-05 (East Wing)', 'https://covers.openlibrary.org/b/id/95763-L.jpg', 'active', 4.36, 86, 43.6, 30, now() - interval '264 days'),
+  ('Biology for Dummies', array['Donna Rae Siegfried', 'Jan Hendrik Schneider'], '3527703861', '9783527703869', 'wiley', 2001, 366, 'English', 'Natural Sciences', 'Biology', 'Like all chapters in this book, it really doesn''t matter when you read through this one. Biology for Dummies offers a structured, practical exploration of Biology with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Biology
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['microbiology', 'bacteria', 'microbiome', 'life'], 'premium', 190000, 'Floor 2 • Shelf NS-06 (East Wing)', 'draft', 4.82, 0, 0.0, 0, now() - interval '266 days'),
-  ('Analytical Spectroscopy Techniques', array['Austin Kleon'], '1968101446', '9781968101442', 'Wiley Science', 2014, 528, 'English', 'Natural Sciences', 'Chemistry', 'Analytical Spectroscopy Techniques offers a structured, practical exploration of Chemistry with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Chemistry
+4. Practice Problems and Further Reading', array['biology', 'dummies', 'ecology', 'chemistry', 'nature'], 'standard', 255000, 'Floor 2 • Shelf NS-06 (East Wing)', 'https://covers.openlibrary.org/b/id/521829-L.jpg', 'draft', 4.72, 0, 0.0, 0, now() - interval '266 days'),
+  ('Darwin''s dangerous idea', array['Daniel C. Dennett'], '014016734X', '9780140167344', 'Penguin Books, Limited', 1995, 592, 'English', 'Natural Sciences', 'Philosophy', 'We used to sing a lot when I was a child, around the campfire at summer camp, at school and Sunday school, or gathered around the piano at home. Darwin''s dangerous idea offers a structured, practical exploration of Philosophy with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Philosophy
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['spectroscopy', 'analytical', 'lab', 'chemistry'], 'premium', 315000, 'Floor 2 • Shelf NS-07 (East Wing)', 'active', 3.99, 63, 51.8, 77, now() - interval '268 days'),
-  ('Marine Biology of Coral Reefs', array['Rob Pike'], '1968101454', '9781968101459', 'Yale University Press', 2013, 568, 'English', 'Natural Sciences', 'Ecology', 'Marine Biology of Coral Reefs offers a structured, practical exploration of Ecology with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Ecology
+4. Practice Problems and Further Reading', array['darwin', 'dangerous', 'idea', 'philosophy', 'evolution'], 'premium', 320000, 'Floor 2 • Shelf NS-07 (East Wing)', 'https://covers.openlibrary.org/b/id/3889800-L.jpg', 'active', 3.91, 95, 76.8, 5, now() - interval '268 days'),
+  ('Metapopulation biology', array['Ilkka Hanski', 'Michael E. Gilpin'], '012323445X', '9780123234452', 'Academic Press', 1996, 512, 'English', 'Natural Sciences', 'Population biology', 'At no period in the history of ecology has the spatial structure of populations and communities been entirely ignored, but the role that space plays in forming ecological patterns and in molding processes has been viewed very differently in different times (McIntosh, 1991). Metapopulation biology offers a structured, practical exploration of Population biology with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Population biology
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['marine', 'coral', 'oceans', 'ecosystems'], 'premium', 285000, 'Floor 2 • Shelf NS-08 (East Wing)', 'active', 4.67, 94, 54.3, 68, now() - interval '270 days'),
-  ('Principles of Evolutionary Genetics', array['David Thomas'], '1968101462', '9781968101466', 'Academic Press', 2001, 480, 'English', 'Natural Sciences', 'Genetics', 'Principles of Evolutionary Genetics offers a structured, practical exploration of Genetics with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Genetics
+4. Practice Problems and Further Reading', array['metapopulation', 'biology', 'population', 'ecology', 'chemistry'], 'standard', 285000, 'Floor 2 • Shelf NS-08 (East Wing)', 'https://covers.openlibrary.org/b/id/4954345-L.jpg', 'active', 4.30, 9, 80.8, 63, now() - interval '270 days'),
+  ('Darwin''s radio', array['Greg Bear'], '0002259583', '9780002259583', 'Sterling Publishing Co., Inc.', 1999, 440, 'English', 'Natural Sciences', 'Fiction', 'The flat afternoon sky spread over the black and gray mountains like a stage backdrop, the color of a dog''s pale crazy eye. Darwin''s radio offers a structured, practical exploration of Fiction with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Fiction
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['evolution', 'genetics', 'alleles', 'adaptation'], 'premium', 325000, 'Floor 2 • Shelf NS-09 (East Wing)', 'active', 4.34, 56, 78.0, 73, now() - interval '272 days'),
-  ('Hydrology and Freshwater Systems', array['Rachel Carson'], '1968101470', '9781968101473', 'Academic Press', 2003, 616, 'English', 'Natural Sciences', 'Earth Sciences', 'Hydrology and Freshwater Systems offers a structured, practical exploration of Earth Sciences with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Earth Sciences
+4. Practice Problems and Further Reading', array['darwin', 'radio', 'fiction', 'women', 'molecular'], 'standard', 320000, 'Floor 2 • Shelf NS-09 (East Wing)', 'https://covers.openlibrary.org/b/id/210914-L.jpg', 'active', 4.27, 90, 69.6, 80, now() - interval '272 days'),
+  ('Evolution in Four Dimensions', array['Eva Jablonka', 'Marion J. Lamb'], '1306550459', '9781306550451', 'MIT Press', 2005, 576, 'English', 'Natural Sciences', 'Evolution', 'The content and format of this book are a little unusual, so we want to begin by explaining what it is about and how it is organized. Evolution in Four Dimensions offers a structured, practical exploration of Evolution with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Evolution
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['water', 'rivers', 'hydrology', 'geoscience'], 'standard', 210000, 'Floor 2 • Shelf NS-10 (East Wing)', 'active', 3.84, 59, 80.9, 70, now() - interval '273 days'),
-  ('Biochemistry of Enzymes', array['Dieter Rams'], '1968101489', '9781968101480', 'University of Chicago Press', 2011, 376, 'English', 'Natural Sciences', 'Biotechnology', 'Biochemistry of Enzymes offers a structured, practical exploration of Biotechnology with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Biotechnology
+4. Practice Problems and Further Reading', array['evolution', 'four', 'dimensions', 'molecular', 'biology'], 'premium', 145000, 'Floor 2 • Shelf NS-10 (East Wing)', 'https://covers.openlibrary.org/b/id/151824-L.jpg', 'active', 4.53, 146, 40.1, 9, now() - interval '273 days'),
+  ('Evolution''s Rainbow', array['Joan Roughgarden'], '0520944038', '9780520944039', 'University of California Press', 2004, 474, 'English', 'Natural Sciences', 'Seksualiteit', 'All species have genetic diversity-their biological rainbow. Evolution''s Rainbow offers a structured, practical exploration of Seksualiteit with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Seksualiteit
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['enzymes', 'biochemistry', 'kinetics', 'catalysis'], 'premium', 110000, 'Floor 2 • Shelf NS-11 (East Wing)', 'active', 4.38, 168, 85.4, 48, now() - interval '275 days'),
-  ('Botany and Plant Physiology', array['Cathy ONeil'], '1968101497', '9781968101497', 'Wiley Science', 2003, 504, 'English', 'Natural Sciences', 'Biology', 'Botany and Plant Physiology offers a structured, practical exploration of Biology with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Biology
+4. Practice Problems and Further Reading', array['evolution', 'rainbow', 'seksualiteit', 'biodiversity', 'social'], 'premium', 245000, 'Floor 2 • Shelf NS-11 (East Wing)', 'https://covers.openlibrary.org/b/id/327890-L.jpg', 'active', 4.49, 153, 38.0, 70, now() - interval '275 days'),
+  ('From DNA to diversity', array['Sean B. Carroll', 'Jennifer K. Grenier', 'Scott D. Weatherbee'], '1444309218', '9781444309218', 'Tandem Library', 2001, 272, 'English', 'Natural Sciences', 'Biodiversity', 'The central focus of this books is to identify the genetic mechanisms underlying the evolution of animal design. From DNA to diversity offers a structured, practical exploration of Biodiversity with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Biodiversity
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['plants', 'botany', 'photosynthesis', 'flora'], 'standard', 195000, 'Floor 2 • Shelf NS-12 (East Wing)', 'active', 4.46, 158, 65.1, 64, now() - interval '277 days'),
-  ('Polymer Materials and Composites', array['Jordan Ellenberg'], '1968101500', '9781968101503', 'Wiley Science', 2001, 416, 'English', 'Natural Sciences', 'Chemistry', 'Polymer Materials and Composites offers a structured, practical exploration of Chemistry with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Chemistry
+4. Practice Problems and Further Reading', array['dna', 'diversity', 'biodiversity', 'evolutionary', 'genetics'], 'standard', 230000, 'Floor 2 • Shelf NS-12 (East Wing)', 'https://covers.openlibrary.org/b/id/8120717-L.jpg', 'active', 4.41, 74, 45.4, 59, now() - interval '277 days'),
+  ('Population Genetics, Molecular Evolution, and the Neutral Theory', array['Motoo Kimura'], '0226435636', '9780226435633', 'University of Chicago Press', 1994, 704, 'English', 'Natural Sciences', 'Population genetics', 'In the early days when Kimura started to work at the National Institute of Genetics, he presented his preliminary results in the annual report of the Institute. Population Genetics, Molecular Evolution, and the Neutral Theory offers a structured, practical exploration of Population genetics with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Population genetics
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['polymers', 'materials', 'chemistry', 'engineering'], 'standard', 245000, 'Floor 2 • Shelf NS-01 (East Wing)', 'active', 4.86, 69, 54.5, 79, now() - interval '279 days'),
-  ('Soil Science and Sustainable Farming', array['Peter Norvig', 'Jordan Ellenberg'], '1968101519', '9781968101510', 'University of Chicago Press', 2005, 344, 'English', 'Natural Sciences', 'Ecology', 'Soil Science and Sustainable Farming offers a structured, practical exploration of Ecology with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Ecology
+4. Practice Problems and Further Reading', array['population', 'genetics', 'molecular', 'evolution', 'neutral'], 'standard', 305000, 'Floor 2 • Shelf NS-01 (East Wing)', 'https://covers.openlibrary.org/b/id/4996478-L.jpg', 'active', 4.78, 108, 68.0, 76, now() - interval '279 days'),
+  ('Genesis', array['Jan Sapp'], '0198035500', '9780198035503', 'Oxford University Press', 2002, 384, 'English', 'Natural Sciences', 'Biology', 'THERE ARE FEW GENERALIZATIONS in biology and few universal theories. Genesis offers a structured, practical exploration of Biology with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Biology
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['soil', 'agriculture', 'nutrients', 'ecology'], 'premium', 195000, 'Floor 2 • Shelf NS-02 (East Wing)', 'active', 3.78, 103, 79.0, 18, now() - interval '281 days'),
-  ('Mineralogy and Rock Identification', array['Carlo Rovelli'], '1968101527', '9781968101527', 'University of Chicago Press', 2021, 248, 'English', 'Natural Sciences', 'Earth Sciences', 'Mineralogy and Rock Identification offers a structured, practical exploration of Earth Sciences with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Earth Sciences
+4. Practice Problems and Further Reading', array['genesis', 'biology', 'genetics', 'evolution', 'history'], 'premium', 325000, 'Floor 2 • Shelf NS-02 (East Wing)', 'https://covers.openlibrary.org/b/id/126005-L.jpg', 'active', 4.18, 37, 61.2, 72, now() - interval '281 days'),
+  ('The symbiotic planet', array['Lynn Margulis'], '0465072720', '9780465072729', 'Basic Books', 1996, 147, 'English', 'Natural Sciences', 'Symbiogenesis', 'Symbiosis, the system in which members of different species live in physical contact, strikes us as an arcane concept and a specialized biological term. The symbiotic planet offers a structured, practical exploration of Symbiogenesis with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Symbiogenesis
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['minerals', 'crystals', 'geology', 'rocks'], 'premium', 155000, 'Floor 2 • Shelf NS-03 (East Wing)', 'active', 3.86, 163, 47.8, 57, now() - interval '283 days'),
-  ('Immunology and Cellular Defense', array['John Berger'], '1968101535', '9781968101534', 'Yale University Press', 2008, 584, 'English', 'Natural Sciences', 'Biology', 'Immunology and Cellular Defense offers a structured, practical exploration of Biology with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Biology
+4. Practice Problems and Further Reading', array['symbiotic', 'planet', 'symbiogenesis', 'evolution', 'biology'], 'premium', 195000, 'Floor 2 • Shelf NS-03 (East Wing)', 'https://covers.openlibrary.org/b/id/299096-L.jpg', 'active', 3.94, 163, 38.8, 27, now() - interval '283 days'),
+  ('Our green and living world', array['Edward S. Ayensu', 'Vernon H. Heywood', 'Grenville L. Lucas'], '0895990164', '9780895990167', 'Smithsonian Institution', 1984, 255, 'English', 'Natural Sciences', 'Ecology', 'ONLY ABOUT FIFTEEN SPECIES-THE STAPLE crops-stand between mankind and starvation. Our green and living world offers a structured, practical exploration of Ecology with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Ecology
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['immunology', 'antibodies', 'vaccines', 'health'], 'standard', 275000, 'Floor 2 • Shelf NS-04 (East Wing)', 'active', 4.11, 133, 73.4, 10, now() - interval '285 days'),
-  ('Bioinformatics Sequence Analysis', array['Christopher Alexander'], '1968101543', '9781968101541', 'Yale University Press', 2008, 336, 'English', 'Natural Sciences', 'Biotechnology', 'Bioinformatics Sequence Analysis offers a structured, practical exploration of Biotechnology with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Biotechnology
+4. Practice Problems and Further Reading', array['our', 'green', 'living', 'world', 'ecology'], 'premium', 220000, 'Floor 2 • Shelf NS-04 (East Wing)', 'https://covers.openlibrary.org/b/id/4767400-L.jpg', 'active', 4.12, 130, 82.4, 8, now() - interval '285 days'),
+  ('Campbell biology', array['Lisa A. Urry', 'Michael L. Cain', 'Steven A. Wasserman'], '0135188741', '9780135188743', 'Pearson Education, Limited', 2015, 1488, 'English', 'Natural Sciences', 'Biology', 'Campbell biology offers a structured, practical exploration of Biology with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Biology
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['bioinformatics', 'genomics', 'alignment', 'dna'], 'standard', 175000, 'Floor 2 • Shelf NS-05 (East Wing)', 'active', 4.37, 137, 65.6, 53, now() - interval '286 days'),
-  ('Sinh học phân tử và di truyền tế bào', array['Vũ Bảo Ngọc'], '6048101554', '9786048101558', 'NXB Nông nghiệp', 2026, 552, 'Vietnamese', 'Natural Sciences', 'Biology', 'Sinh học phân tử và di truyền tế bào cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Biology, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Biology
+4. Practice Problems and Further Reading', array['campbell', 'biology', 'biologie', 'ecology', 'chemistry'], 'premium', 320000, 'Floor 2 • Shelf NS-05 (East Wing)', 'https://covers.openlibrary.org/b/id/14421251-L.jpg', 'active', 4.83, 136, 35.9, 51, now() - interval '286 days'),
+  ('Hầu phi tâm kế', array['Shixi Shen'], '6046905206', '9786046905202', 'Nhà xuất bản Văn Học', 2013, 406, 'Vietnamese', 'Natural Sciences', 'Juvenile fiction', 'Hầu phi tâm kế cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Juvenile fiction, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Juvenile fiction
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['sinh học', 'tế bào', 'di truyền', 'phân tử'], 'premium', 190000, 'Floor 2 • Shelf NS-06 (East Wing)', 'active', 4.85, 122, 31.7, 29, now() - interval '288 days'),
-  ('Hệ sinh thái rừng ngập mặn Việt Nam', array['Trần Văn Kiên'], '6048101562', '9786048101565', 'NXB Đại học Quốc gia TP.HCM', 2007, 608, 'Vietnamese', 'Natural Sciences', 'Ecology', 'Hệ sinh thái rừng ngập mặn Việt Nam cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Ecology, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Ecology
+4. Bài tập ứng dụng và tài liệu tham khảo', array['hầu', 'phi', 'tâm', 'juvenile', 'fiction'], 'premium', 245000, 'Floor 2 • Shelf NS-06 (East Wing)', 'https://covers.openlibrary.org/b/id/12363758-L.jpg', 'active', 4.37, 11, 29.2, 75, now() - interval '288 days'),
+  ('Chim ưng tao ngộ', array['Shixi Shen'], '6046905060', '9786046905066', 'Nhà xuất bản Văn Học', 2013, 435, 'Vietnamese', 'Natural Sciences', 'Biology', 'Chim ưng tao ngộ cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Biology, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Biology
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['sinh thái', 'rừng ngập mặn', 'đa dạng sinh học', 'bảo tồn'], 'standard', 325000, 'Floor 2 • Shelf NS-07 (East Wing)', 'active', 3.89, 145, 36.4, 24, now() - interval '290 days'),
-  ('Địa chất đại cương và tài nguyên trầm tích', array['Ngô Gia Huy', 'Trịnh Ngọc Bích'], '6048101570', '9786048101572', 'NXB Nông nghiệp', 2015, 312, 'Vietnamese', 'Natural Sciences', 'Earth Sciences', 'Địa chất đại cương và tài nguyên trầm tích cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Earth Sciences, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Earth Sciences
+4. Bài tập ứng dụng và tài liệu tham khảo', array['chim', 'ưng', 'tao', 'ngộ', 'biology'], 'premium', 160000, 'Floor 2 • Shelf NS-07 (East Wing)', 'https://covers.openlibrary.org/b/id/12365451-L.jpg', 'active', 4.15, 121, 58.1, 47, now() - interval '290 days'),
+  ('Yoga cho sức khoẻ vững bền', array['Liz Lark'], '6049265798', '9786049265792', 'Nhà xuất bản Phụ Nữ', 2014, 95, 'Vietnamese', 'Natural Sciences', 'Yoga', 'Yoga cho sức khoẻ vững bền cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Yoga, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Yoga
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['địa chất', 'đá trầm tích', 'trái đất', 'địa tầng'], 'standard', 285000, 'Floor 2 • Shelf NS-08 (East Wing)', 'active', 4.86, 63, 47.0, 43, now() - interval '292 days'),
-  ('Công nghệ sinh học và ứng dụng y dược', array['Nguyễn Minh Tuấn', 'Trần Đức Hùng'], '6048101589', '9786048101589', 'NXB Tài nguyên Môi trường', 2023, 608, 'Vietnamese', 'Natural Sciences', 'Biotechnology', 'Công nghệ sinh học và ứng dụng y dược cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Biotechnology, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Biotechnology
+4. Bài tập ứng dụng và tài liệu tham khảo', array['yoga', 'sức', 'khoẻ', 'vững', 'bền'], 'premium', 215000, 'Floor 2 • Shelf NS-08 (East Wing)', 'https://covers.openlibrary.org/b/id/13595274-L.jpg', 'active', 4.68, 95, 47.8, 77, now() - interval '292 days'),
+  ('Từ điển sinh học học sinh', array['Thị Dung Huỳnh', 'Vũ Nguyễn'], '6049002703', '9786049002700', 'Nhà xuất bản Từ điển bách khoa', 2010, 550, 'Vietnamese', 'Natural Sciences', 'Biology', 'Từ điển sinh học học sinh cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Biology, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Biology
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['công nghệ sinh học', 'y dược', 'enzyme', 'tế bào'], 'premium', 240000, 'Floor 2 • Shelf NS-09 (East Wing)', 'active', 4.78, 128, 68.8, 36, now() - interval '294 days'),
-  ('Vi sinh vật học thực nghiệm', array['Lương Thảo Nguyên', 'Đỗ Mỹ Duyên'], '6048101597', '9786048101596', 'NXB Nông nghiệp', 2010, 632, 'Vietnamese', 'Natural Sciences', 'Biology', 'Vi sinh vật học thực nghiệm cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Biology, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Biology
+4. Bài tập ứng dụng và tài liệu tham khảo', array['điển', 'sinh', 'học', 'biology', 'dictionaries'], 'premium', 160000, 'Floor 2 • Shelf NS-09 (East Wing)', null, 'active', 3.93, 78, 77.3, 56, now() - interval '294 days'),
+  ('Bảo tồn đa dạng sinh học biển Việt Nam', array['Ngọc Thanh Đặng'], '6049130019', '9786049130014', 'Nhà xuất bản Khoa học tự nhiên và công nghệ', 2009, 256, 'Vietnamese', 'Natural Sciences', 'Marine resources conservation', 'Bảo tồn đa dạng sinh học biển Việt Nam cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Marine resources conservation, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Marine resources conservation
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['vi sinh vật', 'thí nghiệm', 'nấm men', 'sinh học'], 'standard', 270000, 'Floor 2 • Shelf NS-10 (East Wing)', 'active', 4.13, 58, 34.6, 76, now() - interval '296 days'),
-  ('Di truyền học quần thể và chọn lọc tự nhiên', array['Tô Khánh Vy', 'Dương Hải Yến'], '6048101600', '9786048101602', 'NXB Nông nghiệp', 2014, 504, 'Vietnamese', 'Natural Sciences', 'Genetics', 'Di truyền học quần thể và chọn lọc tự nhiên cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Genetics, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Genetics
+4. Bài tập ứng dụng và tài liệu tham khảo', array['bảo', 'tồn', 'dạng', 'sinh', 'học'], 'standard', 210000, 'Floor 2 • Shelf NS-10 (East Wing)', null, 'active', 4.89, 109, 64.4, 39, now() - interval '296 days'),
+  ('Đa dạng sinh học và đặc trưng sinh thái Vườn quốc gia Bidoup - Núi Bà', array['Đăng Hội Nguyễn', 'Trung tâm nhiệt đới Việt-Nga'], '6049130485', '9786049130489', 'Nhà xuất bản Khoa học tự nhiên và công nghệ', 2011, 347, 'Vietnamese', 'Natural Sciences', 'Biodiversity conservation', 'Đa dạng sinh học và đặc trưng sinh thái Vườn quốc gia Bidoup - Núi Bà cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Biodiversity conservation, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Biodiversity conservation
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['di truyền', 'quần thể', 'chọn lọc', 'gen'], 'standard', 335000, 'Floor 2 • Shelf NS-11 (East Wing)', 'active', 4.34, 81, 62.0, 59, now() - interval '298 days'),
-  ('Thủy văn học và quản lý nguồn nước', array['Phan Nhật Ánh'], '6048101619', '9786048101619', 'NXB Tài nguyên Môi trường', 1998, 240, 'Vietnamese', 'Natural Sciences', 'Earth Sciences', 'Thủy văn học và quản lý nguồn nước cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Earth Sciences, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Earth Sciences
+4. Bài tập ứng dụng và tài liệu tham khảo', array['dạng', 'sinh', 'học', 'đặc', 'trưng'], 'premium', 305000, 'Floor 2 • Shelf NS-11 (East Wing)', null, 'active', 4.00, 85, 76.1, 22, now() - interval '298 days'),
+  ('Tài nguyên thực vật Việt Nam', array['Đình Mỡi Lã'], '6049131147', '9786049131141', 'Nhà xuất bản Khoa học tự nhiên và công nghệ', 2013, 198, 'Vietnamese', 'Natural Sciences', 'Medicinal plants', 'Tài nguyên thực vật Việt Nam cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Medicinal plants, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Medicinal plants
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['thủy văn', 'nguồn nước', 'sông ngòi', 'môi trường'], 'standard', 160000, 'Floor 2 • Shelf NS-12 (East Wing)', 'active', 4.38, 122, 28.8, 59, now() - interval '299 days'),
-  ('Thực vật học nhiệt đới và dược liệu', array['Trần Đức Hùng', 'Phan Nhật Ánh'], '6048101627', '9786048101626', 'NXB Tài nguyên Môi trường', 2000, 512, 'Vietnamese', 'Natural Sciences', 'Biology', 'Thực vật học nhiệt đới và dược liệu cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Biology, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Biology
+4. Bài tập ứng dụng và tài liệu tham khảo', array['tài', 'nguyên', 'thực', 'vật', 'việt'], 'standard', 155000, 'Floor 2 • Shelf NS-12 (East Wing)', null, 'active', 4.86, 74, 57.2, 79, now() - interval '299 days'),
+  ('Định hướng giá trị nhân cách của học sinh trung học phổ thông', array['Nguyễn Thị Mai Lan'], '6049001693', '9786049001697', 'Nhà xuất bản Từ điển bách khoa', 2010, 395, 'Vietnamese', 'Natural Sciences', 'Conduct of life', 'Định hướng giá trị nhân cách của học sinh trung học phổ thông cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Conduct of life, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Conduct of life
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['thực vật', 'nhiệt đới', 'dược liệu', 'sinh học'], 'premium', 225000, 'Floor 2 • Shelf NS-01 (East Wing)', 'active', 4.64, 23, 64.4, 64, now() - interval '301 days'),
-  ('Sinh thái biển và bảo tồn rạn san hô', array['Đỗ Mỹ Duyên'], '6048101635', '9786048101633', 'NXB Tài nguyên Môi trường', 2008, 376, 'Vietnamese', 'Natural Sciences', 'Ecology', 'Sinh thái biển và bảo tồn rạn san hô cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Ecology, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Ecology
+4. Bài tập ứng dụng và tài liệu tham khảo', array['định', 'hướng', 'giá', 'trị', 'nhân'], 'standard', 280000, 'Floor 2 • Shelf NS-01 (East Wing)', null, 'active', 3.78, 100, 67.9, 38, now() - interval '301 days'),
+  ('Mỹ phả̂m từ thiên nhiên', array['Huyên Thảo'], '6041052744', '9786041052741', 'Nhà xuất bản Trẻ', 2014, 366, 'Vietnamese', 'Natural Sciences', 'Cosmetics', 'Mỹ phả̂m từ thiên nhiên cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Cosmetics, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Cosmetics
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['sinh thái biển', 'san hô', 'đại dương', 'bảo tồn'], 'standard', 280000, 'Floor 2 • Shelf NS-02 (East Wing)', 'active', 4.56, 28, 61.9, 39, now() - interval '303 days'),
-  ('Kỹ thuật phân tích quang phổ trong phòng thí nghiệm', array['Trịnh Ngọc Bích', 'Mai Xuân Trường'], '6048101643', '9786048101640', 'NXB Nông nghiệp', 2022, 512, 'Vietnamese', 'Natural Sciences', 'Chemistry', 'Kỹ thuật phân tích quang phổ trong phòng thí nghiệm cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Chemistry, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Chemistry
+4. Bài tập ứng dụng và tài liệu tham khảo', array['phả', 'thiên', 'nhiên', 'cosmetics', 'personal'], 'standard', 250000, 'Floor 2 • Shelf NS-02 (East Wing)', null, 'active', 4.75, 13, 51.4, 77, now() - interval '303 days'),
+  ('Bản sắc thiên nhiên trong truyện Kiều', array['Thanh Xuân Trần'], '6047012469', '9786047012466', 'Nhà xuất bản Văn hóa Dân tộc', 2016, 219, 'Vietnamese', 'Natural Sciences', 'Vietnamese poetry', 'Bản sắc thiên nhiên trong truyện Kiều cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Vietnamese poetry, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Vietnamese poetry
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['quang phổ', 'phân tích', 'phòng thí nghiệm', 'vật liệu'], 'standard', 320000, 'Floor 2 • Shelf NS-03 (East Wing)', 'active', 4.11, 39, 40.7, 73, now() - interval '305 days'),
-  ('Vật liệu polyme phân hủy sinh học', array['Đặng Công Danh', 'Mai Xuân Trường'], '6048101651', '9786048101657', 'NXB Giáo dục Việt Nam', 2013, 416, 'Vietnamese', 'Natural Sciences', 'Biotechnology', 'Vật liệu polyme phân hủy sinh học cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Biotechnology, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Biotechnology
+4. Bài tập ứng dụng và tài liệu tham khảo', array['bản', 'sắc', 'thiên', 'nhiên', 'truyện'], 'standard', 290000, 'Floor 2 • Shelf NS-03 (East Wing)', null, 'active', 3.82, 105, 83.2, 25, now() - interval '305 days'),
+  ('5 Luật Thiên Nhiên để Tạo Tài Sản Vững Bền', array['Hữu Nghiệp Nguyễn'], '1087812992', '9781087812991', 'Indy Pub', 2019, 168, 'Vietnamese', 'Natural Sciences', 'Biology', '5 Luật Thiên Nhiên để Tạo Tài Sản Vững Bền cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Biology, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Biology
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['polyme', 'vật liệu mới', 'sinh học', 'môi trường'], 'standard', 290000, 'Floor 2 • Shelf NS-04 (East Wing)', 'active', 4.44, 116, 36.7, 37, now() - interval '307 days'),
-  ('Grid Systems in Editorial Layout', array['Octavia Butler'], '1968101667', '9781968101664', 'Taschen', 2025, 328, 'English', 'Arts', 'Typography', 'Grid Systems in Editorial Layout offers a structured, practical exploration of Typography with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Typography
+4. Bài tập ứng dụng và tài liệu tham khảo', array['luật', 'thiên', 'nhiên', 'tạo', 'tài'], 'standard', 245000, 'Floor 2 • Shelf NS-04 (East Wing)', null, 'active', 4.77, 148, 52.4, 73, now() - interval '307 days'),
+  ('Thinking with Type', array['Ellen Lupton'], '1616890223', '9781616890223', 'King Publishing, Laurence', 2004, 200, 'English', 'Arts', 'Type and type-founding', 'THIS IS NOT A BOOK ABOUT FONTS. Thinking with Type offers a structured, practical exploration of Type and type-founding with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Type and type-founding
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['grids', 'typography', 'layout', 'editorial'], 'standard', 170000, 'Floor 3 • Shelf AR-01 (West Wing)', 'active', 4.22, 136, 51.4, 38, now() - interval '309 days'),
-  ('Sustainable Tropical Architecture', array['Isaac Asimov'], '1968101675', '9781968101671', 'Thames & Hudson', 2013, 184, 'English', 'Arts', 'Architecture', 'Sustainable Tropical Architecture offers a structured, practical exploration of Architecture with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Architecture
+4. Practice Problems and Further Reading', array['thinking', 'type', 'founding', 'graphic', 'design'], 'premium', 170000, 'Floor 3 • Shelf AR-01 (West Wing)', 'https://covers.openlibrary.org/b/id/812786-L.jpg', 'active', 4.42, 6, 67.1, 47, now() - interval '309 days'),
+  ('Letters from the avant-garde', array['Ellen Lupton', 'Elaine Lustig Cohen'], '1568980841', '9781568980843', 'Princeton Architectural Press', 1996, 96, 'English', 'Arts', '20th century', 'The diagram at right indicates scene of the links connecting avant-garde movements in the early twentieth century. Letters from the avant-garde offers a structured, practical exploration of 20th century with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of 20th century
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['architecture', 'tropical', 'passive cooling', 'buildings'], 'standard', 115000, 'Floor 3 • Shelf AR-02 (West Wing)', 'draft', 4.76, 0, 0.0, 0, now() - interval '310 days'),
-  ('Color Theory and Visual Harmony', array['Cathy ONeil'], '1968101683', '9781968101688', 'Laurence King', 2017, 392, 'English', 'Arts', 'Visual Arts', 'Color Theory and Visual Harmony offers a structured, practical exploration of Visual Arts with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Visual Arts
+4. Practice Problems and Further Reading', array['letters', 'avant', 'garde', '20th', 'century'], 'standard', 120000, 'Floor 3 • Shelf AR-02 (West Wing)', 'https://covers.openlibrary.org/b/id/812514-L.jpg', 'draft', 4.24, 0, 0.0, 0, now() - interval '310 days'),
+  ('AIGA professional practices in graphic design', array['Tad Crawford', 'AIGA'], '1880559897', '9781880559895', 'Co-published with the American Institute of Graphic Arts', 1998, 316, 'English', 'Arts', 'Graphic design (Typography)', 'For nearly ten years, I have been trying to identify and isolate the secret ingredients in successful designer-client relationships. AIGA professional practices in graphic design offers a structured, practical exploration of Graphic design (Typography) with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Graphic design (Typography)
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['color', 'composition', 'painting', 'aesthetics'], 'premium', 275000, 'Floor 3 • Shelf AR-03 (West Wing)', 'active', 4.34, 109, 61.3, 64, now() - interval '312 days'),
-  ('Harmony and Counterpoint Foundations', array['Brian Kernighan'], '1968101691', '9781968101695', 'Taschen', 2011, 336, 'English', 'Arts', 'Music Theory', 'Harmony and Counterpoint Foundations offers a structured, practical exploration of Music Theory with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Music Theory
+4. Practice Problems and Further Reading', array['aiga', 'professional', 'practices', 'graphic', 'design'], 'premium', 155000, 'Floor 3 • Shelf AR-03 (West Wing)', 'https://covers.openlibrary.org/b/id/926811-L.jpg', 'active', 4.27, 29, 45.9, 17, now() - interval '312 days'),
+  ('Typotecture', array['Andres Janser', 'Felix Studinka'], '3907078896', '9783907078891', 'Lars Müller Publishers', 2002, 64, 'English', 'Arts', 'Graphic design (Typography)', 'Pour une véritable opposition Pour le progrès social Pour la défense des travailleurs Typotecture offers a structured, practical exploration of Graphic design (Typography) with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Graphic design (Typography)
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['music', 'harmony', 'composition', 'scales'], 'standard', 225000, 'Floor 3 • Shelf AR-04 (West Wing)', 'active', 3.93, 50, 77.6, 12, now() - interval '314 days'),
-  ('Visual Storytelling in Cinema', array['Christopher Bishop'], '1968101705', '9781968101701', 'Princeton Architectural Press', 1998, 256, 'English', 'Arts', 'Film Studies', 'Visual Storytelling in Cinema offers a structured, practical exploration of Film Studies with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Film Studies
+4. Practice Problems and Further Reading', array['typotecture', 'graphic', 'design', 'typography', 'architecture'], 'premium', 210000, 'Floor 3 • Shelf AR-04 (West Wing)', 'https://covers.openlibrary.org/b/id/2256663-L.jpg', 'active', 4.84, 100, 73.1, 26, now() - interval '314 days'),
+  ('Modern typography', array['Robin Kinross'], '0907259057', '9780907259053', 'Hyphen', 1994, 208, 'English', 'Arts', 'Graphic design (Typography)', 'Modern typography? If the printing process was one of the main facilitators in the development of the modern world, then the phrase ''modern typography'' may be unnecessary duplication of sense. Modern typography offers a structured, practical exploration of Graphic design (Typography) with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Graphic design (Typography)
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['cinema', 'cinematography', 'editing', 'film'], 'standard', 290000, 'Floor 3 • Shelf AR-05 (West Wing)', 'active', 3.77, 155, 34.1, 30, now() - interval '316 days'),
-  ('Industrial Design Sketches to Form', array['Rachel Carson'], '1968101713', '9781968101718', 'Taschen', 2005, 240, 'English', 'Arts', 'Design', 'Industrial Design Sketches to Form offers a structured, practical exploration of Design with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Design
+4. Practice Problems and Further Reading', array['typography', 'graphic', 'design', 'history', 'printing'], 'premium', 270000, 'Floor 3 • Shelf AR-05 (West Wing)', 'https://covers.openlibrary.org/b/id/701901-L.jpg', 'active', 3.81, 113, 59.8, 20, now() - interval '316 days'),
+  ('Grid Systems', array['Kimberly Elam'], '1568984650', '9781568984650', 'Princeton Architectural Press', 2004, 116, 'English', 'Arts', 'Type and type-founding', 'A three-column by three-row structure is the format for exploring texture and composition. Grid Systems offers a structured, practical exploration of Type and type-founding with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Type and type-founding
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['industrial design', 'sketching', 'ergonomics', 'prototypes'], 'standard', 235000, 'Floor 3 • Shelf AR-06 (West Wing)', 'active', 4.61, 102, 77.2, 39, now() - interval '318 days'),
-  ('Modernist Concrete and Light', array['Martin Fowler', 'Carl Sagan'], '1968101721', '9781968101725', 'Taschen', 2010, 384, 'English', 'Arts', 'Architecture', 'Modernist Concrete and Light offers a structured, practical exploration of Architecture with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Architecture
+4. Practice Problems and Further Reading', array['grid', 'systems', 'type', 'founding', 'graphic'], 'standard', 285000, 'Floor 3 • Shelf AR-06 (West Wing)', 'https://covers.openlibrary.org/b/id/812798-L.jpg', 'active', 4.03, 149, 72.6, 66, now() - interval '318 days'),
+  ('LA''s early moderns', array['Victoria Dailey', 'Natalie Shivers', 'Michael Dawson'], '1890449164', '9781890449162', 'Balcony Press', 2003, 325, 'English', 'Arts', 'Architecture', 'I have been involved with and thinking about the art of Southern California created World War II for some twenty years, and it has often been a lonely pursuit. LA''s early moderns offers a structured, practical exploration of Architecture with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Architecture
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['modernism', 'concrete', 'light', 'spatial'], 'standard', 110000, 'Floor 3 • Shelf AR-07 (West Wing)', 'active', 4.02, 101, 70.2, 14, now() - interval '320 days'),
-  ('Typeface Anatomy and Pairing', array['Richard Feynman'], '196810173X', '9781968101732', 'Thames & Hudson', 2004, 192, 'English', 'Arts', 'Typography', 'Typeface Anatomy and Pairing offers a structured, practical exploration of Typography with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Typography
+4. Practice Problems and Further Reading', array['early', 'moderns', 'architecture', 'art', 'photography'], 'premium', 220000, 'Floor 3 • Shelf AR-07 (West Wing)', 'https://covers.openlibrary.org/b/id/938654-L.jpg', 'active', 4.16, 64, 34.9, 78, now() - interval '320 days'),
+  ('Robert Motherwell', array['Motherwell, Robert.', 'Dore Ashton', 'Robert Buck'], '0810923955', '9780810923959', 'Museo Dolores Olmedo', 1962, 304, 'English', 'Arts', 'Exhibitions', 'The work of Robert Motherwell contains, first of all, in spite of its clear connections with European culture, something very American. Robert Motherwell offers a structured, practical exploration of Exhibitions with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Exhibitions
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['fonts', 'serif', 'typeface', 'design'], 'standard', 180000, 'Floor 3 • Shelf AR-08 (West Wing)', 'active', 3.78, 78, 47.7, 37, now() - interval '322 days'),
-  ('Watercolor Landscapes and Texture', array['Raghuram Rajan'], '1968101748', '9781968101749', 'Phaidon Press', 2005, 312, 'English', 'Arts', 'Visual Arts', 'Watercolor Landscapes and Texture offers a structured, practical exploration of Visual Arts with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Visual Arts
+4. Practice Problems and Further Reading', array['robert', 'motherwell', 'exhibitions', 'painters', 'catalogs'], 'standard', 250000, 'Floor 3 • Shelf AR-08 (West Wing)', 'https://covers.openlibrary.org/b/id/1656261-L.jpg', 'active', 4.72, 43, 54.7, 76, now() - interval '322 days'),
+  ('The Elements of Graphic Design', array['Alex W. White', 'Alex White'], '1581157800', '9781581157802', 'Echo Point Books & Media, LLC.', 2002, 224, 'English', 'Arts', 'Type and type-founding', 'The Elements of Graphic Design offers a structured, practical exploration of Type and type-founding with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Type and type-founding
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['watercolor', 'illustration', 'landscape', 'art'], 'standard', 205000, 'Floor 3 • Shelf AR-09 (West Wing)', 'active', 4.18, 131, 80.5, 24, now() - interval '323 days'),
-  ('Sound Design for Interactive Media', array['Octavia Butler'], '1968101756', '9781968101756', 'Laurence King', 2025, 288, 'English', 'Arts', 'Music Theory', 'Sound Design for Interactive Media offers a structured, practical exploration of Music Theory with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Music Theory
+4. Practice Problems and Further Reading', array['elements', 'graphic', 'design', 'type', 'founding'], 'standard', 135000, 'Floor 3 • Shelf AR-09 (West Wing)', 'https://covers.openlibrary.org/b/id/7134332-L.jpg', 'active', 4.58, 47, 62.8, 33, now() - interval '323 days'),
+  ('Graphic design rules', array['Sean Adams', 'Peter Dawson', 'John Foster'], '1616899239', '9781616899233', 'Princeton Architectural Press', 2012, 384, 'English', 'Arts', 'Graphic arts', 'Graphic design rules offers a structured, practical exploration of Graphic arts with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Graphic arts
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['sound', 'acoustics', 'audio', 'media'], 'standard', 115000, 'Floor 3 • Shelf AR-10 (West Wing)', 'active', 4.32, 107, 38.5, 40, now() - interval '325 days'),
-  ('Documentary Filmmaking Craft', array['Brian Kernighan'], '1968101764', '9781968101763', 'Laurence King', 2025, 432, 'English', 'Arts', 'Film Studies', 'Documentary Filmmaking Craft offers a structured, practical exploration of Film Studies with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Film Studies
+4. Practice Problems and Further Reading', array['graphic', 'design', 'rules', 'arts', 'services'], 'standard', 120000, 'Floor 3 • Shelf AR-10 (West Wing)', 'https://covers.openlibrary.org/b/id/13840854-L.jpg', 'active', 3.78, 24, 80.4, 17, now() - interval '325 days'),
+  ('Graphic designer''s production handbook', array['Sanders, Norman', 'Norman Sanders', 'William Bevington'], '0803858965', '9780803858961', 'Hastings House Pub', 1982, 195, 'English', 'Arts', 'Handbooks, manuals', 'Graphic designer''s production handbook offers a structured, practical exploration of Handbooks, manuals with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Handbooks, manuals
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['documentary', 'storytelling', 'directing', 'film'], 'standard', 215000, 'Floor 3 • Shelf AR-11 (West Wing)', 'active', 4.38, 10, 57.5, 6, now() - interval '327 days'),
-  ('Design Systems for Digital Teams', array['Ellen Lupton'], '1968101772', '9781968101770', 'Laurence King', 1999, 344, 'English', 'Arts', 'Design', 'Design Systems for Digital Teams offers a structured, practical exploration of Design with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Design
+4. Practice Problems and Further Reading', array['graphic', 'designer', 'production', 'handbooks', 'manuals'], 'premium', 150000, 'Floor 3 • Shelf AR-11 (West Wing)', 'https://covers.openlibrary.org/b/id/4689191-L.jpg', 'active', 4.02, 81, 39.3, 62, now() - interval '327 days'),
+  ('Graphic design 20th century', array['Alston W. Purvis'], '9063690517', '9789063690519', 'Princeton Architectural Press', 2003, 478, 'English', 'Arts', 'History', 'Graphic design 20th century offers a structured, practical exploration of History with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of History
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['design systems', 'tokens', 'components', 'ui'], 'standard', 170000, 'Floor 3 • Shelf AR-12 (West Wing)', 'active', 4.33, 159, 33.7, 40, now() - interval '329 days'),
-  ('Timber Joinery and Vernacular Homes', array['Rachel Carson'], '1968101780', '9781968101787', 'Princeton Architectural Press', 2017, 392, 'English', 'Arts', 'Architecture', 'Timber Joinery and Vernacular Homes offers a structured, practical exploration of Architecture with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Architecture
+4. Practice Problems and Further Reading', array['graphic', 'design', '20th', 'century', 'history'], 'standard', 275000, 'Floor 3 • Shelf AR-12 (West Wing)', 'https://covers.openlibrary.org/b/id/812765-L.jpg', 'active', 4.28, 73, 56.7, 71, now() - interval '329 days'),
+  ('Typography sketchbooks', array['Steven Heller'], '1616890428', '9781616890421', 'Princeton Architectural Press', 2011, 304, 'English', 'Arts', 'Type and type-founding', 'Typography sketchbooks offers a structured, practical exploration of Type and type-founding with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Type and type-founding
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['timber', 'craft', 'vernacular', 'architecture'], 'standard', 160000, 'Floor 3 • Shelf AR-01 (West Wing)', 'active', 3.88, 163, 31.4, 63, now() - interval '331 days'),
-  ('Printmaking from Woodblock to Silkscreen', array['Esther Duflo'], '1968101799', '9781968101794', 'Thames & Hudson', 2024, 400, 'English', 'Arts', 'Visual Arts', 'Printmaking from Woodblock to Silkscreen offers a structured, practical exploration of Visual Arts with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Visual Arts
+4. Practice Problems and Further Reading', array['typography', 'sketchbooks', 'type', 'founding', 'graphic'], 'standard', 255000, 'Floor 3 • Shelf AR-01 (West Wing)', 'https://covers.openlibrary.org/b/id/6941035-L.jpg', 'active', 4.10, 73, 72.9, 14, now() - interval '331 days'),
+  ('Web Typography', array['Viviana Cordova'], '1475259883', '9781475259889', 'CreateSpace Independent Publishing Platform', 2011, 219, 'English', 'Arts', 'Graphic design (Typography)', 'Web Typography offers a structured, practical exploration of Graphic design (Typography) with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Graphic design (Typography)
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['printmaking', 'woodblock', 'silkscreen', 'studio'], 'standard', 175000, 'Floor 3 • Shelf AR-02 (West Wing)', 'active', 4.03, 35, 61.3, 53, now() - interval '333 days'),
-  ('Rhythm, Jazz, and Improvisation', array['Christopher Bishop'], '1968101802', '9781968101800', 'Thames & Hudson', 2023, 264, 'English', 'Arts', 'Music Theory', 'Rhythm, Jazz, and Improvisation offers a structured, practical exploration of Music Theory with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Music Theory
+4. Practice Problems and Further Reading', array['web', 'typography', 'graphic', 'design', 'arts'], 'standard', 290000, 'Floor 3 • Shelf AR-02 (West Wing)', 'https://covers.openlibrary.org/b/id/15695963-L.jpg', 'active', 4.77, 68, 52.9, 29, now() - interval '333 days'),
+  ('Typeface', array['Tamye Riggs'], '1568988109', '9781568988108', 'Princeton Architectural Press', 2009, 304, 'English', 'Arts', 'Type and type-founding', 'Typeface offers a structured, practical exploration of Type and type-founding with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Type and type-founding
 2. Core Principles and Frameworks
 3. Applied Case Studies
-4. Practice Problems and Further Reading', array['jazz', 'rhythm', 'improvisation', 'music'], 'standard', 180000, 'Floor 3 • Shelf AR-03 (West Wing)', 'active', 4.26, 17, 36.8, 32, now() - interval '335 days'),
-  ('Kiến trúc nhiệt đới đương đại tại Việt Nam', array['Dương Hải Yến'], '6048101813', '9786048101817', 'NXB Văn nghệ', 2020, 280, 'Vietnamese', 'Arts', 'Architecture', 'Kiến trúc nhiệt đới đương đại tại Việt Nam cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Architecture, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Architecture
+4. Practice Problems and Further Reading', array['typeface', 'type', 'founding', 'specimens', 'architecture'], 'standard', 195000, 'Floor 3 • Shelf AR-03 (West Wing)', 'https://covers.openlibrary.org/b/id/6377812-L.jpg', 'active', 4.32, 168, 81.1, 32, now() - interval '335 days'),
+  ('Hiểu về trái tim', array['Minh Niệm'], '6045855280', '9786045855287', 'First News - Tri Viet', 2010, 479, 'Vietnamese', 'Arts', 'Conduct of life', 'Hiểu về trái tim cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Conduct of life, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Conduct of life
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['kiến trúc', 'nhiệt đới', 'không gian', 'xây dựng'], 'standard', 115000, 'Floor 3 • Shelf AR-04 (West Wing)', 'active', 4.76, 33, 52.7, 43, now() - interval '336 days'),
-  ('Nghệ thuật chữ và bố cục trang in', array['Lê Minh Triết', 'Đặng Công Danh'], '6048101821', '9786048101824', 'NXB Thế giới', 2004, 232, 'Vietnamese', 'Arts', 'Typography', 'Nghệ thuật chữ và bố cục trang in cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Typography, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Typography
+4. Bài tập ứng dụng và tài liệu tham khảo', array['hiểu', 'trái', 'tim', 'conduct', 'life'], 'standard', 230000, 'Floor 3 • Shelf AR-04 (West Wing)', 'https://covers.openlibrary.org/b/id/14237928-L.jpg', 'active', 4.40, 74, 46.4, 21, now() - interval '336 days'),
+  ('Hành trình chữ nghĩa', array['Nhật Tiến'], '0985258519', '9780985258511', 'Huyền Trân', 2012, 249, 'Vietnamese', 'Arts', 'Interviews', 'Hành trình chữ nghĩa cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Interviews, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Interviews
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['nghệ thuật chữ', 'bố cục', 'in ấn', 'thiết kế'], 'standard', 210000, 'Floor 3 • Shelf AR-05 (West Wing)', 'active', 4.80, 145, 54.6, 42, now() - interval '338 days'),
-  ('Lý thuyết màu sắc trong thiết kế thị giác', array['Phan Nhật Ánh', 'Nguyễn Minh Tuấn'], '604810183X', '9786048101831', 'NXB Xây dựng', 1998, 376, 'Vietnamese', 'Arts', 'Visual Arts', 'Lý thuyết màu sắc trong thiết kế thị giác cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Visual Arts, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Visual Arts
+4. Bài tập ứng dụng và tài liệu tham khảo', array['hành', 'chữ', 'nghĩa', 'interviews', 'history'], 'premium', 240000, 'Floor 3 • Shelf AR-05 (West Wing)', 'https://covers.openlibrary.org/b/id/13093199-L.jpg', 'active', 3.82, 13, 44.3, 70, now() - interval '338 days'),
+  ('Nghệ thuật giao tiếp để thành công', array['Leil Lowndes'], '6046501768', '9786046501763', 'Nhà xuất bản Lao động-Xã Hội', 2012, 397, 'Vietnamese', 'Arts', 'Interpersonal communication', 'Nghệ thuật giao tiếp để thành công cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Interpersonal communication, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Interpersonal communication
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['màu sắc', 'thị giác', 'mỹ thuật', 'bố cục'], 'standard', 285000, 'Floor 3 • Shelf AR-06 (West Wing)', 'active', 4.38, 164, 41.1, 54, now() - interval '340 days'),
-  ('Nhạc lý cơ bản và phối khí hiện đại', array['Đỗ Lan Anh'], '6048101848', '9786048101848', 'NXB Văn nghệ', 2023, 176, 'Vietnamese', 'Arts', 'Music Theory', 'Nhạc lý cơ bản và phối khí hiện đại cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Music Theory, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Music Theory
+4. Bài tập ứng dụng và tài liệu tham khảo', array['nghệ', 'thuật', 'tiếp', 'thành', 'công'], 'standard', 190000, 'Floor 3 • Shelf AR-06 (West Wing)', null, 'active', 3.99, 164, 31.2, 14, now() - interval '340 days'),
+  ('Tìm hiẻ̂u nghệ thuật thơ Việt Nam', array['Nguyẽ̂n, Hưng Quó̂c'], '2906433039', '9782906433038', 'Quê Mẹ', 1988, 223, 'Vietnamese', 'Arts', 'History and criticism', 'Tìm hiẻ̂u nghệ thuật thơ Việt Nam cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực History and criticism, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về History and criticism
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['nhạc lý', 'âm nhạc', 'phối khí', 'giai điệu'], 'standard', 305000, 'Floor 3 • Shelf AR-07 (West Wing)', 'active', 3.84, 101, 43.1, 16, now() - interval '342 days'),
-  ('Ngôn ngữ điện ảnh và nghệ thuật dựng phim', array['Phạm Anh Thư'], '6048101856', '9786048101855', 'NXB Văn nghệ', 2025, 416, 'Vietnamese', 'Arts', 'Film Studies', 'Ngôn ngữ điện ảnh và nghệ thuật dựng phim cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Film Studies, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Film Studies
+4. Bài tập ứng dụng và tài liệu tham khảo', array['hie', 'nghe', 'thua', 'thơ', 'vie'], 'standard', 300000, 'Floor 3 • Shelf AR-07 (West Wing)', null, 'active', 4.28, 64, 59.4, 78, now() - interval '342 days'),
+  ('Kiến trúc sư =', array['Thị Lơ Trần', 'Minh Thuý Đặng', 'Thu Hương Nguyễn'], '6045417356', '9786045417355', 'NXB Tổng hợp TP.HCM', 2015, 304, 'Vietnamese', 'Arts', 'Juvenile literature', 'Kiến trúc sư = cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Juvenile literature, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Juvenile literature
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['điện ảnh', 'dựng phim', 'kịch bản', 'góc quay'], 'premium', 190000, 'Floor 3 • Shelf AR-08 (West Wing)', 'active', 4.53, 22, 79.6, 24, now() - interval '344 days'),
-  ('Thiết kế sản phẩm công nghiệp và công thái học', array['Trần Văn Kiên', 'Ngô Tấn Phát'], '6048101864', '9786048101862', 'NXB Xây dựng', 1999, 416, 'Vietnamese', 'Arts', 'Design', 'Thiết kế sản phẩm công nghiệp và công thái học cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Design, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Design
+4. Bài tập ứng dụng và tài liệu tham khảo', array['kiến', 'trúc', 'juvenile', 'literature', 'architects'], 'premium', 110000, 'Floor 3 • Shelf AR-08 (West Wing)', null, 'active', 4.60, 130, 58.7, 4, now() - interval '344 days'),
+  ('Kiến trúc sinh khí hậu', array['Đức Nguyên Phạm'], '6048202792', '9786048202798', 'Nhà xuất bản Xây dựng', 2015, 264, 'Vietnamese', 'Arts', 'Architecture and climate', 'Kiến trúc sinh khí hậu cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Architecture and climate, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Architecture and climate
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['thiết kế sản phẩm', 'công thái học', 'sáng tạo', 'mẫu'], 'standard', 310000, 'Floor 3 • Shelf AR-09 (West Wing)', 'active', 4.18, 47, 31.8, 79, now() - interval '346 days'),
-  ('Di sản kiến trúc gỗ truyền thống miền Trung', array['Phạm Anh Thư'], '6048101872', '9786048101879', 'NXB Văn nghệ', 2008, 288, 'Vietnamese', 'Arts', 'Architecture', 'Di sản kiến trúc gỗ truyền thống miền Trung cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Architecture, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Architecture
+4. Bài tập ứng dụng và tài liệu tham khảo', array['kiến', 'trúc', 'sinh', 'khí', 'hậu'], 'standard', 125000, 'Floor 3 • Shelf AR-09 (West Wing)', null, 'active', 3.81, 58, 48.6, 54, now() - interval '346 days'),
+  ('Kiến trúc Thăng Long - Hà Nội', array['Văn Lân Lê', 'Hùng Trần'], '6045542576', '9786045542576', 'Nhà xuất bản Hà Nội', 2019, 483, 'Vietnamese', 'Arts', 'Architecture', 'Kiến trúc Thăng Long - Hà Nội cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Architecture, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Architecture
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['kiến trúc gỗ', 'di sản', 'miền trung', 'truyền thống'], 'standard', 220000, 'Floor 3 • Shelf AR-10 (West Wing)', 'active', 4.35, 127, 46.1, 74, now() - interval '347 days'),
-  ('Kỹ thuật phác thảo và vẽ màu nước', array['Lương Thảo Nguyên', 'Đinh Văn Sơn'], '6048101880', '9786048101886', 'NXB Thế giới', 2002, 416, 'Vietnamese', 'Arts', 'Visual Arts', 'Kỹ thuật phác thảo và vẽ màu nước cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Visual Arts, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Visual Arts
+4. Bài tập ứng dụng và tài liệu tham khảo', array['kiến', 'trúc', 'thăng', 'long', 'nội'], 'standard', 185000, 'Floor 3 • Shelf AR-10 (West Wing)', null, 'active', 4.27, 7, 70.0, 9, now() - interval '347 days'),
+  ('Phát triển kiến trúc bền vững, kiến trúc xanh ở Việt Nam', array['Đức Nguyên Phạm'], '6049085501', '9786049085505', 'Nhà xuất bản Tri thức', 2012, 215, 'Vietnamese', 'Arts', 'Sustainable architecture', 'Phát triển kiến trúc bền vững, kiến trúc xanh ở Việt Nam cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Sustainable architecture, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Sustainable architecture
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['phác thảo', 'màu nước', 'hội vẽ', 'mỹ thuật'], 'standard', 305000, 'Floor 3 • Shelf AR-11 (West Wing)', 'active', 3.91, 153, 64.6, 70, now() - interval '349 days'),
-  ('Thiết kế nhận diện thương hiệu toàn diện', array['Mai Xuân Trường'], '6048101899', '9786048101893', 'NXB Văn nghệ', 2018, 408, 'Vietnamese', 'Arts', 'Design', 'Thiết kế nhận diện thương hiệu toàn diện cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Design, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Design
+4. Bài tập ứng dụng và tài liệu tham khảo', array['phát', 'triển', 'kiến', 'trúc', 'bền'], 'premium', 230000, 'Floor 3 • Shelf AR-11 (West Wing)', null, 'active', 4.14, 11, 71.3, 63, now() - interval '349 days'),
+  ('Tìm hiểu lịch sử kiến trúc Việt Nam', array['Huy Quỳnh Ngô'], '6048204116', '9786048204112', 'Nhà xuất bản Xây dựng', 2016, 279, 'Vietnamese', 'Arts', 'Architecture', 'Tìm hiểu lịch sử kiến trúc Việt Nam cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Architecture, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Architecture
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['thương hiệu', 'logo', 'nhận diện', 'thiết kế'], 'standard', 240000, 'Floor 3 • Shelf AR-12 (West Wing)', 'active', 4.55, 159, 56.7, 71, now() - interval '351 days'),
-  ('Lịch sử mỹ thuật Đông Dương thế kỷ hai mươi', array['Châu Thành Đạt'], '6048101902', '9786048101909', 'NXB Văn nghệ', 2024, 216, 'Vietnamese', 'Arts', 'Visual Arts', 'Lịch sử mỹ thuật Đông Dương thế kỷ hai mươi cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Visual Arts, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Visual Arts
+4. Bài tập ứng dụng và tài liệu tham khảo', array['tìm', 'hiểu', 'lịch', 'kiến', 'trúc'], 'standard', 110000, 'Floor 3 • Shelf AR-12 (West Wing)', null, 'active', 4.51, 112, 39.6, 65, now() - interval '351 days'),
+  ('Kiến trúc chùa với bia đá và chuông đồng', array['Quang Trứ Chu'], '6045900235', '9786045900239', 'Nhà xuất bản Lao động', 2010, 147, 'Vietnamese', 'Arts', 'Pagodas', 'Kiến trúc chùa với bia đá và chuông đồng cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Pagodas, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Pagodas
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['mỹ thuật', 'lịch sử', 'tranh lụa', 'sơn mài'], 'standard', 160000, 'Floor 3 • Shelf AR-01 (West Wing)', 'draft', 4.55, 0, 0.0, 0, now() - interval '353 days'),
-  ('Âm thanh và ánh sáng trong sân khấu đương đại', array['Bùi Thanh Tùng', 'Trần Văn Kiên'], '6048101910', '9786048101916', 'NXB Mỹ thuật', 2002, 240, 'Vietnamese', 'Arts', 'Film Studies', 'Âm thanh và ánh sáng trong sân khấu đương đại cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Film Studies, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Film Studies
+4. Bài tập ứng dụng và tài liệu tham khảo', array['kiến', 'trúc', 'chùa', 'bia', 'chuông'], 'standard', 125000, 'Floor 3 • Shelf AR-01 (West Wing)', null, 'draft', 4.18, 0, 0.0, 0, now() - interval '353 days'),
+  ('Biểu tượng và không gian kiến trúc - đô thị', array['Thanh Sơn Lê'], '6048228392', '9786048228392', 'Nhà xuất bản Xây dựng', 2019, 132, 'Vietnamese', 'Arts', 'Architecture', 'Biểu tượng và không gian kiến trúc - đô thị cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Architecture, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Architecture
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
-4. Bài tập ứng dụng và tài liệu tham khảo', array['sân khấu', 'ánh sáng', 'âm thanh', 'nghệ thuật'], 'standard', 215000, 'Floor 3 • Shelf AR-02 (West Wing)', 'draft', 4.08, 0, 0.0, 0, now() - interval '355 days')
+4. Bài tập ứng dụng và tài liệu tham khảo', array['biểu', 'tượng', 'không', 'gian', 'kiến'], 'standard', 250000, 'Floor 3 • Shelf AR-02 (West Wing)', null, 'draft', 4.09, 0, 0.0, 0, now() - interval '355 days')
 on conflict (isbn13) where isbn13 is not null do nothing;
+
+-- Real Open Library covers for the 6 English fixture books (metadata untouched)
+update public.books set cover_path = 'https://covers.openlibrary.org/b/isbn/9780132350884-L.jpg' where isbn13 = '9780132350884' and cover_path is null;
+update public.books set cover_path = 'https://covers.openlibrary.org/b/isbn/9780465050659-L.jpg' where isbn13 = '9780465050659' and cover_path is null;
+update public.books set cover_path = 'https://covers.openlibrary.org/b/isbn/9780735211292-L.jpg' where isbn13 = '9780735211292' and cover_path is null;
+update public.books set cover_path = 'https://covers.openlibrary.org/b/isbn/9780441172719-L.jpg' where isbn13 = '9780441172719' and cover_path is null;
+update public.books set cover_path = 'https://covers.openlibrary.org/b/isbn/9780553380163-L.jpg' where isbn13 = '9780553380163' and cover_path is null;
+update public.books set cover_path = 'https://covers.openlibrary.org/b/isbn/9780262046305-L.jpg' where isbn13 = '9780262046305' and cover_path is null;
 
 -- Physical copies (batch receipts -> Admin History: Batch receipts)
 do $$
@@ -1356,338 +1364,337 @@ begin
   select b.id, v.barcode, v.status, v.shelf_location, v.condition, v.source_type, v.held_for_type,
          case when v.held_hours is not null then now() + make_interval(hours => v.held_hours) else null end
   from (values
-    ('9781968100018', 'BK-20002', 'available', 'Floor 2 • Shelf CS-01 (West Wing)', 'fair', 'batch', null::text, null::int),
-    ('9781968100018', 'BK-20004', 'available', 'Floor 2 • Shelf CS-01 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100025', 'BK-20005', 'available', 'Floor 2 • Shelf CS-02 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100025', 'BK-20007', 'available', 'Floor 2 • Shelf CS-02 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100032', 'BK-20008', 'available', 'Floor 2 • Shelf CS-03 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100032', 'BK-20009', 'available', 'Floor 2 • Shelf CS-03 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100049', 'BK-20010', 'available', 'Floor 2 • Shelf CS-04 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100049', 'BK-20011', 'available', 'Floor 2 • Shelf CS-04 (West Wing)', 'fair', 'batch', null::text, null::int),
-    ('9781968100063', 'BK-20014', 'available', 'Floor 2 • Shelf CS-06 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100063', 'BK-20015', 'available', 'Floor 2 • Shelf CS-06 (West Wing)', 'fair', 'batch', null::text, null::int),
-    ('9781968100070', 'BK-20018', 'available', 'Floor 2 • Shelf CS-07 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100070', 'BK-20019', 'available', 'Floor 2 • Shelf CS-07 (West Wing)', 'fair', 'batch', null::text, null::int),
-    ('9781968100087', 'BK-20021', 'available', 'Floor 2 • Shelf CS-08 (West Wing)', 'fair', 'batch', null::text, null::int),
-    ('9781968100087', 'BK-20022', 'available', 'Floor 2 • Shelf CS-08 (West Wing)', 'fair', 'batch', null::text, null::int),
-    ('9781968100087', 'BK-20023', 'available', 'Floor 2 • Shelf CS-08 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100094', 'BK-20026', 'available', 'Floor 2 • Shelf CS-09 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100094', 'BK-20027', 'available', 'Floor 2 • Shelf CS-09 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100100', 'BK-20029', 'available', 'Floor 2 • Shelf CS-10 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100100', 'BK-20030', 'borrowed', 'Floor 2 • Shelf CS-10 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100117', 'BK-20031', 'available', 'Floor 2 • Shelf CS-11 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100117', 'BK-20032', 'available', 'Floor 2 • Shelf CS-11 (West Wing)', 'fair', 'batch', null::text, null::int),
-    ('9781968100124', 'BK-20033', 'available', 'Floor 2 • Shelf CS-12 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100124', 'BK-20034', 'available', 'Floor 2 • Shelf CS-12 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100124', 'BK-20036', 'available', 'Floor 2 • Shelf CS-12 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100131', 'BK-20040', 'available', 'Floor 2 • Shelf CS-01 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100148', 'BK-20041', 'available', 'Floor 2 • Shelf CS-02 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100148', 'BK-20042', 'available', 'Floor 2 • Shelf CS-02 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100148', 'BK-20043', 'available', 'Floor 2 • Shelf CS-02 (West Wing)', 'fair', 'batch', null::text, null::int),
-    ('9781968100155', 'BK-20046', 'available', 'Floor 2 • Shelf CS-03 (West Wing)', 'fair', 'batch', null::text, null::int),
-    ('9781968100162', 'BK-20048', 'borrowed', 'Floor 2 • Shelf CS-04 (West Wing)', 'fair', 'batch', null::text, null::int),
-    ('9781968100179', 'BK-20052', 'held', 'Floor 2 • Shelf CS-05 (West Wing)', 'good', 'batch', 'reservation', 36::int),
-    ('9781968100186', 'BK-20053', 'borrowed', 'Floor 2 • Shelf CS-06 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100186', 'BK-20054', 'borrowed', 'Floor 2 • Shelf CS-06 (West Wing)', 'fair', 'batch', null::text, null::int),
-    ('9781968100193', 'BK-20056', 'available', 'Floor 2 • Shelf CS-07 (West Wing)', 'fair', 'batch', null::text, null::int),
-    ('9781968100209', 'BK-20058', 'available', 'Floor 2 • Shelf CS-08 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100209', 'BK-20059', 'available', 'Floor 2 • Shelf CS-08 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100216', 'BK-20061', 'available', 'Floor 2 • Shelf CS-09 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100216', 'BK-20062', 'available', 'Floor 2 • Shelf CS-09 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100216', 'BK-20064', 'available', 'Floor 2 • Shelf CS-09 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100223', 'BK-20065', 'available', 'Floor 2 • Shelf CS-10 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100223', 'BK-20066', 'borrowed', 'Floor 2 • Shelf CS-10 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100223', 'BK-20067', 'available', 'Floor 2 • Shelf CS-10 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048100247', 'BK-20069', 'available', 'Floor 2 • Shelf CS-12 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048100247', 'BK-20071', 'available', 'Floor 2 • Shelf CS-12 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048100254', 'BK-20073', 'available', 'Floor 2 • Shelf CS-01 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048100261', 'BK-20077', 'available', 'Floor 2 • Shelf CS-02 (West Wing)', 'fair', 'batch', null::text, null::int),
-    ('9786048100278', 'BK-20078', 'available', 'Floor 2 • Shelf CS-03 (West Wing)', 'fair', 'batch', null::text, null::int),
-    ('9786048100278', 'BK-20079', 'available', 'Floor 2 • Shelf CS-03 (West Wing)', 'fair', 'batch', null::text, null::int),
-    ('9786048100285', 'BK-20081', 'borrowed', 'Floor 2 • Shelf CS-04 (West Wing)', 'fair', 'batch', null::text, null::int),
-    ('9786048100285', 'BK-20082', 'available', 'Floor 2 • Shelf CS-04 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048100285', 'BK-20083', 'available', 'Floor 2 • Shelf CS-04 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048100292', 'BK-20084', 'available', 'Floor 2 • Shelf CS-05 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048100292', 'BK-20085', 'available', 'Floor 2 • Shelf CS-05 (West Wing)', 'fair', 'batch', null::text, null::int),
-    ('9786048100292', 'BK-20086', 'borrowed', 'Floor 2 • Shelf CS-05 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048100308', 'BK-20088', 'available', 'Floor 2 • Shelf CS-06 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048100308', 'BK-20089', 'available', 'Floor 2 • Shelf CS-06 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048100308', 'BK-20090', 'available', 'Floor 2 • Shelf CS-06 (West Wing)', 'fair', 'batch', null::text, null::int),
-    ('9786048100308', 'BK-20091', 'available', 'Floor 2 • Shelf CS-06 (West Wing)', 'fair', 'batch', null::text, null::int),
-    ('9786048100315', 'BK-20092', 'available', 'Floor 2 • Shelf CS-07 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048100339', 'BK-20098', 'available', 'Floor 2 • Shelf CS-09 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048100339', 'BK-20099', 'available', 'Floor 2 • Shelf CS-09 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048100346', 'BK-20101', 'available', 'Floor 2 • Shelf CS-10 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048100353', 'BK-20103', 'available', 'Floor 2 • Shelf CS-11 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048100360', 'BK-20104', 'available', 'Floor 2 • Shelf CS-12 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048100360', 'BK-20106', 'available', 'Floor 2 • Shelf CS-12 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100384', 'BK-20112', 'available', 'Floor 2 • Shelf SC-02 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100384', 'BK-20113', 'available', 'Floor 2 • Shelf SC-02 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100384', 'BK-20114', 'available', 'Floor 2 • Shelf SC-02 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100391', 'BK-20115', 'available', 'Floor 2 • Shelf SC-03 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100407', 'BK-20118', 'borrowed', 'Floor 2 • Shelf SC-04 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100407', 'BK-20119', 'available', 'Floor 2 • Shelf SC-04 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100414', 'BK-20122', 'available', 'Floor 2 • Shelf SC-05 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100414', 'BK-20123', 'available', 'Floor 2 • Shelf SC-05 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100438', 'BK-20126', 'available', 'Floor 2 • Shelf SC-07 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100438', 'BK-20128', 'available', 'Floor 2 • Shelf SC-07 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100445', 'BK-20131', 'available', 'Floor 2 • Shelf SC-08 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100452', 'BK-20133', 'borrowed', 'Floor 2 • Shelf SC-09 (East Wing)', 'fair', 'batch', null::text, null::int),
-    ('9781968100469', 'BK-20134', 'available', 'Floor 2 • Shelf SC-10 (East Wing)', 'fair', 'batch', null::text, null::int),
-    ('9781968100469', 'BK-20135', 'available', 'Floor 2 • Shelf SC-10 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100469', 'BK-20136', 'available', 'Floor 2 • Shelf SC-10 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100469', 'BK-20137', 'available', 'Floor 2 • Shelf SC-10 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100476', 'BK-20138', 'available', 'Floor 2 • Shelf SC-11 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100483', 'BK-20140', 'available', 'Floor 2 • Shelf SC-12 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100483', 'BK-20141', 'available', 'Floor 2 • Shelf SC-12 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100490', 'BK-20143', 'available', 'Floor 2 • Shelf SC-01 (East Wing)', 'fair', 'batch', null::text, null::int),
-    ('9781968100490', 'BK-20144', 'available', 'Floor 2 • Shelf SC-01 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100506', 'BK-20145', 'available', 'Floor 2 • Shelf SC-02 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100506', 'BK-20146', 'available', 'Floor 2 • Shelf SC-02 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100506', 'BK-20147', 'available', 'Floor 2 • Shelf SC-02 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100513', 'BK-20149', 'available', 'Floor 2 • Shelf SC-03 (East Wing)', 'fair', 'batch', null::text, null::int),
-    ('9781968100520', 'BK-20150', 'available', 'Floor 2 • Shelf SC-04 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100520', 'BK-20151', 'borrowed', 'Floor 2 • Shelf SC-04 (East Wing)', 'fair', 'batch', null::text, null::int),
-    ('9781968100537', 'BK-20152', 'available', 'Floor 2 • Shelf SC-05 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100537', 'BK-20153', 'borrowed', 'Floor 2 • Shelf SC-05 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100544', 'BK-20155', 'available', 'Floor 2 • Shelf SC-06 (East Wing)', 'fair', 'batch', null::text, null::int),
-    ('9781968100551', 'BK-20158', 'available', 'Floor 2 • Shelf SC-07 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100551', 'BK-20159', 'available', 'Floor 2 • Shelf SC-07 (East Wing)', 'fair', 'batch', null::text, null::int),
-    ('9781968100551', 'BK-20160', 'available', 'Floor 2 • Shelf SC-07 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100568', 'BK-20161', 'available', 'Floor 2 • Shelf SC-08 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100568', 'BK-20162', 'available', 'Floor 2 • Shelf SC-08 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100575', 'BK-20164', 'available', 'Floor 2 • Shelf SC-09 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100575', 'BK-20165', 'available', 'Floor 2 • Shelf SC-09 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048100582', 'BK-20166', 'available', 'Floor 2 • Shelf SC-10 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048100582', 'BK-20167', 'available', 'Floor 2 • Shelf SC-10 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048100582', 'BK-20168', 'borrowed', 'Floor 2 • Shelf SC-10 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048100605', 'BK-20171', 'available', 'Floor 2 • Shelf SC-12 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048100605', 'BK-20172', 'available', 'Floor 2 • Shelf SC-12 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048100612', 'BK-20176', 'available', 'Floor 2 • Shelf SC-01 (East Wing)', 'fair', 'batch', null::text, null::int),
-    ('9786048100629', 'BK-20177', 'available', 'Floor 2 • Shelf SC-02 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048100629', 'BK-20179', 'available', 'Floor 2 • Shelf SC-02 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048100636', 'BK-20180', 'available', 'Floor 2 • Shelf SC-03 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048100643', 'BK-20184', 'available', 'Floor 2 • Shelf SC-04 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048100643', 'BK-20185', 'borrowed', 'Floor 2 • Shelf SC-04 (East Wing)', 'fair', 'batch', null::text, null::int),
-    ('9786048100650', 'BK-20186', 'available', 'Floor 2 • Shelf SC-05 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048100650', 'BK-20187', 'available', 'Floor 2 • Shelf SC-05 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048100674', 'BK-20191', 'available', 'Floor 2 • Shelf SC-07 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048100681', 'BK-20192', 'available', 'Floor 2 • Shelf SC-08 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048100681', 'BK-20195', 'borrowed', 'Floor 2 • Shelf SC-08 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048100698', 'BK-20196', 'available', 'Floor 2 • Shelf SC-09 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048100698', 'BK-20197', 'borrowed', 'Floor 2 • Shelf SC-09 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048100704', 'BK-20199', 'available', 'Floor 2 • Shelf SC-10 (East Wing)', 'fair', 'batch', null::text, null::int),
-    ('9781968100711', 'BK-20201', 'available', 'Floor 1 • Shelf NF-01 (North Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100728', 'BK-20202', 'available', 'Floor 1 • Shelf NF-02 (North Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100728', 'BK-20205', 'available', 'Floor 1 • Shelf NF-02 (North Wing)', 'fair', 'batch', null::text, null::int),
-    ('9781968100735', 'BK-20206', 'borrowed', 'Floor 1 • Shelf NF-03 (North Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100735', 'BK-20207', 'held', 'Floor 1 • Shelf NF-03 (North Wing)', 'good', 'batch', 'reservation', 24::int),
-    ('9781968100742', 'BK-20208', 'available', 'Floor 1 • Shelf NF-04 (North Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100742', 'BK-20209', 'available', 'Floor 1 • Shelf NF-04 (North Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100742', 'BK-20210', 'available', 'Floor 1 • Shelf NF-04 (North Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100742', 'BK-20211', 'available', 'Floor 1 • Shelf NF-04 (North Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100759', 'BK-20212', 'available', 'Floor 1 • Shelf NF-05 (North Wing)', 'fair', 'batch', null::text, null::int),
-    ('9781968100759', 'BK-20213', 'available', 'Floor 1 • Shelf NF-05 (North Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100766', 'BK-20217', 'available', 'Floor 1 • Shelf NF-06 (North Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100773', 'BK-20218', 'available', 'Floor 1 • Shelf NF-07 (North Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100773', 'BK-20219', 'available', 'Floor 1 • Shelf NF-07 (North Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100780', 'BK-20220', 'available', 'Floor 1 • Shelf NF-08 (North Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100780', 'BK-20221', 'available', 'Floor 1 • Shelf NF-08 (North Wing)', 'fair', 'batch', null::text, null::int),
-    ('9781968100797', 'BK-20225', 'available', 'Floor 1 • Shelf NF-09 (North Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100797', 'BK-20227', 'available', 'Floor 1 • Shelf NF-09 (North Wing)', 'fair', 'batch', null::text, null::int),
-    ('9781968100803', 'BK-20229', 'held', 'Floor 1 • Shelf NF-10 (North Wing)', 'good', 'batch', 'reservation', 36::int),
-    ('9781968100810', 'BK-20231', 'available', 'Floor 1 • Shelf NF-11 (North Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100834', 'BK-20235', 'available', 'Floor 1 • Shelf NF-01 (North Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100834', 'BK-20236', 'available', 'Floor 1 • Shelf NF-01 (North Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100841', 'BK-20237', 'available', 'Floor 1 • Shelf NF-02 (North Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100841', 'BK-20239', 'borrowed', 'Floor 1 • Shelf NF-02 (North Wing)', 'fair', 'batch', null::text, null::int),
-    ('9781968100841', 'BK-20240', 'available', 'Floor 1 • Shelf NF-02 (North Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100858', 'BK-20241', 'available', 'Floor 1 • Shelf NF-03 (North Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100858', 'BK-20242', 'available', 'Floor 1 • Shelf NF-03 (North Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100858', 'BK-20244', 'available', 'Floor 1 • Shelf NF-03 (North Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100872', 'BK-20247', 'available', 'Floor 1 • Shelf NF-05 (North Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100872', 'BK-20248', 'borrowed', 'Floor 1 • Shelf NF-05 (North Wing)', 'fair', 'batch', null::text, null::int),
-    ('9781968100872', 'BK-20249', 'available', 'Floor 1 • Shelf NF-05 (North Wing)', 'fair', 'batch', null::text, null::int),
-    ('9781968100889', 'BK-20250', 'available', 'Floor 1 • Shelf NF-06 (North Wing)', 'fair', 'batch', null::text, null::int),
-    ('9781968100889', 'BK-20251', 'borrowed', 'Floor 1 • Shelf NF-06 (North Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100896', 'BK-20254', 'available', 'Floor 1 • Shelf NF-07 (North Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100902', 'BK-20256', 'available', 'Floor 1 • Shelf NF-08 (North Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968100902', 'BK-20257', 'available', 'Floor 1 • Shelf NF-08 (North Wing)', 'fair', 'batch', null::text, null::int),
-    ('9781968100919', 'BK-20258', 'available', 'Floor 1 • Shelf NF-09 (North Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048100926', 'BK-20261', 'available', 'Floor 1 • Shelf NF-10 (North Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048100926', 'BK-20263', 'available', 'Floor 1 • Shelf NF-10 (North Wing)', 'fair', 'batch', null::text, null::int),
-    ('9786048100933', 'BK-20265', 'available', 'Floor 1 • Shelf NF-11 (North Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048100940', 'BK-20267', 'available', 'Floor 1 • Shelf NF-12 (North Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048100940', 'BK-20269', 'available', 'Floor 1 • Shelf NF-12 (North Wing)', 'fair', 'batch', null::text, null::int),
-    ('9786048100957', 'BK-20270', 'available', 'Floor 1 • Shelf NF-01 (North Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048100964', 'BK-20271', 'available', 'Floor 1 • Shelf NF-02 (North Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048100964', 'BK-20272', 'available', 'Floor 1 • Shelf NF-02 (North Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048100971', 'BK-20275', 'available', 'Floor 1 • Shelf NF-03 (North Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048100988', 'BK-20276', 'available', 'Floor 1 • Shelf NF-04 (North Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048100988', 'BK-20277', 'available', 'Floor 1 • Shelf NF-04 (North Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048100988', 'BK-20278', 'held', 'Floor 1 • Shelf NF-04 (North Wing)', 'good', 'batch', 'reservation', 36::int),
-    ('9786048100988', 'BK-20279', 'borrowed', 'Floor 1 • Shelf NF-04 (North Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048100995', 'BK-20281', 'available', 'Floor 1 • Shelf NF-05 (North Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048100995', 'BK-20282', 'held', 'Floor 1 • Shelf NF-05 (North Wing)', 'good', 'batch', 'reservation', 36::int),
-    ('9786048100995', 'BK-20283', 'available', 'Floor 1 • Shelf NF-05 (North Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048101008', 'BK-20285', 'held', 'Floor 1 • Shelf NF-06 (North Wing)', 'good', 'batch', 'reservation', 24::int),
-    ('9786048101015', 'BK-20287', 'available', 'Floor 1 • Shelf NF-07 (North Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048101022', 'BK-20288', 'available', 'Floor 1 • Shelf NF-08 (North Wing)', 'fair', 'batch', null::text, null::int),
-    ('9786048101022', 'BK-20289', 'available', 'Floor 1 • Shelf NF-08 (North Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048101022', 'BK-20290', 'available', 'Floor 1 • Shelf NF-08 (North Wing)', 'fair', 'batch', null::text, null::int),
-    ('9786048101039', 'BK-20291', 'available', 'Floor 1 • Shelf NF-09 (North Wing)', 'fair', 'batch', null::text, null::int),
-    ('9786048101039', 'BK-20292', 'available', 'Floor 1 • Shelf NF-09 (North Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048101046', 'BK-20294', 'available', 'Floor 1 • Shelf NF-10 (North Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048101046', 'BK-20295', 'borrowed', 'Floor 1 • Shelf NF-10 (North Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101053', 'BK-20298', 'available', 'Floor 3 • Shelf FI-01 (South Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101053', 'BK-20299', 'available', 'Floor 3 • Shelf FI-01 (South Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101060', 'BK-20300', 'available', 'Floor 3 • Shelf FI-02 (South Wing)', 'fair', 'batch', null::text, null::int),
-    ('9781968101060', 'BK-20303', 'available', 'Floor 3 • Shelf FI-02 (South Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101077', 'BK-20306', 'available', 'Floor 3 • Shelf FI-03 (South Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101091', 'BK-20312', 'available', 'Floor 3 • Shelf FI-05 (South Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101107', 'BK-20313', 'available', 'Floor 3 • Shelf FI-06 (South Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101107', 'BK-20314', 'available', 'Floor 3 • Shelf FI-06 (South Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101114', 'BK-20317', 'available', 'Floor 3 • Shelf FI-07 (South Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101121', 'BK-20320', 'available', 'Floor 3 • Shelf FI-08 (South Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101121', 'BK-20322', 'held', 'Floor 3 • Shelf FI-08 (South Wing)', 'good', 'batch', 'reservation', 36::int),
-    ('9781968101121', 'BK-20323', 'available', 'Floor 3 • Shelf FI-08 (South Wing)', 'fair', 'batch', null::text, null::int),
-    ('9781968101138', 'BK-20324', 'borrowed', 'Floor 3 • Shelf FI-09 (South Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101145', 'BK-20326', 'available', 'Floor 3 • Shelf FI-10 (South Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101145', 'BK-20327', 'available', 'Floor 3 • Shelf FI-10 (South Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101145', 'BK-20328', 'available', 'Floor 3 • Shelf FI-10 (South Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101152', 'BK-20329', 'available', 'Floor 3 • Shelf FI-11 (South Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101152', 'BK-20330', 'available', 'Floor 3 • Shelf FI-11 (South Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101169', 'BK-20332', 'available', 'Floor 3 • Shelf FI-12 (South Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101169', 'BK-20333', 'borrowed', 'Floor 3 • Shelf FI-12 (South Wing)', 'fair', 'batch', null::text, null::int),
-    ('9781968101169', 'BK-20334', 'available', 'Floor 3 • Shelf FI-12 (South Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101169', 'BK-20335', 'borrowed', 'Floor 3 • Shelf FI-12 (South Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101176', 'BK-20339', 'available', 'Floor 3 • Shelf FI-01 (South Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101183', 'BK-20340', 'available', 'Floor 3 • Shelf FI-02 (South Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101183', 'BK-20341', 'available', 'Floor 3 • Shelf FI-02 (South Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101190', 'BK-20344', 'available', 'Floor 3 • Shelf FI-03 (South Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101206', 'BK-20345', 'available', 'Floor 3 • Shelf FI-04 (South Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101206', 'BK-20346', 'available', 'Floor 3 • Shelf FI-04 (South Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101220', 'BK-20350', 'available', 'Floor 3 • Shelf FI-06 (South Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101220', 'BK-20351', 'available', 'Floor 3 • Shelf FI-06 (South Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101220', 'BK-20352', 'available', 'Floor 3 • Shelf FI-06 (South Wing)', 'fair', 'batch', null::text, null::int),
-    ('9781968101237', 'BK-20354', 'borrowed', 'Floor 3 • Shelf FI-07 (South Wing)', 'fair', 'batch', null::text, null::int),
-    ('9781968101244', 'BK-20357', 'available', 'Floor 3 • Shelf FI-08 (South Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048101251', 'BK-20359', 'borrowed', 'Floor 3 • Shelf FI-09 (South Wing)', 'fair', 'batch', null::text, null::int),
-    ('9786048101251', 'BK-20360', 'borrowed', 'Floor 3 • Shelf FI-09 (South Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048101251', 'BK-20361', 'available', 'Floor 3 • Shelf FI-09 (South Wing)', 'fair', 'batch', null::text, null::int),
-    ('9786048101268', 'BK-20362', 'available', 'Floor 3 • Shelf FI-10 (South Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048101275', 'BK-20364', 'borrowed', 'Floor 3 • Shelf FI-11 (South Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048101275', 'BK-20365', 'held', 'Floor 3 • Shelf FI-11 (South Wing)', 'good', 'batch', 'reservation', 24::int),
-    ('9786048101282', 'BK-20366', 'available', 'Floor 3 • Shelf FI-12 (South Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048101282', 'BK-20367', 'borrowed', 'Floor 3 • Shelf FI-12 (South Wing)', 'fair', 'batch', null::text, null::int),
-    ('9786048101282', 'BK-20368', 'borrowed', 'Floor 3 • Shelf FI-12 (South Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048101299', 'BK-20370', 'available', 'Floor 3 • Shelf FI-01 (South Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048101299', 'BK-20373', 'available', 'Floor 3 • Shelf FI-01 (South Wing)', 'fair', 'batch', null::text, null::int),
-    ('9786048101305', 'BK-20374', 'available', 'Floor 3 • Shelf FI-02 (South Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048101305', 'BK-20377', 'available', 'Floor 3 • Shelf FI-02 (South Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048101312', 'BK-20379', 'available', 'Floor 3 • Shelf FI-03 (South Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048101312', 'BK-20380', 'available', 'Floor 3 • Shelf FI-03 (South Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048101312', 'BK-20381', 'borrowed', 'Floor 3 • Shelf FI-03 (South Wing)', 'fair', 'batch', null::text, null::int),
-    ('9786048101329', 'BK-20383', 'borrowed', 'Floor 3 • Shelf FI-04 (South Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048101336', 'BK-20384', 'available', 'Floor 3 • Shelf FI-05 (South Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048101336', 'BK-20386', 'borrowed', 'Floor 3 • Shelf FI-05 (South Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048101336', 'BK-20387', 'held', 'Floor 3 • Shelf FI-05 (South Wing)', 'good', 'batch', 'reservation', 36::int),
-    ('9786048101350', 'BK-20390', 'available', 'Floor 3 • Shelf FI-07 (South Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048101350', 'BK-20391', 'held', 'Floor 3 • Shelf FI-07 (South Wing)', 'good', 'batch', 'reservation', 36::int),
-    ('9786048101367', 'BK-20392', 'available', 'Floor 3 • Shelf FI-08 (South Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048101367', 'BK-20393', 'available', 'Floor 3 • Shelf FI-08 (South Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048101374', 'BK-20394', 'available', 'Floor 3 • Shelf FI-09 (South Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101381', 'BK-20398', 'available', 'Floor 2 • Shelf NS-01 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101398', 'BK-20400', 'available', 'Floor 2 • Shelf NS-02 (East Wing)', 'fair', 'batch', null::text, null::int),
-    ('9781968101398', 'BK-20401', 'available', 'Floor 2 • Shelf NS-02 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101398', 'BK-20402', 'available', 'Floor 2 • Shelf NS-02 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101404', 'BK-20403', 'borrowed', 'Floor 2 • Shelf NS-03 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101411', 'BK-20405', 'available', 'Floor 2 • Shelf NS-04 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101411', 'BK-20407', 'available', 'Floor 2 • Shelf NS-04 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101428', 'BK-20409', 'available', 'Floor 2 • Shelf NS-05 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101428', 'BK-20410', 'available', 'Floor 2 • Shelf NS-05 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101442', 'BK-20415', 'borrowed', 'Floor 2 • Shelf NS-07 (East Wing)', 'fair', 'batch', null::text, null::int),
-    ('9781968101459', 'BK-20417', 'available', 'Floor 2 • Shelf NS-08 (East Wing)', 'fair', 'batch', null::text, null::int),
-    ('9781968101459', 'BK-20418', 'available', 'Floor 2 • Shelf NS-08 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101466', 'BK-20421', 'available', 'Floor 2 • Shelf NS-09 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101466', 'BK-20422', 'available', 'Floor 2 • Shelf NS-09 (East Wing)', 'fair', 'batch', null::text, null::int),
-    ('9781968101473', 'BK-20423', 'available', 'Floor 2 • Shelf NS-10 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101473', 'BK-20425', 'available', 'Floor 2 • Shelf NS-10 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101473', 'BK-20426', 'available', 'Floor 2 • Shelf NS-10 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101497', 'BK-20429', 'available', 'Floor 2 • Shelf NS-12 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101497', 'BK-20430', 'available', 'Floor 2 • Shelf NS-12 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101503', 'BK-20431', 'available', 'Floor 2 • Shelf NS-01 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101503', 'BK-20432', 'available', 'Floor 2 • Shelf NS-01 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101510', 'BK-20435', 'available', 'Floor 2 • Shelf NS-02 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101527', 'BK-20437', 'available', 'Floor 2 • Shelf NS-03 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101527', 'BK-20440', 'available', 'Floor 2 • Shelf NS-03 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101534', 'BK-20441', 'available', 'Floor 2 • Shelf NS-04 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101541', 'BK-20444', 'borrowed', 'Floor 2 • Shelf NS-05 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101541', 'BK-20445', 'held', 'Floor 2 • Shelf NS-05 (East Wing)', 'good', 'batch', 'reservation', 24::int),
-    ('9786048101558', 'BK-20447', 'available', 'Floor 2 • Shelf NS-06 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048101565', 'BK-20450', 'available', 'Floor 2 • Shelf NS-07 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048101572', 'BK-20451', 'available', 'Floor 2 • Shelf NS-08 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048101572', 'BK-20454', 'available', 'Floor 2 • Shelf NS-08 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048101589', 'BK-20455', 'available', 'Floor 2 • Shelf NS-09 (East Wing)', 'fair', 'batch', null::text, null::int),
-    ('9786048101589', 'BK-20456', 'available', 'Floor 2 • Shelf NS-09 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048101596', 'BK-20458', 'available', 'Floor 2 • Shelf NS-10 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048101602', 'BK-20462', 'available', 'Floor 2 • Shelf NS-11 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048101619', 'BK-20464', 'available', 'Floor 2 • Shelf NS-12 (East Wing)', 'fair', 'batch', null::text, null::int),
-    ('9786048101619', 'BK-20465', 'available', 'Floor 2 • Shelf NS-12 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048101626', 'BK-20467', 'available', 'Floor 2 • Shelf NS-01 (East Wing)', 'fair', 'batch', null::text, null::int),
-    ('9786048101633', 'BK-20469', 'available', 'Floor 2 • Shelf NS-02 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048101633', 'BK-20470', 'available', 'Floor 2 • Shelf NS-02 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048101640', 'BK-20471', 'available', 'Floor 2 • Shelf NS-03 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048101657', 'BK-20476', 'borrowed', 'Floor 2 • Shelf NS-04 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048101657', 'BK-20477', 'borrowed', 'Floor 2 • Shelf NS-04 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048101657', 'BK-20478', 'available', 'Floor 2 • Shelf NS-04 (East Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101664', 'BK-20479', 'available', 'Floor 3 • Shelf AR-01 (West Wing)', 'fair', 'batch', null::text, null::int),
-    ('9781968101664', 'BK-20481', 'available', 'Floor 3 • Shelf AR-01 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101664', 'BK-20482', 'available', 'Floor 3 • Shelf AR-01 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101671', 'BK-20483', 'available', 'Floor 3 • Shelf AR-02 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101688', 'BK-20484', 'borrowed', 'Floor 3 • Shelf AR-03 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101688', 'BK-20485', 'borrowed', 'Floor 3 • Shelf AR-03 (West Wing)', 'fair', 'batch', null::text, null::int),
-    ('9781968101695', 'BK-20486', 'available', 'Floor 3 • Shelf AR-04 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101695', 'BK-20487', 'borrowed', 'Floor 3 • Shelf AR-04 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101701', 'BK-20490', 'available', 'Floor 3 • Shelf AR-05 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101701', 'BK-20491', 'available', 'Floor 3 • Shelf AR-05 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101701', 'BK-20492', 'available', 'Floor 3 • Shelf AR-05 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101718', 'BK-20494', 'available', 'Floor 3 • Shelf AR-06 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101725', 'BK-20495', 'available', 'Floor 3 • Shelf AR-07 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101725', 'BK-20496', 'available', 'Floor 3 • Shelf AR-07 (West Wing)', 'fair', 'batch', null::text, null::int),
-    ('9781968101732', 'BK-20500', 'available', 'Floor 3 • Shelf AR-08 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101749', 'BK-20501', 'available', 'Floor 3 • Shelf AR-09 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101749', 'BK-20502', 'available', 'Floor 3 • Shelf AR-09 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101756', 'BK-20506', 'available', 'Floor 3 • Shelf AR-10 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101756', 'BK-20507', 'available', 'Floor 3 • Shelf AR-10 (West Wing)', 'fair', 'batch', null::text, null::int),
-    ('9781968101763', 'BK-20509', 'available', 'Floor 3 • Shelf AR-11 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101763', 'BK-20510', 'available', 'Floor 3 • Shelf AR-11 (West Wing)', 'fair', 'batch', null::text, null::int),
-    ('9781968101770', 'BK-20514', 'available', 'Floor 3 • Shelf AR-12 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101787', 'BK-20515', 'available', 'Floor 3 • Shelf AR-01 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101787', 'BK-20516', 'available', 'Floor 3 • Shelf AR-01 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101787', 'BK-20517', 'borrowed', 'Floor 3 • Shelf AR-01 (West Wing)', 'fair', 'batch', null::text, null::int),
-    ('9781968101794', 'BK-20519', 'available', 'Floor 3 • Shelf AR-02 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101794', 'BK-20521', 'available', 'Floor 3 • Shelf AR-02 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9781968101800', 'BK-20522', 'available', 'Floor 3 • Shelf AR-03 (West Wing)', 'fair', 'batch', null::text, null::int),
-    ('9781968101800', 'BK-20524', 'borrowed', 'Floor 3 • Shelf AR-03 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048101817', 'BK-20525', 'borrowed', 'Floor 3 • Shelf AR-04 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048101817', 'BK-20526', 'held', 'Floor 3 • Shelf AR-04 (West Wing)', 'good', 'batch', 'reservation', 24::int),
-    ('9786048101824', 'BK-20527', 'available', 'Floor 3 • Shelf AR-05 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048101831', 'BK-20529', 'available', 'Floor 3 • Shelf AR-06 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048101831', 'BK-20530', 'available', 'Floor 3 • Shelf AR-06 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048101831', 'BK-20531', 'borrowed', 'Floor 3 • Shelf AR-06 (West Wing)', 'fair', 'batch', null::text, null::int),
-    ('9786048101848', 'BK-20532', 'available', 'Floor 3 • Shelf AR-07 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048101848', 'BK-20533', 'available', 'Floor 3 • Shelf AR-07 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048101848', 'BK-20534', 'available', 'Floor 3 • Shelf AR-07 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048101855', 'BK-20535', 'available', 'Floor 3 • Shelf AR-08 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048101855', 'BK-20536', 'available', 'Floor 3 • Shelf AR-08 (West Wing)', 'fair', 'batch', null::text, null::int),
-    ('9786048101862', 'BK-20537', 'available', 'Floor 3 • Shelf AR-09 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048101862', 'BK-20539', 'available', 'Floor 3 • Shelf AR-09 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048101879', 'BK-20541', 'borrowed', 'Floor 3 • Shelf AR-10 (West Wing)', 'fair', 'batch', null::text, null::int),
-    ('9786048101886', 'BK-20544', 'available', 'Floor 3 • Shelf AR-11 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048101893', 'BK-20545', 'available', 'Floor 3 • Shelf AR-12 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048101909', 'BK-20549', 'available', 'Floor 3 • Shelf AR-01 (West Wing)', 'good', 'batch', null::text, null::int),
-    ('9786048101916', 'BK-20551', 'available', 'Floor 3 • Shelf AR-02 (West Wing)', 'good', 'batch', null::text, null::int)
+    ('9780071127790', 'BK-20001', 'available', 'Floor 2 • Shelf CS-01 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9780071127790', 'BK-20003', 'available', 'Floor 2 • Shelf CS-01 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9787115156174', 'BK-20004', 'available', 'Floor 2 • Shelf CS-02 (West Wing)', 'fair', 'batch', null::text, null::int),
+    ('9787115156174', 'BK-20005', 'available', 'Floor 2 • Shelf CS-02 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9787115156174', 'BK-20006', 'available', 'Floor 2 • Shelf CS-02 (West Wing)', 'fair', 'batch', null::text, null::int),
+    ('9787115156174', 'BK-20007', 'available', 'Floor 2 • Shelf CS-02 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9780120121403', 'BK-20008', 'available', 'Floor 2 • Shelf CS-03 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9780120121403', 'BK-20010', 'available', 'Floor 2 • Shelf CS-03 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9780070664371', 'BK-20012', 'available', 'Floor 2 • Shelf CS-04 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9780070664371', 'BK-20013', 'available', 'Floor 2 • Shelf CS-04 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9780071147637', 'BK-20015', 'borrowed', 'Floor 2 • Shelf CS-05 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9781482283198', 'BK-20017', 'available', 'Floor 2 • Shelf CS-06 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9781482283198', 'BK-20018', 'available', 'Floor 2 • Shelf CS-06 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9780136290490', 'BK-20020', 'available', 'Floor 2 • Shelf CS-07 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9780125184069', 'BK-20021', 'available', 'Floor 2 • Shelf CS-08 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9780125184069', 'BK-20023', 'borrowed', 'Floor 2 • Shelf CS-08 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9789810207762', 'BK-20024', 'available', 'Floor 2 • Shelf CS-09 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9780470843185', 'BK-20027', 'available', 'Floor 2 • Shelf CS-10 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9780262661157', 'BK-20029', 'available', 'Floor 2 • Shelf CS-11 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9780262661157', 'BK-20030', 'available', 'Floor 2 • Shelf CS-11 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9780429122750', 'BK-20033', 'available', 'Floor 2 • Shelf CS-12 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9780429122750', 'BK-20034', 'available', 'Floor 2 • Shelf CS-12 (West Wing)', 'fair', 'batch', null::text, null::int),
+    ('9780534949747', 'BK-20035', 'available', 'Floor 2 • Shelf CS-01 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9780471644521', 'BK-20037', 'available', 'Floor 2 • Shelf CS-02 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9780201314526', 'BK-20039', 'available', 'Floor 2 • Shelf CS-03 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9780201314526', 'BK-20041', 'available', 'Floor 2 • Shelf CS-03 (West Wing)', 'fair', 'batch', null::text, null::int),
+    ('9781118051078', 'BK-20044', 'available', 'Floor 2 • Shelf CS-04 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9780132404167', 'BK-20045', 'available', 'Floor 2 • Shelf CS-05 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9780805309003', 'BK-20052', 'available', 'Floor 2 • Shelf CS-07 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9789401795890', 'BK-20053', 'available', 'Floor 2 • Shelf CS-08 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9789401795890', 'BK-20054', 'available', 'Floor 2 • Shelf CS-08 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9780201544350', 'BK-20055', 'available', 'Floor 2 • Shelf CS-09 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9780201544350', 'BK-20056', 'available', 'Floor 2 • Shelf CS-09 (West Wing)', 'fair', 'batch', null::text, null::int),
+    ('9781305075771', 'BK-20058', 'available', 'Floor 2 • Shelf CS-10 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9781305075771', 'BK-20059', 'available', 'Floor 2 • Shelf CS-10 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9780099483533', 'BK-20060', 'available', 'Floor 2 • Shelf CS-11 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9781883620158', 'BK-20061', 'available', 'Floor 2 • Shelf CS-12 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9781883620158', 'BK-20062', 'available', 'Floor 2 • Shelf CS-12 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9781883620158', 'BK-20063', 'available', 'Floor 2 • Shelf CS-12 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9781883620158', 'BK-20064', 'available', 'Floor 2 • Shelf CS-12 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9786049262425', 'BK-20066', 'available', 'Floor 2 • Shelf CS-01 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9780974447162', 'BK-20068', 'available', 'Floor 2 • Shelf CS-02 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9780974447162', 'BK-20069', 'available', 'Floor 2 • Shelf CS-02 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9782855395364', 'BK-20071', 'available', 'Floor 2 • Shelf CS-03 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9782855395364', 'BK-20074', 'available', 'Floor 2 • Shelf CS-03 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9786041001596', 'BK-20075', 'available', 'Floor 2 • Shelf CS-04 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9786049153525', 'BK-20077', 'available', 'Floor 2 • Shelf CS-05 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9786049153525', 'BK-20079', 'available', 'Floor 2 • Shelf CS-05 (West Wing)', 'fair', 'batch', null::text, null::int),
+    ('9786047025060', 'BK-20083', 'available', 'Floor 2 • Shelf CS-07 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9786047025060', 'BK-20084', 'borrowed', 'Floor 2 • Shelf CS-07 (West Wing)', 'fair', 'batch', null::text, null::int),
+    ('9786047025060', 'BK-20085', 'available', 'Floor 2 • Shelf CS-07 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9786041095397', 'BK-20087', 'borrowed', 'Floor 2 • Shelf CS-08 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9786046821366', 'BK-20089', 'available', 'Floor 2 • Shelf CS-09 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9786046821366', 'BK-20090', 'available', 'Floor 2 • Shelf CS-09 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9786047760305', 'BK-20091', 'available', 'Floor 2 • Shelf CS-10 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9786047760305', 'BK-20093', 'available', 'Floor 2 • Shelf CS-10 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9786048051044', 'BK-20094', 'available', 'Floor 2 • Shelf CS-11 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9786048051044', 'BK-20095', 'borrowed', 'Floor 2 • Shelf CS-11 (West Wing)', 'fair', 'batch', null::text, null::int),
+    ('9786048051044', 'BK-20096', 'available', 'Floor 2 • Shelf CS-11 (West Wing)', 'fair', 'batch', null::text, null::int),
+    ('9786048043353', 'BK-20100', 'available', 'Floor 2 • Shelf CS-12 (West Wing)', 'fair', 'batch', null::text, null::int),
+    ('9789971502935', 'BK-20101', 'available', 'Floor 2 • Shelf SC-01 (East Wing)', 'fair', 'batch', null::text, null::int),
+    ('9789971502935', 'BK-20102', 'available', 'Floor 2 • Shelf SC-01 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9789971502935', 'BK-20103', 'held', 'Floor 2 • Shelf SC-01 (East Wing)', 'good', 'batch', 'reservation', 36::int),
+    ('9780671422271', 'BK-20104', 'available', 'Floor 2 • Shelf SC-02 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9780671422271', 'BK-20105', 'available', 'Floor 2 • Shelf SC-02 (East Wing)', 'fair', 'batch', null::text, null::int),
+    ('9780511241253', 'BK-20110', 'available', 'Floor 2 • Shelf SC-04 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9780511241253', 'BK-20111', 'available', 'Floor 2 • Shelf SC-04 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9780511241253', 'BK-20112', 'available', 'Floor 2 • Shelf SC-04 (East Wing)', 'fair', 'batch', null::text, null::int),
+    ('9780792359463', 'BK-20114', 'available', 'Floor 2 • Shelf SC-05 (East Wing)', 'fair', 'batch', null::text, null::int),
+    ('9780792359463', 'BK-20115', 'borrowed', 'Floor 2 • Shelf SC-05 (East Wing)', 'fair', 'batch', null::text, null::int),
+    ('9783540608417', 'BK-20116', 'available', 'Floor 2 • Shelf SC-06 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9783540608417', 'BK-20117', 'available', 'Floor 2 • Shelf SC-06 (East Wing)', 'fair', 'batch', null::text, null::int),
+    ('9783540608417', 'BK-20118', 'available', 'Floor 2 • Shelf SC-06 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9783540227120', 'BK-20120', 'available', 'Floor 2 • Shelf SC-07 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9780080478876', 'BK-20125', 'available', 'Floor 2 • Shelf SC-08 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9780123820105', 'BK-20127', 'borrowed', 'Floor 2 • Shelf SC-09 (East Wing)', 'fair', 'batch', null::text, null::int),
+    ('9783034881524', 'BK-20128', 'available', 'Floor 2 • Shelf SC-10 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9783034881524', 'BK-20130', 'available', 'Floor 2 • Shelf SC-10 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9780387558363', 'BK-20133', 'available', 'Floor 2 • Shelf SC-12 (East Wing)', 'fair', 'batch', null::text, null::int),
+    ('9780387558363', 'BK-20134', 'available', 'Floor 2 • Shelf SC-12 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9780387558363', 'BK-20135', 'available', 'Floor 2 • Shelf SC-12 (East Wing)', 'fair', 'batch', null::text, null::int),
+    ('9781322063669', 'BK-20136', 'available', 'Floor 2 • Shelf SC-01 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9781139210539', 'BK-20138', 'available', 'Floor 2 • Shelf SC-02 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9781139210539', 'BK-20139', 'held', 'Floor 2 • Shelf SC-02 (East Wing)', 'good', 'batch', 'reservation', 36::int),
+    ('9781139210539', 'BK-20140', 'held', 'Floor 2 • Shelf SC-02 (East Wing)', 'good', 'batch', 'reservation', 36::int),
+    ('9788378864592', 'BK-20142', 'available', 'Floor 2 • Shelf SC-03 (East Wing)', 'fair', 'batch', null::text, null::int),
+    ('9783319122373', 'BK-20143', 'available', 'Floor 2 • Shelf SC-04 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9781402045219', 'BK-20146', 'available', 'Floor 2 • Shelf SC-05 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9783642643279', 'BK-20147', 'available', 'Floor 2 • Shelf SC-06 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9783642643279', 'BK-20148', 'available', 'Floor 2 • Shelf SC-06 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9783642643279', 'BK-20149', 'available', 'Floor 2 • Shelf SC-06 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9783642330360', 'BK-20151', 'available', 'Floor 2 • Shelf SC-07 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9789400701649', 'BK-20154', 'available', 'Floor 2 • Shelf SC-08 (East Wing)', 'fair', 'batch', null::text, null::int),
+    ('9789400701649', 'BK-20155', 'available', 'Floor 2 • Shelf SC-08 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9789400701649', 'BK-20156', 'available', 'Floor 2 • Shelf SC-08 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9783642743931', 'BK-20157', 'available', 'Floor 2 • Shelf SC-09 (East Wing)', 'fair', 'batch', null::text, null::int),
+    ('9783642743931', 'BK-20158', 'available', 'Floor 2 • Shelf SC-09 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9783642743931', 'BK-20159', 'available', 'Floor 2 • Shelf SC-09 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9780978082123', 'BK-20160', 'available', 'Floor 2 • Shelf SC-10 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9786047717439', 'BK-20165', 'available', 'Floor 2 • Shelf SC-12 (East Wing)', 'fair', 'batch', null::text, null::int),
+    ('9786047717439', 'BK-20166', 'available', 'Floor 2 • Shelf SC-12 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9789517194051', 'BK-20167', 'available', 'Floor 2 • Shelf SC-01 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9789517194051', 'BK-20168', 'available', 'Floor 2 • Shelf SC-01 (East Wing)', 'fair', 'batch', null::text, null::int),
+    ('9789517194051', 'BK-20169', 'available', 'Floor 2 • Shelf SC-01 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9786048451707', 'BK-20170', 'available', 'Floor 2 • Shelf SC-02 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9786048451707', 'BK-20171', 'available', 'Floor 2 • Shelf SC-02 (East Wing)', 'fair', 'batch', null::text, null::int),
+    ('9786049771804', 'BK-20176', 'available', 'Floor 2 • Shelf SC-03 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9786046929833', 'BK-20178', 'available', 'Floor 2 • Shelf SC-04 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9786041045224', 'BK-20180', 'available', 'Floor 2 • Shelf SC-05 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9786049895357', 'BK-20182', 'available', 'Floor 2 • Shelf SC-06 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9786049895357', 'BK-20183', 'available', 'Floor 2 • Shelf SC-06 (East Wing)', 'fair', 'batch', null::text, null::int),
+    ('9786049895357', 'BK-20184', 'available', 'Floor 2 • Shelf SC-06 (East Wing)', 'fair', 'batch', null::text, null::int),
+    ('9786049760433', 'BK-20187', 'available', 'Floor 2 • Shelf SC-08 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9786049760433', 'BK-20188', 'borrowed', 'Floor 2 • Shelf SC-08 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9786042011853', 'BK-20192', 'available', 'Floor 2 • Shelf SC-10 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9786042011853', 'BK-20193', 'available', 'Floor 2 • Shelf SC-10 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9780465072996', 'BK-20195', 'available', 'Floor 1 • Shelf NF-01 (North Wing)', 'good', 'batch', null::text, null::int),
+    ('9781322283234', 'BK-20196', 'available', 'Floor 1 • Shelf NF-02 (North Wing)', 'good', 'batch', null::text, null::int),
+    ('9781322283234', 'BK-20197', 'available', 'Floor 1 • Shelf NF-02 (North Wing)', 'good', 'batch', null::text, null::int),
+    ('9780262539401', 'BK-20199', 'borrowed', 'Floor 1 • Shelf NF-03 (North Wing)', 'good', 'batch', null::text, null::int),
+    ('9780684859385', 'BK-20201', 'available', 'Floor 1 • Shelf NF-04 (North Wing)', 'good', 'batch', null::text, null::int),
+    ('9780684859385', 'BK-20202', 'held', 'Floor 1 • Shelf NF-04 (North Wing)', 'good', 'batch', 'reservation', 36::int),
+    ('9781402072277', 'BK-20204', 'available', 'Floor 1 • Shelf NF-05 (North Wing)', 'good', 'batch', null::text, null::int),
+    ('9781402072277', 'BK-20205', 'available', 'Floor 1 • Shelf NF-05 (North Wing)', 'good', 'batch', null::text, null::int),
+    ('9798640575125', 'BK-20207', 'available', 'Floor 1 • Shelf NF-06 (North Wing)', 'good', 'batch', null::text, null::int),
+    ('9798747013209', 'BK-20211', 'available', 'Floor 1 • Shelf NF-07 (North Wing)', 'good', 'batch', null::text, null::int),
+    ('9798747013209', 'BK-20213', 'available', 'Floor 1 • Shelf NF-07 (North Wing)', 'good', 'batch', null::text, null::int),
+    ('9798747013209', 'BK-20214', 'available', 'Floor 1 • Shelf NF-07 (North Wing)', 'good', 'batch', null::text, null::int),
+    ('9780393352795', 'BK-20215', 'available', 'Floor 1 • Shelf NF-08 (North Wing)', 'good', 'batch', null::text, null::int),
+    ('9780735216372', 'BK-20220', 'available', 'Floor 1 • Shelf NF-09 (North Wing)', 'good', 'batch', null::text, null::int),
+    ('9780141976105', 'BK-20224', 'borrowed', 'Floor 1 • Shelf NF-10 (North Wing)', 'fair', 'batch', null::text, null::int),
+    ('9780061353239', 'BK-20226', 'available', 'Floor 1 • Shelf NF-11 (North Wing)', 'good', 'batch', null::text, null::int),
+    ('9780061353239', 'BK-20227', 'available', 'Floor 1 • Shelf NF-11 (North Wing)', 'good', 'batch', null::text, null::int),
+    ('9780061353239', 'BK-20228', 'available', 'Floor 1 • Shelf NF-11 (North Wing)', 'good', 'batch', null::text, null::int),
+    ('9781137512925', 'BK-20229', 'available', 'Floor 1 • Shelf NF-12 (North Wing)', 'good', 'batch', null::text, null::int),
+    ('9781137512925', 'BK-20232', 'available', 'Floor 1 • Shelf NF-12 (North Wing)', 'good', 'batch', null::text, null::int),
+    ('9780892327010', 'BK-20233', 'available', 'Floor 1 • Shelf NF-01 (North Wing)', 'fair', 'batch', null::text, null::int),
+    ('9780892327010', 'BK-20234', 'borrowed', 'Floor 1 • Shelf NF-01 (North Wing)', 'good', 'batch', null::text, null::int),
+    ('9781440828157', 'BK-20237', 'available', 'Floor 1 • Shelf NF-03 (North Wing)', 'good', 'batch', null::text, null::int),
+    ('9781440828157', 'BK-20238', 'available', 'Floor 1 • Shelf NF-03 (North Wing)', 'good', 'batch', null::text, null::int),
+    ('9780123741769', 'BK-20241', 'borrowed', 'Floor 1 • Shelf NF-04 (North Wing)', 'good', 'batch', null::text, null::int),
+    ('9781118011508', 'BK-20243', 'available', 'Floor 1 • Shelf NF-05 (North Wing)', 'good', 'batch', null::text, null::int),
+    ('9780684844930', 'BK-20246', 'available', 'Floor 1 • Shelf NF-06 (North Wing)', 'good', 'batch', null::text, null::int),
+    ('9780684844930', 'BK-20248', 'available', 'Floor 1 • Shelf NF-06 (North Wing)', 'good', 'batch', null::text, null::int),
+    ('9780684844930', 'BK-20249', 'available', 'Floor 1 • Shelf NF-06 (North Wing)', 'fair', 'batch', null::text, null::int),
+    ('9789813203372', 'BK-20251', 'available', 'Floor 1 • Shelf NF-07 (North Wing)', 'good', 'batch', null::text, null::int),
+    ('9789813203372', 'BK-20253', 'borrowed', 'Floor 1 • Shelf NF-07 (North Wing)', 'good', 'batch', null::text, null::int),
+    ('9781317779285', 'BK-20254', 'available', 'Floor 1 • Shelf NF-08 (North Wing)', 'good', 'batch', null::text, null::int),
+    ('9781317779285', 'BK-20255', 'available', 'Floor 1 • Shelf NF-08 (North Wing)', 'good', 'batch', null::text, null::int),
+    ('9781317300786', 'BK-20256', 'available', 'Floor 1 • Shelf NF-09 (North Wing)', 'fair', 'batch', null::text, null::int),
+    ('9781317300786', 'BK-20257', 'available', 'Floor 1 • Shelf NF-09 (North Wing)', 'good', 'batch', null::text, null::int),
+    ('9780996111317', 'BK-20258', 'available', 'Floor 1 • Shelf NF-10 (North Wing)', 'good', 'batch', null::text, null::int),
+    ('9780996111317', 'BK-20259', 'available', 'Floor 1 • Shelf NF-10 (North Wing)', 'good', 'batch', null::text, null::int),
+    ('9780996111317', 'BK-20261', 'available', 'Floor 1 • Shelf NF-10 (North Wing)', 'good', 'batch', null::text, null::int),
+    ('9780991093724', 'BK-20262', 'available', 'Floor 1 • Shelf NF-11 (North Wing)', 'fair', 'batch', null::text, null::int),
+    ('9780991093724', 'BK-20265', 'borrowed', 'Floor 1 • Shelf NF-11 (North Wing)', 'fair', 'batch', null::text, null::int),
+    ('9780966854244', 'BK-20268', 'available', 'Floor 1 • Shelf NF-12 (North Wing)', 'good', 'batch', null::text, null::int),
+    ('9780966854244', 'BK-20269', 'available', 'Floor 1 • Shelf NF-12 (North Wing)', 'good', 'batch', null::text, null::int),
+    ('9786046517085', 'BK-20271', 'available', 'Floor 1 • Shelf NF-02 (North Wing)', 'good', 'batch', null::text, null::int),
+    ('9786046517085', 'BK-20272', 'held', 'Floor 1 • Shelf NF-02 (North Wing)', 'good', 'batch', 'reservation', 36::int),
+    ('9786049274596', 'BK-20275', 'borrowed', 'Floor 1 • Shelf NF-03 (North Wing)', 'good', 'batch', null::text, null::int),
+    ('9786049274596', 'BK-20276', 'available', 'Floor 1 • Shelf NF-03 (North Wing)', 'good', 'batch', null::text, null::int),
+    ('9786046500230', 'BK-20277', 'available', 'Floor 1 • Shelf NF-04 (North Wing)', 'good', 'batch', null::text, null::int),
+    ('9786046500230', 'BK-20279', 'available', 'Floor 1 • Shelf NF-04 (North Wing)', 'good', 'batch', null::text, null::int),
+    ('9786046500230', 'BK-20280', 'held', 'Floor 1 • Shelf NF-04 (North Wing)', 'good', 'batch', 'reservation', 36::int),
+    ('9786046200581', 'BK-20281', 'available', 'Floor 1 • Shelf NF-05 (North Wing)', 'good', 'batch', null::text, null::int),
+    ('9786049021688', 'BK-20283', 'borrowed', 'Floor 1 • Shelf NF-06 (North Wing)', 'good', 'batch', null::text, null::int),
+    ('9786049021688', 'BK-20284', 'held', 'Floor 1 • Shelf NF-06 (North Wing)', 'good', 'batch', 'reservation', 24::int),
+    ('9789800117484', 'BK-20286', 'available', 'Floor 1 • Shelf NF-07 (North Wing)', 'good', 'batch', null::text, null::int),
+    ('9789800117484', 'BK-20287', 'available', 'Floor 1 • Shelf NF-07 (North Wing)', 'good', 'batch', null::text, null::int),
+    ('9789800117484', 'BK-20288', 'available', 'Floor 1 • Shelf NF-07 (North Wing)', 'good', 'batch', null::text, null::int),
+    ('9786049004315', 'BK-20290', 'available', 'Floor 1 • Shelf NF-08 (North Wing)', 'fair', 'batch', null::text, null::int),
+    ('9781087968087', 'BK-20294', 'available', 'Floor 1 • Shelf NF-09 (North Wing)', 'fair', 'batch', null::text, null::int),
+    ('9782868130204', 'BK-20295', 'available', 'Floor 1 • Shelf NF-10 (North Wing)', 'good', 'batch', null::text, null::int),
+    ('9782868130204', 'BK-20296', 'available', 'Floor 1 • Shelf NF-10 (North Wing)', 'good', 'batch', null::text, null::int),
+    ('9782868130204', 'BK-20298', 'available', 'Floor 1 • Shelf NF-10 (North Wing)', 'good', 'batch', null::text, null::int),
+    ('9782264038470', 'BK-20299', 'available', 'Floor 3 • Shelf FI-01 (South Wing)', 'good', 'batch', null::text, null::int),
+    ('9781533654984', 'BK-20301', 'available', 'Floor 3 • Shelf FI-02 (South Wing)', 'good', 'batch', null::text, null::int),
+    ('9781533654984', 'BK-20302', 'borrowed', 'Floor 3 • Shelf FI-02 (South Wing)', 'good', 'batch', null::text, null::int),
+    ('9798540664516', 'BK-20304', 'available', 'Floor 3 • Shelf FI-03 (South Wing)', 'good', 'batch', null::text, null::int),
+    ('9798540664516', 'BK-20305', 'available', 'Floor 3 • Shelf FI-03 (South Wing)', 'good', 'batch', null::text, null::int),
+    ('9798540664516', 'BK-20307', 'borrowed', 'Floor 3 • Shelf FI-03 (South Wing)', 'good', 'batch', null::text, null::int),
+    ('9781074566227', 'BK-20310', 'available', 'Floor 3 • Shelf FI-05 (South Wing)', 'good', 'batch', null::text, null::int),
+    ('9781074566227', 'BK-20311', 'borrowed', 'Floor 3 • Shelf FI-05 (South Wing)', 'fair', 'batch', null::text, null::int),
+    ('9781074566227', 'BK-20312', 'borrowed', 'Floor 3 • Shelf FI-05 (South Wing)', 'fair', 'batch', null::text, null::int),
+    ('9788401461644', 'BK-20314', 'available', 'Floor 3 • Shelf FI-06 (South Wing)', 'good', 'batch', null::text, null::int),
+    ('9788401461644', 'BK-20316', 'borrowed', 'Floor 3 • Shelf FI-06 (South Wing)', 'good', 'batch', null::text, null::int),
+    ('9788401461644', 'BK-20317', 'available', 'Floor 3 • Shelf FI-06 (South Wing)', 'good', 'batch', null::text, null::int),
+    ('9780786172931', 'BK-20318', 'available', 'Floor 3 • Shelf FI-07 (South Wing)', 'good', 'batch', null::text, null::int),
+    ('9798500433633', 'BK-20320', 'available', 'Floor 3 • Shelf FI-08 (South Wing)', 'fair', 'batch', null::text, null::int),
+    ('9798500433633', 'BK-20321', 'available', 'Floor 3 • Shelf FI-08 (South Wing)', 'good', 'batch', null::text, null::int),
+    ('9780571368136', 'BK-20324', 'borrowed', 'Floor 3 • Shelf FI-09 (South Wing)', 'good', 'batch', null::text, null::int),
+    ('9789579093675', 'BK-20327', 'available', 'Floor 3 • Shelf FI-10 (South Wing)', 'fair', 'batch', null::text, null::int),
+    ('9789579093675', 'BK-20328', 'available', 'Floor 3 • Shelf FI-10 (South Wing)', 'fair', 'batch', null::text, null::int),
+    ('9780385334587', 'BK-20329', 'available', 'Floor 3 • Shelf FI-11 (South Wing)', 'good', 'batch', null::text, null::int),
+    ('9781402570728', 'BK-20331', 'available', 'Floor 3 • Shelf FI-12 (South Wing)', 'good', 'batch', null::text, null::int),
+    ('9781402570728', 'BK-20333', 'available', 'Floor 3 • Shelf FI-12 (South Wing)', 'good', 'batch', null::text, null::int),
+    ('9780671481193', 'BK-20334', 'available', 'Floor 3 • Shelf FI-01 (South Wing)', 'good', 'batch', null::text, null::int),
+    ('9780671481193', 'BK-20335', 'available', 'Floor 3 • Shelf FI-01 (South Wing)', 'fair', 'batch', null::text, null::int),
+    ('9780671481193', 'BK-20336', 'available', 'Floor 3 • Shelf FI-01 (South Wing)', 'good', 'batch', null::text, null::int),
+    ('9781593081171', 'BK-20338', 'available', 'Floor 3 • Shelf FI-02 (South Wing)', 'fair', 'batch', null::text, null::int),
+    ('9781593081171', 'BK-20340', 'available', 'Floor 3 • Shelf FI-02 (South Wing)', 'good', 'batch', null::text, null::int),
+    ('9781105982071', 'BK-20342', 'available', 'Floor 3 • Shelf FI-03 (South Wing)', 'good', 'batch', null::text, null::int),
+    ('9781514679883', 'BK-20343', 'available', 'Floor 3 • Shelf FI-04 (South Wing)', 'good', 'batch', null::text, null::int),
+    ('9781514679883', 'BK-20344', 'available', 'Floor 3 • Shelf FI-04 (South Wing)', 'good', 'batch', null::text, null::int),
+    ('9781514679883', 'BK-20345', 'available', 'Floor 3 • Shelf FI-04 (South Wing)', 'fair', 'batch', null::text, null::int),
+    ('9781514679883', 'BK-20346', 'available', 'Floor 3 • Shelf FI-04 (South Wing)', 'good', 'batch', null::text, null::int),
+    ('9781974195381', 'BK-20347', 'available', 'Floor 3 • Shelf FI-05 (South Wing)', 'fair', 'batch', null::text, null::int),
+    ('9781976377792', 'BK-20350', 'available', 'Floor 3 • Shelf FI-06 (South Wing)', 'fair', 'batch', null::text, null::int),
+    ('9780948409127', 'BK-20351', 'available', 'Floor 3 • Shelf FI-07 (South Wing)', 'good', 'batch', null::text, null::int),
+    ('9780948409127', 'BK-20352', 'available', 'Floor 3 • Shelf FI-07 (South Wing)', 'good', 'batch', null::text, null::int),
+    ('9780948409127', 'BK-20353', 'available', 'Floor 3 • Shelf FI-07 (South Wing)', 'fair', 'batch', null::text, null::int),
+    ('9780948409127', 'BK-20354', 'available', 'Floor 3 • Shelf FI-07 (South Wing)', 'good', 'batch', null::text, null::int),
+    ('9781561799695', 'BK-20355', 'available', 'Floor 3 • Shelf FI-08 (South Wing)', 'good', 'batch', null::text, null::int),
+    ('9781561799695', 'BK-20357', 'available', 'Floor 3 • Shelf FI-08 (South Wing)', 'good', 'batch', null::text, null::int),
+    ('9781561799695', 'BK-20358', 'available', 'Floor 3 • Shelf FI-08 (South Wing)', 'good', 'batch', null::text, null::int),
+    ('9780140236200', 'BK-20359', 'available', 'Floor 3 • Shelf FI-09 (South Wing)', 'good', 'batch', null::text, null::int),
+    ('9780140236200', 'BK-20360', 'held', 'Floor 3 • Shelf FI-09 (South Wing)', 'good', 'batch', 'reservation', 36::int),
+    ('9780140236200', 'BK-20361', 'available', 'Floor 3 • Shelf FI-09 (South Wing)', 'fair', 'batch', null::text, null::int),
+    ('9781565914797', 'BK-20362', 'available', 'Floor 3 • Shelf FI-10 (South Wing)', 'good', 'batch', null::text, null::int),
+    ('9781565914797', 'BK-20363', 'available', 'Floor 3 • Shelf FI-10 (South Wing)', 'good', 'batch', null::text, null::int),
+    ('9781565914797', 'BK-20364', 'available', 'Floor 3 • Shelf FI-10 (South Wing)', 'good', 'batch', null::text, null::int),
+    ('9781565914797', 'BK-20365', 'available', 'Floor 3 • Shelf FI-10 (South Wing)', 'fair', 'batch', null::text, null::int),
+    ('9781886566965', 'BK-20366', 'borrowed', 'Floor 3 • Shelf FI-11 (South Wing)', 'good', 'batch', null::text, null::int),
+    ('9781886566965', 'BK-20367', 'held', 'Floor 3 • Shelf FI-11 (South Wing)', 'good', 'batch', 'reservation', 24::int),
+    ('9780977596416', 'BK-20369', 'available', 'Floor 3 • Shelf FI-12 (South Wing)', 'good', 'batch', null::text, null::int),
+    ('9780977596416', 'BK-20370', 'available', 'Floor 3 • Shelf FI-12 (South Wing)', 'fair', 'batch', null::text, null::int),
+    ('9786041005143', 'BK-20373', 'available', 'Floor 3 • Shelf FI-01 (South Wing)', 'good', 'batch', null::text, null::int),
+    ('9786041021976', 'BK-20375', 'available', 'Floor 3 • Shelf FI-02 (South Wing)', 'good', 'batch', null::text, null::int),
+    ('9786041021976', 'BK-20376', 'available', 'Floor 3 • Shelf FI-02 (South Wing)', 'good', 'batch', null::text, null::int),
+    ('9786041021976', 'BK-20377', 'available', 'Floor 3 • Shelf FI-02 (South Wing)', 'good', 'batch', null::text, null::int),
+    ('9786041005280', 'BK-20380', 'available', 'Floor 3 • Shelf FI-03 (South Wing)', 'good', 'batch', null::text, null::int),
+    ('9786041005280', 'BK-20381', 'available', 'Floor 3 • Shelf FI-03 (South Wing)', 'fair', 'batch', null::text, null::int),
+    ('9786041005396', 'BK-20382', 'available', 'Floor 3 • Shelf FI-04 (South Wing)', 'good', 'batch', null::text, null::int),
+    ('9786046491705', 'BK-20384', 'available', 'Floor 3 • Shelf FI-05 (South Wing)', 'good', 'batch', null::text, null::int),
+    ('9786046491705', 'BK-20385', 'available', 'Floor 3 • Shelf FI-05 (South Wing)', 'good', 'batch', null::text, null::int),
+    ('9786041056909', 'BK-20386', 'available', 'Floor 3 • Shelf FI-06 (South Wing)', 'good', 'batch', null::text, null::int),
+    ('9786041056909', 'BK-20388', 'available', 'Floor 3 • Shelf FI-06 (South Wing)', 'fair', 'batch', null::text, null::int),
+    ('9786041056909', 'BK-20389', 'held', 'Floor 3 • Shelf FI-06 (South Wing)', 'good', 'batch', 'reservation', 36::int),
+    ('9786041015746', 'BK-20391', 'borrowed', 'Floor 3 • Shelf FI-07 (South Wing)', 'fair', 'batch', null::text, null::int),
+    ('9786041045897', 'BK-20395', 'available', 'Floor 3 • Shelf FI-08 (South Wing)', 'good', 'batch', null::text, null::int),
+    ('9786041001985', 'BK-20397', 'available', 'Floor 3 • Shelf FI-09 (South Wing)', 'good', 'batch', null::text, null::int),
+    ('9780697218322', 'BK-20399', 'available', 'Floor 2 • Shelf NS-01 (East Wing)', 'fair', 'batch', null::text, null::int),
+    ('9780697218322', 'BK-20400', 'available', 'Floor 2 • Shelf NS-01 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9780697218322', 'BK-20401', 'available', 'Floor 2 • Shelf NS-01 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9780697137951', 'BK-20403', 'available', 'Floor 2 • Shelf NS-02 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9781440685859', 'BK-20404', 'borrowed', 'Floor 2 • Shelf NS-03 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9780143037880', 'BK-20406', 'available', 'Floor 2 • Shelf NS-04 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9780140291223', 'BK-20408', 'available', 'Floor 2 • Shelf NS-05 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9780140291223', 'BK-20409', 'available', 'Floor 2 • Shelf NS-05 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9780140291223', 'BK-20411', 'held', 'Floor 2 • Shelf NS-05 (East Wing)', 'good', 'batch', 'reservation', 36::int),
+    ('9783527703869', 'BK-20412', 'available', 'Floor 2 • Shelf NS-06 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9780140167344', 'BK-20413', 'available', 'Floor 2 • Shelf NS-07 (East Wing)', 'fair', 'batch', null::text, null::int),
+    ('9780140167344', 'BK-20414', 'available', 'Floor 2 • Shelf NS-07 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9780123234452', 'BK-20415', 'available', 'Floor 2 • Shelf NS-08 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9780123234452', 'BK-20417', 'available', 'Floor 2 • Shelf NS-08 (East Wing)', 'fair', 'batch', null::text, null::int),
+    ('9780002259583', 'BK-20419', 'available', 'Floor 2 • Shelf NS-09 (East Wing)', 'fair', 'batch', null::text, null::int),
+    ('9780002259583', 'BK-20421', 'available', 'Floor 2 • Shelf NS-09 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9780002259583', 'BK-20422', 'available', 'Floor 2 • Shelf NS-09 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9781306550451', 'BK-20425', 'available', 'Floor 2 • Shelf NS-10 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9781306550451', 'BK-20426', 'available', 'Floor 2 • Shelf NS-10 (East Wing)', 'fair', 'batch', null::text, null::int),
+    ('9780520944039', 'BK-20427', 'available', 'Floor 2 • Shelf NS-11 (East Wing)', 'fair', 'batch', null::text, null::int),
+    ('9780198035503', 'BK-20434', 'available', 'Floor 2 • Shelf NS-02 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9780198035503', 'BK-20435', 'borrowed', 'Floor 2 • Shelf NS-02 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9780465072729', 'BK-20437', 'available', 'Floor 2 • Shelf NS-03 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9780465072729', 'BK-20438', 'available', 'Floor 2 • Shelf NS-03 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9780895990167', 'BK-20440', 'available', 'Floor 2 • Shelf NS-04 (East Wing)', 'fair', 'batch', null::text, null::int),
+    ('9786046905202', 'BK-20443', 'available', 'Floor 2 • Shelf NS-06 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9786046905066', 'BK-20448', 'borrowed', 'Floor 2 • Shelf NS-07 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9786049265792', 'BK-20451', 'borrowed', 'Floor 2 • Shelf NS-08 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9786049002700', 'BK-20452', 'available', 'Floor 2 • Shelf NS-09 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9786049002700', 'BK-20453', 'available', 'Floor 2 • Shelf NS-09 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9786049130014', 'BK-20454', 'available', 'Floor 2 • Shelf NS-10 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9786049130014', 'BK-20456', 'borrowed', 'Floor 2 • Shelf NS-10 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9786049130489', 'BK-20458', 'available', 'Floor 2 • Shelf NS-11 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9786049130489', 'BK-20459', 'available', 'Floor 2 • Shelf NS-11 (East Wing)', 'fair', 'batch', null::text, null::int),
+    ('9786049131141', 'BK-20460', 'available', 'Floor 2 • Shelf NS-12 (East Wing)', 'fair', 'batch', null::text, null::int),
+    ('9786049131141', 'BK-20461', 'available', 'Floor 2 • Shelf NS-12 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9786049131141', 'BK-20462', 'available', 'Floor 2 • Shelf NS-12 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9786049001697', 'BK-20463', 'available', 'Floor 2 • Shelf NS-01 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9786049001697', 'BK-20465', 'available', 'Floor 2 • Shelf NS-01 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9786041052741', 'BK-20466', 'available', 'Floor 2 • Shelf NS-02 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9786041052741', 'BK-20467', 'available', 'Floor 2 • Shelf NS-02 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9786047012466', 'BK-20468', 'available', 'Floor 2 • Shelf NS-03 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9781087812991', 'BK-20471', 'available', 'Floor 2 • Shelf NS-04 (East Wing)', 'good', 'batch', null::text, null::int),
+    ('9781087812991', 'BK-20472', 'available', 'Floor 2 • Shelf NS-04 (East Wing)', 'fair', 'batch', null::text, null::int),
+    ('9781616890223', 'BK-20474', 'available', 'Floor 3 • Shelf AR-01 (West Wing)', 'fair', 'batch', null::text, null::int),
+    ('9781616890223', 'BK-20475', 'available', 'Floor 3 • Shelf AR-01 (West Wing)', 'fair', 'batch', null::text, null::int),
+    ('9781616890223', 'BK-20476', 'available', 'Floor 3 • Shelf AR-01 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9781880559895', 'BK-20479', 'borrowed', 'Floor 3 • Shelf AR-03 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9783907078891', 'BK-20481', 'available', 'Floor 3 • Shelf AR-04 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9783907078891', 'BK-20482', 'available', 'Floor 3 • Shelf AR-04 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9780907259053', 'BK-20483', 'available', 'Floor 3 • Shelf AR-05 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9780907259053', 'BK-20485', 'available', 'Floor 3 • Shelf AR-05 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9780907259053', 'BK-20486', 'available', 'Floor 3 • Shelf AR-05 (West Wing)', 'fair', 'batch', null::text, null::int),
+    ('9781568984650', 'BK-20488', 'borrowed', 'Floor 3 • Shelf AR-06 (West Wing)', 'fair', 'batch', null::text, null::int),
+    ('9781568984650', 'BK-20489', 'available', 'Floor 3 • Shelf AR-06 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9781890449162', 'BK-20490', 'available', 'Floor 3 • Shelf AR-07 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9780810923959', 'BK-20492', 'available', 'Floor 3 • Shelf AR-08 (West Wing)', 'fair', 'batch', null::text, null::int),
+    ('9780810923959', 'BK-20494', 'held', 'Floor 3 • Shelf AR-08 (West Wing)', 'good', 'batch', 'reservation', 36::int),
+    ('9780810923959', 'BK-20495', 'available', 'Floor 3 • Shelf AR-08 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9781581157802', 'BK-20496', 'available', 'Floor 3 • Shelf AR-09 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9781581157802', 'BK-20497', 'available', 'Floor 3 • Shelf AR-09 (West Wing)', 'fair', 'batch', null::text, null::int),
+    ('9781581157802', 'BK-20498', 'available', 'Floor 3 • Shelf AR-09 (West Wing)', 'fair', 'batch', null::text, null::int),
+    ('9781616899233', 'BK-20500', 'borrowed', 'Floor 3 • Shelf AR-10 (West Wing)', 'fair', 'batch', null::text, null::int),
+    ('9780803858961', 'BK-20501', 'available', 'Floor 3 • Shelf AR-11 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9781616890421', 'BK-20506', 'held', 'Floor 3 • Shelf AR-01 (West Wing)', 'good', 'batch', 'reservation', 36::int),
+    ('9781616890421', 'BK-20507', 'available', 'Floor 3 • Shelf AR-01 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9781475259889', 'BK-20509', 'available', 'Floor 3 • Shelf AR-02 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9781475259889', 'BK-20511', 'available', 'Floor 3 • Shelf AR-02 (West Wing)', 'fair', 'batch', null::text, null::int),
+    ('9781475259889', 'BK-20512', 'available', 'Floor 3 • Shelf AR-02 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9781568988108', 'BK-20513', 'available', 'Floor 3 • Shelf AR-03 (West Wing)', 'fair', 'batch', null::text, null::int),
+    ('9781568988108', 'BK-20515', 'available', 'Floor 3 • Shelf AR-03 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9786045855287', 'BK-20516', 'borrowed', 'Floor 3 • Shelf AR-04 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9780985258511', 'BK-20518', 'available', 'Floor 3 • Shelf AR-05 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9780985258511', 'BK-20519', 'available', 'Floor 3 • Shelf AR-05 (West Wing)', 'fair', 'batch', null::text, null::int),
+    ('9780985258511', 'BK-20521', 'available', 'Floor 3 • Shelf AR-05 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9786046501763', 'BK-20523', 'available', 'Floor 3 • Shelf AR-06 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9782906433038', 'BK-20526', 'held', 'Floor 3 • Shelf AR-07 (West Wing)', 'good', 'batch', 'reservation', 36::int),
+    ('9786045417355', 'BK-20527', 'available', 'Floor 3 • Shelf AR-08 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9786045417355', 'BK-20528', 'borrowed', 'Floor 3 • Shelf AR-08 (West Wing)', 'fair', 'batch', null::text, null::int),
+    ('9786048202798', 'BK-20529', 'available', 'Floor 3 • Shelf AR-09 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9786048202798', 'BK-20530', 'borrowed', 'Floor 3 • Shelf AR-09 (West Wing)', 'fair', 'batch', null::text, null::int),
+    ('9786048202798', 'BK-20531', 'available', 'Floor 3 • Shelf AR-09 (West Wing)', 'fair', 'batch', null::text, null::int),
+    ('9786045542576', 'BK-20535', 'borrowed', 'Floor 3 • Shelf AR-10 (West Wing)', 'fair', 'batch', null::text, null::int),
+    ('9786049085505', 'BK-20536', 'available', 'Floor 3 • Shelf AR-11 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9786049085505', 'BK-20538', 'available', 'Floor 3 • Shelf AR-11 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9786048204112', 'BK-20541', 'available', 'Floor 3 • Shelf AR-12 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9786045900239', 'BK-20542', 'available', 'Floor 3 • Shelf AR-01 (West Wing)', 'good', 'batch', null::text, null::int),
+    ('9786045900239', 'BK-20543', 'available', 'Floor 3 • Shelf AR-01 (West Wing)', 'fair', 'batch', null::text, null::int),
+    ('9786048228392', 'BK-20544', 'available', 'Floor 3 • Shelf AR-02 (West Wing)', 'good', 'batch', null::text, null::int)
   ) as v(isbn13, barcode, status, shelf_location, condition, source_type, held_for_type, held_hours)
   join public.books b on b.isbn13 = v.isbn13
   on conflict (barcode) do nothing;
@@ -1703,176 +1710,153 @@ begin
   select b.id, v.barcode, v.status, v.shelf_location, v.condition, v.source_type, v.held_for_type,
          case when v.held_hours is not null then now() + make_interval(hours => v.held_hours) else null end
   from (values
-    ('9781968100018', 'BK-20001', 'available', 'Floor 2 • Shelf CS-01 (West Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9781968100018', 'BK-20003', 'borrowed', 'Floor 2 • Shelf CS-01 (West Wing)', 'fair', 'purchase_outside_batch', null::text, null::int),
-    ('9781968100056', 'BK-20012', 'borrowed', 'Floor 2 • Shelf CS-05 (West Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9781968100070', 'BK-20017', 'available', 'Floor 2 • Shelf CS-07 (West Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9781968100070', 'BK-20020', 'available', 'Floor 2 • Shelf CS-07 (West Wing)', 'fair', 'donation', null::text, null::int),
-    ('9781968100087', 'BK-20024', 'available', 'Floor 2 • Shelf CS-08 (West Wing)', 'good', 'donation', null::text, null::int),
-    ('9781968100094', 'BK-20025', 'available', 'Floor 2 • Shelf CS-09 (West Wing)', 'good', 'donation', null::text, null::int),
-    ('9781968100094', 'BK-20028', 'available', 'Floor 2 • Shelf CS-09 (West Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9781968100124', 'BK-20035', 'available', 'Floor 2 • Shelf CS-12 (West Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9781968100131', 'BK-20037', 'available', 'Floor 2 • Shelf CS-01 (West Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9781968100131', 'BK-20038', 'available', 'Floor 2 • Shelf CS-01 (West Wing)', 'fair', 'donation', null::text, null::int),
-    ('9781968100131', 'BK-20039', 'available', 'Floor 2 • Shelf CS-01 (West Wing)', 'fair', 'purchase_outside_batch', null::text, null::int),
-    ('9781968100155', 'BK-20044', 'available', 'Floor 2 • Shelf CS-03 (West Wing)', 'good', 'donation', null::text, null::int),
-    ('9781968100155', 'BK-20045', 'borrowed', 'Floor 2 • Shelf CS-03 (West Wing)', 'fair', 'purchase_outside_batch', null::text, null::int),
-    ('9781968100162', 'BK-20047', 'available', 'Floor 2 • Shelf CS-04 (West Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9781968100162', 'BK-20049', 'available', 'Floor 2 • Shelf CS-04 (West Wing)', 'good', 'donation', null::text, null::int),
-    ('9781968100179', 'BK-20050', 'available', 'Floor 2 • Shelf CS-05 (West Wing)', 'fair', 'donation', null::text, null::int),
-    ('9781968100179', 'BK-20051', 'available', 'Floor 2 • Shelf CS-05 (West Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9781968100193', 'BK-20055', 'available', 'Floor 2 • Shelf CS-07 (West Wing)', 'good', 'donation', null::text, null::int),
-    ('9786048100230', 'BK-20068', 'available', 'Floor 2 • Shelf CS-11 (West Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9786048100254', 'BK-20074', 'available', 'Floor 2 • Shelf CS-01 (West Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9786048100254', 'BK-20075', 'available', 'Floor 2 • Shelf CS-01 (West Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9786048100261', 'BK-20076', 'available', 'Floor 2 • Shelf CS-02 (West Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9786048100285', 'BK-20080', 'available', 'Floor 2 • Shelf CS-04 (West Wing)', 'fair', 'purchase_outside_batch', null::text, null::int),
-    ('9786048100322', 'BK-20094', 'borrowed', 'Floor 2 • Shelf CS-08 (West Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9786048100339', 'BK-20096', 'available', 'Floor 2 • Shelf CS-09 (West Wing)', 'good', 'donation', null::text, null::int),
-    ('9786048100346', 'BK-20100', 'available', 'Floor 2 • Shelf CS-10 (West Wing)', 'fair', 'donation', null::text, null::int),
-    ('9786048100353', 'BK-20102', 'available', 'Floor 2 • Shelf CS-11 (West Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9786048100360', 'BK-20105', 'available', 'Floor 2 • Shelf CS-12 (West Wing)', 'good', 'donation', null::text, null::int),
-    ('9781968100377', 'BK-20108', 'available', 'Floor 2 • Shelf SC-01 (East Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9781968100377', 'BK-20110', 'available', 'Floor 2 • Shelf SC-01 (East Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9781968100384', 'BK-20111', 'available', 'Floor 2 • Shelf SC-02 (East Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9781968100391', 'BK-20116', 'available', 'Floor 2 • Shelf SC-03 (East Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9781968100407', 'BK-20117', 'available', 'Floor 2 • Shelf SC-04 (East Wing)', 'fair', 'donation', null::text, null::int),
-    ('9781968100414', 'BK-20120', 'available', 'Floor 2 • Shelf SC-05 (East Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9781968100421', 'BK-20124', 'available', 'Floor 2 • Shelf SC-06 (East Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9781968100421', 'BK-20125', 'available', 'Floor 2 • Shelf SC-06 (East Wing)', 'fair', 'purchase_outside_batch', null::text, null::int),
-    ('9781968100438', 'BK-20127', 'available', 'Floor 2 • Shelf SC-07 (East Wing)', 'fair', 'purchase_outside_batch', null::text, null::int),
-    ('9781968100445', 'BK-20130', 'available', 'Floor 2 • Shelf SC-08 (East Wing)', 'good', 'donation', null::text, null::int),
-    ('9781968100452', 'BK-20132', 'borrowed', 'Floor 2 • Shelf SC-09 (East Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9781968100483', 'BK-20139', 'available', 'Floor 2 • Shelf SC-12 (East Wing)', 'fair', 'donation', null::text, null::int),
-    ('9781968100483', 'BK-20142', 'borrowed', 'Floor 2 • Shelf SC-12 (East Wing)', 'good', 'donation', null::text, null::int),
-    ('9781968100513', 'BK-20148', 'available', 'Floor 2 • Shelf SC-03 (East Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9781968100544', 'BK-20154', 'available', 'Floor 2 • Shelf SC-06 (East Wing)', 'good', 'donation', null::text, null::int),
-    ('9781968100544', 'BK-20156', 'available', 'Floor 2 • Shelf SC-06 (East Wing)', 'good', 'donation', null::text, null::int),
-    ('9781968100544', 'BK-20157', 'available', 'Floor 2 • Shelf SC-06 (East Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9781968100575', 'BK-20163', 'available', 'Floor 2 • Shelf SC-09 (East Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9786048100599', 'BK-20169', 'borrowed', 'Floor 2 • Shelf SC-11 (East Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9786048100605', 'BK-20173', 'available', 'Floor 2 • Shelf SC-12 (East Wing)', 'good', 'donation', null::text, null::int),
-    ('9786048100612', 'BK-20175', 'available', 'Floor 2 • Shelf SC-01 (East Wing)', 'good', 'donation', null::text, null::int),
-    ('9786048100629', 'BK-20178', 'available', 'Floor 2 • Shelf SC-02 (East Wing)', 'good', 'donation', null::text, null::int),
-    ('9786048100636', 'BK-20181', 'available', 'Floor 2 • Shelf SC-03 (East Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9786048100636', 'BK-20183', 'available', 'Floor 2 • Shelf SC-03 (East Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9786048100667', 'BK-20188', 'available', 'Floor 2 • Shelf SC-06 (East Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9786048100674', 'BK-20190', 'available', 'Floor 2 • Shelf SC-07 (East Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9786048100681', 'BK-20193', 'available', 'Floor 2 • Shelf SC-08 (East Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9786048100681', 'BK-20194', 'borrowed', 'Floor 2 • Shelf SC-08 (East Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9786048100704', 'BK-20198', 'available', 'Floor 2 • Shelf SC-10 (East Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9781968100728', 'BK-20204', 'available', 'Floor 1 • Shelf NF-02 (North Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9781968100766', 'BK-20215', 'available', 'Floor 1 • Shelf NF-06 (North Wing)', 'good', 'donation', null::text, null::int),
-    ('9781968100766', 'BK-20216', 'available', 'Floor 1 • Shelf NF-06 (North Wing)', 'good', 'donation', null::text, null::int),
-    ('9781968100780', 'BK-20222', 'available', 'Floor 1 • Shelf NF-08 (North Wing)', 'good', 'donation', null::text, null::int),
-    ('9781968100780', 'BK-20223', 'borrowed', 'Floor 1 • Shelf NF-08 (North Wing)', 'fair', 'purchase_outside_batch', null::text, null::int),
-    ('9781968100797', 'BK-20224', 'available', 'Floor 1 • Shelf NF-09 (North Wing)', 'good', 'donation', null::text, null::int),
-    ('9781968100797', 'BK-20226', 'available', 'Floor 1 • Shelf NF-09 (North Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9781968100803', 'BK-20228', 'available', 'Floor 1 • Shelf NF-10 (North Wing)', 'good', 'donation', null::text, null::int),
-    ('9781968100803', 'BK-20230', 'available', 'Floor 1 • Shelf NF-10 (North Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9781968100810', 'BK-20232', 'available', 'Floor 1 • Shelf NF-11 (North Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9781968100827', 'BK-20233', 'available', 'Floor 1 • Shelf NF-12 (North Wing)', 'good', 'donation', null::text, null::int),
-    ('9781968100827', 'BK-20234', 'available', 'Floor 1 • Shelf NF-12 (North Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9781968100841', 'BK-20238', 'available', 'Floor 1 • Shelf NF-02 (North Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9781968100858', 'BK-20243', 'available', 'Floor 1 • Shelf NF-03 (North Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9781968100865', 'BK-20245', 'borrowed', 'Floor 1 • Shelf NF-04 (North Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9781968100889', 'BK-20252', 'available', 'Floor 1 • Shelf NF-06 (North Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9781968100896', 'BK-20253', 'available', 'Floor 1 • Shelf NF-07 (North Wing)', 'fair', 'purchase_outside_batch', null::text, null::int),
-    ('9786048100926', 'BK-20260', 'available', 'Floor 1 • Shelf NF-10 (North Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9786048100933', 'BK-20264', 'available', 'Floor 1 • Shelf NF-11 (North Wing)', 'good', 'donation', null::text, null::int),
-    ('9786048100940', 'BK-20266', 'available', 'Floor 1 • Shelf NF-12 (North Wing)', 'fair', 'donation', null::text, null::int),
-    ('9786048100971', 'BK-20273', 'available', 'Floor 1 • Shelf NF-03 (North Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9786048100971', 'BK-20274', 'available', 'Floor 1 • Shelf NF-03 (North Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9786048100995', 'BK-20280', 'available', 'Floor 1 • Shelf NF-05 (North Wing)', 'fair', 'purchase_outside_batch', null::text, null::int),
-    ('9786048101008', 'BK-20284', 'borrowed', 'Floor 1 • Shelf NF-06 (North Wing)', 'good', 'donation', null::text, null::int),
-    ('9786048101015', 'BK-20286', 'available', 'Floor 1 • Shelf NF-07 (North Wing)', 'good', 'donation', null::text, null::int),
-    ('9786048101039', 'BK-20293', 'held', 'Floor 1 • Shelf NF-09 (North Wing)', 'good', 'donation', 'reservation', 36::int),
-    ('9786048101046', 'BK-20296', 'available', 'Floor 1 • Shelf NF-10 (North Wing)', 'fair', 'purchase_outside_batch', null::text, null::int),
-    ('9786048101046', 'BK-20297', 'available', 'Floor 1 • Shelf NF-10 (North Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9781968101060', 'BK-20301', 'available', 'Floor 3 • Shelf FI-02 (South Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9781968101060', 'BK-20302', 'available', 'Floor 3 • Shelf FI-02 (South Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9781968101077', 'BK-20304', 'available', 'Floor 3 • Shelf FI-03 (South Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9781968101084', 'BK-20307', 'available', 'Floor 3 • Shelf FI-04 (South Wing)', 'good', 'donation', null::text, null::int),
-    ('9781968101084', 'BK-20308', 'available', 'Floor 3 • Shelf FI-04 (South Wing)', 'fair', 'purchase_outside_batch', null::text, null::int),
-    ('9781968101084', 'BK-20309', 'borrowed', 'Floor 3 • Shelf FI-04 (South Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9781968101091', 'BK-20310', 'available', 'Floor 3 • Shelf FI-05 (South Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9781968101091', 'BK-20311', 'borrowed', 'Floor 3 • Shelf FI-05 (South Wing)', 'fair', 'purchase_outside_batch', null::text, null::int),
-    ('9781968101107', 'BK-20315', 'available', 'Floor 3 • Shelf FI-06 (South Wing)', 'good', 'donation', null::text, null::int),
-    ('9781968101114', 'BK-20316', 'available', 'Floor 3 • Shelf FI-07 (South Wing)', 'good', 'donation', null::text, null::int),
-    ('9781968101114', 'BK-20318', 'available', 'Floor 3 • Shelf FI-07 (South Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9781968101114', 'BK-20319', 'available', 'Floor 3 • Shelf FI-07 (South Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9781968101152', 'BK-20331', 'held', 'Floor 3 • Shelf FI-11 (South Wing)', 'good', 'donation', 'reservation', 36::int),
-    ('9781968101176', 'BK-20336', 'available', 'Floor 3 • Shelf FI-01 (South Wing)', 'good', 'donation', null::text, null::int),
-    ('9781968101176', 'BK-20337', 'available', 'Floor 3 • Shelf FI-01 (South Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9781968101183', 'BK-20342', 'available', 'Floor 3 • Shelf FI-02 (South Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9781968101183', 'BK-20343', 'available', 'Floor 3 • Shelf FI-02 (South Wing)', 'good', 'donation', null::text, null::int),
-    ('9781968101213', 'BK-20347', 'available', 'Floor 3 • Shelf FI-05 (South Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9781968101213', 'BK-20348', 'available', 'Floor 3 • Shelf FI-05 (South Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9781968101213', 'BK-20349', 'available', 'Floor 3 • Shelf FI-05 (South Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9781968101237', 'BK-20353', 'available', 'Floor 3 • Shelf FI-07 (South Wing)', 'fair', 'donation', null::text, null::int),
-    ('9781968101237', 'BK-20355', 'available', 'Floor 3 • Shelf FI-07 (South Wing)', 'good', 'donation', null::text, null::int),
-    ('9781968101244', 'BK-20356', 'available', 'Floor 3 • Shelf FI-08 (South Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9786048101251', 'BK-20358', 'available', 'Floor 3 • Shelf FI-09 (South Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9786048101268', 'BK-20363', 'available', 'Floor 3 • Shelf FI-10 (South Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9786048101299', 'BK-20371', 'available', 'Floor 3 • Shelf FI-01 (South Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9786048101299', 'BK-20372', 'available', 'Floor 3 • Shelf FI-01 (South Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9786048101305', 'BK-20375', 'available', 'Floor 3 • Shelf FI-02 (South Wing)', 'fair', 'purchase_outside_batch', null::text, null::int),
-    ('9786048101312', 'BK-20378', 'available', 'Floor 3 • Shelf FI-03 (South Wing)', 'good', 'donation', null::text, null::int),
-    ('9786048101329', 'BK-20382', 'available', 'Floor 3 • Shelf FI-04 (South Wing)', 'fair', 'purchase_outside_batch', null::text, null::int),
-    ('9786048101343', 'BK-20388', 'available', 'Floor 3 • Shelf FI-06 (South Wing)', 'good', 'donation', null::text, null::int),
-    ('9786048101343', 'BK-20389', 'available', 'Floor 3 • Shelf FI-06 (South Wing)', 'good', 'donation', null::text, null::int),
-    ('9781968101381', 'BK-20396', 'available', 'Floor 2 • Shelf NS-01 (East Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9781968101381', 'BK-20397', 'available', 'Floor 2 • Shelf NS-01 (East Wing)', 'good', 'donation', null::text, null::int),
-    ('9781968101398', 'BK-20399', 'available', 'Floor 2 • Shelf NS-02 (East Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9781968101411', 'BK-20408', 'borrowed', 'Floor 2 • Shelf NS-04 (East Wing)', 'good', 'donation', null::text, null::int),
-    ('9781968101428', 'BK-20411', 'available', 'Floor 2 • Shelf NS-05 (East Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9781968101435', 'BK-20412', 'available', 'Floor 2 • Shelf NS-06 (East Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9781968101442', 'BK-20413', 'available', 'Floor 2 • Shelf NS-07 (East Wing)', 'fair', 'purchase_outside_batch', null::text, null::int),
-    ('9781968101442', 'BK-20414', 'available', 'Floor 2 • Shelf NS-07 (East Wing)', 'fair', 'purchase_outside_batch', null::text, null::int),
-    ('9781968101466', 'BK-20419', 'available', 'Floor 2 • Shelf NS-09 (East Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9781968101480', 'BK-20427', 'available', 'Floor 2 • Shelf NS-11 (East Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9781968101480', 'BK-20428', 'held', 'Floor 2 • Shelf NS-11 (East Wing)', 'good', 'purchase_outside_batch', 'reservation', 36::int),
-    ('9781968101503', 'BK-20434', 'borrowed', 'Floor 2 • Shelf NS-01 (East Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9781968101510', 'BK-20436', 'available', 'Floor 2 • Shelf NS-02 (East Wing)', 'fair', 'donation', null::text, null::int),
-    ('9781968101527', 'BK-20438', 'available', 'Floor 2 • Shelf NS-03 (East Wing)', 'good', 'donation', null::text, null::int),
-    ('9781968101534', 'BK-20442', 'available', 'Floor 2 • Shelf NS-04 (East Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9781968101534', 'BK-20443', 'borrowed', 'Floor 2 • Shelf NS-04 (East Wing)', 'fair', 'donation', null::text, null::int),
-    ('9786048101558', 'BK-20446', 'available', 'Floor 2 • Shelf NS-06 (East Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9786048101558', 'BK-20448', 'borrowed', 'Floor 2 • Shelf NS-06 (East Wing)', 'fair', 'purchase_outside_batch', null::text, null::int),
-    ('9786048101565', 'BK-20449', 'available', 'Floor 2 • Shelf NS-07 (East Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9786048101572', 'BK-20452', 'available', 'Floor 2 • Shelf NS-08 (East Wing)', 'fair', 'purchase_outside_batch', null::text, null::int),
-    ('9786048101572', 'BK-20453', 'available', 'Floor 2 • Shelf NS-08 (East Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9786048101596', 'BK-20459', 'available', 'Floor 2 • Shelf NS-10 (East Wing)', 'fair', 'purchase_outside_batch', null::text, null::int),
-    ('9786048101596', 'BK-20460', 'available', 'Floor 2 • Shelf NS-10 (East Wing)', 'good', 'donation', null::text, null::int),
-    ('9786048101596', 'BK-20461', 'available', 'Floor 2 • Shelf NS-10 (East Wing)', 'fair', 'purchase_outside_batch', null::text, null::int),
-    ('9786048101619', 'BK-20466', 'available', 'Floor 2 • Shelf NS-12 (East Wing)', 'fair', 'purchase_outside_batch', null::text, null::int),
-    ('9786048101626', 'BK-20468', 'available', 'Floor 2 • Shelf NS-01 (East Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9786048101640', 'BK-20472', 'available', 'Floor 2 • Shelf NS-03 (East Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9786048101640', 'BK-20473', 'available', 'Floor 2 • Shelf NS-03 (East Wing)', 'fair', 'purchase_outside_batch', null::text, null::int),
-    ('9786048101640', 'BK-20474', 'available', 'Floor 2 • Shelf NS-03 (East Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9786048101657', 'BK-20475', 'available', 'Floor 2 • Shelf NS-04 (East Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9781968101664', 'BK-20480', 'available', 'Floor 3 • Shelf AR-01 (West Wing)', 'good', 'donation', null::text, null::int),
-    ('9781968101695', 'BK-20488', 'borrowed', 'Floor 3 • Shelf AR-04 (West Wing)', 'good', 'donation', null::text, null::int),
-    ('9781968101695', 'BK-20489', 'available', 'Floor 3 • Shelf AR-04 (West Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9781968101718', 'BK-20493', 'available', 'Floor 3 • Shelf AR-06 (West Wing)', 'fair', 'purchase_outside_batch', null::text, null::int),
-    ('9781968101732', 'BK-20497', 'available', 'Floor 3 • Shelf AR-08 (West Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9781968101732', 'BK-20498', 'borrowed', 'Floor 3 • Shelf AR-08 (West Wing)', 'good', 'donation', null::text, null::int),
-    ('9781968101732', 'BK-20499', 'available', 'Floor 3 • Shelf AR-08 (West Wing)', 'good', 'donation', null::text, null::int),
-    ('9781968101749', 'BK-20503', 'available', 'Floor 3 • Shelf AR-09 (West Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9781968101749', 'BK-20504', 'available', 'Floor 3 • Shelf AR-09 (West Wing)', 'good', 'donation', null::text, null::int),
-    ('9781968101756', 'BK-20505', 'available', 'Floor 3 • Shelf AR-10 (West Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9781968101756', 'BK-20508', 'borrowed', 'Floor 3 • Shelf AR-10 (West Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9781968101770', 'BK-20511', 'available', 'Floor 3 • Shelf AR-12 (West Wing)', 'good', 'donation', null::text, null::int),
-    ('9781968101770', 'BK-20512', 'available', 'Floor 3 • Shelf AR-12 (West Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9781968101787', 'BK-20518', 'available', 'Floor 3 • Shelf AR-01 (West Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9781968101794', 'BK-20520', 'available', 'Floor 3 • Shelf AR-02 (West Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9781968101800', 'BK-20523', 'available', 'Floor 3 • Shelf AR-03 (West Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9786048101824', 'BK-20528', 'available', 'Floor 3 • Shelf AR-05 (West Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9786048101879', 'BK-20540', 'available', 'Floor 3 • Shelf AR-10 (West Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9786048101886', 'BK-20543', 'available', 'Floor 3 • Shelf AR-11 (West Wing)', 'good', 'donation', null::text, null::int),
-    ('9786048101893', 'BK-20546', 'available', 'Floor 3 • Shelf AR-12 (West Wing)', 'good', 'donation', null::text, null::int),
-    ('9786048101893', 'BK-20547', 'available', 'Floor 3 • Shelf AR-12 (West Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
-    ('9786048101909', 'BK-20550', 'available', 'Floor 3 • Shelf AR-01 (West Wing)', 'fair', 'purchase_outside_batch', null::text, null::int)
+    ('9780120121403', 'BK-20009', 'available', 'Floor 2 • Shelf CS-03 (West Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9780136290490', 'BK-20019', 'available', 'Floor 2 • Shelf CS-07 (West Wing)', 'good', 'donation', null::text, null::int),
+    ('9780125184069', 'BK-20022', 'available', 'Floor 2 • Shelf CS-08 (West Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9789810207762', 'BK-20026', 'available', 'Floor 2 • Shelf CS-09 (West Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9780470843185', 'BK-20028', 'available', 'Floor 2 • Shelf CS-10 (West Wing)', 'good', 'donation', null::text, null::int),
+    ('9780262661157', 'BK-20032', 'available', 'Floor 2 • Shelf CS-11 (West Wing)', 'good', 'donation', null::text, null::int),
+    ('9780471644521', 'BK-20038', 'borrowed', 'Floor 2 • Shelf CS-02 (West Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9781118051078', 'BK-20042', 'available', 'Floor 2 • Shelf CS-04 (West Wing)', 'good', 'donation', null::text, null::int),
+    ('9781118051078', 'BK-20043', 'available', 'Floor 2 • Shelf CS-04 (West Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9780132404167', 'BK-20047', 'available', 'Floor 2 • Shelf CS-05 (West Wing)', 'fair', 'purchase_outside_batch', null::text, null::int),
+    ('9780262344111', 'BK-20048', 'borrowed', 'Floor 2 • Shelf CS-06 (West Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9780262344111', 'BK-20049', 'borrowed', 'Floor 2 • Shelf CS-06 (West Wing)', 'fair', 'purchase_outside_batch', null::text, null::int),
+    ('9780805309003', 'BK-20050', 'available', 'Floor 2 • Shelf CS-07 (West Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9781305075771', 'BK-20057', 'available', 'Floor 2 • Shelf CS-10 (West Wing)', 'good', 'donation', null::text, null::int),
+    ('9786049262425', 'BK-20065', 'available', 'Floor 2 • Shelf CS-01 (West Wing)', 'fair', 'donation', null::text, null::int),
+    ('9786049262425', 'BK-20067', 'available', 'Floor 2 • Shelf CS-01 (West Wing)', 'good', 'donation', null::text, null::int),
+    ('9780974447162', 'BK-20070', 'available', 'Floor 2 • Shelf CS-02 (West Wing)', 'good', 'donation', null::text, null::int),
+    ('9782855395364', 'BK-20072', 'borrowed', 'Floor 2 • Shelf CS-03 (West Wing)', 'fair', 'purchase_outside_batch', null::text, null::int),
+    ('9782855395364', 'BK-20073', 'held', 'Floor 2 • Shelf CS-03 (West Wing)', 'good', 'purchase_outside_batch', 'reservation', 36::int),
+    ('9786049153525', 'BK-20078', 'available', 'Floor 2 • Shelf CS-05 (West Wing)', 'good', 'donation', null::text, null::int),
+    ('9786041055377', 'BK-20080', 'available', 'Floor 2 • Shelf CS-06 (West Wing)', 'good', 'donation', null::text, null::int),
+    ('9786041055377', 'BK-20082', 'available', 'Floor 2 • Shelf CS-06 (West Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9786047025060', 'BK-20086', 'available', 'Floor 2 • Shelf CS-07 (West Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9786047760305', 'BK-20092', 'available', 'Floor 2 • Shelf CS-10 (West Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9786048051044', 'BK-20097', 'available', 'Floor 2 • Shelf CS-11 (West Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9786048043353', 'BK-20098', 'available', 'Floor 2 • Shelf CS-12 (West Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9783540252634', 'BK-20108', 'available', 'Floor 2 • Shelf SC-03 (East Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9780792359463', 'BK-20113', 'available', 'Floor 2 • Shelf SC-05 (East Wing)', 'good', 'donation', null::text, null::int),
+    ('9783540608417', 'BK-20119', 'borrowed', 'Floor 2 • Shelf SC-06 (East Wing)', 'fair', 'purchase_outside_batch', null::text, null::int),
+    ('9783540227120', 'BK-20122', 'available', 'Floor 2 • Shelf SC-07 (East Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9780080478876', 'BK-20124', 'available', 'Floor 2 • Shelf SC-08 (East Wing)', 'fair', 'purchase_outside_batch', null::text, null::int),
+    ('9780123820105', 'BK-20126', 'borrowed', 'Floor 2 • Shelf SC-09 (East Wing)', 'good', 'donation', null::text, null::int),
+    ('9780136740520', 'BK-20131', 'available', 'Floor 2 • Shelf SC-11 (East Wing)', 'good', 'donation', null::text, null::int),
+    ('9780387558363', 'BK-20132', 'available', 'Floor 2 • Shelf SC-12 (East Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9781322063669', 'BK-20137', 'available', 'Floor 2 • Shelf SC-01 (East Wing)', 'fair', 'donation', null::text, null::int),
+    ('9788378864592', 'BK-20141', 'available', 'Floor 2 • Shelf SC-03 (East Wing)', 'fair', 'purchase_outside_batch', null::text, null::int),
+    ('9783319122373', 'BK-20144', 'available', 'Floor 2 • Shelf SC-04 (East Wing)', 'fair', 'donation', null::text, null::int),
+    ('9781402045219', 'BK-20145', 'available', 'Floor 2 • Shelf SC-05 (East Wing)', 'good', 'donation', null::text, null::int),
+    ('9783642330360', 'BK-20152', 'available', 'Floor 2 • Shelf SC-07 (East Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9783642330360', 'BK-20153', 'available', 'Floor 2 • Shelf SC-07 (East Wing)', 'good', 'donation', null::text, null::int),
+    ('9781875413003', 'BK-20162', 'borrowed', 'Floor 2 • Shelf SC-11 (East Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9786047717439', 'BK-20164', 'available', 'Floor 2 • Shelf SC-12 (East Wing)', 'good', 'donation', null::text, null::int),
+    ('9786048451707', 'BK-20172', 'available', 'Floor 2 • Shelf SC-02 (East Wing)', 'good', 'donation', null::text, null::int),
+    ('9786049771804', 'BK-20174', 'available', 'Floor 2 • Shelf SC-03 (East Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9786049771804', 'BK-20175', 'available', 'Floor 2 • Shelf SC-03 (East Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9786046929833', 'BK-20177', 'available', 'Floor 2 • Shelf SC-04 (East Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9786041045224', 'BK-20179', 'available', 'Floor 2 • Shelf SC-05 (East Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9781450777834', 'BK-20185', 'available', 'Floor 2 • Shelf SC-07 (East Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9786049760433', 'BK-20189', 'available', 'Floor 2 • Shelf SC-08 (East Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9781981985289', 'BK-20190', 'available', 'Floor 2 • Shelf SC-09 (East Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9786042011853', 'BK-20194', 'available', 'Floor 2 • Shelf SC-10 (East Wing)', 'good', 'donation', null::text, null::int),
+    ('9781322283234', 'BK-20198', 'available', 'Floor 1 • Shelf NF-02 (North Wing)', 'fair', 'donation', null::text, null::int),
+    ('9780262539401', 'BK-20200', 'held', 'Floor 1 • Shelf NF-03 (North Wing)', 'good', 'purchase_outside_batch', 'reservation', 24::int),
+    ('9781402072277', 'BK-20206', 'available', 'Floor 1 • Shelf NF-05 (North Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9798640575125', 'BK-20208', 'available', 'Floor 1 • Shelf NF-06 (North Wing)', 'good', 'donation', null::text, null::int),
+    ('9798747013209', 'BK-20212', 'borrowed', 'Floor 1 • Shelf NF-07 (North Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9780393352795', 'BK-20216', 'available', 'Floor 1 • Shelf NF-08 (North Wing)', 'good', 'donation', null::text, null::int),
+    ('9780393352795', 'BK-20217', 'available', 'Floor 1 • Shelf NF-08 (North Wing)', 'fair', 'purchase_outside_batch', null::text, null::int),
+    ('9780735216372', 'BK-20218', 'available', 'Floor 1 • Shelf NF-09 (North Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9780141976105', 'BK-20221', 'available', 'Floor 1 • Shelf NF-10 (North Wing)', 'good', 'donation', null::text, null::int),
+    ('9780141976105', 'BK-20222', 'available', 'Floor 1 • Shelf NF-10 (North Wing)', 'good', 'donation', null::text, null::int),
+    ('9780141976105', 'BK-20223', 'available', 'Floor 1 • Shelf NF-10 (North Wing)', 'fair', 'purchase_outside_batch', null::text, null::int),
+    ('9780061353239', 'BK-20225', 'available', 'Floor 1 • Shelf NF-11 (North Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9781137512925', 'BK-20230', 'available', 'Floor 1 • Shelf NF-12 (North Wing)', 'good', 'donation', null::text, null::int),
+    ('9781315436074', 'BK-20235', 'available', 'Floor 1 • Shelf NF-02 (North Wing)', 'fair', 'donation', null::text, null::int),
+    ('9781440828157', 'BK-20239', 'available', 'Floor 1 • Shelf NF-03 (North Wing)', 'fair', 'donation', null::text, null::int),
+    ('9781440828157', 'BK-20240', 'available', 'Floor 1 • Shelf NF-03 (North Wing)', 'fair', 'donation', null::text, null::int),
+    ('9781118011508', 'BK-20244', 'available', 'Floor 1 • Shelf NF-05 (North Wing)', 'good', 'donation', null::text, null::int),
+    ('9781118011508', 'BK-20245', 'available', 'Floor 1 • Shelf NF-05 (North Wing)', 'fair', 'donation', null::text, null::int),
+    ('9789813203372', 'BK-20250', 'available', 'Floor 1 • Shelf NF-07 (North Wing)', 'good', 'donation', null::text, null::int),
+    ('9789813203372', 'BK-20252', 'available', 'Floor 1 • Shelf NF-07 (North Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9780966854244', 'BK-20266', 'available', 'Floor 1 • Shelf NF-12 (North Wing)', 'fair', 'purchase_outside_batch', null::text, null::int),
+    ('9786041003514', 'BK-20270', 'available', 'Floor 1 • Shelf NF-01 (North Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9786049274596', 'BK-20274', 'available', 'Floor 1 • Shelf NF-03 (North Wing)', 'good', 'donation', null::text, null::int),
+    ('9786046200581', 'BK-20282', 'available', 'Floor 1 • Shelf NF-05 (North Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9789800117484', 'BK-20285', 'available', 'Floor 1 • Shelf NF-07 (North Wing)', 'good', 'donation', null::text, null::int),
+    ('9786049004315', 'BK-20289', 'available', 'Floor 1 • Shelf NF-08 (North Wing)', 'fair', 'donation', null::text, null::int),
+    ('9786049004315', 'BK-20292', 'available', 'Floor 1 • Shelf NF-08 (North Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9781087968087', 'BK-20293', 'available', 'Floor 1 • Shelf NF-09 (North Wing)', 'good', 'donation', null::text, null::int),
+    ('9782264038470', 'BK-20300', 'available', 'Floor 3 • Shelf FI-01 (South Wing)', 'fair', 'donation', null::text, null::int),
+    ('9781533654984', 'BK-20303', 'available', 'Floor 3 • Shelf FI-02 (South Wing)', 'good', 'donation', null::text, null::int),
+    ('9798540664516', 'BK-20306', 'available', 'Floor 3 • Shelf FI-03 (South Wing)', 'fair', 'purchase_outside_batch', null::text, null::int),
+    ('9780754055471', 'BK-20308', 'available', 'Floor 3 • Shelf FI-04 (South Wing)', 'good', 'donation', null::text, null::int),
+    ('9781074566227', 'BK-20313', 'held', 'Floor 3 • Shelf FI-05 (South Wing)', 'good', 'donation', 'reservation', 36::int),
+    ('9788401461644', 'BK-20315', 'borrowed', 'Floor 3 • Shelf FI-06 (South Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9780786172931', 'BK-20319', 'available', 'Floor 3 • Shelf FI-07 (South Wing)', 'fair', 'purchase_outside_batch', null::text, null::int),
+    ('9798500433633', 'BK-20323', 'available', 'Floor 3 • Shelf FI-08 (South Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9789579093675', 'BK-20326', 'available', 'Floor 3 • Shelf FI-10 (South Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9780385334587', 'BK-20330', 'available', 'Floor 3 • Shelf FI-11 (South Wing)', 'good', 'donation', null::text, null::int),
+    ('9781402570728', 'BK-20332', 'available', 'Floor 3 • Shelf FI-12 (South Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9781593081171', 'BK-20339', 'held', 'Floor 3 • Shelf FI-02 (South Wing)', 'good', 'purchase_outside_batch', 'reservation', 36::int),
+    ('9781593081171', 'BK-20341', 'available', 'Floor 3 • Shelf FI-02 (South Wing)', 'fair', 'purchase_outside_batch', null::text, null::int),
+    ('9781974195381', 'BK-20348', 'available', 'Floor 3 • Shelf FI-05 (South Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9781976377792', 'BK-20349', 'available', 'Floor 3 • Shelf FI-06 (South Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9781561799695', 'BK-20356', 'available', 'Floor 3 • Shelf FI-08 (South Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9780977596416', 'BK-20368', 'available', 'Floor 3 • Shelf FI-12 (South Wing)', 'good', 'donation', null::text, null::int),
+    ('9786041005143', 'BK-20371', 'available', 'Floor 3 • Shelf FI-01 (South Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9786041005143', 'BK-20372', 'available', 'Floor 3 • Shelf FI-01 (South Wing)', 'good', 'donation', null::text, null::int),
+    ('9786041005280', 'BK-20378', 'available', 'Floor 3 • Shelf FI-03 (South Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9786041005396', 'BK-20383', 'borrowed', 'Floor 3 • Shelf FI-04 (South Wing)', 'good', 'donation', null::text, null::int),
+    ('9786041015746', 'BK-20390', 'available', 'Floor 3 • Shelf FI-07 (South Wing)', 'good', 'donation', null::text, null::int),
+    ('9786041015746', 'BK-20392', 'available', 'Floor 3 • Shelf FI-07 (South Wing)', 'good', 'donation', null::text, null::int),
+    ('9786041045897', 'BK-20393', 'available', 'Floor 3 • Shelf FI-08 (South Wing)', 'fair', 'purchase_outside_batch', null::text, null::int),
+    ('9786041045897', 'BK-20394', 'available', 'Floor 3 • Shelf FI-08 (South Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9786041001985', 'BK-20396', 'available', 'Floor 3 • Shelf FI-09 (South Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9780697137951', 'BK-20402', 'available', 'Floor 2 • Shelf NS-02 (East Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9780143037880', 'BK-20407', 'available', 'Floor 2 • Shelf NS-04 (East Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9780123234452', 'BK-20416', 'available', 'Floor 2 • Shelf NS-08 (East Wing)', 'fair', 'donation', null::text, null::int),
+    ('9781306550451', 'BK-20423', 'available', 'Floor 2 • Shelf NS-10 (East Wing)', 'good', 'donation', null::text, null::int),
+    ('9780520944039', 'BK-20428', 'borrowed', 'Floor 2 • Shelf NS-11 (East Wing)', 'good', 'donation', null::text, null::int),
+    ('9781444309218', 'BK-20429', 'available', 'Floor 2 • Shelf NS-12 (East Wing)', 'good', 'donation', null::text, null::int),
+    ('9780226435633', 'BK-20431', 'available', 'Floor 2 • Shelf NS-01 (East Wing)', 'good', 'donation', null::text, null::int),
+    ('9780226435633', 'BK-20432', 'available', 'Floor 2 • Shelf NS-01 (East Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9780226435633', 'BK-20433', 'borrowed', 'Floor 2 • Shelf NS-01 (East Wing)', 'fair', 'donation', null::text, null::int),
+    ('9780198035503', 'BK-20436', 'borrowed', 'Floor 2 • Shelf NS-02 (East Wing)', 'good', 'donation', null::text, null::int),
+    ('9780895990167', 'BK-20439', 'available', 'Floor 2 • Shelf NS-04 (East Wing)', 'fair', 'donation', null::text, null::int),
+    ('9780135188743', 'BK-20441', 'borrowed', 'Floor 2 • Shelf NS-05 (East Wing)', 'good', 'donation', null::text, null::int),
+    ('9780135188743', 'BK-20442', 'held', 'Floor 2 • Shelf NS-05 (East Wing)', 'good', 'purchase_outside_batch', 'reservation', 24::int),
+    ('9786046905202', 'BK-20444', 'borrowed', 'Floor 2 • Shelf NS-06 (East Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9786046905066', 'BK-20446', 'available', 'Floor 2 • Shelf NS-07 (East Wing)', 'good', 'donation', null::text, null::int),
+    ('9786046905066', 'BK-20449', 'borrowed', 'Floor 2 • Shelf NS-07 (East Wing)', 'fair', 'donation', null::text, null::int),
+    ('9786049265792', 'BK-20450', 'available', 'Floor 2 • Shelf NS-08 (East Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9786049130489', 'BK-20457', 'available', 'Floor 2 • Shelf NS-11 (East Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9786049001697', 'BK-20464', 'available', 'Floor 2 • Shelf NS-01 (East Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9781087812991', 'BK-20470', 'available', 'Floor 2 • Shelf NS-04 (East Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9781087812991', 'BK-20473', 'available', 'Floor 2 • Shelf NS-04 (East Wing)', 'fair', 'donation', null::text, null::int),
+    ('9781616890223', 'BK-20477', 'available', 'Floor 3 • Shelf AR-01 (West Wing)', 'good', 'donation', null::text, null::int),
+    ('9781568980843', 'BK-20478', 'available', 'Floor 3 • Shelf AR-02 (West Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9781880559895', 'BK-20480', 'borrowed', 'Floor 3 • Shelf AR-03 (West Wing)', 'fair', 'donation', null::text, null::int),
+    ('9780907259053', 'BK-20484', 'available', 'Floor 3 • Shelf AR-05 (West Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9781568984650', 'BK-20487', 'available', 'Floor 3 • Shelf AR-06 (West Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9781890449162', 'BK-20491', 'available', 'Floor 3 • Shelf AR-07 (West Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9781616899233', 'BK-20499', 'available', 'Floor 3 • Shelf AR-10 (West Wing)', 'fair', 'purchase_outside_batch', null::text, null::int),
+    ('9780803858961', 'BK-20502', 'borrowed', 'Floor 3 • Shelf AR-11 (West Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9789063690519', 'BK-20503', 'available', 'Floor 3 • Shelf AR-12 (West Wing)', 'good', 'donation', null::text, null::int),
+    ('9789063690519', 'BK-20504', 'available', 'Floor 3 • Shelf AR-12 (West Wing)', 'good', 'donation', null::text, null::int),
+    ('9781616890421', 'BK-20505', 'available', 'Floor 3 • Shelf AR-01 (West Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9781616890421', 'BK-20508', 'available', 'Floor 3 • Shelf AR-01 (West Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9781568988108', 'BK-20514', 'borrowed', 'Floor 3 • Shelf AR-03 (West Wing)', 'fair', 'purchase_outside_batch', null::text, null::int),
+    ('9786045855287', 'BK-20517', 'held', 'Floor 3 • Shelf AR-04 (West Wing)', 'good', 'donation', 'reservation', 24::int),
+    ('9780985258511', 'BK-20520', 'available', 'Floor 3 • Shelf AR-05 (West Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9786046501763', 'BK-20522', 'available', 'Floor 3 • Shelf AR-06 (West Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9782906433038', 'BK-20525', 'available', 'Floor 3 • Shelf AR-07 (West Wing)', 'good', 'donation', null::text, null::int),
+    ('9786045542576', 'BK-20533', 'available', 'Floor 3 • Shelf AR-10 (West Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9786049085505', 'BK-20537', 'available', 'Floor 3 • Shelf AR-11 (West Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9786048204112', 'BK-20539', 'available', 'Floor 3 • Shelf AR-12 (West Wing)', 'good', 'purchase_outside_batch', null::text, null::int),
+    ('9786048204112', 'BK-20540', 'available', 'Floor 3 • Shelf AR-12 (West Wing)', 'fair', 'donation', null::text, null::int)
   ) as v(isbn13, barcode, status, shelf_location, condition, source_type, held_for_type, held_hours)
   join public.books b on b.isbn13 = v.isbn13
   on conflict (barcode) do nothing;
@@ -1887,55 +1871,72 @@ begin
   insert into public.copies (book_id, barcode, status, shelf_location, condition, source_type)
   select b.id, v.barcode, 'available', v.shelf_location, 'good', v.source_type
   from (values
-    ('9781968100025', 'BK-20006', 'Floor 2 • Shelf CS-02 (West Wing)', 'batch'),
-    ('9781968100056', 'BK-20013', 'Floor 2 • Shelf CS-05 (West Wing)', 'batch'),
-    ('9781968100063', 'BK-20016', 'Floor 2 • Shelf CS-06 (West Wing)', 'batch'),
-    ('9781968100193', 'BK-20057', 'Floor 2 • Shelf CS-07 (West Wing)', 'purchase_outside_batch'),
-    ('9781968100209', 'BK-20060', 'Floor 2 • Shelf CS-08 (West Wing)', 'batch'),
-    ('9781968100216', 'BK-20063', 'Floor 2 • Shelf CS-09 (West Wing)', 'donation'),
-    ('9786048100247', 'BK-20070', 'Floor 2 • Shelf CS-12 (West Wing)', 'purchase_outside_batch'),
-    ('9786048100247', 'BK-20072', 'Floor 2 • Shelf CS-12 (West Wing)', 'purchase_outside_batch'),
-    ('9786048100292', 'BK-20087', 'Floor 2 • Shelf CS-05 (West Wing)', 'batch'),
-    ('9786048100315', 'BK-20093', 'Floor 2 • Shelf CS-07 (West Wing)', 'batch'),
-    ('9786048100322', 'BK-20095', 'Floor 2 • Shelf CS-08 (West Wing)', 'batch'),
-    ('9786048100339', 'BK-20097', 'Floor 2 • Shelf CS-09 (West Wing)', 'batch'),
-    ('9786048100360', 'BK-20107', 'Floor 2 • Shelf CS-12 (West Wing)', 'batch'),
-    ('9781968100377', 'BK-20109', 'Floor 2 • Shelf SC-01 (East Wing)', 'batch'),
-    ('9781968100414', 'BK-20121', 'Floor 2 • Shelf SC-05 (East Wing)', 'batch'),
-    ('9781968100438', 'BK-20129', 'Floor 2 • Shelf SC-07 (East Wing)', 'batch'),
-    ('9786048100599', 'BK-20170', 'Floor 2 • Shelf SC-11 (East Wing)', 'batch'),
-    ('9786048100605', 'BK-20174', 'Floor 2 • Shelf SC-12 (East Wing)', 'batch'),
-    ('9786048100636', 'BK-20182', 'Floor 2 • Shelf SC-03 (East Wing)', 'purchase_outside_batch'),
-    ('9786048100667', 'BK-20189', 'Floor 2 • Shelf SC-06 (East Wing)', 'purchase_outside_batch'),
-    ('9786048100704', 'BK-20200', 'Floor 2 • Shelf SC-10 (East Wing)', 'batch'),
-    ('9781968100728', 'BK-20203', 'Floor 1 • Shelf NF-02 (North Wing)', 'batch'),
-    ('9781968100759', 'BK-20214', 'Floor 1 • Shelf NF-05 (North Wing)', 'batch'),
-    ('9781968100865', 'BK-20246', 'Floor 1 • Shelf NF-04 (North Wing)', 'purchase_outside_batch'),
-    ('9781968100896', 'BK-20255', 'Floor 1 • Shelf NF-07 (North Wing)', 'batch'),
-    ('9781968100919', 'BK-20259', 'Floor 1 • Shelf NF-09 (North Wing)', 'batch'),
-    ('9786048100926', 'BK-20262', 'Floor 1 • Shelf NF-10 (North Wing)', 'donation'),
-    ('9786048100940', 'BK-20268', 'Floor 1 • Shelf NF-12 (North Wing)', 'batch'),
-    ('9781968101077', 'BK-20305', 'Floor 3 • Shelf FI-03 (South Wing)', 'batch'),
-    ('9781968101121', 'BK-20321', 'Floor 3 • Shelf FI-08 (South Wing)', 'batch'),
-    ('9781968101138', 'BK-20325', 'Floor 3 • Shelf FI-09 (South Wing)', 'batch'),
-    ('9781968101176', 'BK-20338', 'Floor 3 • Shelf FI-01 (South Wing)', 'donation'),
-    ('9786048101282', 'BK-20369', 'Floor 3 • Shelf FI-12 (South Wing)', 'batch'),
-    ('9786048101305', 'BK-20376', 'Floor 3 • Shelf FI-02 (South Wing)', 'batch'),
-    ('9786048101336', 'BK-20385', 'Floor 3 • Shelf FI-05 (South Wing)', 'batch'),
-    ('9786048101374', 'BK-20395', 'Floor 3 • Shelf FI-09 (South Wing)', 'donation'),
-    ('9781968101404', 'BK-20404', 'Floor 2 • Shelf NS-03 (East Wing)', 'batch'),
-    ('9781968101411', 'BK-20406', 'Floor 2 • Shelf NS-04 (East Wing)', 'batch'),
-    ('9781968101442', 'BK-20416', 'Floor 2 • Shelf NS-07 (East Wing)', 'batch'),
-    ('9781968101466', 'BK-20420', 'Floor 2 • Shelf NS-09 (East Wing)', 'batch'),
-    ('9781968101473', 'BK-20424', 'Floor 2 • Shelf NS-10 (East Wing)', 'batch'),
-    ('9781968101503', 'BK-20433', 'Floor 2 • Shelf NS-01 (East Wing)', 'purchase_outside_batch'),
-    ('9781968101527', 'BK-20439', 'Floor 2 • Shelf NS-03 (East Wing)', 'batch'),
-    ('9786048101589', 'BK-20457', 'Floor 2 • Shelf NS-09 (East Wing)', 'batch'),
-    ('9786048101602', 'BK-20463', 'Floor 2 • Shelf NS-11 (East Wing)', 'batch'),
-    ('9781968101770', 'BK-20513', 'Floor 3 • Shelf AR-12 (West Wing)', 'batch'),
-    ('9786048101862', 'BK-20538', 'Floor 3 • Shelf AR-09 (West Wing)', 'batch'),
-    ('9786048101879', 'BK-20542', 'Floor 3 • Shelf AR-10 (West Wing)', 'batch'),
-    ('9786048101893', 'BK-20548', 'Floor 3 • Shelf AR-12 (West Wing)', 'purchase_outside_batch')
+    ('9780071127790', 'BK-20002', 'Floor 2 • Shelf CS-01 (West Wing)', 'batch'),
+    ('9780120121403', 'BK-20011', 'Floor 2 • Shelf CS-03 (West Wing)', 'batch'),
+    ('9780070664371', 'BK-20014', 'Floor 2 • Shelf CS-04 (West Wing)', 'batch'),
+    ('9780071147637', 'BK-20016', 'Floor 2 • Shelf CS-05 (West Wing)', 'purchase_outside_batch'),
+    ('9789810207762', 'BK-20025', 'Floor 2 • Shelf CS-09 (West Wing)', 'batch'),
+    ('9780262661157', 'BK-20031', 'Floor 2 • Shelf CS-11 (West Wing)', 'purchase_outside_batch'),
+    ('9780534949747', 'BK-20036', 'Floor 2 • Shelf CS-01 (West Wing)', 'batch'),
+    ('9780201314526', 'BK-20040', 'Floor 2 • Shelf CS-03 (West Wing)', 'batch'),
+    ('9780132404167', 'BK-20046', 'Floor 2 • Shelf CS-05 (West Wing)', 'batch'),
+    ('9780805309003', 'BK-20051', 'Floor 2 • Shelf CS-07 (West Wing)', 'donation'),
+    ('9786041001596', 'BK-20076', 'Floor 2 • Shelf CS-04 (West Wing)', 'batch'),
+    ('9786041055377', 'BK-20081', 'Floor 2 • Shelf CS-06 (West Wing)', 'batch'),
+    ('9786041095397', 'BK-20088', 'Floor 2 • Shelf CS-08 (West Wing)', 'batch'),
+    ('9786048043353', 'BK-20099', 'Floor 2 • Shelf CS-12 (West Wing)', 'batch'),
+    ('9780671422271', 'BK-20106', 'Floor 2 • Shelf SC-02 (East Wing)', 'purchase_outside_batch'),
+    ('9780671422271', 'BK-20107', 'Floor 2 • Shelf SC-02 (East Wing)', 'batch'),
+    ('9783540252634', 'BK-20109', 'Floor 2 • Shelf SC-03 (East Wing)', 'purchase_outside_batch'),
+    ('9783540227120', 'BK-20121', 'Floor 2 • Shelf SC-07 (East Wing)', 'batch'),
+    ('9783540227120', 'BK-20123', 'Floor 2 • Shelf SC-07 (East Wing)', 'batch'),
+    ('9783034881524', 'BK-20129', 'Floor 2 • Shelf SC-10 (East Wing)', 'purchase_outside_batch'),
+    ('9783642643279', 'BK-20150', 'Floor 2 • Shelf SC-06 (East Wing)', 'batch'),
+    ('9780978082123', 'BK-20161', 'Floor 2 • Shelf SC-10 (East Wing)', 'batch'),
+    ('9781875413003', 'BK-20163', 'Floor 2 • Shelf SC-11 (East Wing)', 'batch'),
+    ('9786048451707', 'BK-20173', 'Floor 2 • Shelf SC-02 (East Wing)', 'batch'),
+    ('9786041045224', 'BK-20181', 'Floor 2 • Shelf SC-05 (East Wing)', 'batch'),
+    ('9781450777834', 'BK-20186', 'Floor 2 • Shelf SC-07 (East Wing)', 'batch'),
+    ('9781981985289', 'BK-20191', 'Floor 2 • Shelf SC-09 (East Wing)', 'batch'),
+    ('9780684859385', 'BK-20203', 'Floor 1 • Shelf NF-04 (North Wing)', 'batch'),
+    ('9798640575125', 'BK-20209', 'Floor 1 • Shelf NF-06 (North Wing)', 'batch'),
+    ('9798640575125', 'BK-20210', 'Floor 1 • Shelf NF-06 (North Wing)', 'batch'),
+    ('9780735216372', 'BK-20219', 'Floor 1 • Shelf NF-09 (North Wing)', 'batch'),
+    ('9781137512925', 'BK-20231', 'Floor 1 • Shelf NF-12 (North Wing)', 'purchase_outside_batch'),
+    ('9781315436074', 'BK-20236', 'Floor 1 • Shelf NF-02 (North Wing)', 'batch'),
+    ('9780123741769', 'BK-20242', 'Floor 1 • Shelf NF-04 (North Wing)', 'donation'),
+    ('9780684844930', 'BK-20247', 'Floor 1 • Shelf NF-06 (North Wing)', 'batch'),
+    ('9780996111317', 'BK-20260', 'Floor 1 • Shelf NF-10 (North Wing)', 'purchase_outside_batch'),
+    ('9780991093724', 'BK-20263', 'Floor 1 • Shelf NF-11 (North Wing)', 'purchase_outside_batch'),
+    ('9780991093724', 'BK-20264', 'Floor 1 • Shelf NF-11 (North Wing)', 'batch'),
+    ('9780966854244', 'BK-20267', 'Floor 1 • Shelf NF-12 (North Wing)', 'batch'),
+    ('9786046517085', 'BK-20273', 'Floor 1 • Shelf NF-02 (North Wing)', 'purchase_outside_batch'),
+    ('9786046500230', 'BK-20278', 'Floor 1 • Shelf NF-04 (North Wing)', 'donation'),
+    ('9786049004315', 'BK-20291', 'Floor 1 • Shelf NF-08 (North Wing)', 'purchase_outside_batch'),
+    ('9782868130204', 'BK-20297', 'Floor 1 • Shelf NF-10 (North Wing)', 'batch'),
+    ('9780754055471', 'BK-20309', 'Floor 3 • Shelf FI-04 (South Wing)', 'batch'),
+    ('9798500433633', 'BK-20322', 'Floor 3 • Shelf FI-08 (South Wing)', 'batch'),
+    ('9780571368136', 'BK-20325', 'Floor 3 • Shelf FI-09 (South Wing)', 'batch'),
+    ('9780671481193', 'BK-20337', 'Floor 3 • Shelf FI-01 (South Wing)', 'batch'),
+    ('9786041005143', 'BK-20374', 'Floor 3 • Shelf FI-01 (South Wing)', 'donation'),
+    ('9786041005280', 'BK-20379', 'Floor 3 • Shelf FI-03 (South Wing)', 'donation'),
+    ('9786041056909', 'BK-20387', 'Floor 3 • Shelf FI-06 (South Wing)', 'batch'),
+    ('9786041001985', 'BK-20398', 'Floor 3 • Shelf FI-09 (South Wing)', 'batch'),
+    ('9781440685859', 'BK-20405', 'Floor 2 • Shelf NS-03 (East Wing)', 'purchase_outside_batch'),
+    ('9780140291223', 'BK-20410', 'Floor 2 • Shelf NS-05 (East Wing)', 'donation'),
+    ('9780123234452', 'BK-20418', 'Floor 2 • Shelf NS-08 (East Wing)', 'batch'),
+    ('9780002259583', 'BK-20420', 'Floor 2 • Shelf NS-09 (East Wing)', 'batch'),
+    ('9781306550451', 'BK-20424', 'Floor 2 • Shelf NS-10 (East Wing)', 'donation'),
+    ('9781444309218', 'BK-20430', 'Floor 2 • Shelf NS-12 (East Wing)', 'batch'),
+    ('9786046905202', 'BK-20445', 'Floor 2 • Shelf NS-06 (East Wing)', 'batch'),
+    ('9786046905066', 'BK-20447', 'Floor 2 • Shelf NS-07 (East Wing)', 'batch'),
+    ('9786049130014', 'BK-20455', 'Floor 2 • Shelf NS-10 (East Wing)', 'purchase_outside_batch'),
+    ('9786047012466', 'BK-20469', 'Floor 2 • Shelf NS-03 (East Wing)', 'batch'),
+    ('9780810923959', 'BK-20493', 'Floor 3 • Shelf AR-08 (West Wing)', 'batch'),
+    ('9781475259889', 'BK-20510', 'Floor 3 • Shelf AR-02 (West Wing)', 'purchase_outside_batch'),
+    ('9786046501763', 'BK-20524', 'Floor 3 • Shelf AR-06 (West Wing)', 'purchase_outside_batch'),
+    ('9786048202798', 'BK-20532', 'Floor 3 • Shelf AR-09 (West Wing)', 'batch'),
+    ('9786045542576', 'BK-20534', 'Floor 3 • Shelf AR-10 (West Wing)', 'purchase_outside_batch')
   ) as v(isbn13, barcode, shelf_location, source_type)
   join public.books b on b.isbn13 = v.isbn13
   on conflict (barcode) do nothing;
@@ -1944,585 +1945,27 @@ begin
   perform set_config('app.inventory_reason', 'Shelf audit: cover or binding damaged', true);
   update public.copies
   set status = 'damaged', condition = 'damaged'
-  where barcode in ('BK-20006', 'BK-20060', 'BK-20093', 'BK-20121', 'BK-20174', 'BK-20214', 'BK-20255', 'BK-20259', 'BK-20262', 'BK-20338', 'BK-20416', 'BK-20433', 'BK-20513') and status = 'available';
+  where barcode in ('BK-20011', 'BK-20014', 'BK-20025', 'BK-20051', 'BK-20076', 'BK-20081', 'BK-20099', 'BK-20121', 'BK-20181', 'BK-20209', 'BK-20210', 'BK-20219', 'BK-20231', 'BK-20247', 'BK-20263', 'BK-20267', 'BK-20291', 'BK-20309', 'BK-20322', 'BK-20337', 'BK-20398', 'BK-20445', 'BK-20447', 'BK-20534') and status = 'available';
 
   perform set_config('app.inventory_type', 'status_change', true);
   perform set_config('app.inventory_reason', 'Routed to conservation bench for rebinding', true);
   update public.copies
   set status = 'under_repair', condition = 'poor'
-  where barcode in ('BK-20013', 'BK-20057', 'BK-20063', 'BK-20095', 'BK-20097', 'BK-20107', 'BK-20170', 'BK-20182', 'BK-20200', 'BK-20203', 'BK-20246', 'BK-20321', 'BK-20325', 'BK-20385', 'BK-20404', 'BK-20439', 'BK-20457', 'BK-20538') and status = 'available';
+  where barcode in ('BK-20002', 'BK-20016', 'BK-20031', 'BK-20036', 'BK-20088', 'BK-20109', 'BK-20123', 'BK-20129', 'BK-20150', 'BK-20161', 'BK-20163', 'BK-20173', 'BK-20186', 'BK-20191', 'BK-20242', 'BK-20278', 'BK-20297', 'BK-20325', 'BK-20379', 'BK-20387', 'BK-20405', 'BK-20420', 'BK-20424', 'BK-20455', 'BK-20510', 'BK-20532') and status = 'available';
 
   perform set_config('app.inventory_type', 'lost', true);
   perform set_config('app.inventory_reason', 'Confirmed missing during semester inventory audit', true);
   update public.copies
   set status = 'lost', condition = 'poor'
-  where barcode in ('BK-20070', 'BK-20129', 'BK-20268', 'BK-20305', 'BK-20424', 'BK-20548') and status = 'available';
+  where barcode in ('BK-20106', 'BK-20107', 'BK-20260', 'BK-20410', 'BK-20418', 'BK-20430', 'BK-20524') and status = 'available';
 
   perform set_config('app.inventory_type', 'write_off', true);
   perform set_config('app.inventory_reason', 'Retired due to wear beyond repair', true);
   update public.copies
   set status = 'retired', condition = 'damaged'
-  where barcode in ('BK-20016', 'BK-20072', 'BK-20087', 'BK-20109', 'BK-20189', 'BK-20369', 'BK-20376', 'BK-20395', 'BK-20406', 'BK-20420', 'BK-20463', 'BK-20542') and status = 'available';
+  where barcode in ('BK-20040', 'BK-20046', 'BK-20203', 'BK-20236', 'BK-20264', 'BK-20273', 'BK-20374', 'BK-20469', 'BK-20493') and status = 'available';
 
 end $$;
 -- =============================================================================
 -- END GENERATED BOOK SEED (SCRUM-81)
 -- =============================================================================
-
--- Reader accounts intentionally begin as Standard. Memberships are created only
--- through the purchase flow so reset and purchase-history scenarios stay clean.
-
--- UC-28 admin notification center showcase. The admin sees only rows belonging
--- to its own authenticated profile; all other reader rows remain isolated.
-insert into public.notifications (
-  uid, type, title, body, dedupe_key, read_at, created_at
-)
-select
-  '22222222-2222-2222-2222-222222222222'::uuid,
-  case i
-    when 1 then 'reminder'
-    when 2 then 'reservation_ready'
-    when 3 then 'lost'
-    when 4 then 'handover'
-    when 5 then 'reservation_cancelled'
-    else 'general'
-  end,
-  case i
-    when 1 then 'Critical Queue Bottleneck: Thinking, Fast and Slow'
-    when 2 then 'Reservation Queue Approved for Procurement'
-    when 3 then 'Damaged Copy Flagged at Return Counter'
-    when 4 then 'Pickup Hold Ready for Circulation Desk'
-    when 5 then 'Reservation Hold Expired and Copy Reassigned'
-    else 'System notice ' || lpad(i::text, 2, '0')
-  end,
-  case i
-    when 1 then 'Patron wait times exceed the 35-minute target. Review the circulation queue and allocate backup staff.'
-    when 2 then 'Reviewing the processing of 8 student waitlist requests. “Reasons” report is ready for administrative review.'
-    when 3 then 'Copy RCP-77 was flagged damaged during return processing. Inventory review is required.'
-    when 4 then 'A prepared loan is ready for patron pickup at the Main Library Circulation Desk.'
-    when 5 then 'A 48-hour pickup hold expired. The copy was released to the next eligible reservation.'
-    else 'Automated ShelfHelp monitoring completed successfully. No staff action is required.'
-  end,
-  'seed-admin-notification-' || i,
-  case when i <= 3 then null else now() - (i * interval '90 minutes') end,
-  now() - (i * interval '90 minutes')
-from generate_series(1, 28) as i;
-
-insert into public.notifications (
-  uid, type, title, body, dedupe_key, read_at, created_at
-)
-values
-  ('11111111-1111-1111-1111-111111111111', 'reminder', 'Loan due soon', '“Hóa học đại cương” is due in 2 days. Renew it from My Loans to avoid a fine.', 'seed-reader-due-soon', null, now() - interval '20 minutes'),
-  ('11111111-1111-1111-1111-111111111111', 'reservation_ready', 'Pickup is ready', '“Clean Code” is ready at the Main Library Circulation Desk.', 'seed-reader-pickup-ready', null, now() - interval '2 hours'),
-  ('11111111-1111-1111-1111-111111111111', 'general', 'Account notice', 'Your profile information is up to date.', 'seed-reader-account', now() - interval '1 day', now() - interval '1 day')
-on conflict (uid, dedupe_key) where dedupe_key is not null do nothing;
-
--- -----------------------------------------------------------------------------
--- Seed Acquisitions: Suggestion Groups, Suggestions, and Draft Batch (UC-24/25)
--- -----------------------------------------------------------------------------
-insert into public.suggestion_groups (
-  id, canonical_title, canonical_author, isbn_norm, category, demand, status, created_at, updated_at
-)
-values
-  (
-    '77771111-1111-4111-8111-111111111111',
-    'Designing Data-Intensive Applications',
-    'Martin Kleppmann',
-    '9781449373320',
-    'Computer Science',
-    2,
-    'pending',
-    now() - interval '4 days',
-    now() - interval '1 day'
-  ),
-  (
-    '77772222-2222-4222-8222-222222222222',
-    'System Design Interview – An Insider''s Guide',
-    'Alex Xu',
-    '9798664653403',
-    'Computer Science',
-    1,
-    'pending',
-    now() - interval '2 days',
-    now() - interval '2 days'
-  ),
-  (
-    '77773333-3333-4333-8333-333333333333',
-    'Refactoring: Improving the Design of Existing Code (2nd Edition)',
-    'Martin Fowler',
-    '9780134757599',
-    'Computer Science',
-    2,
-    'in_batch',
-    now() - interval '6 days',
-    now() - interval '1 day'
-  )
-on conflict (id) do nothing;
-
-insert into public.suggestions (
-  id, uid, group_id, title, author, isbn_norm, link, reason, status, created_at, updated_at
-)
-values
-  (
-    '77881111-1111-4111-8111-111111111111',
-    '11111111-1111-1111-1111-111111111111',
-    '77771111-1111-4111-8111-111111111111',
-    'Designing Data-Intensive Applications',
-    'Martin Kleppmann',
-    '9781449373320',
-    'https://dataintensive.net',
-    'Essential reference for CS300 Distributed Systems and Database Engineering coursework.',
-    'pending',
-    now() - interval '4 days',
-    now() - interval '4 days'
-  ),
-  (
-    '77882222-2222-4222-8222-222222222222',
-    '33333333-3333-3333-3333-333333333333',
-    '77771111-1111-4111-8111-111111111111',
-    'Designing Data-Intensive Applications',
-    'Martin Kleppmann',
-    '9781449373320',
-    null,
-    'Highly requested by final-year SE students preparing capstone architectures.',
-    'pending',
-    now() - interval '1 day',
-    now() - interval '1 day'
-  ),
-  (
-    '77883333-3333-4333-8333-333333333333',
-    '33333333-3333-3333-3333-333333333333',
-    '77772222-2222-4222-8222-222222222222',
-    'System Design Interview – An Insider''s Guide',
-    'Alex Xu',
-    '9798664653403',
-    null,
-    'Great practical supplement for Software Architecture labs and internship prep.',
-    'pending',
-    now() - interval '2 days',
-    now() - interval '2 days'
-  ),
-  (
-    '77884444-4444-4444-8444-444444444444',
-    '11111111-1111-1111-1111-111111111111',
-    '77773333-3333-4333-8333-333333333333',
-    'Refactoring (2nd Edition)',
-    'Martin Fowler',
-    '9780134757599',
-    null,
-    'Standard textbook for Software Engineering quality & maintainability modules.',
-    'in_batch',
-    now() - interval '6 days',
-    now() - interval '1 day'
-  )
-on conflict (id) do nothing;
-
-insert into public.batches (
-  id, name, status, expected_fulfillment_at, created_by, created_at, updated_at
-)
-values (
-  '77991111-1111-4111-8111-111111111111',
-  'Q4 2026 Computer Science Acquisition',
-  'draft',
-  now() + interval '14 days',
-  '22222222-2222-2222-2222-222222222222',
-  now() - interval '3 days',
-  now() - interval '1 day'
-)
-on conflict (id) do nothing;
-
-insert into public.batch_lines (
-  id, batch_id, suggestion_group_id, title, author, isbn13, qty_expected, status, created_at, updated_at
-)
-values (
-  '77992222-2222-4222-8222-222222222222',
-  '77991111-1111-4111-8111-111111111111',
-  '77773333-3333-4333-8333-333333333333',
-  'Refactoring: Improving the Design of Existing Code (2nd Edition)',
-  'Martin Fowler',
-  '9780134757599',
-  3,
-  'pending',
-  now() - interval '1 day',
-  now() - interval '1 day'
-)
-on conflict (id) do nothing;
-
-insert into public.batch_activity (
-  id, batch_id, batch_line_id, actor_id, actor_label, action, details, at
-)
-values
-  (
-    '77993333-3333-4333-8333-333333333333',
-    '77991111-1111-4111-8111-111111111111',
-    null,
-    '22222222-2222-2222-2222-222222222222',
-    'Thủ Thư Nhóm 7',
-    'created',
-    'Created draft batch "Q4 2026 Computer Science Acquisition"',
-    now() - interval '3 days'
-  ),
-  (
-    '77994444-4444-4444-8444-444444444444',
-    '77991111-1111-4111-8111-111111111111',
-    '77992222-2222-4222-8222-222222222222',
-    '22222222-2222-2222-2222-222222222222',
-    'Thủ Thư Nhóm 7',
-    'line_added',
-    'Added "Refactoring: Improving the Design of Existing Code (2nd Edition)" (qty: 3)',
-    now() - interval '1 day'
-  )
-on conflict (id) do nothing;
-
--- -----------------------------------------------------------------------------
--- Seed Reader Reservation Showcase (UC-08, UC-14, R-14)
--- Accounts (all password: Password123!):
---   * premium@shelfhelp.edu.vn — Active Premium member (1 Ready to Pickup + 1 Waiting #2 + 1 Wishlisted out-of-stock)
---   * nam.le@shelfhelp.edu.vn  — Peer member (#1 in queues)
---   * vy.pham@shelfhelp.edu.vn — Peer member (#3 in queue)
--- Note: student@shelfhelp.edu.vn remains Standard so non-member gate & membership purchase tests stay intact.
--- -----------------------------------------------------------------------------
-insert into auth.users (
-  id, instance_id, aud, role, email, encrypted_password,
-  email_confirmed_at, recovery_sent_at, last_sign_in_at,
-  raw_app_meta_data, raw_user_meta_data,
-  created_at, updated_at, confirmation_token, email_change, email_change_token_new, recovery_token
-)
-values
-  (
-    '44444444-4444-4444-8444-000000000001',
-    '00000000-0000-0000-0000-000000000000',
-    'authenticated', 'authenticated',
-    'premium@shelfhelp.edu.vn',
-    crypt('Password123!', gen_salt('bf', 10)),
-    now(), now(), now(),
-    '{"provider":"email","providers":["email"],"role":"student"}'::jsonb,
-    '{"full_name":"Trần Minh Anh","student_id":"STU-2024-8891"}'::jsonb,
-    now(), now(), '', '', '', ''
-  ),
-  (
-    '44444444-4444-4444-8444-000000000002',
-    '00000000-0000-0000-0000-000000000000',
-    'authenticated', 'authenticated',
-    'nam.le@shelfhelp.edu.vn',
-    crypt('Password123!', gen_salt('bf', 10)),
-    now(), now(), now(),
-    '{"provider":"email","providers":["email"],"role":"student"}'::jsonb,
-    '{"full_name":"Lê Hoàng Nam","student_id":"STU-2024-8842"}'::jsonb,
-    now(), now(), '', '', '', ''
-  ),
-  (
-    '44444444-4444-4444-8444-000000000003',
-    '00000000-0000-0000-0000-000000000000',
-    'authenticated', 'authenticated',
-    'vy.pham@shelfhelp.edu.vn',
-    crypt('Password123!', gen_salt('bf', 10)),
-    now(), now(), now(),
-    '{"provider":"email","providers":["email"],"role":"student"}'::jsonb,
-    '{"full_name":"Phạm Thảo Vy","student_id":"STU-2024-8910"}'::jsonb,
-    now(), now(), '', '', '', ''
-  )
-on conflict (id) do update set
-  encrypted_password = excluded.encrypted_password,
-  raw_app_meta_data = excluded.raw_app_meta_data,
-  email_confirmed_at = now();
-
-insert into auth.identities (
-  id, user_id, identity_data, provider, provider_id, last_sign_in_at, created_at, updated_at
-)
-values
-  (
-    '44444444-4444-4444-8444-000000000001',
-    '44444444-4444-4444-8444-000000000001',
-    '{"sub":"44444444-4444-4444-8444-000000000001","email":"premium@shelfhelp.edu.vn"}'::jsonb,
-    'email', '44444444-4444-4444-8444-000000000001', now(), now(), now()
-  ),
-  (
-    '44444444-4444-4444-8444-000000000002',
-    '44444444-4444-4444-8444-000000000002',
-    '{"sub":"44444444-4444-4444-8444-000000000002","email":"nam.le@shelfhelp.edu.vn"}'::jsonb,
-    'email', '44444444-4444-4444-8444-000000000002', now(), now(), now()
-  ),
-  (
-    '44444444-4444-4444-8444-000000000003',
-    '44444444-4444-4444-8444-000000000003',
-    '{"sub":"44444444-4444-4444-8444-000000000003","email":"vy.pham@shelfhelp.edu.vn"}'::jsonb,
-    'email', '44444444-4444-4444-8444-000000000003', now(), now(), now()
-  )
-on conflict (provider, provider_id) do nothing;
-
-insert into public.profiles (
-  id, role, status, full_name, email, student_id, phone, faculty, created_at, updated_at
-)
-values
-  (
-    '44444444-4444-4444-8444-000000000001',
-    'student', 'active', 'Trần Minh Anh', 'premium@shelfhelp.edu.vn',
-    'STU-2024-8891', '0908-112-233', 'Khoa học Máy tính', now(), now()
-  ),
-  (
-    '44444444-4444-4444-8444-000000000002',
-    'student', 'active', 'Lê Hoàng Nam', 'nam.le@shelfhelp.edu.vn',
-    'STU-2024-8842', '0908-223-344', 'Kỹ thuật Phần mềm', now(), now()
-  ),
-  (
-    '44444444-4444-4444-8444-000000000003',
-    'student', 'active', 'Phạm Thảo Vy', 'vy.pham@shelfhelp.edu.vn',
-    'STU-2024-8910', '0908-334-455', 'Khoa học Dữ liệu', now(), now()
-  )
-on conflict (id) do update set
-  full_name = excluded.full_name,
-  student_id = excluded.student_id,
-  status = 'active';
-
--- Active Yearly Premium memberships for the 3 reservation showcase students
-insert into public.payments (
-  id, uid, purpose, amount, method, status, provider, deadline,
-  idempotency_key, membership_plan_id, membership_context, created_at, updated_at
-)
-values
-  (
-    'eeee4444-1111-4111-8111-000000000001',
-    '44444444-4444-4444-8444-000000000001',
-    'membership', 150000, 'online', 'succeeded', 'simulated',
-    now() - interval '15 days',
-    'seed-mem-pay-premium-01',
-    'eeee2222-2222-4222-8222-222222222222',
-    '{"plan_name":"Academic Year Premium","price":150000,"duration_days":365}'::jsonb,
-    now() - interval '15 days', now() - interval '15 days'
-  ),
-  (
-    'eeee4444-1111-4111-8111-000000000002',
-    '44444444-4444-4444-8444-000000000002',
-    'membership', 150000, 'online', 'succeeded', 'simulated',
-    now() - interval '20 days',
-    'seed-mem-pay-premium-02',
-    'eeee2222-2222-4222-8222-222222222222',
-    '{"plan_name":"Academic Year Premium","price":150000,"duration_days":365}'::jsonb,
-    now() - interval '20 days', now() - interval '20 days'
-  ),
-  (
-    'eeee4444-1111-4111-8111-000000000003',
-    '44444444-4444-4444-8444-000000000003',
-    'membership', 150000, 'online', 'succeeded', 'simulated',
-    now() - interval '10 days',
-    'seed-mem-pay-premium-03',
-    'eeee2222-2222-4222-8222-222222222222',
-    '{"plan_name":"Academic Year Premium","price":150000,"duration_days":365}'::jsonb,
-    now() - interval '10 days', now() - interval '10 days'
-  )
-on conflict (id) do nothing;
-
-insert into public.receipts (
-  id, number, uid, amount, method, type, ref_type, ref_id, status, notes, created_by_type, created_at
-)
-values
-  (
-    'eeee4444-2222-4222-8222-000000000001',
-    'RCP-SEED-MEM-001',
-    '44444444-4444-4444-8444-000000000001',
-    150000, 'online', 'membership', 'payment', 'eeee4444-1111-4111-8111-000000000001',
-    'valid', 'Membership payment: Academic Year Premium', 'system', now() - interval '15 days'
-  ),
-  (
-    'eeee4444-2222-4222-8222-000000000002',
-    'RCP-SEED-MEM-002',
-    '44444444-4444-4444-8444-000000000002',
-    150000, 'online', 'membership', 'payment', 'eeee4444-1111-4111-8111-000000000002',
-    'valid', 'Membership payment: Academic Year Premium', 'system', now() - interval '20 days'
-  ),
-  (
-    'eeee4444-2222-4222-8222-000000000003',
-    'RCP-SEED-MEM-003',
-    '44444444-4444-4444-8444-000000000003',
-    150000, 'online', 'membership', 'payment', 'eeee4444-1111-4111-8111-000000000003',
-    'valid', 'Membership payment: Academic Year Premium', 'system', now() - interval '10 days'
-  )
-on conflict (id) do nothing;
-
-insert into public.memberships (
-  id, uid, plan_id, payment_id, receipt_id, plan_name, price_paid,
-  privileges_snapshot, max_items, loan_day_options, renewals_per_loan,
-  can_reserve, start_date, end_date, created_at
-)
-values
-  (
-    'eeee4444-3333-4333-8333-000000000001',
-    '44444444-4444-4444-8444-000000000001',
-    'eeee2222-2222-4222-8222-222222222222',
-    'eeee4444-1111-4111-8111-000000000001',
-    'eeee4444-2222-4222-8222-000000000001',
-    'Academic Year Premium', 150000,
-    '{"max_items":7,"loan_days_options":[7,14],"renewals_per_loan":2,"can_reserve":true}'::jsonb,
-    7, array[7, 14], 2, true,
-    now() - interval '15 days', now() + interval '350 days', now() - interval '15 days'
-  ),
-  (
-    'eeee4444-3333-4333-8333-000000000002',
-    '44444444-4444-4444-8444-000000000002',
-    'eeee2222-2222-4222-8222-222222222222',
-    'eeee4444-1111-4111-8111-000000000002',
-    'eeee4444-2222-4222-8222-000000000002',
-    'Academic Year Premium', 150000,
-    '{"max_items":7,"loan_days_options":[7,14],"renewals_per_loan":2,"can_reserve":true}'::jsonb,
-    7, array[7, 14], 2, true,
-    now() - interval '20 days', now() + interval '345 days', now() - interval '20 days'
-  ),
-  (
-    'eeee4444-3333-4333-8333-000000000003',
-    '44444444-4444-4444-8444-000000000003',
-    'eeee2222-2222-4222-8222-222222222222',
-    'eeee4444-1111-4111-8111-000000000003',
-    'eeee4444-2222-4222-8222-000000000003',
-    'Academic Year Premium', 150000,
-    '{"max_items":7,"loan_days_options":[7,14],"renewals_per_loan":2,"can_reserve":true}'::jsonb,
-    7, array[7, 14], 2, true,
-    now() - interval '10 days', now() + interval '355 days', now() - interval '10 days'
-  )
-on conflict (id) do nothing;
-
--- 3 out-of-stock showcase books for Reservation Queue, Queue Detail & Live Reserve testing
-insert into public.books (
-  title, authors, isbn13, publisher, year, pages, language, category, field,
-  description, keywords, collection, replacement_price, shelf_location, status,
-  rating_avg, rating_count, popularity_score, borrow_count
-)
-values
-  (
-    'Thinking, Fast and Slow',
-    array['Daniel Kahneman'],
-    '9780374533557',
-    'Farrar, Straus and Giroux',
-    2011, 499, 'English', 'Non-Fiction', 'Psychology',
-    'Nobel laureate Daniel Kahneman explains the two systems that drive the way we think—System 1 is fast, intuitive, and emotional; System 2 is slower, more deliberative, and more logical.',
-    array['psychology', 'behavioral economics', 'decision making', 'cognition'],
-    'premium', 260000, 'BF441', 'active',
-    4.82, 294, 97.5, 132
-  ),
-  (
-    'The Pragmatic Programmer',
-    array['David Thomas', 'Andrew Hunt'],
-    '9780135957059',
-    'Addison-Wesley',
-    2019, 352, 'English', 'Computer Science', 'Software Engineering',
-    'The 20th Anniversary Edition examines what it means to be a modern developer, covering personal responsibility, architectural flexibility, and pragmatic craftsmanship.',
-    array['software engineering', 'architecture', 'craftsmanship', 'programming'],
-    'premium', 320000, 'QA76.9', 'active',
-    4.91, 215, 96.5, 118
-  ),
-  (
-    'Deep Work',
-    array['Cal Newport'],
-    '9781455586691',
-    'Grand Central Publishing',
-    2016, 304, 'English', 'Non-Fiction', 'Productivity',
-    'Rules for focused success in a distracted world—exploring why the ability to perform deep, distraction-free cognitive work is becoming increasingly rare and valuable.',
-    array['focus', 'productivity', 'deep work', 'study habits'],
-    'standard', 195000, 'BF637', 'active',
-    4.76, 188, 95.5, 104
-  )
-on conflict (isbn13) where isbn13 is not null do update set
-  shelf_location = excluded.shelf_location,
-  popularity_score = excluded.popularity_score;
-
--- Physical copies (all 3 titles have 0 available copies on shelf so reservations apply)
-insert into public.copies (book_id, barcode, status, shelf_location, condition)
-select b.id, v.barcode, v.status, b.shelf_location, 'good'
-from public.books b
-join (values
-  ('9780374533557', 'BK-90001', 'borrowed'),
-  ('9780374533557', 'BK-90002', 'borrowed'),
-  ('9780135957059', 'BK-90003', 'held'),
-  ('9780135957059', 'BK-90004', 'borrowed'),
-  ('9781455586691', 'BK-90005', 'borrowed'),
-  ('9781455586691', 'BK-90006', 'borrowed')
-) as v(isbn13, barcode, status) on v.isbn13 = b.isbn13
-on conflict (barcode) do nothing;
-
--- 1) Ready to Pickup reservation for premium@shelfhelp.edu.vn ("The Pragmatic Programmer", QA76.9, 46 hrs left)
-insert into public.reservations (
-  id, uid, book_id, copy_id, status, hold_until, pickup_code, created_at, updated_at
-)
-select
-  'dddd4444-1111-4111-8111-000000000001',
-  '44444444-4444-4444-8444-000000000001',
-  b.id,
-  c.id,
-  'ready_for_pickup',
-  now() + interval '46 hours',
-  'RES-8891',
-  now() - interval '3 days', now()
-from public.books b
-join public.copies c on c.book_id = b.id and c.barcode = 'BK-90003'
-where b.isbn13 = '9780135957059'
-on conflict (id) do nothing;
-
-update public.copies
-set status = 'held',
-    held_for_type = 'reservation',
-    held_for_id = 'dddd4444-1111-4111-8111-000000000001',
-    held_until = now() + interval '46 hours'
-where barcode = 'BK-90003';
-
--- 2) Multi-member FIFO queue for "Thinking, Fast and Slow" (You are #2 of 3 in queue)
-insert into public.reservations (
-  id, uid, book_id, copy_id, status, queue_position, created_at, updated_at
-)
-select
-  v.res_id::uuid,
-  v.uid::uuid,
-  b.id,
-  null,
-  'waiting',
-  v.pos,
-  now() - (v.hours_ago * interval '1 hour'),
-  now()
-from public.books b
-cross join (values
-  ('dddd4444-2222-4222-8222-000000000001', '44444444-4444-4444-8444-000000000002', 1, 30),
-  ('dddd4444-2222-4222-8222-000000000002', '44444444-4444-4444-8444-000000000001', 2, 18),
-  ('dddd4444-2222-4222-8222-000000000003', '44444444-4444-4444-8444-000000000003', 3, 6)
-) as v(res_id, uid, pos, hours_ago)
-where b.isbn13 = '9780374533557'
-on conflict (id) do nothing;
-
--- 3) Out-of-stock book with 1 waiting reader ("Deep Work") so premium@shelfhelp.edu.vn can test clicking "Reserve Book"
-insert into public.reservations (
-  id, uid, book_id, copy_id, status, queue_position, created_at, updated_at
-)
-select
-  'dddd4444-3333-4333-8333-000000000001',
-  '44444444-4444-4444-8444-000000000002',
-  b.id,
-  null,
-  'waiting',
-  1,
-  now() - interval '12 hours',
-  now()
-from public.books b
-where b.isbn13 = '9781455586691'
-on conflict (id) do nothing;
-
--- Seed "Deep Work" on premium@shelfhelp.edu.vn's wishlist so reserving it also demonstrates UC-14 §2.1 Step 7 wishlist auto-removal
-insert into public.wishlists (uid, book_id, created_at)
-select '44444444-4444-4444-8444-000000000001', b.id, now() - interval '1 day'
-from public.books b
-where b.isbn13 = '9781455586691'
-on conflict (uid, book_id) do nothing;
-
--- Sync denormalized counters for the 3 showcase books
-update public.books b
-set
-  total_copies = (
-    select count(*)::integer from public.copies c where c.book_id = b.id and c.status <> 'retired'
-  ),
-  available_copies = (
-    select count(*)::integer from public.copies c where c.book_id = b.id and c.status = 'available'
-  ),
-  queue_length = (
-    select count(*)::integer from public.reservations r where r.book_id = b.id and r.status = 'waiting'
-  ),
-  wishlist_count = (
-    select count(*)::integer from public.wishlists w where w.book_id = b.id
-  )
-where b.isbn13 in ('9780374533557', '9780135957059', '9781455586691');

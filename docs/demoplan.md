@@ -171,49 +171,54 @@
 ### 3.1 Setup
 
 - **Windows:** three browser profiles (Admin, Student A, Student F) as in 2.2. The phone is the second device for Active Sessions and the ISBN scanner, so sign Student A in on it beforehand.
-- **Reset:** write one seed script, take a DB snapshot right after, and restore it before every rehearsal and before the demo. Order matters: W1 → W2 (Student A carries over), and W2/W4 → W5 (the wishlist alert and the dashboard numbers).
-- **Test on the real demo network beforehand:** ISBN lookup, AI assistant, phone scanner. Registration email only if you plan to show it.
+- **Reset:** run `npm run db:reset` (executes migrations → `seed.sql` with 200 real books → `seed_embeddings.sql` with 200 precomputed `gemini-embedding-001` vectors offline → `seed_demo.sql` → `seed-demo-media.mjs`). Order matters during rehearsal/demo: W1 → W2 (Student A carries over), and W2/W4 → W5 (the wishlist alert and the dashboard numbers).
+- **Test on the real demo network beforehand:** ISBN lookup, AI assistant (`GEMINI_API_KEY` in `src/supabase/.env.local`), phone scanner. Registration email only if you plan to show it.
 - **Backups:** one recorded video per workflow.
 
 ### 3.2 Accounts
 
-| Account | State | Logged in? |
-| :--- | :--- | :---: |
-| **Admin** | Librarian account | Yes |
-| **Student A** | Non-member, clean, no debt. Also signed in on the phone | Starts at Login screen |
-| **Student F** | One loan overdue past the fine cap (damaged copy, checkout photos on file), one loan near the 60-day lost threshold | Yes |
-| **Student B** | Premium, strikes and an active reservation ban | No (seeded only) |
-| **Student C** | Holds the last copy of Book X | No |
-| **Student D** | Premium, in the queue for Book Z | No |
-| **Other students** | A few more overdue loans (for Remind All) and 2 suggestions for Book M | No |
+*All seeded accounts share password `Password123!`.*
+
+| Account | Credentials (Email / Student ID) | State | Logged in? |
+| :--- | :--- | :--- | :---: |
+| **Admin** | `admin@shelfhelp.edu.vn` (`Thủ Thư Nhóm 7`) | Librarian account | Yes |
+| **Student A** | `student.a@shelfhelp.edu.vn` · `24125101` (`Nguyễn Minh Khang`) | Non-member, clean, no debt. Also signed in on the phone | Starts at Login screen |
+| **Student F** | `student.f@shelfhelp.edu.vn` · `24125106` (`Đặng Hải Phong`) | Two overdue loans: `DEMO-STUF-01` (*Numerical methods for engineers*, overdue past fine cap, damaged copy with checkout photos) and `DEMO-STUF-02` (*Classical and object-oriented software engineering*, overdue near 60-day lost threshold) | Yes |
+| **Student B** | `student.b@shelfhelp.edu.vn` · `24125102` (`Trần Gia Bảo`) | Premium, 2 expired-hold strikes and an active reservation ban | No (seeded only) |
+| **Student C** | `student.c@shelfhelp.edu.vn` · `24125103` (`Lê Hoàng Châu`) | Holds the last copy (`DEMO-BOOKX-01`) of **Book X** (*Software Engineering*) | No |
+| **Student D** | `student.d@shelfhelp.edu.vn` · `24125104` (`Phạm Quỳnh Dao`) | Premium, `ready_for_pickup` on **Book Z** (*Predictably Irrational*); **Student E** (`student.e@shelfhelp.edu.vn` · `24125105`) is waiting #1 behind them | No |
+| **Other students** | `student.restricted@shelfhelp.edu.vn` (`24125107`), `student.debt@shelfhelp.edu.vn` (`24125108`), `student.inactive@shelfhelp.edu.vn` (`24125109`), plus extra seeded students | Extra overdue loans (for **Remind All**) and 2 demand votes for **Book M** | No |
 
 ### 3.3 Books
 
-| Item | Seed |
+*Backed by 200 real books (9 fixture books + 191 Open Library books in `src/scripts/real-books-catalog.json`), 152 verified cover images, and 200/200 precomputed embeddings in `src/supabase/seed_embeddings.sql`.*
+
+| Item | Concrete Seeded Title / ISBN-13 / Details |
 | :--- | :--- |
-| Book P / Book Q | One Standard (free) and one Premium (fee), both in stock |
-| Vietnamese-titled book | Has diacritics in the title, for the accent-insensitive search |
-| Physical ISBN book | Real book with a barcode that scans cleanly |
-| Book X | Premium, 1 copy, on loan to Student C |
-| Book Y | Out of stock, no queue |
-| Book Z | Out of stock, Student D in the queue |
-| AI topic books | 3–5 on the thesis topic, at least one in stock and one out of stock |
-| Book M | Not in the catalog (for the AI miss and the suggestion) |
-| Lookup ISBN | Not yet in the catalog, and your lookup API resolves it |
-| Write-off copy | One copy ready to write off |
+| **Book P** *(Standard, free, in stock)* | *Atomic Habits* (`9780735211292`, 3/3 available, `Floor 1 • Shelf A2 (North Wing)`) — alt: *Beyond Einstein Gravity* (`9789400701649`, 3/3 available) |
+| **Book Q** *(Premium, fee, in stock)* | *The Design of Everyday Things* (`9780465050659`, 3/5 available, `Floor 2 • Shelf B4 (West Wing)`) — alt: *Software Defined Radio* (`9780470843185`, 3/4 available) |
+| **Vietnamese-titled book** *(accent-insensitive search)* | *Phòng trọ ba người* (`9786041005280`, search `"phong tro ba nguoi"`, 3 available) or *15 kỹ năng sinh tồn trong công sở* (`9786046517085`, search `"ky nang sinh ton"`) |
+| **Physical ISBN book** *(scanner / manual entry)* | *Atomic Habits* (`9780735211292`), *The Design of Everyday Things* (`9780465050659`), *Clean Code* (`9780132350884`), or *Software Engineering* (`9780071127790`) |
+| **Book X** *(Premium, 0 available, on loan to Student C)* | *Software Engineering* (`9780071127790`, Roger S. Pressman & Bruce Maxim, `Floor 2 • Shelf CS-01 (West Wing)`), copy `DEMO-BOOKX-01` borrowed by Student C |
+| **Book Y** *(Out of stock, 0 queue — Wishlist in W2 & Add Copy in W5)* | *Hiểu về trái tim* (`9786045855287`, Standard, 0/2 available, 0 queue) — alt: *AIGA professional practices in graphic design* (`9781880559895`, Premium, 0/2 available, 0 queue) |
+| **Book Z** *(Out of stock, Student D ready & Student E waiting #1)* | *Predictably Irrational* (`9780061353239`, Standard, 0 available) |
+| **AI topic books** *(100% embedded)* | **EN topic** (`"software engineering design and algorithms"`): *Numerical methods for engineers* (`9780070664371`, in stock), *Computer science* (`9780805309003`, in stock), *Software Engineering* (`9780071127790`, out of stock), *Clean Code* (`9780132350884`, out of stock). **VI topic** (`"kiến trúc truyền thống Việt Nam"`): *Tìm hiểu lịch sử kiến trúc Việt Nam*, *Kiến trúc Thăng Long - Hà Nội*, *Hoa văn Việt Nam*. |
+| **Book M** *(Not in catalog — AI miss & suggestion)* | *Database Internals: A Deep Dive into How Distributed Data Systems Work* (Alex Petrov, ISBN `9781492040347`, pre-seeded with `demand = 2` pending votes) |
+| **Lookup ISBN** *(Not in catalog, resolves via Open Library)* | *The Pragmatic Programmer* (`9780201616224`), *Refactoring* (`9780134757599`), or *Designing Data-Intensive Applications* (`9781491950357`) |
+| **Write-off copy** *(Damaged, ready to write off in W5)* | `BK-20011` (*Advances in Computers, Volume 49*, `9780120121403`, status `damaged`) or `BK-20025` (*Software Science and Engineering*, `9789810207762`, status `damaged`) |
 
 ### 3.4 Time-dependent state
 
-Anything that depends on time passing can't happen live, so pre-seed it with wide margins so it stays valid for days: strikes and ban (Student B), the near-lost loan and the overdue loan past the fine cap (Student F), and the extra overdue loans. Seed once, snapshot, restore.
+Anything that depends on time passing can't happen live, so pre-seed it with wide margins so it stays valid for days: strikes and ban (Student B), the near-lost loan (`DEMO-STUF-02`) and the overdue loan past the fine cap (`DEMO-STUF-01`) on Student F, and the extra overdue loans. Seed once via `npm run db:reset`, snapshot, restore.
 
 **Deliberately not seeded:** the membership-expiring and pickup-ending banners (too time-fragile) and a locked-out account (W1 mentions lockout instead).
 
 ### 3.5 Files and acquisitions
 
-- An acquisition batch already marked **Ordered** as a backup for W3
-- One extra suggestion to reject in W3
-- Checkout and return photos for Student F's damaged copy, and evidence photos for the write-off
-- A CSV with a few valid rows plus one invalid row
+- **Pre-ordered backup batch for W3:** `Semester 2 2026 — Core CS & Systems Shipment (Ready to Receive)` (`status = ordered`)
+- **Extra pending suggestion to reject in W3:** *Outdated Visual Basic 6 Programming Manual* (`Legacy Press`, ISBN `9780000000099`, `demand = 1`)
+- **Evidence photos:** `src/scripts/demo-media/demo-checkout-good-{1,2}` (Student F's `DEMO-STUF-01` checkout baseline) and `demo-writeoff-damaged-{1,2}` (write-off evidence)
+- **Sample CSV for W5 Import:** generate via `node src/scripts/seed-books.mjs --csv sample-import.csv` and add one invalid row (e.g. malformed ISBN) to demonstrate validation
 
 ### 3.6 Pre-demo checklist
 

@@ -1,0 +1,4476 @@
+[
+  {
+    "title": "Software Engineering",
+    "authors": [
+      "Roger S. Pressman",
+      "Bruce Maxim"
+    ],
+    "isbn13": "9780071127790",
+    "publisher": "McGraw Hill Publishing Company",
+    "year": 1982,
+    "pages": 840,
+    "language": "English",
+    "category": "Computer Science",
+    "field": "Software engineering",
+    "keywords": [
+      "software",
+      "engineering",
+      "electronic",
+      "digital",
+      "computers"
+    ],
+    "description": "\"Have you ever noticed how the invention of one technology can have profound and unexpected effects on other seemingly unrelated technologies, on commercial enterprises, on people, and even on culture as a whole?\"",
+    "cover_path": "https://covers.openlibrary.org/b/id/66176-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "The Mythical Man-Month",
+    "authors": [
+      "Frederick P. Brooks"
+    ],
+    "isbn13": "9787115156174",
+    "publisher": "Ren min you dian chu ban she",
+    "year": 1974,
+    "pages": 195,
+    "language": "English",
+    "category": "Computer Science",
+    "field": "Computer programming management",
+    "keywords": [
+      "mythical",
+      "man",
+      "month",
+      "computer",
+      "programming"
+    ],
+    "description": "In many ways, managing a large computer programming project is like managing any other large undertaking—in more than most programmers believe.",
+    "cover_path": "https://covers.openlibrary.org/b/id/6915361-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Advances in Computers, Volume 49 (Advances in Computers)",
+    "authors": [
+      "Marvin V. Zelkowitz",
+      "Marshall C. Yovits"
+    ],
+    "isbn13": "9780120121403",
+    "publisher": "Elsevier Science & Technology",
+    "year": 1995,
+    "pages": 345,
+    "language": "English",
+    "category": "Computer Science",
+    "field": "Computers, periodicals",
+    "keywords": [
+      "advances",
+      "computers",
+      "volume",
+      "periodicals",
+      "electronic"
+    ],
+    "description": "Distributed computing helps improve application performance through multi-processing; reliability and availability through replication; scalability, extensibility, and portability through modularity; and cost effectiveness though resources sharing and open systems.",
+    "cover_path": "https://covers.openlibrary.org/b/id/1094406-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Numerical methods for engineers",
+    "authors": [
+      "Steven C. Chapra",
+      "Raymond P. Canale"
+    ],
+    "isbn13": "9780070664371",
+    "publisher": "McGraw Hill",
+    "year": 1985,
+    "pages": 944,
+    "language": "English",
+    "category": "Computer Science",
+    "field": "Data processing",
+    "keywords": [
+      "numerical",
+      "methods",
+      "engineers",
+      "data",
+      "processing"
+    ],
+    "description": "Numerical methods are techniques by which mathematical problems are formulated so that they can be solved with arithmetic operations.",
+    "cover_path": "https://covers.openlibrary.org/b/id/63301-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Classical and object-oriented software engineering",
+    "authors": [
+      "Stephen R. Schach"
+    ],
+    "isbn13": "9780071147637",
+    "publisher": "McGraw-Hill Science/Engineering/Math",
+    "year": 1996,
+    "pages": 628,
+    "language": "English",
+    "category": "Computer Science",
+    "field": "Software engineering",
+    "keywords": [
+      "classical",
+      "object",
+      "oriented",
+      "software",
+      "engineering"
+    ],
+    "description": "A well-known story tells of an executive who received a computer-generated bill for $0.00.",
+    "cover_path": "https://covers.openlibrary.org/b/id/3888779-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "The art of doing science and engineering",
+    "authors": [
+      "Richard Hamming",
+      "Bret Victor"
+    ],
+    "isbn13": "9781482283198",
+    "publisher": "Stripe Press",
+    "year": 1996,
+    "pages": 376,
+    "language": "English",
+    "category": "Computer Science",
+    "field": "Science",
+    "keywords": [
+      "art",
+      "doing",
+      "science",
+      "engineering",
+      "popular"
+    ],
+    "description": "The purpose of this course is to prepare you for your technical future.",
+    "cover_path": "https://covers.openlibrary.org/b/id/14153910-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Object-oriented software construction",
+    "authors": [
+      "Bertrand Meyer"
+    ],
+    "isbn13": "9780136290490",
+    "publisher": "Prentice-Hall",
+    "year": 1988,
+    "pages": 894,
+    "language": "English",
+    "category": "Computer Science",
+    "field": "Development",
+    "keywords": [
+      "object",
+      "oriented",
+      "software",
+      "construction",
+      "development"
+    ],
+    "description": "The principal aim of software engineering is to help produce quality software.",
+    "cover_path": "https://covers.openlibrary.org/b/id/91282-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Usability Engineering (Interactive Technologies)",
+    "authors": [
+      "Jakob Nielsen"
+    ],
+    "isbn13": "9780125184069",
+    "publisher": "Morgan Kaufmann Publishers",
+    "year": 1993,
+    "pages": 373,
+    "language": "English",
+    "category": "Computer Science",
+    "field": "Development",
+    "keywords": [
+      "usability",
+      "engineering",
+      "interactive",
+      "technologies",
+      "development"
+    ],
+    "description": "Have you ever seen one of the people who will be users of your current project?",
+    "cover_path": "https://covers.openlibrary.org/b/id/80227-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Software Science and Engineering",
+    "authors": [
+      "Ikuo Nakata"
+    ],
+    "isbn13": "9789810207762",
+    "publisher": "Not Avail",
+    "year": 1991,
+    "pages": 251,
+    "language": "English",
+    "category": "Computer Science",
+    "field": "Computer software",
+    "keywords": [
+      "software",
+      "science",
+      "engineering",
+      "computer",
+      "programming"
+    ],
+    "description": "A set of rewrite rules is called a term rewriting system or TRS.",
+    "cover_path": "https://covers.openlibrary.org/b/id/3357186-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Software Defined Radio",
+    "authors": [
+      "Wally H. W. Tuttlebee"
+    ],
+    "isbn13": "9780470843185",
+    "publisher": "Wiley",
+    "year": 2002,
+    "pages": 384,
+    "language": "English",
+    "category": "Computer Science",
+    "field": "Software radio",
+    "keywords": [
+      "software",
+      "defined",
+      "radio",
+      "transmitters",
+      "transmission"
+    ],
+    "description": "This chapter offers an introduction to software based radio (SBR), discusses some top-level global drivers for (SBR) designs, and postulates potential evolutionary implications for software radio in one key market space (commercial wireless).",
+    "cover_path": "https://covers.openlibrary.org/b/id/299988-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Affective Computing",
+    "authors": [
+      "Rosalind W. Picard"
+    ],
+    "isbn13": "9780262661157",
+    "publisher": "The MIT Press",
+    "year": 1997,
+    "pages": 298,
+    "language": "English",
+    "category": "Computer Science",
+    "field": "Human-computer interaction",
+    "keywords": [
+      "affective",
+      "computing",
+      "human",
+      "computer",
+      "interaction"
+    ],
+    "description": "How do you recognize another person's emotional state?",
+    "cover_path": "https://covers.openlibrary.org/b/id/150480-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Verification of computer codes in computational science and engineering",
+    "authors": [
+      "Patrick M. Knupp",
+      "Patrick Knupp",
+      "Kambiz Salari"
+    ],
+    "isbn13": "9780429122750",
+    "publisher": "Chapman & Hall/CRC",
+    "year": 2002,
+    "pages": 160,
+    "language": "English",
+    "category": "Computer Science",
+    "field": "Numerical calculations",
+    "keywords": [
+      "verification",
+      "computer",
+      "codes",
+      "computational",
+      "science"
+    ],
+    "description": "A significant development of the Scientific Revolution was the discovery and derivation of mathematical equations that could be used to describe the behavior of physical systems.",
+    "cover_path": "https://covers.openlibrary.org/b/id/8732218-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Data structures and algorithms in C++",
+    "authors": [
+      "Adam Drozdek"
+    ],
+    "isbn13": "9780534949747",
+    "publisher": "PWS-Kent",
+    "year": 1995,
+    "pages": 635,
+    "language": "English",
+    "category": "Computer Science",
+    "field": "Computer algorithms",
+    "keywords": [
+      "data",
+      "structures",
+      "algorithms",
+      "computer",
+      "program"
+    ],
+    "description": "Before a program is written, we should have a fairly good idea how to accomplish the task being implemented by this program.",
+    "cover_path": "https://covers.openlibrary.org/b/id/1274082-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Data structures and algorithms in Java",
+    "authors": [
+      "Michael T. Goodrich",
+      "Roberto Tamassia"
+    ],
+    "isbn13": "9780471644521",
+    "publisher": "John Wiley",
+    "year": 2001,
+    "pages": 689,
+    "language": "English",
+    "category": "Computer Science",
+    "field": "Computer algorithms",
+    "keywords": [
+      "data",
+      "structures",
+      "algorithms",
+      "java",
+      "computer"
+    ],
+    "description": "Building data structures and algorithms requires that we communicate detailed instructions to a computer, and an excellent way to perform such communication is using a high-level computer language, such as Java.",
+    "cover_path": "https://covers.openlibrary.org/b/id/9671168-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Algorithms in C, Parts 1-4",
+    "authors": [
+      "Robert Sedgewick"
+    ],
+    "isbn13": "9780201314526",
+    "publisher": "Addison-Wesley Professional",
+    "year": 1997,
+    "pages": 720,
+    "language": "English",
+    "category": "Computer Science",
+    "field": "Computer algorithms",
+    "keywords": [
+      "algorithms",
+      "parts",
+      "computer",
+      "program",
+      "language"
+    ],
+    "description": "THE OBJECTIVE OF this book is to study a broad variety of important and useful algorithms: methods for solving problems that are suited for computer implementation.",
+    "cover_path": "https://covers.openlibrary.org/b/id/134366-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Beginning programming for dummies",
+    "authors": [
+      "Wallace Wang",
+      "Olivier Engler"
+    ],
+    "isbn13": "9781118051078",
+    "publisher": "I D G Books Worldwide",
+    "year": 1996,
+    "pages": 408,
+    "language": "English",
+    "category": "Computer Science",
+    "field": "Computer programming",
+    "keywords": [
+      "beginning",
+      "programming",
+      "dummies",
+      "computer",
+      "qbasic"
+    ],
+    "description": "Despite what you may have heard, programming a computer isn't difficult.",
+    "cover_path": "https://covers.openlibrary.org/b/id/520470-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "C How to Program",
+    "authors": [
+      "Paul J. Deitel",
+      "Harvey M. Deitel"
+    ],
+    "isbn13": "9780132404167",
+    "publisher": "Pearson Prentice Hall",
+    "year": 2007,
+    "pages": 1008,
+    "language": "English",
+    "category": "Computer Science",
+    "field": "Java (Computer program language)",
+    "keywords": [
+      "how",
+      "program",
+      "java",
+      "computer",
+      "language"
+    ],
+    "description": "Welcome to C—one of the world’s most senior computer programming languages and, according to the Tiobe Index, the world’s most popular.1 You’re probably famil- iar with many of the powerful tasks computers perform. In this textbook, you’ll get intensive, hands-on experience writing C instructions that command computers to perform those and other tasks. Software (that is, the C instructions you write, which are also called code) controls hardware (that is, computers and related devices).",
+    "cover_path": "https://covers.openlibrary.org/b/id/11603839-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "How to Design Programs",
+    "authors": [
+      "Matthias Felleisen"
+    ],
+    "isbn13": "9780262344111",
+    "publisher": "The MIT Press",
+    "year": 2001,
+    "pages": 728,
+    "language": "English",
+    "category": "Computer Science",
+    "field": "Electronic data processing",
+    "keywords": [
+      "how",
+      "design",
+      "programs",
+      "electronic",
+      "data"
+    ],
+    "description": "Getting Started We learn to compute at a young age.",
+    "cover_path": "https://covers.openlibrary.org/b/id/8126199-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Computer science",
+    "authors": [
+      "J. Glenn Brookshear",
+      "Brookshear"
+    ],
+    "isbn13": "9780805309003",
+    "publisher": "Addison-Wesley",
+    "year": 1985,
+    "pages": 517,
+    "language": "English",
+    "category": "Computer Science",
+    "field": "Computer science",
+    "keywords": [
+      "computer",
+      "science",
+      "electronic",
+      "digital",
+      "computers"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/193281-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Transactions on Engineering Technologies",
+    "authors": [
+      "Sio-Iong Ao",
+      "Haeng Kon Kim",
+      "Oscar Castillo"
+    ],
+    "isbn13": "9789401795890",
+    "publisher": "Springer",
+    "year": 2013,
+    "pages": 474,
+    "language": "English",
+    "category": "Computer Science",
+    "field": "Computer engineering",
+    "keywords": [
+      "transactions",
+      "engineering",
+      "technologies",
+      "computer",
+      "software"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/9334768-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Object-Oriented Software Engineering",
+    "authors": [
+      "Ivar Jacobson"
+    ],
+    "isbn13": "9780201544350",
+    "publisher": "Addison-Wesley Pub (Sd)",
+    "year": 1992,
+    "pages": 526,
+    "language": "English",
+    "category": "Computer Science",
+    "field": "Development",
+    "keywords": [
+      "object",
+      "oriented",
+      "software",
+      "engineering",
+      "development"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/135140-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Invitation to Computer Science",
+    "authors": [
+      "G. Michael Schneider",
+      "Judith L. Gersting",
+      "Judith Gersting"
+    ],
+    "isbn13": "9781305075771",
+    "publisher": "Course Technology",
+    "year": 1995,
+    "pages": 734,
+    "language": "English",
+    "category": "Computer Science",
+    "field": "Computer science",
+    "keywords": [
+      "invitation",
+      "computer",
+      "science",
+      "java",
+      "program"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/8524066-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Thân phận của tình yêu",
+    "authors": [
+      "Bảo Ninh"
+    ],
+    "isbn13": "9780099483533",
+    "publisher": "Riverhead Books",
+    "year": 1990,
+    "pages": 233,
+    "language": "Vietnamese",
+    "category": "Computer Science",
+    "field": "Vietnamese Conflict, 1961-1975",
+    "keywords": [
+      "thân",
+      "phận",
+      "tình",
+      "yêu",
+      "vietnamese"
+    ],
+    "description": "On the banks of the Ya Crong Poco river, on the northern flank of the B3 battlefield in the Central Highlands, the Missing In Action Remains-Gathering Team awaits the dry season of 1975.",
+    "cover_path": "https://covers.openlibrary.org/b/id/824217-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "ALA từ điển giải nghĩa thư viện học và tin học Anh-Việt",
+    "authors": [
+      "Vĩnh-Thế Lâm",
+      "Thị Nga Nguyễn"
+    ],
+    "isbn13": "9781883620158",
+    "publisher": "Galen Press",
+    "year": 1996,
+    "pages": 279,
+    "language": "Vietnamese",
+    "category": "Computer Science",
+    "field": "Information science",
+    "keywords": [
+      "ala",
+      "điển",
+      "giải",
+      "nghĩa",
+      "thư"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/14438823-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Món ăn Việt Nam",
+    "authors": [
+      "Văn Châu"
+    ],
+    "isbn13": "9786049262425",
+    "publisher": "Phụ nữ",
+    "year": 2013,
+    "pages": 79,
+    "language": "Vietnamese",
+    "category": "Computer Science",
+    "field": "Vietnamese Cooking",
+    "keywords": [
+      "việt",
+      "nam",
+      "vietnamese",
+      "cooking",
+      "matlagning"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/12136877-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Bí mật Việt Nam qua hồ sơ Wikileaks",
+    "authors": [
+      "Khôi Nguyên",
+      "Tường Cát Hà"
+    ],
+    "isbn13": "9780974447162",
+    "publisher": "Người Việt",
+    "year": 2011,
+    "pages": 304,
+    "language": "Vietnamese",
+    "category": "Computer Science",
+    "field": "Official secrets",
+    "keywords": [
+      "mật",
+      "việt",
+      "nam",
+      "qua",
+      "wikileaks"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/12938809-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Việt-nam phong-tuc =",
+    "authors": [
+      "Phan, Ké̂ Bính"
+    ],
+    "isbn13": "9782855395364",
+    "publisher": "École française d'Extrême-Orient",
+    "year": 1975,
+    "pages": 304,
+    "language": "Vietnamese",
+    "category": "Computer Science",
+    "field": "Social life and customs",
+    "keywords": [
+      "việt",
+      "nam",
+      "phong",
+      "tuc",
+      "social"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/13053787-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Các thú tiêu khiển Việt Nam",
+    "authors": [
+      "Toan Ánh"
+    ],
+    "isbn13": "9786041001596",
+    "publisher": "Nhà xuất bản Trẻ",
+    "year": 2011,
+    "pages": 235,
+    "language": "Vietnamese",
+    "category": "Computer Science",
+    "field": "Amusements",
+    "keywords": [
+      "thú",
+      "tiêu",
+      "khiển",
+      "việt",
+      "nam"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/10656905-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Phát Triên Thng Mai Bên Vng Trên Ia Bàn Tinh Thái Nguyên T Lý Luân ên Thc Tiên",
+    "authors": [
+      "Thi Tình Dng"
+    ],
+    "isbn13": "9786049153525",
+    "publisher": "Unknown Publisher",
+    "year": 2016,
+    "pages": 304,
+    "language": "Vietnamese",
+    "category": "Computer Science",
+    "field": "Software Engineering",
+    "keywords": [
+      "phát",
+      "triên",
+      "thng",
+      "mai",
+      "bên"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Én liệng Truông Mây",
+    "authors": [
+      "Vũ Thanh"
+    ],
+    "isbn13": "9786041055377",
+    "publisher": "NXB Tổng hợp TP.HCM",
+    "year": 2014,
+    "pages": 442,
+    "language": "Vietnamese",
+    "category": "Computer Science",
+    "field": "Fiction",
+    "keywords": [
+      "liệng",
+      "truông",
+      "mây",
+      "fiction",
+      "vietnamese"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Nghề mây tre đan của người Cống ở huyện Mường Tè, tỉnh Lai Châu",
+    "authors": [
+      "Hồng Nhi Vũ",
+      "Hội văn học nghệ thuật các dân tộc thiẻ̂u só̂ Việt Nam"
+    ],
+    "isbn13": "9786047025060",
+    "publisher": "Nhà xuất bản Văn hóa dân tộc",
+    "year": 2019,
+    "pages": 301,
+    "language": "Vietnamese",
+    "category": "Computer Science",
+    "field": "Handicraft",
+    "keywords": [
+      "nghề",
+      "mây",
+      "tre",
+      "đan",
+      "người"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Những điệp viên may mắn",
+    "authors": [
+      "Văn Tàu Nguyễn"
+    ],
+    "isbn13": "9786041095397",
+    "publisher": "Nhà Xuất Bản Trẻ",
+    "year": 2017,
+    "pages": 207,
+    "language": "Vietnamese",
+    "category": "Computer Science",
+    "field": "Military intelligence",
+    "keywords": [
+      "điệp",
+      "viên",
+      "may",
+      "mắn",
+      "military"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Tình khúc Vũ Thành An",
+    "authors": [
+      "Thành An Vũ"
+    ],
+    "isbn13": "9786046821366",
+    "publisher": "Phương Nam",
+    "year": 2015,
+    "pages": 93,
+    "language": "Vietnamese",
+    "category": "Computer Science",
+    "field": "Popular music",
+    "keywords": [
+      "tình",
+      "khúc",
+      "thành",
+      "popular",
+      "music"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Nửa thế kỷ công nghệ thông tin Việt Nam",
+    "authors": [
+      "Lê Thắng Thái"
+    ],
+    "isbn13": "9786047760305",
+    "publisher": "Nhà xuất bản Thế giới",
+    "year": 2019,
+    "pages": 642,
+    "language": "Vietnamese",
+    "category": "Computer Science",
+    "field": "Information technology",
+    "keywords": [
+      "nửa",
+      "công",
+      "nghệ",
+      "thông",
+      "tin"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Sách trắng công nghệ thông tin và truyền thông Việt Nam 2020",
+    "authors": [
+      "Vietnam. Bộ thông tin và truyền thông"
+    ],
+    "isbn13": "9786048051044",
+    "publisher": "Nhà xuất bản Thông tin và truyền thông",
+    "year": 2021,
+    "pages": 91,
+    "language": "Vietnamese",
+    "category": "Computer Science",
+    "field": "Information technology",
+    "keywords": [
+      "sách",
+      "trắng",
+      "công",
+      "nghệ",
+      "thông"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Sách trắng công nghệ thông tin và truyền thông Việt Nam 2019",
+    "authors": [
+      "Vietnam. Bộ thông tin và truyền thông"
+    ],
+    "isbn13": "9786048043353",
+    "publisher": "Nhà xuất bản Thông tin và truyền thông",
+    "year": 2019,
+    "pages": 85,
+    "language": "Vietnamese",
+    "category": "Computer Science",
+    "field": "Information technology",
+    "keywords": [
+      "sách",
+      "trắng",
+      "công",
+      "nghệ",
+      "thông"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Quantum cosmology",
+    "authors": [
+      "Li Zhi Fang",
+      "Remo Ruffini"
+    ],
+    "isbn13": "9789971502935",
+    "publisher": "World Scientific Publishing",
+    "year": 1987,
+    "pages": 335,
+    "language": "English",
+    "category": "Science",
+    "field": "Quantum theory",
+    "keywords": [
+      "quantum",
+      "cosmology",
+      "theory",
+      "gravity",
+      "wave"
+    ],
+    "description": "The standard Big Bang cosmological model is a successful theory to explain the most important astronomical observations, namely, Hubble's redshsift law, the cosmic helium abundance and the cosmic microwave background.",
+    "cover_path": "https://covers.openlibrary.org/b/id/2305052-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Other Worlds",
+    "authors": [
+      "Paul Davies"
+    ],
+    "isbn13": "9780671422271",
+    "publisher": "Simon and Schuster",
+    "year": 1980,
+    "pages": 207,
+    "language": "English",
+    "category": "Science",
+    "field": "Quantum theory",
+    "keywords": [
+      "other",
+      "worlds",
+      "quantum",
+      "theory",
+      "philosophy"
+    ],
+    "description": "In the early 1920s an American physicist, Clinton Joseph Davisson, began a series of investigations for the Bell Telephone Company in which nickel crystals were bombarded by a beam of electrons, similar to the beam which produces an image on a television screen.",
+    "cover_path": "https://covers.openlibrary.org/b/id/95563-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Planck scale effects in astrophysics and cosmology",
+    "authors": [
+      "Giovanni Amelino-Camelia",
+      "Jurek Kowalski-Glikman"
+    ],
+    "isbn13": "9783540252634",
+    "publisher": "Springer",
+    "year": 2005,
+    "pages": 413,
+    "language": "English",
+    "category": "Science",
+    "field": "Astrophysics",
+    "keywords": [
+      "planck",
+      "scale",
+      "effects",
+      "astrophysics",
+      "cosmology"
+    ],
+    "description": "Abstract. Quite unexpectedly, to many of us at least, Planck scale physics has in last years made irruption in present experimental physics.",
+    "cover_path": "https://covers.openlibrary.org/b/id/2220136-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Introduction to General Relativity and Cosmology",
+    "authors": [
+      "Jerzy Plebanski",
+      "Andrzej Krasinski"
+    ],
+    "isbn13": "9780511241253",
+    "publisher": "University of Cambridge ESOL Examinations",
+    "year": 2006,
+    "pages": 546,
+    "language": "English",
+    "category": "Science",
+    "field": "Cosmology",
+    "keywords": [
+      "general",
+      "relativity",
+      "cosmology",
+      "astrophysics",
+      "physics"
+    ],
+    "description": "The name 'relativity' covers two physical theories.",
+    "cover_path": "https://covers.openlibrary.org/b/id/359671-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Theoretical and Observational Cosmology (NATO Science Series C: (closed))",
+    "authors": [
+      "Marc Lachièze-Rey"
+    ],
+    "isbn13": "9780792359463",
+    "publisher": "Springer",
+    "year": 1999,
+    "pages": 420,
+    "language": "English",
+    "category": "Science",
+    "field": "Cosmology",
+    "keywords": [
+      "theoretical",
+      "observational",
+      "cosmology",
+      "nato",
+      "science"
+    ],
+    "description": "A cosmological model represents the universe at a particular scale.",
+    "cover_path": "https://covers.openlibrary.org/b/id/1498843-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Elements of Newtonian mechanics",
+    "authors": [
+      "J. M. Knudsen",
+      "Jens M. Knudsen",
+      "Poul G. Hjorth"
+    ],
+    "isbn13": "9783540608417",
+    "publisher": "Springer",
+    "year": 1995,
+    "pages": 435,
+    "language": "English",
+    "category": "Science",
+    "field": "Mechanics",
+    "keywords": [
+      "elements",
+      "newtonian",
+      "mechanics",
+      "problems",
+      "exercises"
+    ],
+    "description": "It was an important event in the history of physics when Sir Isaac Newton in 1687 published his book Philosophiae Naturalis Principia Mathematica.",
+    "cover_path": "https://covers.openlibrary.org/b/id/2225977-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "The Physics of the Early Universe",
+    "authors": [
+      "E. Papantonopoulos"
+    ],
+    "isbn13": "9783540227120",
+    "publisher": "Springer",
+    "year": 2005,
+    "pages": 300,
+    "language": "English",
+    "category": "Science",
+    "field": "Nuclear astrophysics",
+    "keywords": [
+      "physics",
+      "early",
+      "universe",
+      "nuclear",
+      "astrophysics"
+    ],
+    "description": "In a restricted sense Cosmology is the study of the large scale structure of the universe.",
+    "cover_path": "https://covers.openlibrary.org/b/id/2219184-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Krylov solvers for linear algebraic systems",
+    "authors": [
+      "Charles George Broyden",
+      "Maria Teresa Vespucci"
+    ],
+    "isbn13": "9780080478876",
+    "publisher": "Elsevier Science",
+    "year": 2004,
+    "pages": 342,
+    "language": "English",
+    "category": "Science",
+    "field": "Numerical solutions",
+    "keywords": [
+      "krylov",
+      "solvers",
+      "linear",
+      "algebraic",
+      "systems"
+    ],
+    "description": "We wish to solve the system of linear equations Ax = b where A Rm xn is a real large sparse matrix and b is a real vector.",
+    "cover_path": "https://covers.openlibrary.org/b/id/1233060-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Differential equations, dynamical systems, and an introduction to chaos",
+    "authors": [
+      "Morris W. Hirsch",
+      "Morris W. Hirsch",
+      "Stephen Smale"
+    ],
+    "isbn13": "9780123820105",
+    "publisher": "Elsevier Science & Technology",
+    "year": 2003,
+    "pages": 425,
+    "language": "English",
+    "category": "Science",
+    "field": "Chaotic behavior in systems",
+    "keywords": [
+      "differential",
+      "equations",
+      "dynamical",
+      "systems",
+      "chaos"
+    ],
+    "description": "The differential equation familiar to all calculus students dx/dt = ax is the simplest differential equation.",
+    "cover_path": "https://covers.openlibrary.org/b/id/14403477-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Convolution operators and factorization of almost periodic matrix functions",
+    "authors": [
+      "Albrecht Böttcher",
+      "Yuri I. Karlovich",
+      "Ilya M. Spitkovsky"
+    ],
+    "isbn13": "9783034881524",
+    "publisher": "Birkhäuser Basel",
+    "year": 2002,
+    "pages": 473,
+    "language": "English",
+    "category": "Science",
+    "field": "Factorization (Mathematics)",
+    "keywords": [
+      "convolution",
+      "operators",
+      "factorization",
+      "almost",
+      "periodic"
+    ],
+    "description": "In this chapter we introduce convolution operators on the line, on a half-line, and on finite intervals.",
+    "cover_path": "https://covers.openlibrary.org/b/id/5364675-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Physics for scientists and engineers with modern physics",
+    "authors": [
+      "Douglas C. Giancoli"
+    ],
+    "isbn13": "9780136740520",
+    "publisher": "Pearson College Div",
+    "year": 1988,
+    "pages": 1088,
+    "language": "English",
+    "category": "Science",
+    "field": "Physics",
+    "keywords": [
+      "physics",
+      "scientists",
+      "engineers",
+      "textbooks",
+      "natuurkunde"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/81753-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Quantum gravity, quantum cosmology, and Lorentzian geometries",
+    "authors": [
+      "Giampiero Esposito"
+    ],
+    "isbn13": "9780387558363",
+    "publisher": "Springer Verlag",
+    "year": 1992,
+    "pages": 349,
+    "language": "English",
+    "category": "Science",
+    "field": "Quantum gravity",
+    "keywords": [
+      "quantum",
+      "gravity",
+      "cosmology",
+      "lorentzian",
+      "geometries"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/8712446-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Quantum cosmology and baby universes",
+    "authors": [
+      "Jerusalem Winter School for Theoretical Physics. (7th 1989-1990 Jerusalem)",
+      "S. Coleman",
+      "J. B. Hartle"
+    ],
+    "isbn13": "9781322063669",
+    "publisher": "World Scientific Pub Co Inc",
+    "year": 1991,
+    "pages": 300,
+    "language": "English",
+    "category": "Science",
+    "field": "Congresses",
+    "keywords": [
+      "quantum",
+      "cosmology",
+      "baby",
+      "universes",
+      "congresses"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/8662328-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Relativistic cosmology",
+    "authors": [
+      "George F. R. Ellis"
+    ],
+    "isbn13": "9781139210539",
+    "publisher": "Cambridge University Press",
+    "year": 2012,
+    "pages": 622,
+    "language": "English",
+    "category": "Science",
+    "field": "SCIENCE / Cosmology",
+    "keywords": [
+      "relativistic",
+      "cosmology",
+      "science",
+      "astrophysics",
+      "quantum"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/8714546-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Lost in math",
+    "authors": [
+      "Sabine Hossenfelder"
+    ],
+    "isbn13": "9788378864592",
+    "publisher": "Copernicus Center Press",
+    "year": 2018,
+    "pages": 326,
+    "language": "English",
+    "category": "Science",
+    "field": "Quantum theory",
+    "keywords": [
+      "lost",
+      "math",
+      "quantum",
+      "theory",
+      "aesthetics"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/12391450-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Lectures on Particle Physics, Astrophysics and Cosmology",
+    "authors": [
+      "Carlos Merino"
+    ],
+    "isbn13": "9783319122373",
+    "publisher": "Springer",
+    "year": 2014,
+    "pages": 480,
+    "language": "English",
+    "category": "Science",
+    "field": "Astrophysics",
+    "keywords": [
+      "lectures",
+      "particle",
+      "physics",
+      "astrophysics",
+      "cosmology"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/10211799-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Relativistic astrophysics and cosmology",
+    "authors": [
+      "Peter Höyng"
+    ],
+    "isbn13": "9781402045219",
+    "publisher": "Springer",
+    "year": 2006,
+    "pages": 291,
+    "language": "English",
+    "category": "Science",
+    "field": "Relativistic astrophysics",
+    "keywords": [
+      "relativistic",
+      "astrophysics",
+      "cosmology",
+      "physics",
+      "astronomy"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/8714541-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Quantum",
+    "authors": [
+      "Edgard Elbaz"
+    ],
+    "isbn13": "9783642643279",
+    "publisher": "Springer Berlin Heidelberg",
+    "year": 1998,
+    "pages": 613,
+    "language": "English",
+    "category": "Science",
+    "field": "Quantum theory",
+    "keywords": [
+      "quantum",
+      "theory",
+      "astronomy",
+      "physics",
+      "astrophysics"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/8712606-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Quantum Gravity and Quantum Cosmology",
+    "authors": [
+      "Gianluca Calcagni"
+    ],
+    "isbn13": "9783642330360",
+    "publisher": "Springer Berlin Heidelberg",
+    "year": 2013,
+    "pages": 399,
+    "language": "English",
+    "category": "Science",
+    "field": "Astronomy",
+    "keywords": [
+      "quantum",
+      "gravity",
+      "cosmology",
+      "astronomy",
+      "relativity"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/8712445-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Beyond Einstein Gravity",
+    "authors": [
+      "Valerio Faraoni"
+    ],
+    "isbn13": "9789400701649",
+    "publisher": "Springer Science+Business Media B.V.",
+    "year": 2010,
+    "pages": 448,
+    "language": "English",
+    "category": "Science",
+    "field": "Mathematics",
+    "keywords": [
+      "beyond",
+      "einstein",
+      "gravity",
+      "mathematics",
+      "astronomy"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/8623007-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Particle Physics and Astrophysics Current Viewpoints",
+    "authors": [
+      "Heinrich Mitter"
+    ],
+    "isbn13": "9783642743931",
+    "publisher": "Springer Berlin Heidelberg",
+    "year": 1989,
+    "pages": 309,
+    "language": "English",
+    "category": "Science",
+    "field": "Quantum theory",
+    "keywords": [
+      "particle",
+      "physics",
+      "astrophysics",
+      "current",
+      "viewpoints"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/9324925-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Văn học hiện đại",
+    "authors": [
+      "Thiên Thụ Nguyễn"
+    ],
+    "isbn13": "9780978082123",
+    "publisher": "Gia Hội",
+    "year": 2006,
+    "pages": 304,
+    "language": "Vietnamese",
+    "category": "Science",
+    "field": "Vietnamese literature",
+    "keywords": [
+      "văn",
+      "học",
+      "hiện",
+      "đại",
+      "vietnamese"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/12943003-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Kinh Việt",
+    "authors": [
+      "Nam Thiên"
+    ],
+    "isbn13": "9781875413003",
+    "publisher": "Hoa Tiên Rò̂ng",
+    "year": 1993,
+    "pages": 534,
+    "language": "Vietnamese",
+    "category": "Science",
+    "field": "History",
+    "keywords": [
+      "kinh",
+      "việt",
+      "history",
+      "vietnamese",
+      "national"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/10772888-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Gạch ngói và vật liệu trang trí trên mái thời Lý-Trần-Hồ",
+    "authors": [
+      "Hồng Sơn Đặng"
+    ],
+    "isbn13": "9786047717439",
+    "publisher": "Nhà xuất bản Thế giới",
+    "year": 2016,
+    "pages": 581,
+    "language": "Vietnamese",
+    "category": "Science",
+    "field": "Architectural Decoration and ornament",
+    "keywords": [
+      "gạch",
+      "ngói",
+      "vật",
+      "liệu",
+      "trang"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Bang tù sinh vât, lich su, đia lý",
+    "authors": [
+      "Helena Korpela",
+      "Sirpa-Leena Rusanen",
+      "Helena Samuli"
+    ],
+    "isbn13": "9789517194051",
+    "publisher": "Ban giáo duc",
+    "year": 1995,
+    "pages": 136,
+    "language": "Vietnamese",
+    "category": "Science",
+    "field": "Sanakirjat",
+    "keywords": [
+      "bang",
+      "sinh",
+      "vât",
+      "lich",
+      "đia"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Đế quốc An Nam và người dân An Nam",
+    "authors": [
+      "J. Silvestre",
+      "Tín Dụng Phan"
+    ],
+    "isbn13": "9786048451707",
+    "publisher": "Nhà xuất bản Đà Nẵng",
+    "year": 2020,
+    "pages": 342,
+    "language": "Vietnamese",
+    "category": "Science",
+    "field": "Description and travel",
+    "keywords": [
+      "quốc",
+      "nam",
+      "người",
+      "dân",
+      "description"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Hang công chúa",
+    "authors": [
+      "A Kiều Lý",
+      "Hội văn học nghệ thuật các dân tộc thiẻ̂u só̂ Việt Nam"
+    ],
+    "isbn13": "9786049771804",
+    "publisher": "Nhà xuất bản Hội nhà văn",
+    "year": 2019,
+    "pages": 251,
+    "language": "Vietnamese",
+    "category": "Science",
+    "field": "Vietnamese Short stories",
+    "keywords": [
+      "hang",
+      "công",
+      "chúa",
+      "vietnamese",
+      "short"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Em, facebook và tôi",
+    "authors": [
+      "Quang Minh Lưu"
+    ],
+    "isbn13": "9786046929833",
+    "publisher": "NXB Tổng hợp TP.HCM",
+    "year": 2014,
+    "pages": 215,
+    "language": "Vietnamese",
+    "category": "Science",
+    "field": "Vietnamese Short stories",
+    "keywords": [
+      "facebook",
+      "tôi",
+      "vietnamese",
+      "short",
+      "stories"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "24 cung bậc trái tim",
+    "authors": [
+      "Trang Thơ",
+      "Lâm Moon",
+      "Xuân Oanh"
+    ],
+    "isbn13": "9786041045224",
+    "publisher": "NXB Tổng hợp TP.HCM",
+    "year": 2014,
+    "pages": 224,
+    "language": "Vietnamese",
+    "category": "Science",
+    "field": "Vietnamese Short stories",
+    "keywords": [
+      "cung",
+      "bậc",
+      "trái",
+      "tim",
+      "vietnamese"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Mùa giã cốm",
+    "authors": [
+      "Nguyễn Anh Trần"
+    ],
+    "isbn13": "9786049895357",
+    "publisher": "Nhà xuất bản Văn học",
+    "year": 2020,
+    "pages": 238,
+    "language": "Vietnamese",
+    "category": "Science",
+    "field": "Social life and customs",
+    "keywords": [
+      "mùa",
+      "giã",
+      "cốm",
+      "social",
+      "life"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Tâm bệnh học",
+    "authors": [
+      "Toàn Phạm"
+    ],
+    "isbn13": "9781450777834",
+    "publisher": "Toàn Phạm",
+    "year": 2011,
+    "pages": 404,
+    "language": "Vietnamese",
+    "category": "Science",
+    "field": "Psychiatry",
+    "keywords": [
+      "tâm",
+      "bệnh",
+      "học",
+      "psychiatry",
+      "mental"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Anh Thơ toàn tập",
+    "authors": [
+      "Anh Thơ",
+      "Cẩm Thơ"
+    ],
+    "isbn13": "9786049760433",
+    "publisher": "Nhà xuất bản Văn học",
+    "year": 2018,
+    "pages": 304,
+    "language": "Vietnamese",
+    "category": "Science",
+    "field": "Vietnamese Poets",
+    "keywords": [
+      "anh",
+      "thơ",
+      "toàn",
+      "vietnamese",
+      "poets"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Vũ Trụ Từ Hư Không",
+    "authors": [
+      "Dong Dong Yen"
+    ],
+    "isbn13": "9781981985289",
+    "publisher": "CreateSpace Independent Publishing Platform",
+    "year": 2017,
+    "pages": 244,
+    "language": "Vietnamese",
+    "category": "Science",
+    "field": "Physics",
+    "keywords": [
+      "trụ",
+      "không",
+      "science",
+      "physics",
+      "mathematics"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Cuốn Sách Lớn đầu tiên của tớ",
+    "authors": [
+      "Catherine D. Hughes"
+    ],
+    "isbn13": "9786042011853",
+    "publisher": "NXB Tổng hợp TP.HCM",
+    "year": 2015,
+    "pages": 127,
+    "language": "Vietnamese",
+    "category": "Science",
+    "field": "Juvenile literature",
+    "keywords": [
+      "cuốn",
+      "sách",
+      "lớn",
+      "đầu",
+      "tiên"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "The Psychology of Everyday Things",
+    "authors": [
+      "Donald A. Norman"
+    ],
+    "isbn13": "9780465072996",
+    "publisher": "MIT Press",
+    "year": 1988,
+    "pages": 271,
+    "language": "English",
+    "category": "Non-Fiction",
+    "field": "Ergonomie",
+    "keywords": [
+      "psychology",
+      "everyday",
+      "things",
+      "ergonomie",
+      "industrial"
+    ],
+    "description": "\"You would need an engineering degree from MIT to work this,\" someone once told me, shaking his head in puzzlement over his brand new digital watch.",
+    "cover_path": "https://covers.openlibrary.org/b/id/10007224-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "The psychology of decision making",
+    "authors": [
+      "Lee Roy Beach",
+      "Lee R. (Roy) Beach",
+      "Terry Connolly"
+    ],
+    "isbn13": "9781322283234",
+    "publisher": "SAGE Publications, Incorporated",
+    "year": 1997,
+    "pages": 228,
+    "language": "English",
+    "category": "Non-Fiction",
+    "field": "Decision making",
+    "keywords": [
+      "psychology",
+      "decision",
+      "making",
+      "organization",
+      "management"
+    ],
+    "description": "To better understand the problems Ralph faces, we need way of structuring our thinking.",
+    "cover_path": "https://covers.openlibrary.org/b/id/511355-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Behavioral Insights",
+    "authors": [
+      "Michael Hallsworth",
+      "Elspeth Kirkman"
+    ],
+    "isbn13": "9780262539401",
+    "publisher": "MIT Press",
+    "year": 2020,
+    "pages": 140,
+    "language": "English",
+    "category": "Non-Fiction",
+    "field": "Social history",
+    "keywords": [
+      "behavioral",
+      "insights",
+      "social",
+      "history",
+      "political"
+    ],
+    "description": "The idea of a “behavioral” solution or approach should become meaningless, since the principles will have become absorbed into standard ways of working.",
+    "cover_path": "https://covers.openlibrary.org/b/id/13753112-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Why Smart People Make Big Money Mistakes - And How to Correct Them",
+    "authors": [
+      "Gary Belsky",
+      "Thomas Gilovich"
+    ],
+    "isbn13": "9780684859385",
+    "publisher": "Simon & Schuster",
+    "year": 2000,
+    "pages": 220,
+    "language": "English",
+    "category": "Non-Fiction",
+    "field": "Personal Finance",
+    "keywords": [
+      "why",
+      "smart",
+      "people",
+      "make",
+      "big"
+    ],
+    "description": "By the third day of their honeymoon in Las Vegas, the newlyweds had lost their $1,000 gambling allowance.",
+    "cover_path": "https://covers.openlibrary.org/b/id/428102-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Resource-allocation behavior",
+    "authors": [
+      "Harvey J. Langholtz",
+      "Antoinette T. Marty",
+      "Christopher T. Ball"
+    ],
+    "isbn13": "9781402072277",
+    "publisher": "Springer London, Limited",
+    "year": 2002,
+    "pages": 248,
+    "language": "English",
+    "category": "Non-Fiction",
+    "field": "Resource allocation",
+    "keywords": [
+      "resource",
+      "allocation",
+      "behavior",
+      "decision",
+      "making"
+    ],
+    "description": "How do people make decisions about the allocation of resources?",
+    "cover_path": "https://covers.openlibrary.org/b/id/1734712-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "The Art of War",
+    "authors": [
+      "孙武 (Sun Tzu)"
+    ],
+    "isbn13": "9798640575125",
+    "publisher": "Shi jie shu ju",
+    "year": 2016,
+    "pages": 90,
+    "language": "English",
+    "category": "Non-Fiction",
+    "field": "Open Library Staff Picks",
+    "keywords": [
+      "art",
+      "war",
+      "open",
+      "library",
+      "staff"
+    ],
+    "description": "SUN TZU SAID: The military is a great matter of the state.",
+    "cover_path": "https://covers.openlibrary.org/b/id/4849549-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "The Prince",
+    "authors": [
+      "Niccolò Machiavelli"
+    ],
+    "isbn13": "9798747013209",
+    "publisher": "Sensoni",
+    "year": 2016,
+    "pages": 156,
+    "language": "English",
+    "category": "Non-Fiction",
+    "field": "Political science, early works to 1800",
+    "keywords": [
+      "prince",
+      "political",
+      "science",
+      "early",
+      "works"
+    ],
+    "description": "All the states, all the dominions that have held over men, have been either republics or principalities.",
+    "cover_path": "https://covers.openlibrary.org/b/id/12726168-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Misbehaving",
+    "authors": [
+      "Richard H. Thaler"
+    ],
+    "isbn13": "9780393352795",
+    "publisher": "Norton & Company, Incorporated, W. W.",
+    "year": 2015,
+    "pages": 432,
+    "language": "English",
+    "category": "Non-Fiction",
+    "field": "behavioral economics",
+    "keywords": [
+      "misbehaving",
+      "behavioral",
+      "economics",
+      "psychology",
+      "decision"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/8270508-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Thinking in Bets",
+    "authors": [
+      "Annie Duke"
+    ],
+    "isbn13": "9780735216372",
+    "publisher": "Mediacat Kitaplari",
+    "year": 2018,
+    "pages": 276,
+    "language": "English",
+    "category": "Non-Fiction",
+    "field": "Management games",
+    "keywords": [
+      "thinking",
+      "bets",
+      "management",
+      "games",
+      "decision"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/8792782-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Nudge",
+    "authors": [
+      "Richard H. Thaler",
+      "Cass R. Sunstein"
+    ],
+    "isbn13": "9780141976105",
+    "publisher": "Yale University Press",
+    "year": 2008,
+    "pages": 312,
+    "language": "English",
+    "category": "Non-Fiction",
+    "field": "Business",
+    "keywords": [
+      "nudge",
+      "business",
+      "choice",
+      "psychology",
+      "consumer"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/6402116-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Predictably Irrational",
+    "authors": [
+      "Dan Ariely"
+    ],
+    "isbn13": "9780061353239",
+    "publisher": "Harper Perennial",
+    "year": 2008,
+    "pages": 368,
+    "language": "English",
+    "category": "Non-Fiction",
+    "field": "Psychological aspects of Economics",
+    "keywords": [
+      "predictably",
+      "irrational",
+      "psychological",
+      "aspects",
+      "economics"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/2314080-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "A course in behavioral economics",
+    "authors": [
+      "Erik Angner"
+    ],
+    "isbn13": "9781137512925",
+    "publisher": "Red Globe Press",
+    "year": 2012,
+    "pages": 336,
+    "language": "English",
+    "category": "Non-Fiction",
+    "field": "Economics",
+    "keywords": [
+      "course",
+      "behavioral",
+      "economics",
+      "business",
+      "general"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/10326568-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Handbook of behavioral economics",
+    "authors": [
+      "Benjamin Gilad",
+      "Stanley Kaish"
+    ],
+    "isbn13": "9780892327010",
+    "publisher": "Jai",
+    "year": 1986,
+    "pages": 376,
+    "language": "English",
+    "category": "Non-Fiction",
+    "field": "Economics",
+    "keywords": [
+      "behavioral",
+      "economics",
+      "handbooks",
+      "manuals",
+      "psychological"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/4761405-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Psychological foundations of marketing",
+    "authors": [
+      "Allan J. Kimmel"
+    ],
+    "isbn13": "9781315436074",
+    "publisher": "Taylor & Francis Group",
+    "year": 2012,
+    "pages": 376,
+    "language": "English",
+    "category": "Non-Fiction",
+    "field": "Marketing",
+    "keywords": [
+      "psychological",
+      "foundations",
+      "marketing",
+      "aspects",
+      "aspect"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/13614454-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Real-World Decision Making",
+    "authors": [
+      "Morris Altman"
+    ],
+    "isbn13": "9781440828157",
+    "publisher": "Greenwood, An imprint of ABC-CLIO, LLC",
+    "year": 2015,
+    "pages": 499,
+    "language": "English",
+    "category": "Non-Fiction",
+    "field": "Economics, psychological aspects",
+    "keywords": [
+      "real",
+      "world",
+      "decision",
+      "making",
+      "economics"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/14308203-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Neuroeconomics",
+    "authors": [
+      "Paul W. Glimcher",
+      "Colin F. Camerer",
+      "Ernst Fehr"
+    ],
+    "isbn13": "9780123741769",
+    "publisher": "Academic Press",
+    "year": 2008,
+    "pages": 549,
+    "language": "English",
+    "category": "Non-Fiction",
+    "field": "Neuroeconomics",
+    "keywords": [
+      "neuroeconomics",
+      "economic",
+      "man",
+      "decision",
+      "making"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/6756470-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Behavioral finance and investor types",
+    "authors": [
+      "Michael M. Pompian"
+    ],
+    "isbn13": "9781118011508",
+    "publisher": "Wiley",
+    "year": 2012,
+    "pages": 256,
+    "language": "English",
+    "category": "Non-Fiction",
+    "field": "Investments",
+    "keywords": [
+      "behavioral",
+      "finance",
+      "investor",
+      "types",
+      "business"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/7268872-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Why smart people make big money mistakes--and how to correct them",
+    "authors": [
+      "Gary Belsky"
+    ],
+    "isbn13": "9780684844930",
+    "publisher": "Simon & Schuster",
+    "year": 1999,
+    "pages": 220,
+    "language": "English",
+    "category": "Non-Fiction",
+    "field": "Personal Finance",
+    "keywords": [
+      "why",
+      "smart",
+      "people",
+      "make",
+      "big"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/6797994-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Modern developments in behavioral economics",
+    "authors": [
+      "J. Malcolm Dowling",
+      "John Malcolm Dowling",
+      "Yap Chin-Fang"
+    ],
+    "isbn13": "9789813203372",
+    "publisher": "World Scientific Publishing Company",
+    "year": 2007,
+    "pages": 453,
+    "language": "English",
+    "category": "Non-Fiction",
+    "field": "Behaviorisme",
+    "keywords": [
+      "developments",
+      "behavioral",
+      "economics",
+      "behaviorisme",
+      "besliskunde"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/3358408-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Decision Making in the Workplace",
+    "authors": [
+      "Lee Roy Beach"
+    ],
+    "isbn13": "9781317779285",
+    "publisher": "Lawrence Erlbaum Associates",
+    "year": 1996,
+    "pages": 224,
+    "language": "English",
+    "category": "Non-Fiction",
+    "field": "Verbeelding",
+    "keywords": [
+      "decision",
+      "making",
+      "workplace",
+      "verbeelding",
+      "moral"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/4695662-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Handbook of consumer psychology",
+    "authors": [
+      "Paul M. Herr",
+      "Frank R. Kardes"
+    ],
+    "isbn13": "9781317300786",
+    "publisher": "Routledge",
+    "year": 2007,
+    "pages": 1296,
+    "language": "English",
+    "category": "Non-Fiction",
+    "field": "Marketing",
+    "keywords": [
+      "consumer",
+      "psychology",
+      "marketing",
+      "behavior",
+      "advertising"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/2641086-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Nhất thống sơn hà",
+    "authors": [
+      "Vũ Thanh"
+    ],
+    "isbn13": "9780996111317",
+    "publisher": "Nhà xuất bản Hội nhà văn",
+    "year": 2015,
+    "pages": 422,
+    "language": "Vietnamese",
+    "category": "Non-Fiction",
+    "field": "Fiction",
+    "keywords": [
+      "nhất",
+      "thống",
+      "sơn",
+      "fiction",
+      "history"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/12464849-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Tìm hiêʼu nưó̓c Mỹ",
+    "authors": [
+      "Dúʼc Trí Tạ"
+    ],
+    "isbn13": "9780991093724",
+    "publisher": "Việt Tide",
+    "year": 2015,
+    "pages": 206,
+    "language": "Vietnamese",
+    "category": "Non-Fiction",
+    "field": "History",
+    "keywords": [
+      "tìm",
+      "hiê",
+      "nưó",
+      "history",
+      "politics"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/12940060-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Trié̂t học là gì?",
+    "authors": [
+      "Công Tié̂n Trà̂n"
+    ],
+    "isbn13": "9780966854244",
+    "publisher": "Văn Gia",
+    "year": 1999,
+    "pages": 60,
+    "language": "Vietnamese",
+    "category": "Non-Fiction",
+    "field": "Philosophy",
+    "keywords": [
+      "trié",
+      "học",
+      "philosophy",
+      "non-fiction",
+      "history"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/12754745-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Top 10 kỹ năng mềm cho bạn trẻ",
+    "authors": [
+      "Vĩnh Thắng"
+    ],
+    "isbn13": "9786041003514",
+    "publisher": "Nhà xuất bản Trẻ",
+    "year": 2012,
+    "pages": 154,
+    "language": "Vietnamese",
+    "category": "Non-Fiction",
+    "field": "Interpersonal relations",
+    "keywords": [
+      "top",
+      "năng",
+      "mềm",
+      "bạn",
+      "trẻ"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/10651810-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "15 kỹ năng sinh tồn trong công sở",
+    "authors": [
+      "Debra Fine"
+    ],
+    "isbn13": "9786046517085",
+    "publisher": "Nhà xuá̂t bản Lao động-xã hội",
+    "year": 2014,
+    "pages": 238,
+    "language": "Vietnamese",
+    "category": "Non-Fiction",
+    "field": "Business communication",
+    "keywords": [
+      "năng",
+      "sinh",
+      "tồn",
+      "công",
+      "business"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/10726123-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Kinh tế Việt Nam năm 2012",
+    "authors": [
+      "Ké̂ Tuá̂n Nguyễn",
+      "Trường đại học kinh tế quốc dân Hà Nội"
+    ],
+    "isbn13": "9786049274596",
+    "publisher": "Nhà xuất bản Đại học kinh tế quốc dân",
+    "year": 2013,
+    "pages": 263,
+    "language": "Vietnamese",
+    "category": "Non-Fiction",
+    "field": "Economic conditions",
+    "keywords": [
+      "kinh",
+      "việt",
+      "nam",
+      "năm",
+      "2012"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Một tư duy khác về kinh tế và xã hội Việt Nam",
+    "authors": [
+      "Alan Phan"
+    ],
+    "isbn13": "9786046500230",
+    "publisher": "ThaiHaBooks",
+    "year": 2011,
+    "pages": 183,
+    "language": "Vietnamese",
+    "category": "Non-Fiction",
+    "field": "Economic conditions",
+    "keywords": [
+      "duy",
+      "khác",
+      "kinh",
+      "hội",
+      "việt"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Cư dân Faifo-Hội An trong lịch sử",
+    "authors": [
+      "Chí Trung Nguyẽ̂n"
+    ],
+    "isbn13": "9786046200581",
+    "publisher": "Nhà xuất bản Đại học quốc gia Hà Nội",
+    "year": 2010,
+    "pages": 379,
+    "language": "Vietnamese",
+    "category": "Non-Fiction",
+    "field": "Social life and customs",
+    "keywords": [
+      "dân",
+      "faifo",
+      "hội",
+      "lịch",
+      "social"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Lịch sử Việt Nam",
+    "authors": [
+      "Ngọc Liễn Tạ"
+    ],
+    "isbn13": "9786049021688",
+    "publisher": "Khoa học xã hội",
+    "year": 2007,
+    "pages": 304,
+    "language": "Vietnamese",
+    "category": "Non-Fiction",
+    "field": "History",
+    "keywords": [
+      "lịch",
+      "việt",
+      "nam",
+      "history",
+      "non-fiction"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Điện Biên Phủ, điẻ̂m hẹn lịch sử",
+    "authors": [
+      "Võ, Nguyên Giáp",
+      "Nguyên Giáp Võ"
+    ],
+    "isbn13": "9789800117484",
+    "publisher": "Nha xuat ban Quân đội nhân dân",
+    "year": 2000,
+    "pages": 474,
+    "language": "Vietnamese",
+    "category": "Non-Fiction",
+    "field": "Indochinese War, 1946-1954",
+    "keywords": [
+      "đie",
+      "bie",
+      "phu",
+      "dien",
+      "bien"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Tâm lý xã hội",
+    "authors": [
+      "Vũ, Dũng (Professor of psychology)"
+    ],
+    "isbn13": "9786049004315",
+    "publisher": "Nhà xuất bản Từ điển bách khoa",
+    "year": 2011,
+    "pages": 258,
+    "language": "Vietnamese",
+    "category": "Non-Fiction",
+    "field": "Social psychology",
+    "keywords": [
+      "tâm",
+      "hội",
+      "social",
+      "psychology",
+      "non-fiction"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Giáo Trình Nguyên Mẫu Tâm lý Học",
+    "authors": [
+      "Philippe Ngo"
+    ],
+    "isbn13": "9781087968087",
+    "publisher": "Anh, Nhan",
+    "year": 2023,
+    "pages": 304,
+    "language": "Vietnamese",
+    "category": "Non-Fiction",
+    "field": "History",
+    "keywords": [
+      "nguyên",
+      "mẫu",
+      "tâm",
+      "học",
+      "non-fiction"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Lão-tử",
+    "authors": [
+      "Ngô, Tá̂t Tó̂"
+    ],
+    "isbn13": "9782868130204",
+    "publisher": "Institut de l'Asie du Sud-Est",
+    "year": 1987,
+    "pages": 116,
+    "language": "Vietnamese",
+    "category": "Non-Fiction",
+    "field": "Taoism",
+    "keywords": [
+      "taoism",
+      "non-fiction",
+      "history",
+      "economics",
+      "society"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Maurice",
+    "authors": [
+      "E. M. Forster"
+    ],
+    "isbn13": "9782264038470",
+    "publisher": "Audible Studios on Brilliance Audio",
+    "year": 1971,
+    "pages": 256,
+    "language": "English",
+    "category": "Fiction",
+    "field": "Fiction",
+    "keywords": [
+      "maurice",
+      "fiction",
+      "gay",
+      "men",
+      "england"
+    ],
+    "description": "Once a term the whole school went for a walk-that is to say the three masters took part as well as all the boys.",
+    "cover_path": "https://covers.openlibrary.org/b/id/1364882-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Pollyanna",
+    "authors": [
+      "Eleanor Hodgman Porter",
+      "Porter",
+      "Neil Reed"
+    ],
+    "isbn13": "9781533654984",
+    "publisher": "HarperCollins Publishers Limited",
+    "year": 2016,
+    "pages": 194,
+    "language": "English",
+    "category": "Fiction",
+    "field": "Aunts",
+    "keywords": [
+      "pollyanna",
+      "aunts",
+      "cheerfulness",
+      "classic",
+      "literature"
+    ],
+    "description": "With a frown Miss Polly folded the letter and tucked it into its envelope.",
+    "cover_path": "https://covers.openlibrary.org/b/id/902113-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Treasure Island",
+    "authors": [
+      "Robert Louis Stevenson"
+    ],
+    "isbn13": "9798540664516",
+    "publisher": "Tutis Digital Publishing Pvt. Limited",
+    "year": 2016,
+    "pages": 248,
+    "language": "English",
+    "category": "Fiction",
+    "field": "Fiction",
+    "keywords": [
+      "treasure",
+      "island",
+      "fiction",
+      "imaginary",
+      "place"
+    ],
+    "description": "SQUIRE TRELAWNEY, le Dr Livesey et le reste de ces messieurs m'ayant demandé d'écrire tous les détails concernant l'île au trésor, du début à la fin, en ne conservant que les coordonnées de l'île, et ce uniquement parce qu'il y a encore un trésor qui n'a pas encore été levé, je prends ma plume en l'an de grâce 17 et remonte jusqu'à l'époque où mon père tenait l'auberge de l'Amiral Benbow et où le vieux marin brun au sabre coupé a pris pour la première fois son logement sous notre toit.",
+    "cover_path": "https://covers.openlibrary.org/b/id/13859660-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Dracula",
+    "authors": [
+      "Bram Stoker"
+    ],
+    "isbn13": "9780754055471",
+    "publisher": "Yoyo Music USA Inc",
+    "year": 2016,
+    "pages": 384,
+    "language": "English",
+    "category": "Fiction",
+    "field": "English literature",
+    "keywords": [
+      "dracula",
+      "english",
+      "literature",
+      "fiction",
+      "horror"
+    ],
+    "description": "How these papers have been placed in sequence will be made manifest in the reading of them.",
+    "cover_path": "https://covers.openlibrary.org/b/id/12216503-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "The Secret Garden",
+    "authors": [
+      "Frances Hodgson Burnett"
+    ],
+    "isbn13": "9781074566227",
+    "publisher": "Tutis Digital Publishing Pvt. Limited",
+    "year": 2016,
+    "pages": 256,
+    "language": "English",
+    "category": "Fiction",
+    "field": "Fiction, general",
+    "keywords": [
+      "secret",
+      "garden",
+      "fiction",
+      "general",
+      "friendship"
+    ],
+    "description": "Near everyone agreed Mary Lennox was a most disagreeable child.",
+    "cover_path": "https://covers.openlibrary.org/b/id/12622062-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Persuasion",
+    "authors": [
+      "Jane Austen"
+    ],
+    "isbn13": "9788401461644",
+    "publisher": "Murine Publications",
+    "year": 2016,
+    "pages": 268,
+    "language": "English",
+    "category": "Fiction",
+    "field": "Fiction, Romance, Historical, Regency",
+    "keywords": [
+      "persuasion",
+      "fiction",
+      "romance",
+      "historical",
+      "regency"
+    ],
+    "description": "SIR WALTER ELLIOT, of Kellynch Hall, in Somersetshire, was a man who, for his own amusement, never took up any book but the Baronetage; there he found occupation for an idle hour, and consolation in a distressed one; there his faculties were roused into admiration and respect, by contemplating the limited remnant of the earliest patents; there any unwelcome sensations, arising from domestic affairs, changed naturally into pity and contempt.",
+    "cover_path": "https://covers.openlibrary.org/b/id/12824691-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Summer",
+    "authors": [
+      "Edith Wharton"
+    ],
+    "isbn13": "9780786172931",
+    "publisher": "G.K. Hall",
+    "year": 2016,
+    "pages": 168,
+    "language": "English",
+    "category": "Fiction",
+    "field": "Young women, fiction",
+    "keywords": [
+      "summer",
+      "young",
+      "women",
+      "fiction",
+      "guardian"
+    ],
+    "description": "A girl came out of lawyer Royall's house, at the end of the one street of North Dormer, and stood on the doorstep.",
+    "cover_path": "https://covers.openlibrary.org/b/id/9329550-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Little Women",
+    "authors": [
+      "Louisa May Alcott"
+    ],
+    "isbn13": "9798500433633",
+    "publisher": "Dutton",
+    "year": 2016,
+    "pages": 416,
+    "language": "English",
+    "category": "Fiction",
+    "field": "Romans",
+    "keywords": [
+      "little",
+      "women",
+      "romans",
+      "jeunes",
+      "filles"
+    ],
+    "description": "CHRISTMAS won't be Christmas without any pres- \" grumbled Jo, lying on the rug.",
+    "cover_path": "https://covers.openlibrary.org/b/id/8775559-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Nervous Conditions",
+    "authors": [
+      "Tsitsi Dangarembga"
+    ],
+    "isbn13": "9780571368136",
+    "publisher": "Seal",
+    "year": 1988,
+    "pages": 205,
+    "language": "English",
+    "category": "Fiction",
+    "field": "African fiction (English)",
+    "keywords": [
+      "nervous",
+      "conditions",
+      "african",
+      "fiction",
+      "english"
+    ],
+    "description": "I was not sorry when my brother died.",
+    "cover_path": "https://covers.openlibrary.org/b/id/7934158-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "La Peste",
+    "authors": [
+      "Albert Camus"
+    ],
+    "isbn13": "9789579093675",
+    "publisher": "Quality Paperback Book Club",
+    "year": 2016,
+    "pages": 278,
+    "language": "English",
+    "category": "Fiction",
+    "field": "Fiction",
+    "keywords": [
+      "peste",
+      "fiction",
+      "plague",
+      "literature",
+      "epidemics"
+    ],
+    "description": "De merkwaardige gebeurtenissen die in deze kroniek worden beschreven, vonden plaats in 194., in Oran.",
+    "cover_path": "https://covers.openlibrary.org/b/id/13151272-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Giovanni's Room",
+    "authors": [
+      "James Baldwin"
+    ],
+    "isbn13": "9780385334587",
+    "publisher": "Quality Paperback Book Club",
+    "year": 1956,
+    "pages": 224,
+    "language": "English",
+    "category": "Fiction",
+    "field": "Race relations",
+    "keywords": [
+      "giovanni",
+      "room",
+      "race",
+      "relations",
+      "african"
+    ],
+    "description": "I stand at the window of this great house in the south of France as night falls, the night which is leading me to the most terrible morning of my life.",
+    "cover_path": "https://covers.openlibrary.org/b/id/97395-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Emma",
+    "authors": [
+      "Jane Austen"
+    ],
+    "isbn13": "9781402570728",
+    "publisher": "Quiet Vision Pub",
+    "year": 2016,
+    "pages": 457,
+    "language": "English",
+    "category": "Fiction",
+    "field": "Social life and customs",
+    "keywords": [
+      "emma",
+      "social",
+      "life",
+      "customs",
+      "mate"
+    ],
+    "description": "Emma Woodhouse, handsome, clever, and rich, with a comfortable home and happy disposition, seemed to unite some of the best blessings of existence, and had lived nearly twenty-one years in the world with very little to distress or vex her.",
+    "cover_path": "https://covers.openlibrary.org/b/id/9278312-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Vanity Fair",
+    "authors": [
+      "William Makepeace Thackeray"
+    ],
+    "isbn13": "9780671481193",
+    "publisher": "Nelson",
+    "year": 2016,
+    "pages": 699,
+    "language": "English",
+    "category": "Fiction",
+    "field": "Social life and customs, fiction",
+    "keywords": [
+      "vanity",
+      "fair",
+      "social",
+      "life",
+      "customs"
+    ],
+    "description": "WHILE the present century was in its teens, and on one sunshiny morning in June, there drove up to the great iron gate of Miss Pinkerton's academy for young ladies, on Chiswick Mall, a large family coach, with two fat horses in blazing harness, driven by a fat coachman in a three-cornered hat and wig, at the rate of four miles an hour.",
+    "cover_path": "https://covers.openlibrary.org/b/id/417329-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Jane Eyre",
+    "authors": [
+      "Charlotte Brontë"
+    ],
+    "isbn13": "9781593081171",
+    "publisher": "Dutton",
+    "year": 2016,
+    "pages": 480,
+    "language": "English",
+    "category": "Fiction",
+    "field": "Fiction",
+    "keywords": [
+      "jane",
+      "eyre",
+      "fiction",
+      "romance",
+      "historical"
+    ],
+    "description": "There was no possibility of taking a walk that day.",
+    "cover_path": "https://covers.openlibrary.org/b/id/8235363-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "The Jungle",
+    "authors": [
+      "Upton Sinclair"
+    ],
+    "isbn13": "9781105982071",
+    "publisher": "Signet",
+    "year": 2016,
+    "pages": 350,
+    "language": "English",
+    "category": "Fiction",
+    "field": "Slaughtering and slaughter-houses",
+    "keywords": [
+      "jungle",
+      "slaughtering",
+      "slaughter",
+      "houses",
+      "sociology"
+    ],
+    "description": "THERE'S A BOARDINGHOUSE NOT FAR FROM HERE.",
+    "cover_path": "https://covers.openlibrary.org/b/id/8231790-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "The Scarlet Letter",
+    "authors": [
+      "Nathaniel Hawthorne"
+    ],
+    "isbn13": "9781514679883",
+    "publisher": "Dutton",
+    "year": 2016,
+    "pages": 272,
+    "language": "English",
+    "category": "Fiction",
+    "field": "Fiction",
+    "keywords": [
+      "scarlet",
+      "letter",
+      "fiction",
+      "puritans",
+      "history"
+    ],
+    "description": "IT IS A LITTLE REMARKABLE THAT-THOUGH DISINCLINED to talk overmuch of myself and my affairs at the fireside, and to my personal friends-an autobiographical impulse should twice in my life have taken possession of me, in addressing the public.",
+    "cover_path": "https://covers.openlibrary.org/b/id/5654516-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "The Scarlet Pimpernel",
+    "authors": [
+      "Emma Orczy"
+    ],
+    "isbn13": "9781974195381",
+    "publisher": "Nelson",
+    "year": 2016,
+    "pages": 302,
+    "language": "English",
+    "category": "Fiction",
+    "field": "Classic Literature",
+    "keywords": [
+      "scarlet",
+      "pimpernel",
+      "classic",
+      "literature",
+      "adventure"
+    ],
+    "description": "A SURGING, SEETHING, MURMURING CROWD of beings that are human only in name, for to the eye and ear they seem naught but savage creatures, animated by vile passions and by the lust of vengeance and of hate.",
+    "cover_path": "https://covers.openlibrary.org/b/id/479102-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "The Enchanted Castle",
+    "authors": [
+      "Edith Nesbit"
+    ],
+    "isbn13": "9781976377792",
+    "publisher": "tredition Verlag",
+    "year": 2016,
+    "pages": 186,
+    "language": "English",
+    "category": "Fiction",
+    "field": "Fiction",
+    "keywords": [
+      "enchanted",
+      "castle",
+      "fiction",
+      "fantasy",
+      "magic"
+    ],
+    "description": "There were three of them-Jerry, Jimmy, and Kathleen. Of course, Jerry's name was Gerald, and not Jeremiah, whatever you may think; and Jimmy's name was James; and Kathleen was never called by her name at all, but Cathy, or Catty, or Puss Cat, when her brothers were pleased with her, and Scratch Cat when they were not pleased.",
+    "cover_path": "https://covers.openlibrary.org/b/id/6644514-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "A Suitable Boy",
+    "authors": [
+      "Vikram Seth"
+    ],
+    "isbn13": "9780948409127",
+    "publisher": "Harper-collins Publishers",
+    "year": 1993,
+    "pages": 1408,
+    "language": "English",
+    "category": "Fiction",
+    "field": "Fiction",
+    "keywords": [
+      "suitable",
+      "boy",
+      "fiction",
+      "india",
+      "history"
+    ],
+    "description": "'You too will marry a boy I choose,' said Mrs Rupa Mehra firmly to her younger daughter.",
+    "cover_path": "https://covers.openlibrary.org/b/id/911254-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Les Misérables",
+    "authors": [
+      "Victor Hugo"
+    ],
+    "isbn13": "9781561799695",
+    "publisher": "Thomas Y. Crowell & Co.",
+    "year": 2016,
+    "pages": 520,
+    "language": "English",
+    "category": "Fiction",
+    "field": "Poverty",
+    "keywords": [
+      "les",
+      "misérables",
+      "poverty",
+      "fiction",
+      "readers"
+    ],
+    "description": "In 1815 Monsieur Charles-Francois-Bienvenu Myriel was Bishop of Digne.",
+    "cover_path": "https://covers.openlibrary.org/b/id/12721865-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Những thiên đường mù",
+    "authors": [
+      "Dương, Thu Hương.",
+      "Thu Huong Duong",
+      "Nina Mcpherson"
+    ],
+    "isbn13": "9780140236200",
+    "publisher": "Morrow",
+    "year": 1988,
+    "pages": 272,
+    "language": "Vietnamese",
+    "category": "Fiction",
+    "field": "Sino-Vietnamese Conflict, 1979",
+    "keywords": [
+      "thiên",
+      "đường",
+      "sino",
+      "vietnamese",
+      "conflict"
+    ],
+    "description": "She looked at me and said: \"Poor little one.",
+    "cover_path": "https://covers.openlibrary.org/b/id/8260736-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Truyện ngắn song ngữ",
+    "authors": [
+      "Đông Yên"
+    ],
+    "isbn13": "9781565914797",
+    "publisher": "KONG & PARK, Incorporated",
+    "year": 2011,
+    "pages": 384,
+    "language": "Vietnamese",
+    "category": "Fiction",
+    "field": "Korea, description and travel",
+    "keywords": [
+      "truyện",
+      "ngắn",
+      "song",
+      "ngữ",
+      "korea"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/12449031-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Dăm ba điseu nghĩ vse văn học nghue thuuat",
+    "authors": [
+      "Trần Hồng Châu"
+    ],
+    "isbn13": "9781886566965",
+    "publisher": "Văn Nghệ xuất bản",
+    "year": 2001,
+    "pages": 377,
+    "language": "Vietnamese",
+    "category": "Fiction",
+    "field": "Vietnamese literature",
+    "keywords": [
+      "dăm",
+      "điseu",
+      "nghĩ",
+      "vse",
+      "văn"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/10655629-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Mấy vấn đề phê bình và lý thuyết văn ho̜c",
+    "authors": [
+      "Nguyen Hung Quoc"
+    ],
+    "isbn13": "9780977596416",
+    "publisher": "Văn Mó̕i in association with Trung Tâm Liên Mạng Tiền Vệ",
+    "year": 2007,
+    "pages": 388,
+    "language": "Vietnamese",
+    "category": "Fiction",
+    "field": "Vietnamese literature",
+    "keywords": [
+      "mấy",
+      "vấn",
+      "phê",
+      "bình",
+      "thuyết"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/10654309-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Má̆t bié̂c",
+    "authors": [
+      "Nhật Ánh Nguyễn"
+    ],
+    "isbn13": "9786041005143",
+    "publisher": "Nhà xuất bản Trẻ",
+    "year": 2013,
+    "pages": 234,
+    "language": "Vietnamese",
+    "category": "Fiction",
+    "field": "Literary Fiction",
+    "keywords": [
+      "bié",
+      "fiction",
+      "novel",
+      "literature",
+      "story"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/13258074-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Ngồi khóc trên cây",
+    "authors": [
+      "Nhật Ánh Nguyễn"
+    ],
+    "isbn13": "9786041021976",
+    "publisher": "Nhà xuất bản Trẻ",
+    "year": 2013,
+    "pages": 341,
+    "language": "Vietnamese",
+    "category": "Fiction",
+    "field": "Man-woman relationships",
+    "keywords": [
+      "ngồi",
+      "khóc",
+      "trên",
+      "cây",
+      "man"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/12485840-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Phòng trọ ba người",
+    "authors": [
+      "Nhật Ánh Nguyễn"
+    ],
+    "isbn13": "9786041005280",
+    "publisher": "Nhà xuất bản Trẻ",
+    "year": 2012,
+    "pages": 236,
+    "language": "Vietnamese",
+    "category": "Fiction",
+    "field": "Literary Fiction",
+    "keywords": [
+      "phòng",
+      "trọ",
+      "người",
+      "fiction",
+      "novel"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/12758058-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Thiên thần nhỏ của tôi",
+    "authors": [
+      "Nhật Ánh Nguyễn"
+    ],
+    "isbn13": "9786041005396",
+    "publisher": "Nhà xuất bản Trẻ",
+    "year": 2013,
+    "pages": 131,
+    "language": "Vietnamese",
+    "category": "Fiction",
+    "field": "Vietnamese fiction",
+    "keywords": [
+      "thiên",
+      "thần",
+      "nhỏ",
+      "tôi",
+      "vietnamese"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/14373117-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Trảng đất trống",
+    "authors": [
+      "Robert Dugoni"
+    ],
+    "isbn13": "9786046491705",
+    "publisher": "Thanh Niên",
+    "year": 2016,
+    "pages": 431,
+    "language": "Vietnamese",
+    "category": "Fiction",
+    "field": "Cold cases (Criminal investigation)",
+    "keywords": [
+      "trảng",
+      "đất",
+      "cold",
+      "cases",
+      "criminal"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/12569972-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Thường Nhé Trà Long",
+    "authors": [
+      "Nguyễn Nhật Anh"
+    ],
+    "isbn13": "9786041056909",
+    "publisher": "Nhà Xuất Bản Trẻ",
+    "year": 2014,
+    "pages": 214,
+    "language": "Vietnamese",
+    "category": "Fiction",
+    "field": "Literary Fiction",
+    "keywords": [
+      "thường",
+      "nhé",
+      "trà",
+      "long",
+      "fiction"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/15611186-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Có hai con mèo ngồi bên cửa sổ",
+    "authors": [
+      "Nhật Ánh Nguyễn"
+    ],
+    "isbn13": "9786041015746",
+    "publisher": "Nhà xuất bảnTrẻ",
+    "year": 2012,
+    "pages": 208,
+    "language": "Vietnamese",
+    "category": "Fiction",
+    "field": "Animal stories",
+    "keywords": [
+      "hai",
+      "con",
+      "mèo",
+      "ngồi",
+      "bên"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/13436349-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Chúc một ngày tốt lành",
+    "authors": [
+      "Nhật Ánh Nguyễn"
+    ],
+    "isbn13": "9786041045897",
+    "publisher": "Nhà xuất bản Trẻ",
+    "year": 2014,
+    "pages": 282,
+    "language": "Vietnamese",
+    "category": "Fiction",
+    "field": "Young adult fiction",
+    "keywords": [
+      "chúc",
+      "ngày",
+      "tốt",
+      "lành",
+      "young"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/15611170-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Nỗi buồn chiến tranh",
+    "authors": [
+      "Bảo Ninh"
+    ],
+    "isbn13": "9786041001985",
+    "publisher": "NXB Trẻ",
+    "year": 1991,
+    "pages": 303,
+    "language": "Vietnamese",
+    "category": "Fiction",
+    "field": "Vietnam War, 1961-1975",
+    "keywords": [
+      "nỗi",
+      "buồn",
+      "chiến",
+      "tranh",
+      "vietnam"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Biology",
+    "authors": [
+      "Sylvia S. Mader"
+    ],
+    "isbn13": "9780697218322",
+    "publisher": "Wm. C. Brown Pub.",
+    "year": 1985,
+    "pages": 809,
+    "language": "English",
+    "category": "Natural Sciences",
+    "field": "Biology",
+    "keywords": [
+      "biology",
+      "study",
+      "teaching",
+      "higher",
+      "textbooks"
+    ],
+    "description": "From bacteria to bats, toadstools to trees, whippoorwills to whales-the diversity of the living world boggles the mind.",
+    "cover_path": "https://covers.openlibrary.org/b/id/14616484-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Introductory plant biology",
+    "authors": [
+      "Kingsley R. Stern"
+    ],
+    "isbn13": "9780697137951",
+    "publisher": "McGraw-Hill Companies",
+    "year": 1979,
+    "pages": 620,
+    "language": "English",
+    "category": "Natural Sciences",
+    "field": "Botany",
+    "keywords": [
+      "introductory",
+      "plant",
+      "biology",
+      "botany",
+      "botanique"
+    ],
+    "description": "While in high school in southern Africa, I was once invited to a friend's farm during the spring break.",
+    "cover_path": "https://covers.openlibrary.org/b/id/3862240-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Why evolution is true",
+    "authors": [
+      "Jerry A. Coyne"
+    ],
+    "isbn13": "9781440685859",
+    "publisher": "Prószyński i S-ka",
+    "year": 2009,
+    "pages": 320,
+    "language": "English",
+    "category": "Natural Sciences",
+    "field": "Science",
+    "keywords": [
+      "why",
+      "evolution",
+      "true",
+      "science",
+      "biology"
+    ],
+    "description": "If anything is true about nature, it is that plants and animals seem intricately and almost perfectly designed for living their lives.",
+    "cover_path": "https://covers.openlibrary.org/b/id/5549166-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "The Singularity Is Near",
+    "authors": [
+      "Ray Kurzweil"
+    ],
+    "isbn13": "9780143037880",
+    "publisher": "Penguin (Non-Classics)",
+    "year": 2005,
+    "pages": 652,
+    "language": "English",
+    "category": "Natural Sciences",
+    "field": "Brain",
+    "keywords": [
+      "singularity",
+      "near",
+      "brain",
+      "evolution",
+      "genetics"
+    ],
+    "description": "I am not sure when I first became aware of the Singularity.",
+    "cover_path": "https://covers.openlibrary.org/b/id/400518-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "The Blind Watchmaker",
+    "authors": [
+      "Richard Dawkins"
+    ],
+    "isbn13": "9780140291223",
+    "publisher": "Contact",
+    "year": 1986,
+    "pages": 368,
+    "language": "English",
+    "category": "Natural Sciences",
+    "field": "Natural selection",
+    "keywords": [
+      "blind",
+      "watchmaker",
+      "natural",
+      "selection",
+      "evolution"
+    ],
+    "description": "We animals are the most complicated things in the known universe.",
+    "cover_path": "https://covers.openlibrary.org/b/id/95763-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Biology for Dummies",
+    "authors": [
+      "Donna Rae Siegfried",
+      "Jan Hendrik Schneider"
+    ],
+    "isbn13": "9783527703869",
+    "publisher": "wiley",
+    "year": 2001,
+    "pages": 366,
+    "language": "English",
+    "category": "Natural Sciences",
+    "field": "Biology",
+    "keywords": [
+      "biology",
+      "dummies",
+      "ecology",
+      "chemistry",
+      "nature"
+    ],
+    "description": "Like all chapters in this book, it really doesn't matter when you read through this one.",
+    "cover_path": "https://covers.openlibrary.org/b/id/521829-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Darwin's dangerous idea",
+    "authors": [
+      "Daniel C. Dennett"
+    ],
+    "isbn13": "9780140167344",
+    "publisher": "Penguin Books, Limited",
+    "year": 1995,
+    "pages": 592,
+    "language": "English",
+    "category": "Natural Sciences",
+    "field": "Philosophy",
+    "keywords": [
+      "darwin",
+      "dangerous",
+      "idea",
+      "philosophy",
+      "evolution"
+    ],
+    "description": "We used to sing a lot when I was a child, around the campfire at summer camp, at school and Sunday school, or gathered around the piano at home.",
+    "cover_path": "https://covers.openlibrary.org/b/id/3889800-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Metapopulation biology",
+    "authors": [
+      "Ilkka Hanski",
+      "Michael E. Gilpin"
+    ],
+    "isbn13": "9780123234452",
+    "publisher": "Academic Press",
+    "year": 1996,
+    "pages": 512,
+    "language": "English",
+    "category": "Natural Sciences",
+    "field": "Population biology",
+    "keywords": [
+      "metapopulation",
+      "biology",
+      "population",
+      "ecology",
+      "chemistry"
+    ],
+    "description": "At no period in the history of ecology has the spatial structure of populations and communities been entirely ignored, but the role that space plays in forming ecological patterns and in molding processes has been viewed very differently in different times (McIntosh, 1991).",
+    "cover_path": "https://covers.openlibrary.org/b/id/4954345-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Darwin's radio",
+    "authors": [
+      "Greg Bear"
+    ],
+    "isbn13": "9780002259583",
+    "publisher": "Sterling Publishing Co., Inc.",
+    "year": 1999,
+    "pages": 440,
+    "language": "English",
+    "category": "Natural Sciences",
+    "field": "Fiction",
+    "keywords": [
+      "darwin",
+      "radio",
+      "fiction",
+      "women",
+      "molecular"
+    ],
+    "description": "The flat afternoon sky spread over the black and gray mountains like a stage backdrop, the color of a dog's pale crazy eye.",
+    "cover_path": "https://covers.openlibrary.org/b/id/210914-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Evolution in Four Dimensions",
+    "authors": [
+      "Eva Jablonka",
+      "Marion J. Lamb"
+    ],
+    "isbn13": "9781306550451",
+    "publisher": "MIT Press",
+    "year": 2005,
+    "pages": 576,
+    "language": "English",
+    "category": "Natural Sciences",
+    "field": "Evolution",
+    "keywords": [
+      "evolution",
+      "four",
+      "dimensions",
+      "molecular",
+      "biology"
+    ],
+    "description": "The content and format of this book are a little unusual, so we want to begin by explaining what it is about and how it is organized.",
+    "cover_path": "https://covers.openlibrary.org/b/id/151824-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Evolution's Rainbow",
+    "authors": [
+      "Joan Roughgarden"
+    ],
+    "isbn13": "9780520944039",
+    "publisher": "University of California Press",
+    "year": 2004,
+    "pages": 474,
+    "language": "English",
+    "category": "Natural Sciences",
+    "field": "Seksualiteit",
+    "keywords": [
+      "evolution",
+      "rainbow",
+      "seksualiteit",
+      "biodiversity",
+      "social"
+    ],
+    "description": "All species have genetic diversity-their biological rainbow.",
+    "cover_path": "https://covers.openlibrary.org/b/id/327890-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "From DNA to diversity",
+    "authors": [
+      "Sean B. Carroll",
+      "Jennifer K. Grenier",
+      "Scott D. Weatherbee"
+    ],
+    "isbn13": "9781444309218",
+    "publisher": "Tandem Library",
+    "year": 2001,
+    "pages": 272,
+    "language": "English",
+    "category": "Natural Sciences",
+    "field": "Biodiversity",
+    "keywords": [
+      "dna",
+      "diversity",
+      "biodiversity",
+      "evolutionary",
+      "genetics"
+    ],
+    "description": "The central focus of this books is to identify the genetic mechanisms underlying the evolution of animal design.",
+    "cover_path": "https://covers.openlibrary.org/b/id/8120717-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Population Genetics, Molecular Evolution, and the Neutral Theory",
+    "authors": [
+      "Motoo Kimura"
+    ],
+    "isbn13": "9780226435633",
+    "publisher": "University of Chicago Press",
+    "year": 1994,
+    "pages": 704,
+    "language": "English",
+    "category": "Natural Sciences",
+    "field": "Population genetics",
+    "keywords": [
+      "population",
+      "genetics",
+      "molecular",
+      "evolution",
+      "neutral"
+    ],
+    "description": "In the early days when Kimura started to work at the National Institute of Genetics, he presented his preliminary results in the annual report of the Institute.",
+    "cover_path": "https://covers.openlibrary.org/b/id/4996478-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Genesis",
+    "authors": [
+      "Jan Sapp"
+    ],
+    "isbn13": "9780198035503",
+    "publisher": "Oxford University Press",
+    "year": 2002,
+    "pages": 384,
+    "language": "English",
+    "category": "Natural Sciences",
+    "field": "Biology",
+    "keywords": [
+      "genesis",
+      "biology",
+      "genetics",
+      "evolution",
+      "history"
+    ],
+    "description": "THERE ARE FEW GENERALIZATIONS in biology and few universal theories.",
+    "cover_path": "https://covers.openlibrary.org/b/id/126005-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "The symbiotic planet",
+    "authors": [
+      "Lynn Margulis"
+    ],
+    "isbn13": "9780465072729",
+    "publisher": "Basic Books",
+    "year": 1996,
+    "pages": 147,
+    "language": "English",
+    "category": "Natural Sciences",
+    "field": "Symbiogenesis",
+    "keywords": [
+      "symbiotic",
+      "planet",
+      "symbiogenesis",
+      "evolution",
+      "biology"
+    ],
+    "description": "Symbiosis, the system in which members of different species live in physical contact, strikes us as an arcane concept and a specialized biological term.",
+    "cover_path": "https://covers.openlibrary.org/b/id/299096-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Our green and living world",
+    "authors": [
+      "Edward S. Ayensu",
+      "Vernon H. Heywood",
+      "Grenville L. Lucas"
+    ],
+    "isbn13": "9780895990167",
+    "publisher": "Smithsonian Institution",
+    "year": 1984,
+    "pages": 255,
+    "language": "English",
+    "category": "Natural Sciences",
+    "field": "Ecology",
+    "keywords": [
+      "our",
+      "green",
+      "living",
+      "world",
+      "ecology"
+    ],
+    "description": "ONLY ABOUT FIFTEEN SPECIES-THE STAPLE crops-stand between mankind and starvation.",
+    "cover_path": "https://covers.openlibrary.org/b/id/4767400-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Campbell biology",
+    "authors": [
+      "Lisa A. Urry",
+      "Michael L. Cain",
+      "Steven A. Wasserman"
+    ],
+    "isbn13": "9780135188743",
+    "publisher": "Pearson Education, Limited",
+    "year": 2015,
+    "pages": 1488,
+    "language": "English",
+    "category": "Natural Sciences",
+    "field": "Biology",
+    "keywords": [
+      "campbell",
+      "biology",
+      "biologie",
+      "ecology",
+      "chemistry"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/14421251-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Hầu phi tâm kế",
+    "authors": [
+      "Shixi Shen"
+    ],
+    "isbn13": "9786046905202",
+    "publisher": "Nhà xuất bản Văn Học",
+    "year": 2013,
+    "pages": 406,
+    "language": "Vietnamese",
+    "category": "Natural Sciences",
+    "field": "Juvenile fiction",
+    "keywords": [
+      "hầu",
+      "phi",
+      "tâm",
+      "juvenile",
+      "fiction"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/12363758-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Chim ưng tao ngộ",
+    "authors": [
+      "Shixi Shen"
+    ],
+    "isbn13": "9786046905066",
+    "publisher": "Nhà xuất bản Văn Học",
+    "year": 2013,
+    "pages": 435,
+    "language": "Vietnamese",
+    "category": "Natural Sciences",
+    "field": "Biology",
+    "keywords": [
+      "chim",
+      "ưng",
+      "tao",
+      "ngộ",
+      "biology"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/12365451-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Yoga cho sức khoẻ vững bền",
+    "authors": [
+      "Liz Lark"
+    ],
+    "isbn13": "9786049265792",
+    "publisher": "Nhà xuất bản Phụ Nữ",
+    "year": 2014,
+    "pages": 95,
+    "language": "Vietnamese",
+    "category": "Natural Sciences",
+    "field": "Yoga",
+    "keywords": [
+      "yoga",
+      "sức",
+      "khoẻ",
+      "vững",
+      "bền"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/13595274-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Từ điển sinh học học sinh",
+    "authors": [
+      "Thị Dung Huỳnh",
+      "Vũ Nguyễn"
+    ],
+    "isbn13": "9786049002700",
+    "publisher": "Nhà xuất bản Từ điển bách khoa",
+    "year": 2010,
+    "pages": 550,
+    "language": "Vietnamese",
+    "category": "Natural Sciences",
+    "field": "Biology",
+    "keywords": [
+      "điển",
+      "sinh",
+      "học",
+      "biology",
+      "dictionaries"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Bảo tồn đa dạng sinh học biển Việt Nam",
+    "authors": [
+      "Ngọc Thanh Đặng"
+    ],
+    "isbn13": "9786049130014",
+    "publisher": "Nhà xuất bản Khoa học tự nhiên và công nghệ",
+    "year": 2009,
+    "pages": 256,
+    "language": "Vietnamese",
+    "category": "Natural Sciences",
+    "field": "Marine resources conservation",
+    "keywords": [
+      "bảo",
+      "tồn",
+      "dạng",
+      "sinh",
+      "học"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Đa dạng sinh học và đặc trưng sinh thái Vườn quốc gia Bidoup - Núi Bà",
+    "authors": [
+      "Đăng Hội Nguyễn",
+      "Trung tâm nhiệt đới Việt-Nga"
+    ],
+    "isbn13": "9786049130489",
+    "publisher": "Nhà xuất bản Khoa học tự nhiên và công nghệ",
+    "year": 2011,
+    "pages": 347,
+    "language": "Vietnamese",
+    "category": "Natural Sciences",
+    "field": "Biodiversity conservation",
+    "keywords": [
+      "dạng",
+      "sinh",
+      "học",
+      "đặc",
+      "trưng"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Tài nguyên thực vật Việt Nam",
+    "authors": [
+      "Đình Mỡi Lã"
+    ],
+    "isbn13": "9786049131141",
+    "publisher": "Nhà xuất bản Khoa học tự nhiên và công nghệ",
+    "year": 2013,
+    "pages": 198,
+    "language": "Vietnamese",
+    "category": "Natural Sciences",
+    "field": "Medicinal plants",
+    "keywords": [
+      "tài",
+      "nguyên",
+      "thực",
+      "vật",
+      "việt"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Định hướng giá trị nhân cách của học sinh trung học phổ thông",
+    "authors": [
+      "Nguyễn Thị Mai Lan"
+    ],
+    "isbn13": "9786049001697",
+    "publisher": "Nhà xuất bản Từ điển bách khoa",
+    "year": 2010,
+    "pages": 395,
+    "language": "Vietnamese",
+    "category": "Natural Sciences",
+    "field": "Conduct of life",
+    "keywords": [
+      "định",
+      "hướng",
+      "giá",
+      "trị",
+      "nhân"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Mỹ phả̂m từ thiên nhiên",
+    "authors": [
+      "Huyên Thảo"
+    ],
+    "isbn13": "9786041052741",
+    "publisher": "Nhà xuất bản Trẻ",
+    "year": 2014,
+    "pages": 366,
+    "language": "Vietnamese",
+    "category": "Natural Sciences",
+    "field": "Cosmetics",
+    "keywords": [
+      "phả",
+      "thiên",
+      "nhiên",
+      "cosmetics",
+      "personal"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Bản sắc thiên nhiên trong truyện Kiều",
+    "authors": [
+      "Thanh Xuân Trần"
+    ],
+    "isbn13": "9786047012466",
+    "publisher": "Nhà xuất bản Văn hóa Dân tộc",
+    "year": 2016,
+    "pages": 219,
+    "language": "Vietnamese",
+    "category": "Natural Sciences",
+    "field": "Vietnamese poetry",
+    "keywords": [
+      "bản",
+      "sắc",
+      "thiên",
+      "nhiên",
+      "truyện"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "5 Luật Thiên Nhiên để Tạo Tài Sản Vững Bền",
+    "authors": [
+      "Hữu Nghiệp Nguyễn"
+    ],
+    "isbn13": "9781087812991",
+    "publisher": "Indy Pub",
+    "year": 2019,
+    "pages": 168,
+    "language": "Vietnamese",
+    "category": "Natural Sciences",
+    "field": "Biology",
+    "keywords": [
+      "luật",
+      "thiên",
+      "nhiên",
+      "tạo",
+      "tài"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Thinking with Type",
+    "authors": [
+      "Ellen Lupton"
+    ],
+    "isbn13": "9781616890223",
+    "publisher": "King Publishing, Laurence",
+    "year": 2004,
+    "pages": 200,
+    "language": "English",
+    "category": "Arts",
+    "field": "Type and type-founding",
+    "keywords": [
+      "thinking",
+      "type",
+      "founding",
+      "graphic",
+      "design"
+    ],
+    "description": "THIS IS NOT A BOOK ABOUT FONTS.",
+    "cover_path": "https://covers.openlibrary.org/b/id/812786-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Letters from the avant-garde",
+    "authors": [
+      "Ellen Lupton",
+      "Elaine Lustig Cohen"
+    ],
+    "isbn13": "9781568980843",
+    "publisher": "Princeton Architectural Press",
+    "year": 1996,
+    "pages": 96,
+    "language": "English",
+    "category": "Arts",
+    "field": "20th century",
+    "keywords": [
+      "letters",
+      "avant",
+      "garde",
+      "20th",
+      "century"
+    ],
+    "description": "The diagram at right indicates scene of the links connecting avant-garde movements in the early twentieth century.",
+    "cover_path": "https://covers.openlibrary.org/b/id/812514-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "AIGA professional practices in graphic design",
+    "authors": [
+      "Tad Crawford",
+      "AIGA"
+    ],
+    "isbn13": "9781880559895",
+    "publisher": "Co-published with the American Institute of Graphic Arts",
+    "year": 1998,
+    "pages": 316,
+    "language": "English",
+    "category": "Arts",
+    "field": "Graphic design (Typography)",
+    "keywords": [
+      "aiga",
+      "professional",
+      "practices",
+      "graphic",
+      "design"
+    ],
+    "description": "For nearly ten years, I have been trying to identify and isolate the secret ingredients in successful designer-client relationships.",
+    "cover_path": "https://covers.openlibrary.org/b/id/926811-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Typotecture",
+    "authors": [
+      "Andres Janser",
+      "Felix Studinka"
+    ],
+    "isbn13": "9783907078891",
+    "publisher": "Lars Müller Publishers",
+    "year": 2002,
+    "pages": 64,
+    "language": "English",
+    "category": "Arts",
+    "field": "Graphic design (Typography)",
+    "keywords": [
+      "typotecture",
+      "graphic",
+      "design",
+      "typography",
+      "architecture"
+    ],
+    "description": "Pour une véritable opposition Pour le progrès social Pour la défense des travailleurs",
+    "cover_path": "https://covers.openlibrary.org/b/id/2256663-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Modern typography",
+    "authors": [
+      "Robin Kinross"
+    ],
+    "isbn13": "9780907259053",
+    "publisher": "Hyphen",
+    "year": 1994,
+    "pages": 208,
+    "language": "English",
+    "category": "Arts",
+    "field": "Graphic design (Typography)",
+    "keywords": [
+      "typography",
+      "graphic",
+      "design",
+      "history",
+      "printing"
+    ],
+    "description": "Modern typography? If the printing process was one of the main facilitators in the development of the modern world, then the phrase 'modern typography' may be unnecessary duplication of sense.",
+    "cover_path": "https://covers.openlibrary.org/b/id/701901-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Grid Systems",
+    "authors": [
+      "Kimberly Elam"
+    ],
+    "isbn13": "9781568984650",
+    "publisher": "Princeton Architectural Press",
+    "year": 2004,
+    "pages": 116,
+    "language": "English",
+    "category": "Arts",
+    "field": "Type and type-founding",
+    "keywords": [
+      "grid",
+      "systems",
+      "type",
+      "founding",
+      "graphic"
+    ],
+    "description": "A three-column by three-row structure is the format for exploring texture and composition.",
+    "cover_path": "https://covers.openlibrary.org/b/id/812798-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "LA's early moderns",
+    "authors": [
+      "Victoria Dailey",
+      "Natalie Shivers",
+      "Michael Dawson"
+    ],
+    "isbn13": "9781890449162",
+    "publisher": "Balcony Press",
+    "year": 2003,
+    "pages": 325,
+    "language": "English",
+    "category": "Arts",
+    "field": "Architecture",
+    "keywords": [
+      "early",
+      "moderns",
+      "architecture",
+      "art",
+      "photography"
+    ],
+    "description": "I have been involved with and thinking about the art of Southern California created World War II for some twenty years, and it has often been a lonely pursuit.",
+    "cover_path": "https://covers.openlibrary.org/b/id/938654-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Robert Motherwell",
+    "authors": [
+      "Motherwell, Robert.",
+      "Dore Ashton",
+      "Robert Buck"
+    ],
+    "isbn13": "9780810923959",
+    "publisher": "Museo Dolores Olmedo",
+    "year": 1962,
+    "pages": 304,
+    "language": "English",
+    "category": "Arts",
+    "field": "Exhibitions",
+    "keywords": [
+      "robert",
+      "motherwell",
+      "exhibitions",
+      "painters",
+      "catalogs"
+    ],
+    "description": "The work of Robert Motherwell contains, first of all, in spite of its clear connections with European culture, something very American.",
+    "cover_path": "https://covers.openlibrary.org/b/id/1656261-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "The Elements of Graphic Design",
+    "authors": [
+      "Alex W. White",
+      "Alex White"
+    ],
+    "isbn13": "9781581157802",
+    "publisher": "Echo Point Books & Media, LLC.",
+    "year": 2002,
+    "pages": 224,
+    "language": "English",
+    "category": "Arts",
+    "field": "Type and type-founding",
+    "keywords": [
+      "elements",
+      "graphic",
+      "design",
+      "type",
+      "founding"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/7134332-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Graphic design rules",
+    "authors": [
+      "Sean Adams",
+      "Peter Dawson",
+      "John Foster"
+    ],
+    "isbn13": "9781616899233",
+    "publisher": "Princeton Architectural Press",
+    "year": 2012,
+    "pages": 384,
+    "language": "English",
+    "category": "Arts",
+    "field": "Graphic arts",
+    "keywords": [
+      "graphic",
+      "design",
+      "rules",
+      "arts",
+      "services"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/13840854-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Graphic designer's production handbook",
+    "authors": [
+      "Sanders, Norman",
+      "Norman Sanders",
+      "William Bevington"
+    ],
+    "isbn13": "9780803858961",
+    "publisher": "Hastings House Pub",
+    "year": 1982,
+    "pages": 195,
+    "language": "English",
+    "category": "Arts",
+    "field": "Handbooks, manuals",
+    "keywords": [
+      "graphic",
+      "designer",
+      "production",
+      "handbooks",
+      "manuals"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/4689191-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Graphic design 20th century",
+    "authors": [
+      "Alston W. Purvis"
+    ],
+    "isbn13": "9789063690519",
+    "publisher": "Princeton Architectural Press",
+    "year": 2003,
+    "pages": 478,
+    "language": "English",
+    "category": "Arts",
+    "field": "History",
+    "keywords": [
+      "graphic",
+      "design",
+      "20th",
+      "century",
+      "history"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/812765-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Typography sketchbooks",
+    "authors": [
+      "Steven Heller"
+    ],
+    "isbn13": "9781616890421",
+    "publisher": "Princeton Architectural Press",
+    "year": 2011,
+    "pages": 304,
+    "language": "English",
+    "category": "Arts",
+    "field": "Type and type-founding",
+    "keywords": [
+      "typography",
+      "sketchbooks",
+      "type",
+      "founding",
+      "graphic"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/6941035-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Web Typography",
+    "authors": [
+      "Viviana Cordova"
+    ],
+    "isbn13": "9781475259889",
+    "publisher": "CreateSpace Independent Publishing Platform",
+    "year": 2011,
+    "pages": 219,
+    "language": "English",
+    "category": "Arts",
+    "field": "Graphic design (Typography)",
+    "keywords": [
+      "web",
+      "typography",
+      "graphic",
+      "design",
+      "arts"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/15695963-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Typeface",
+    "authors": [
+      "Tamye Riggs"
+    ],
+    "isbn13": "9781568988108",
+    "publisher": "Princeton Architectural Press",
+    "year": 2009,
+    "pages": 304,
+    "language": "English",
+    "category": "Arts",
+    "field": "Type and type-founding",
+    "keywords": [
+      "typeface",
+      "type",
+      "founding",
+      "specimens",
+      "architecture"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/6377812-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Hiểu về trái tim",
+    "authors": [
+      "Minh Niệm"
+    ],
+    "isbn13": "9786045855287",
+    "publisher": "First News - Tri Viet",
+    "year": 2010,
+    "pages": 479,
+    "language": "Vietnamese",
+    "category": "Arts",
+    "field": "Conduct of life",
+    "keywords": [
+      "hiểu",
+      "trái",
+      "tim",
+      "conduct",
+      "life"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/14237928-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Hành trình chữ nghĩa",
+    "authors": [
+      "Nhật Tiến"
+    ],
+    "isbn13": "9780985258511",
+    "publisher": "Huyền Trân",
+    "year": 2012,
+    "pages": 249,
+    "language": "Vietnamese",
+    "category": "Arts",
+    "field": "Interviews",
+    "keywords": [
+      "hành",
+      "chữ",
+      "nghĩa",
+      "interviews",
+      "history"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/13093199-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Nghệ thuật giao tiếp để thành công",
+    "authors": [
+      "Leil Lowndes"
+    ],
+    "isbn13": "9786046501763",
+    "publisher": "Nhà xuất bản Lao động-Xã Hội",
+    "year": 2012,
+    "pages": 397,
+    "language": "Vietnamese",
+    "category": "Arts",
+    "field": "Interpersonal communication",
+    "keywords": [
+      "nghệ",
+      "thuật",
+      "tiếp",
+      "thành",
+      "công"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Tìm hiẻ̂u nghệ thuật thơ Việt Nam",
+    "authors": [
+      "Nguyẽ̂n, Hưng Quó̂c"
+    ],
+    "isbn13": "9782906433038",
+    "publisher": "Quê Mẹ",
+    "year": 1988,
+    "pages": 223,
+    "language": "Vietnamese",
+    "category": "Arts",
+    "field": "History and criticism",
+    "keywords": [
+      "hie",
+      "nghe",
+      "thua",
+      "thơ",
+      "vie"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Kiến trúc sư =",
+    "authors": [
+      "Thị Lơ Trần",
+      "Minh Thuý Đặng",
+      "Thu Hương Nguyễn"
+    ],
+    "isbn13": "9786045417355",
+    "publisher": "NXB Tổng hợp TP.HCM",
+    "year": 2015,
+    "pages": 304,
+    "language": "Vietnamese",
+    "category": "Arts",
+    "field": "Juvenile literature",
+    "keywords": [
+      "kiến",
+      "trúc",
+      "juvenile",
+      "literature",
+      "architects"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Kiến trúc sinh khí hậu",
+    "authors": [
+      "Đức Nguyên Phạm"
+    ],
+    "isbn13": "9786048202798",
+    "publisher": "Nhà xuất bản Xây dựng",
+    "year": 2015,
+    "pages": 264,
+    "language": "Vietnamese",
+    "category": "Arts",
+    "field": "Architecture and climate",
+    "keywords": [
+      "kiến",
+      "trúc",
+      "sinh",
+      "khí",
+      "hậu"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Kiến trúc Thăng Long - Hà Nội",
+    "authors": [
+      "Văn Lân Lê",
+      "Hùng Trần"
+    ],
+    "isbn13": "9786045542576",
+    "publisher": "Nhà xuất bản Hà Nội",
+    "year": 2019,
+    "pages": 483,
+    "language": "Vietnamese",
+    "category": "Arts",
+    "field": "Architecture",
+    "keywords": [
+      "kiến",
+      "trúc",
+      "thăng",
+      "long",
+      "nội"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Phát triển kiến trúc bền vững, kiến trúc xanh ở Việt Nam",
+    "authors": [
+      "Đức Nguyên Phạm"
+    ],
+    "isbn13": "9786049085505",
+    "publisher": "Nhà xuất bản Tri thức",
+    "year": 2012,
+    "pages": 215,
+    "language": "Vietnamese",
+    "category": "Arts",
+    "field": "Sustainable architecture",
+    "keywords": [
+      "phát",
+      "triển",
+      "kiến",
+      "trúc",
+      "bền"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Tìm hiểu lịch sử kiến trúc Việt Nam",
+    "authors": [
+      "Huy Quỳnh Ngô"
+    ],
+    "isbn13": "9786048204112",
+    "publisher": "Nhà xuất bản Xây dựng",
+    "year": 2016,
+    "pages": 279,
+    "language": "Vietnamese",
+    "category": "Arts",
+    "field": "Architecture",
+    "keywords": [
+      "tìm",
+      "hiểu",
+      "lịch",
+      "kiến",
+      "trúc"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Kiến trúc chùa với bia đá và chuông đồng",
+    "authors": [
+      "Quang Trứ Chu"
+    ],
+    "isbn13": "9786045900239",
+    "publisher": "Nhà xuất bản Lao động",
+    "year": 2010,
+    "pages": 147,
+    "language": "Vietnamese",
+    "category": "Arts",
+    "field": "Pagodas",
+    "keywords": [
+      "kiến",
+      "trúc",
+      "chùa",
+      "bia",
+      "chuông"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Biểu tượng và không gian kiến trúc - đô thị",
+    "authors": [
+      "Thanh Sơn Lê"
+    ],
+    "isbn13": "9786048228392",
+    "publisher": "Nhà xuất bản Xây dựng",
+    "year": 2019,
+    "pages": 132,
+    "language": "Vietnamese",
+    "category": "Arts",
+    "field": "Architecture",
+    "keywords": [
+      "biểu",
+      "tượng",
+      "không",
+      "gian",
+      "kiến"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  }
+]

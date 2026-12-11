@@ -22,6 +22,7 @@ const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 const REPO_ROOT = path.resolve(__dirname, '..', '..')
 const SEED_SQL_PATH = path.join(REPO_ROOT, 'src', 'supabase', 'seed.sql')
+const REAL_CATALOG_PATH = path.join(__dirname, 'real-books-catalog.json')
 
 const BEGIN_MARKER = '-- =============================================================================\n-- BEGIN GENERATED BOOK SEED (SCRUM-81) — DO NOT EDIT MANUALLY\n-- Regenerate with: node src/scripts/seed-books.mjs\n-- ============================================================================='
 const END_MARKER = '-- =============================================================================\n-- END GENERATED BOOK SEED (SCRUM-81)\n-- ============================================================================='
@@ -467,14 +468,19 @@ function generateCatalog() {
   const books = []
   const usedIsbns = new Set(EXISTING_ISBN13)
   const usedTitles = new Set(EXISTING_TITLES_LOWER)
+  const realCatalog = fs.existsSync(REAL_CATALOG_PATH)
+    ? JSON.parse(fs.readFileSync(REAL_CATALOG_PATH, 'utf8'))
+    : null
 
   let globalIndex = 0
 
   for (const spec of CATEGORY_SPECS) {
-    const combined = [
-      ...spec.enTitles.map(([title, field, keywords]) => ({ title, field, keywords, language: 'English' })),
-      ...spec.viTitles.map(([title, field, keywords]) => ({ title, field, keywords, language: 'Vietnamese' })),
-    ]
+    const combined = realCatalog
+      ? realCatalog.filter((entry) => entry.category === spec.category)
+      : [
+          ...spec.enTitles.map(([title, field, keywords]) => ({ title, field, keywords, language: 'English' })),
+          ...spec.viTitles.map(([title, field, keywords]) => ({ title, field, keywords, language: 'Vietnamese' })),
+        ]
 
     if (combined.length !== spec.targetCount) {
       throw new Error(
@@ -489,24 +495,33 @@ function generateCatalog() {
       const authorPool = isVi ? VI_AUTHORS : EN_AUTHORS
       const pubPool = isVi ? VI_PUBLISHERS[spec.category] : EN_PUBLISHERS[spec.category]
 
-      const authorCount = rng() < 0.28 ? 2 : 1
-      const authors = []
-      while (authors.length < authorCount) {
-        const candidate = authorPool[Math.floor(rng() * authorPool.length)]
-        if (!authors.includes(candidate)) authors.push(candidate)
+      let authors
+      if (Array.isArray(entry.authors) && entry.authors.length > 0) {
+        authors = entry.authors
+      } else {
+        const authorCount = rng() < 0.28 ? 2 : 1
+        authors = []
+        while (authors.length < authorCount) {
+          const candidate = authorPool[Math.floor(rng() * authorPool.length)]
+          if (!authors.includes(candidate)) authors.push(candidate)
+        }
       }
 
-      // Deterministic valid EAN-13 ISBN (978-604-81xxxx or 978-1-9681xxxx)
+      // Use real verified ISBN-13 when available, else deterministic valid EAN-13
       const isbnPrefix12 = isVi
         ? `97860481${String(globalIndex).padStart(4, '0')}`
         : `97819681${String(globalIndex).padStart(4, '0')}`
-      const isbn13 = buildIsbn13(isbnPrefix12)
+      const isbn13 = entry.isbn13 && validateIsbn13(entry.isbn13)
+        ? entry.isbn13
+        : buildIsbn13(isbnPrefix12)
       const isbn10 = toIsbn10(isbn13)
 
-      const publisher = pubPool[Math.floor(rng() * pubPool.length)]
-      const year = 1998 + Math.floor(rng() * 29) // 1998..2026
+      const publisher = entry.publisher || pubPool[Math.floor(rng() * pubPool.length)]
+      const year = Number.isInteger(entry.year) ? entry.year : 1998 + Math.floor(rng() * 29)
       const [minP, maxP] = spec.pageRange
-      const pages = Math.round((minP + rng() * (maxP - minP)) / 8) * 8
+      const pages = Number.isInteger(entry.pages) && entry.pages > 0
+        ? entry.pages
+        : Math.round((minP + rng() * (maxP - minP)) / 8) * 8
 
       const [minVnd, maxVnd] = spec.priceRange
       const replacementPrice = Math.round((minVnd + rng() * (maxVnd - minVnd)) / 5000) * 5000
@@ -546,6 +561,7 @@ function generateCatalog() {
         collection,
         replacement_price: replacementPrice,
         shelf_location: shelfLocation,
+        cover_path: entry.cover_path || null,
         status,
         rating_avg: ratingAvg,
         rating_count: ratingCount,
@@ -553,7 +569,10 @@ function generateCatalog() {
         popularity_score: popularityScore,
         days_ago: daysAgo,
       }
-      book.description = buildDescription(book)
+      const generatedDesc = buildDescription(book)
+      book.description = entry.description && entry.description.length >= 30
+        ? `${entry.description} ${generatedDesc}`
+        : generatedDesc
       book.toc = buildToc(book)
 
       books.push(book)
@@ -742,20 +761,33 @@ function sqlTextArray(arr) {
 function renderSqlBlock({ books, copies }) {
   const lines = []
   lines.push(BEGIN_MARKER)
-  lines.push('-- 191 synthetic books (+ 9 existing fixtures = 200 total titles, SRS §10.6)')
+  lines.push('-- 191 real books (+ 9 existing fixtures = 200 total titles, SRS §10.6)')
   lines.push('insert into public.books (')
   lines.push('  title, authors, isbn10, isbn13, publisher, year, pages, language, category, field,')
-  lines.push('  description, toc, keywords, collection, replacement_price, shelf_location, status,')
+  lines.push('  description, toc, keywords, collection, replacement_price, shelf_location, cover_path, status,')
   lines.push('  rating_avg, rating_count, popularity_score, borrow_count, added_at')
   lines.push(')')
   lines.push('values')
 
   const bookRows = books.map((b, idx) => {
     const comma = idx === books.length - 1 ? '' : ','
-    return `  (${sqlStr(b.title)}, ${sqlTextArray(b.authors)}, ${sqlStr(b.isbn10)}, ${sqlStr(b.isbn13)}, ${sqlStr(b.publisher)}, ${b.year}, ${b.pages}, ${sqlStr(b.language)}, ${sqlStr(b.category)}, ${sqlStr(b.field)}, ${sqlStr(b.description)}, ${sqlStr(b.toc)}, ${sqlTextArray(b.keywords)}, ${sqlStr(b.collection)}, ${b.replacement_price}, ${sqlStr(b.shelf_location)}, ${sqlStr(b.status)}, ${b.rating_avg.toFixed(2)}, ${b.rating_count}, ${b.popularity_score.toFixed(1)}, ${b.borrow_count}, now() - interval '${b.days_ago} days')${comma}`
+    return `  (${sqlStr(b.title)}, ${sqlTextArray(b.authors)}, ${sqlStr(b.isbn10)}, ${sqlStr(b.isbn13)}, ${sqlStr(b.publisher)}, ${b.year}, ${b.pages}, ${sqlStr(b.language)}, ${sqlStr(b.category)}, ${sqlStr(b.field)}, ${sqlStr(b.description)}, ${sqlStr(b.toc)}, ${sqlTextArray(b.keywords)}, ${sqlStr(b.collection)}, ${b.replacement_price}, ${sqlStr(b.shelf_location)}, ${sqlStr(b.cover_path)}, ${sqlStr(b.status)}, ${b.rating_avg.toFixed(2)}, ${b.rating_count}, ${b.popularity_score.toFixed(1)}, ${b.borrow_count}, now() - interval '${b.days_ago} days')${comma}`
   })
   lines.push(...bookRows)
   lines.push('on conflict (isbn13) where isbn13 is not null do nothing;')
+  lines.push('')
+  lines.push('-- Real Open Library covers for the 6 English fixture books (metadata untouched)')
+  const fixtureCovers = [
+    ['9780132350884', 'https://covers.openlibrary.org/b/isbn/9780132350884-L.jpg'],
+    ['9780465050659', 'https://covers.openlibrary.org/b/isbn/9780465050659-L.jpg'],
+    ['9780735211292', 'https://covers.openlibrary.org/b/isbn/9780735211292-L.jpg'],
+    ['9780441172719', 'https://covers.openlibrary.org/b/isbn/9780441172719-L.jpg'],
+    ['9780553380163', 'https://covers.openlibrary.org/b/isbn/9780553380163-L.jpg'],
+    ['9780262046305', 'https://covers.openlibrary.org/b/isbn/9780262046305-L.jpg'],
+  ]
+  for (const [isbn, url] of fixtureCovers) {
+    lines.push(`update public.books set cover_path = ${sqlStr(url)} where isbn13 = ${sqlStr(isbn)} and cover_path is null;`)
+  }
   lines.push('')
 
   // Split copies by inventory transaction provenance so Admin History quick filters all have data
