@@ -668,7 +668,7 @@ values
 2. Core Principles and Frameworks
 3. Applied Case Studies
 4. Practice Problems and Further Reading', array['invitation', 'computer', 'science', 'java', 'program'], 'standard', 405000, 'Floor 2 • Shelf CS-10 (West Wing)', 'https://covers.openlibrary.org/b/id/8524066-L.jpg', 'active', 4.63, 99, 64.4, 63, now() - interval '42 days'),
-  ('Thân phận của tình yêu', array['Bảo Ninh'], '009948353X', '9780099483533', 'Riverhead Books', 1990, 233, 'Vietnamese', 'Computer Science', 'Vietnamese Conflict, 1961-1975', 'On the banks of the Ya Crong Poco river, on the northern flank of the B3 battlefield in the Central Highlands, the Missing In Action Remains-Gathering Team awaits the dry season of 1975. Thân phận của tình yêu cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Vietnamese Conflict, 1961-1975, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Vietnamese Conflict, 1961-1975
+  ('Thân phận của tình yêu', array['Bảo Ninh'], '009948353X', '9780099483533', 'Riverhead Books', 1990, 233, 'Vietnamese', 'Computer Science', 'Vietnamese Conflict, 1961-1975', 'On the banks of the Ya Crong Poco river, on the northern flank of the B3 battlefield in the Central Highlands, the Missing In Action Remains-Gathering Team awaits the dry season of 1975. Thân phận của tình yêu cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Vietnamese Conflict, 1961-1975, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Vietnamese Conflict, 1961-1975
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
 4. Bài tập ứng dụng và tài liệu tham khảo', array['thân', 'phận', 'tình', 'yêu', 'vietnamese'], 'premium', 280000, 'Floor 2 • Shelf CS-11 (West Wing)', 'https://covers.openlibrary.org/b/id/824217-L.jpg', 'draft', 3.80, 0, 0.0, 0, now() - interval '44 days'),
@@ -684,7 +684,7 @@ values
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
 4. Bài tập ứng dụng và tài liệu tham khảo', array['mật', 'việt', 'nam', 'qua', 'wikileaks'], 'premium', 405000, 'Floor 2 • Shelf CS-02 (West Wing)', 'https://covers.openlibrary.org/b/id/12938809-L.jpg', 'active', 4.32, 79, 46.3, 63, now() - interval '50 days'),
-  ('Việt-nam phong-tuc =', array['Phan, Ké̂ Bính'], '2855395364', '9782855395364', 'École française d''Extrême-Orient', 1975, 304, 'Vietnamese', 'Computer Science', 'Social life and customs', 'Việt-nam phong-tuc = cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Social life and customs, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Social life and customs
+  ('Việt Nam phong tục', array['Phan Kế Bính'], '2855395364', '9782855395364', 'École française d''Extrême-Orient', 1975, 304, 'Vietnamese', 'Computer Science', 'Social life and customs', 'Việt Nam phong tục cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Social life and customs, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Social life and customs
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
 4. Bài tập ứng dụng và tài liệu tham khảo', array['việt', 'nam', 'phong', 'tuc', 'social'], 'standard', 290000, 'Floor 2 • Shelf CS-03 (West Wing)', 'https://covers.openlibrary.org/b/id/13053787-L.jpg', 'active', 4.24, 18, 75.1, 34, now() - interval '51 days'),
@@ -692,7 +692,7 @@ values
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
 4. Bài tập ứng dụng và tài liệu tham khảo', array['thú', 'tiêu', 'khiển', 'việt', 'nam'], 'standard', 270000, 'Floor 2 • Shelf CS-04 (West Wing)', 'https://covers.openlibrary.org/b/id/10656905-L.jpg', 'active', 4.02, 95, 38.5, 18, now() - interval '53 days'),
-  ('Phát Triên Thng Mai Bên Vng Trên Ia Bàn Tinh Thái Nguyên T Lý Luân ên Thc Tiên', array['Thi Tình Dng'], '6049153523', '9786049153525', 'Unknown Publisher', 2016, 304, 'Vietnamese', 'Computer Science', 'Software Engineering', 'Phát Triên Thng Mai Bên Vng Trên Ia Bàn Tinh Thái Nguyên T Lý Luân ên Thc Tiên cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Software Engineering, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Software Engineering
+  ('Phát triển thương mại bền vững trên địa bàn tỉnh Thái Nguyên từ lý luận đến thực tiễn', array['Dương Thị Tình'], '6049153523', '9786049153525', 'NXB Đại học Thái Nguyên', 2016, 304, 'Vietnamese', 'Computer Science', 'Software Engineering', 'Phát triển thương mại bền vững trên địa bàn tỉnh Thái Nguyên từ lý luận đến thực tiễn cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Software Engineering, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Software Engineering
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
 4. Bài tập ứng dụng và tài liệu tham khảo', array['phát', 'triên', 'thng', 'mai', 'bên'], 'standard', 240000, 'Floor 2 • Shelf CS-05 (West Wing)', null, 'active', 4.90, 94, 64.2, 77, now() - interval '55 days'),
@@ -700,7 +700,7 @@ values
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
 4. Bài tập ứng dụng và tài liệu tham khảo', array['liệng', 'truông', 'mây', 'fiction', 'vietnamese'], 'standard', 160000, 'Floor 2 • Shelf CS-06 (West Wing)', null, 'active', 4.37, 66, 78.6, 54, now() - interval '57 days'),
-  ('Nghề mây tre đan của người Cống ở huyện Mường Tè, tỉnh Lai Châu', array['Hồng Nhi Vũ', 'Hội văn học nghệ thuật các dân tộc thiẻ̂u só̂ Việt Nam'], '6047025064', '9786047025060', 'Nhà xuất bản Văn hóa dân tộc', 2019, 301, 'Vietnamese', 'Computer Science', 'Handicraft', 'Nghề mây tre đan của người Cống ở huyện Mường Tè, tỉnh Lai Châu cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Handicraft, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Handicraft
+  ('Nghề mây tre đan của người Cống ở huyện Mường Tè, tỉnh Lai Châu', array['Vũ Hồng Nhi', 'Hội Văn học Nghệ thuật các dân tộc thiểu số Việt Nam'], '6047025064', '9786047025060', 'Nhà xuất bản Văn hóa dân tộc', 2019, 301, 'Vietnamese', 'Computer Science', 'Handicraft', 'Nghề mây tre đan của người Cống ở huyện Mường Tè, tỉnh Lai Châu cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Handicraft, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Handicraft
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
 4. Bài tập ứng dụng và tài liệu tham khảo', array['nghề', 'mây', 'tre', 'đan', 'người'], 'standard', 300000, 'Floor 2 • Shelf CS-07 (West Wing)', null, 'active', 4.52, 136, 55.6, 76, now() - interval '59 days'),
@@ -812,7 +812,7 @@ values
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
 4. Bài tập ứng dụng và tài liệu tham khảo', array['văn', 'học', 'hiện', 'đại', 'vietnamese'], 'standard', 325000, 'Floor 2 • Shelf SC-10 (East Wing)', 'https://covers.openlibrary.org/b/id/12943003-L.jpg', 'active', 3.76, 146, 71.4, 42, now() - interval '109 days'),
-  ('Kinh Việt', array['Nam Thiên'], '1875413006', '9781875413003', 'Hoa Tiên Rò̂ng', 1993, 534, 'Vietnamese', 'Science', 'History', 'Kinh Việt cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực History, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về History
+  ('Kinh Việt', array['Nam Thiên'], '1875413006', '9781875413003', 'NXB Tiên Rồng', 1993, 534, 'Vietnamese', 'Science', 'History', 'Kinh Việt cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực History, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về History
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
 4. Bài tập ứng dụng và tài liệu tham khảo', array['kinh', 'việt', 'history', 'vietnamese', 'national'], 'standard', 220000, 'Floor 2 • Shelf SC-11 (East Wing)', 'https://covers.openlibrary.org/b/id/10772888-L.jpg', 'active', 4.48, 9, 49.4, 75, now() - interval '111 days'),
@@ -820,7 +820,7 @@ values
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
 4. Bài tập ứng dụng và tài liệu tham khảo', array['gạch', 'ngói', 'vật', 'liệu', 'trang'], 'premium', 195000, 'Floor 2 • Shelf SC-12 (East Wing)', null, 'active', 3.94, 103, 38.7, 80, now() - interval '113 days'),
-  ('Bang tù sinh vât, lich su, đia lý', array['Helena Korpela', 'Sirpa-Leena Rusanen', 'Helena Samuli'], '9517194056', '9789517194051', 'Ban giáo duc', 1995, 136, 'Vietnamese', 'Science', 'Sanakirjat', 'Bang tù sinh vât, lich su, đia lý cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Sanakirjat, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Sanakirjat
+  ('Bảng từ sinh vật, lịch sử, địa lý', array['Helena Korpela', 'Sirpa-Leena Rusanen', 'Helena Samuli'], '9517194056', '9789517194051', 'Ban Giáo dục', 1995, 136, 'Vietnamese', 'Science', 'Sanakirjat', 'Bảng từ sinh vật, lịch sử, địa lý cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Sanakirjat, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Sanakirjat
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
 4. Bài tập ứng dụng và tài liệu tham khảo', array['bang', 'sinh', 'vât', 'lich', 'đia'], 'premium', 130000, 'Floor 2 • Shelf SC-01 (East Wing)', null, 'active', 3.99, 65, 82.5, 15, now() - interval '114 days'),
@@ -828,7 +828,7 @@ values
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
 4. Bài tập ứng dụng và tài liệu tham khảo', array['quốc', 'nam', 'người', 'dân', 'description'], 'standard', 190000, 'Floor 2 • Shelf SC-02 (East Wing)', null, 'active', 3.75, 131, 73.3, 27, now() - interval '116 days'),
-  ('Hang công chúa', array['A Kiều Lý', 'Hội văn học nghệ thuật các dân tộc thiẻ̂u só̂ Việt Nam'], '6049771804', '9786049771804', 'Nhà xuất bản Hội nhà văn', 2019, 251, 'Vietnamese', 'Science', 'Vietnamese Short stories', 'Hang công chúa cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Vietnamese Short stories, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Vietnamese Short stories
+  ('Hang công chúa', array['Lý A Kiều', 'Hội Văn học Nghệ thuật các dân tộc thiểu số Việt Nam'], '6049771804', '9786049771804', 'Nhà xuất bản Hội nhà văn', 2019, 251, 'Vietnamese', 'Science', 'Vietnamese Short stories', 'Hang công chúa cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Vietnamese Short stories, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Vietnamese Short stories
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
 4. Bài tập ứng dụng và tài liệu tham khảo', array['hang', 'công', 'chúa', 'vietnamese', 'short'], 'standard', 185000, 'Floor 2 • Shelf SC-03 (East Wing)', null, 'active', 4.03, 151, 44.2, 60, now() - interval '118 days'),
@@ -948,11 +948,11 @@ values
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
 4. Bài tập ứng dụng và tài liệu tham khảo', array['nhất', 'thống', 'sơn', 'fiction', 'history'], 'standard', 145000, 'Floor 1 • Shelf NF-10 (North Wing)', 'https://covers.openlibrary.org/b/id/12464849-L.jpg', 'active', 4.86, 100, 81.5, 27, now() - interval '172 days'),
-  ('Tìm hiêʼu nưó̓c Mỹ', array['Dúʼc Trí Tạ'], '0991093720', '9780991093724', 'Việt Tide', 2015, 206, 'Vietnamese', 'Non-Fiction', 'History', 'Tìm hiêʼu nưó̓c Mỹ cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực History, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về History
+  ('Tìm hiểu nước Mỹ', array['Tạ Đức Trí'], '0991093720', '9780991093724', 'Việt Tide', 2015, 206, 'Vietnamese', 'Non-Fiction', 'History', 'Tìm hiểu nước Mỹ cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực History, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về History
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
 4. Bài tập ứng dụng và tài liệu tham khảo', array['tìm', 'hiê', 'nưó', 'history', 'politics'], 'standard', 215000, 'Floor 1 • Shelf NF-11 (North Wing)', 'https://covers.openlibrary.org/b/id/12940060-L.jpg', 'active', 4.36, 19, 48.0, 20, now() - interval '174 days'),
-  ('Trié̂t học là gì?', array['Công Tié̂n Trà̂n'], '0966854241', '9780966854244', 'Văn Gia', 1999, 60, 'Vietnamese', 'Non-Fiction', 'Philosophy', 'Trié̂t học là gì? cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Philosophy, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Philosophy
+  ('Triết học là gì?', array['Trần Công Tiến'], '0966854241', '9780966854244', 'Văn Gia', 1999, 60, 'Vietnamese', 'Non-Fiction', 'Philosophy', 'Triết học là gì? cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Philosophy, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Philosophy
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
 4. Bài tập ứng dụng và tài liệu tham khảo', array['trié', 'học', 'philosophy', 'non-fiction', 'history'], 'standard', 95000, 'Floor 1 • Shelf NF-12 (North Wing)', 'https://covers.openlibrary.org/b/id/12754745-L.jpg', 'active', 3.87, 120, 58.7, 5, now() - interval '175 days'),
@@ -960,11 +960,11 @@ values
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
 4. Bài tập ứng dụng và tài liệu tham khảo', array['top', 'năng', 'mềm', 'bạn', 'trẻ'], 'standard', 170000, 'Floor 1 • Shelf NF-01 (North Wing)', 'https://covers.openlibrary.org/b/id/10651810-L.jpg', 'draft', 4.39, 0, 0.0, 0, now() - interval '177 days'),
-  ('15 kỹ năng sinh tồn trong công sở', array['Debra Fine'], '6046517087', '9786046517085', 'Nhà xuá̂t bản Lao động-xã hội', 2014, 238, 'Vietnamese', 'Non-Fiction', 'Business communication', '15 kỹ năng sinh tồn trong công sở cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Business communication, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Business communication
+  ('15 kỹ năng sinh tồn trong công sở', array['Debra Fine'], '6046517087', '9786046517085', 'Nhà xuất bản Lao động - Xã hội', 2014, 238, 'Vietnamese', 'Non-Fiction', 'Business communication', '15 kỹ năng sinh tồn trong công sở cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Business communication, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Business communication
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
 4. Bài tập ứng dụng và tài liệu tham khảo', array['năng', 'sinh', 'tồn', 'công', 'business'], 'standard', 230000, 'Floor 1 • Shelf NF-02 (North Wing)', 'https://covers.openlibrary.org/b/id/10726123-L.jpg', 'active', 4.14, 79, 85.3, 77, now() - interval '179 days'),
-  ('Kinh tế Việt Nam năm 2012', array['Ké̂ Tuá̂n Nguyễn', 'Trường đại học kinh tế quốc dân Hà Nội'], '6049274592', '9786049274596', 'Nhà xuất bản Đại học kinh tế quốc dân', 2013, 263, 'Vietnamese', 'Non-Fiction', 'Economic conditions', 'Kinh tế Việt Nam năm 2012 cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Economic conditions, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Economic conditions
+  ('Kinh tế Việt Nam năm 2012', array['Nguyễn Kế Tuấn', 'Trường Đại học Kinh tế Quốc dân Hà Nội'], '6049274592', '9786049274596', 'Nhà xuất bản Đại học kinh tế quốc dân', 2013, 263, 'Vietnamese', 'Non-Fiction', 'Economic conditions', 'Kinh tế Việt Nam năm 2012 cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Economic conditions, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Economic conditions
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
 4. Bài tập ứng dụng và tài liệu tham khảo', array['kinh', 'việt', 'nam', 'năm', '2012'], 'premium', 200000, 'Floor 1 • Shelf NF-03 (North Wing)', null, 'active', 4.13, 85, 73.2, 49, now() - interval '181 days'),
@@ -972,7 +972,7 @@ values
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
 4. Bài tập ứng dụng và tài liệu tham khảo', array['duy', 'khác', 'kinh', 'hội', 'việt'], 'standard', 110000, 'Floor 1 • Shelf NF-04 (North Wing)', null, 'active', 3.91, 119, 63.9, 46, now() - interval '183 days'),
-  ('Cư dân Faifo-Hội An trong lịch sử', array['Chí Trung Nguyẽ̂n'], '604620058X', '9786046200581', 'Nhà xuất bản Đại học quốc gia Hà Nội', 2010, 379, 'Vietnamese', 'Non-Fiction', 'Social life and customs', 'Cư dân Faifo-Hội An trong lịch sử cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Social life and customs, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Social life and customs
+  ('Cư dân Faifo-Hội An trong lịch sử', array['Nguyễn Chí Trung'], '604620058X', '9786046200581', 'Nhà xuất bản Đại học quốc gia Hà Nội', 2010, 379, 'Vietnamese', 'Non-Fiction', 'Social life and customs', 'Cư dân Faifo-Hội An trong lịch sử cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Social life and customs, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Social life and customs
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
 4. Bài tập ứng dụng và tài liệu tham khảo', array['dân', 'faifo', 'hội', 'lịch', 'social'], 'standard', 275000, 'Floor 1 • Shelf NF-05 (North Wing)', null, 'active', 3.89, 56, 48.1, 11, now() - interval '185 days'),
@@ -980,11 +980,11 @@ values
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
 4. Bài tập ứng dụng và tài liệu tham khảo', array['lịch', 'việt', 'nam', 'history', 'non-fiction'], 'premium', 255000, 'Floor 1 • Shelf NF-06 (North Wing)', null, 'active', 4.90, 110, 45.0, 48, now() - interval '187 days'),
-  ('Điện Biên Phủ, điẻ̂m hẹn lịch sử', array['Võ, Nguyên Giáp', 'Nguyên Giáp Võ'], '9800117482', '9789800117484', 'Nha xuat ban Quân đội nhân dân', 2000, 474, 'Vietnamese', 'Non-Fiction', 'Indochinese War, 1946-1954', 'Điện Biên Phủ, điẻ̂m hẹn lịch sử cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Indochinese War, 1946-1954, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Indochinese War, 1946-1954
+  ('Điện Biên Phủ, điểm hẹn lịch sử', array['Võ Nguyên Giáp'], '9800117482', '9789800117484', 'Nhà xuất bản Quân đội Nhân dân', 2000, 474, 'Vietnamese', 'Non-Fiction', 'Indochinese War, 1946-1954', 'Điện Biên Phủ, điểm hẹn lịch sử cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Indochinese War, 1946-1954, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Indochinese War, 1946-1954
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
 4. Bài tập ứng dụng và tài liệu tham khảo', array['đie', 'bie', 'phu', 'dien', 'bien'], 'standard', 170000, 'Floor 1 • Shelf NF-07 (North Wing)', null, 'active', 4.78, 167, 70.6, 39, now() - interval '188 days'),
-  ('Tâm lý xã hội', array['Vũ, Dũng (Professor of psychology)'], '6049004315', '9786049004315', 'Nhà xuất bản Từ điển bách khoa', 2011, 258, 'Vietnamese', 'Non-Fiction', 'Social psychology', 'Tâm lý xã hội cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Social psychology, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Social psychology
+  ('Tâm lý xã hội', array['Vũ Dũng'], '6049004315', '9786049004315', 'Nhà xuất bản Từ điển bách khoa', 2011, 258, 'Vietnamese', 'Non-Fiction', 'Social psychology', 'Tâm lý xã hội cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Social psychology, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Social psychology
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
 4. Bài tập ứng dụng và tài liệu tham khảo', array['tâm', 'hội', 'social', 'psychology', 'non-fiction'], 'standard', 185000, 'Floor 1 • Shelf NF-08 (North Wing)', null, 'active', 4.37, 79, 64.7, 78, now() - interval '190 days'),
@@ -992,7 +992,7 @@ values
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
 4. Bài tập ứng dụng và tài liệu tham khảo', array['nguyên', 'mẫu', 'tâm', 'học', 'non-fiction'], 'standard', 205000, 'Floor 1 • Shelf NF-09 (North Wing)', null, 'active', 3.79, 109, 41.3, 59, now() - interval '192 days'),
-  ('Lão-tử', array['Ngô, Tá̂t Tó̂'], '2868130208', '9782868130204', 'Institut de l''Asie du Sud-Est', 1987, 116, 'Vietnamese', 'Non-Fiction', 'Taoism', 'Lão-tử cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Taoism, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Taoism
+  ('Lão Tử', array['Ngô Tất Tố'], '2868130208', '9782868130204', 'Institut de l''Asie du Sud-Est', 1987, 116, 'Vietnamese', 'Non-Fiction', 'Taoism', 'Lão Tử cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Taoism, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Taoism
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
 4. Bài tập ứng dụng và tài liệu tham khảo', array['taoism', 'non-fiction', 'history', 'economics', 'society'], 'premium', 130000, 'Floor 1 • Shelf NF-10 (North Wing)', null, 'active', 3.75, 112, 60.7, 24, now() - interval '194 days'),
@@ -1048,7 +1048,7 @@ values
 2. Core Principles and Frameworks
 3. Applied Case Studies
 4. Practice Problems and Further Reading', array['vanity', 'fair', 'social', 'life', 'customs'], 'standard', 220000, 'Floor 3 • Shelf FI-01 (South Wing)', 'https://covers.openlibrary.org/b/id/417329-L.jpg', 'active', 4.18, 166, 74.1, 22, now() - interval '218 days'),
-  ('Jane Eyre', array['Charlotte Brontë'], '1593081170', '9781593081171', 'Dutton', 2016, 480, 'English', 'Fiction', 'Fiction', 'There was no possibility of taking a walk that day. Jane Eyre offers a structured, practical exploration of Fiction with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Fiction
+  ('Jane Eyre', array['Charlotte Brontë'], '1593081170', '9781593081171', 'Dutton', 2016, 480, 'English', 'Fiction', 'Fiction', 'There was no possibility of taking a walk that day. Jane Eyre offers a structured, practical exploration of Fiction with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.', '1. Foundations of Fiction
 2. Core Principles and Frameworks
 3. Applied Case Studies
 4. Practice Problems and Further Reading', array['jane', 'eyre', 'fiction', 'romance', 'historical'], 'standard', 100000, 'Floor 3 • Shelf FI-02 (South Wing)', 'https://covers.openlibrary.org/b/id/8235363-L.jpg', 'active', 4.70, 34, 29.2, 42, now() - interval '220 days'),
@@ -1076,7 +1076,7 @@ values
 2. Core Principles and Frameworks
 3. Applied Case Studies
 4. Practice Problems and Further Reading', array['les', 'misérables', 'poverty', 'fiction', 'readers'], 'standard', 115000, 'Floor 3 • Shelf FI-08 (South Wing)', 'https://covers.openlibrary.org/b/id/12721865-L.jpg', 'active', 4.15, 62, 34.9, 13, now() - interval '231 days'),
-  ('Những thiên đường mù', array['Dương, Thu Hương.', 'Thu Huong Duong', 'Nina Mcpherson'], '0140236201', '9780140236200', 'Morrow', 1988, 272, 'Vietnamese', 'Fiction', 'Sino-Vietnamese Conflict, 1979', 'She looked at me and said: "Poor little one. Những thiên đường mù cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Sino-Vietnamese Conflict, 1979, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Sino-Vietnamese Conflict, 1979
+  ('Những thiên đường mù', array['Dương Thu Hương'], '0140236201', '9780140236200', 'Morrow', 1988, 272, 'Vietnamese', 'Fiction', 'Sino-Vietnamese Conflict, 1979', 'She looked at me and said: "Poor little one. Những thiên đường mù cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Sino-Vietnamese Conflict, 1979, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Sino-Vietnamese Conflict, 1979
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
 4. Bài tập ứng dụng và tài liệu tham khảo', array['thiên', 'đường', 'sino', 'vietnamese', 'conflict'], 'standard', 130000, 'Floor 3 • Shelf FI-09 (South Wing)', 'https://covers.openlibrary.org/b/id/8260736-L.jpg', 'active', 4.03, 81, 56.0, 56, now() - interval '233 days'),
@@ -1084,27 +1084,27 @@ values
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
 4. Bài tập ứng dụng và tài liệu tham khảo', array['truyện', 'ngắn', 'song', 'ngữ', 'korea'], 'premium', 225000, 'Floor 3 • Shelf FI-10 (South Wing)', 'https://covers.openlibrary.org/b/id/12449031-L.jpg', 'active', 4.90, 94, 58.2, 37, now() - interval '235 days'),
-  ('Dăm ba điseu nghĩ vse văn học nghue thuuat', array['Trần Hồng Châu'], '1886566968', '9781886566965', 'Văn Nghệ xuất bản', 2001, 377, 'Vietnamese', 'Fiction', 'Vietnamese literature', 'Dăm ba điseu nghĩ vse văn học nghue thuuat cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Vietnamese literature, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Vietnamese literature
+  ('Dăm ba điều nghĩ về văn học nghệ thuật', array['Trần Hồng Châu'], '1886566968', '9781886566965', 'Văn Nghệ xuất bản', 2001, 377, 'Vietnamese', 'Fiction', 'Vietnamese literature', 'Dăm ba điều nghĩ về văn học nghệ thuật cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Vietnamese literature, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Vietnamese literature
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
 4. Bài tập ứng dụng và tài liệu tham khảo', array['dăm', 'điseu', 'nghĩ', 'vse', 'văn'], 'standard', 205000, 'Floor 3 • Shelf FI-11 (South Wing)', 'https://covers.openlibrary.org/b/id/10655629-L.jpg', 'active', 3.84, 148, 44.9, 31, now() - interval '236 days'),
-  ('Mấy vấn đề phê bình và lý thuyết văn ho̜c', array['Nguyen Hung Quoc'], '0977596419', '9780977596416', 'Văn Mó̕i in association with Trung Tâm Liên Mạng Tiền Vệ', 2007, 388, 'Vietnamese', 'Fiction', 'Vietnamese literature', 'Mấy vấn đề phê bình và lý thuyết văn ho̜c cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Vietnamese literature, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Vietnamese literature
+  ('Mấy vấn đề phê bình và lý thuyết văn học', array['Nguyễn Hưng Quốc'], '0977596419', '9780977596416', 'Văn Mới', 2007, 388, 'Vietnamese', 'Fiction', 'Vietnamese literature', 'Mấy vấn đề phê bình và lý thuyết văn học cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Vietnamese literature, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Vietnamese literature
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
 4. Bài tập ứng dụng và tài liệu tham khảo', array['mấy', 'vấn', 'phê', 'bình', 'thuyết'], 'premium', 150000, 'Floor 3 • Shelf FI-12 (South Wing)', 'https://covers.openlibrary.org/b/id/10654309-L.jpg', 'active', 4.64, 39, 74.8, 63, now() - interval '238 days'),
-  ('Má̆t bié̂c', array['Nhật Ánh Nguyễn'], '6041005142', '9786041005143', 'Nhà xuất bản Trẻ', 2013, 234, 'Vietnamese', 'Fiction', 'Literary Fiction', 'Má̆t bié̂c cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Literary Fiction, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Literary Fiction
+  ('Mắt biếc', array['Nguyễn Nhật Ánh'], '6041005142', '9786041005143', 'Nhà xuất bản Trẻ', 2013, 234, 'Vietnamese', 'Fiction', 'Literary Fiction', 'Mắt biếc cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Literary Fiction, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Literary Fiction
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
 4. Bài tập ứng dụng và tài liệu tham khảo', array['bié', 'fiction', 'novel', 'literature', 'story'], 'standard', 145000, 'Floor 3 • Shelf FI-01 (South Wing)', 'https://covers.openlibrary.org/b/id/13258074-L.jpg', 'active', 4.65, 145, 43.2, 38, now() - interval '240 days'),
-  ('Ngồi khóc trên cây', array['Nhật Ánh Nguyễn'], '6041021970', '9786041021976', 'Nhà xuất bản Trẻ', 2013, 341, 'Vietnamese', 'Fiction', 'Man-woman relationships', 'Ngồi khóc trên cây cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Man-woman relationships, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Man-woman relationships
+  ('Ngồi khóc trên cây', array['Nguyễn Nhật Ánh'], '6041021970', '9786041021976', 'Nhà xuất bản Trẻ', 2013, 341, 'Vietnamese', 'Fiction', 'Man-woman relationships', 'Ngồi khóc trên cây cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Man-woman relationships, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Man-woman relationships
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
 4. Bài tập ứng dụng và tài liệu tham khảo', array['ngồi', 'khóc', 'trên', 'cây', 'man'], 'standard', 185000, 'Floor 3 • Shelf FI-02 (South Wing)', 'https://covers.openlibrary.org/b/id/12485840-L.jpg', 'active', 4.08, 19, 33.0, 72, now() - interval '242 days'),
-  ('Phòng trọ ba người', array['Nhật Ánh Nguyễn'], '6041005282', '9786041005280', 'Nhà xuất bản Trẻ', 2012, 236, 'Vietnamese', 'Fiction', 'Literary Fiction', 'Phòng trọ ba người cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Literary Fiction, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Literary Fiction
+  ('Phòng trọ ba người', array['Nguyễn Nhật Ánh'], '6041005282', '9786041005280', 'Nhà xuất bản Trẻ', 2012, 236, 'Vietnamese', 'Fiction', 'Literary Fiction', 'Phòng trọ ba người cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Literary Fiction, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Literary Fiction
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
 4. Bài tập ứng dụng và tài liệu tham khảo', array['phòng', 'trọ', 'người', 'fiction', 'novel'], 'standard', 225000, 'Floor 3 • Shelf FI-03 (South Wing)', 'https://covers.openlibrary.org/b/id/12758058-L.jpg', 'active', 3.87, 50, 73.1, 66, now() - interval '244 days'),
-  ('Thiên thần nhỏ của tôi', array['Nhật Ánh Nguyễn'], '6041005398', '9786041005396', 'Nhà xuất bản Trẻ', 2013, 131, 'Vietnamese', 'Fiction', 'Vietnamese fiction', 'Thiên thần nhỏ của tôi cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Vietnamese fiction, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Vietnamese fiction
+  ('Thiên thần nhỏ của tôi', array['Nguyễn Nhật Ánh'], '6041005398', '9786041005396', 'Nhà xuất bản Trẻ', 2013, 131, 'Vietnamese', 'Fiction', 'Vietnamese fiction', 'Thiên thần nhỏ của tôi cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Vietnamese fiction, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Vietnamese fiction
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
 4. Bài tập ứng dụng và tài liệu tham khảo', array['thiên', 'thần', 'nhỏ', 'tôi', 'vietnamese'], 'standard', 110000, 'Floor 3 • Shelf FI-04 (South Wing)', 'https://covers.openlibrary.org/b/id/14373117-L.jpg', 'active', 4.15, 58, 66.0, 30, now() - interval '246 days'),
@@ -1112,19 +1112,19 @@ values
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
 4. Bài tập ứng dụng và tài liệu tham khảo', array['trảng', 'đất', 'cold', 'cases', 'criminal'], 'standard', 75000, 'Floor 3 • Shelf FI-05 (South Wing)', 'https://covers.openlibrary.org/b/id/12569972-L.jpg', 'active', 4.48, 40, 57.7, 44, now() - interval '248 days'),
-  ('Thường Nhé Trà Long', array['Nguyễn Nhật Anh'], '6041056901', '9786041056909', 'Nhà Xuất Bản Trẻ', 2014, 214, 'Vietnamese', 'Fiction', 'Literary Fiction', 'Thường Nhé Trà Long cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Literary Fiction, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Literary Fiction
+  ('Thương nhớ Trà Long', array['Nguyễn Nhật Ánh'], '6041056901', '9786041056909', 'Nhà xuất bản Trẻ', 2014, 214, 'Vietnamese', 'Fiction', 'Literary Fiction', 'Thương nhớ Trà Long cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Literary Fiction, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Literary Fiction
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
 4. Bài tập ứng dụng và tài liệu tham khảo', array['thường', 'nhé', 'trà', 'long', 'fiction'], 'standard', 160000, 'Floor 3 • Shelf FI-06 (South Wing)', 'https://covers.openlibrary.org/b/id/15611186-L.jpg', 'active', 4.50, 103, 36.6, 37, now() - interval '249 days'),
-  ('Có hai con mèo ngồi bên cửa sổ', array['Nhật Ánh Nguyễn'], '6041015741', '9786041015746', 'Nhà xuất bảnTrẻ', 2012, 208, 'Vietnamese', 'Fiction', 'Animal stories', 'Có hai con mèo ngồi bên cửa sổ cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Animal stories, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Animal stories
+  ('Có hai con mèo ngồi bên cửa sổ', array['Nguyễn Nhật Ánh'], '6041015741', '9786041015746', 'Nhà xuất bản Trẻ', 2012, 208, 'Vietnamese', 'Fiction', 'Animal stories', 'Có hai con mèo ngồi bên cửa sổ cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Animal stories, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Animal stories
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
 4. Bài tập ứng dụng và tài liệu tham khảo', array['hai', 'con', 'mèo', 'ngồi', 'bên'], 'standard', 155000, 'Floor 3 • Shelf FI-07 (South Wing)', 'https://covers.openlibrary.org/b/id/13436349-L.jpg', 'active', 4.01, 121, 65.0, 6, now() - interval '251 days'),
-  ('Chúc một ngày tốt lành', array['Nhật Ánh Nguyễn'], '6041045896', '9786041045897', 'Nhà xuất bản Trẻ', 2014, 282, 'Vietnamese', 'Fiction', 'Young adult fiction', 'Chúc một ngày tốt lành cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Young adult fiction, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Young adult fiction
+  ('Chúc một ngày tốt lành', array['Nguyễn Nhật Ánh'], '6041045896', '9786041045897', 'Nhà xuất bản Trẻ', 2014, 282, 'Vietnamese', 'Fiction', 'Young adult fiction', 'Chúc một ngày tốt lành cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Young adult fiction, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Young adult fiction
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
 4. Bài tập ứng dụng và tài liệu tham khảo', array['chúc', 'ngày', 'tốt', 'lành', 'young'], 'standard', 100000, 'Floor 3 • Shelf FI-08 (South Wing)', 'https://covers.openlibrary.org/b/id/15611170-L.jpg', 'active', 4.26, 25, 47.8, 35, now() - interval '253 days'),
-  ('Nỗi buồn chiến tranh', array['Bảo Ninh'], '6041001988', '9786041001985', 'NXB Trẻ', 1991, 303, 'Vietnamese', 'Fiction', 'Vietnam War, 1961-1975', 'Nỗi buồn chiến tranh cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Vietnam War, 1961-1975, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Vietnam War, 1961-1975
+  ('Nỗi buồn chiến tranh', array['Bảo Ninh'], '6041001988', '9786041001985', 'NXB Trẻ', 1991, 303, 'Vietnamese', 'Fiction', 'Vietnam War, 1961-1975', 'Nỗi buồn chiến tranh cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Vietnam War, 1961-1975, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Vietnam War, 1961-1975
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
 4. Bài tập ứng dụng và tài liệu tham khảo', array['nỗi', 'buồn', 'chiến', 'tranh', 'vietnam'], 'premium', 125000, 'Floor 3 • Shelf FI-09 (South Wing)', null, 'active', 4.68, 32, 63.3, 21, now() - interval '255 days'),
@@ -1228,7 +1228,7 @@ values
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
 4. Bài tập ứng dụng và tài liệu tham khảo', array['định', 'hướng', 'giá', 'trị', 'nhân'], 'standard', 280000, 'Floor 2 • Shelf NS-01 (East Wing)', null, 'active', 3.78, 100, 67.9, 38, now() - interval '301 days'),
-  ('Mỹ phả̂m từ thiên nhiên', array['Huyên Thảo'], '6041052744', '9786041052741', 'Nhà xuất bản Trẻ', 2014, 366, 'Vietnamese', 'Natural Sciences', 'Cosmetics', 'Mỹ phả̂m từ thiên nhiên cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Cosmetics, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Cosmetics
+  ('Mỹ phẩm từ thiên nhiên', array['Huyên Thảo'], '6041052744', '9786041052741', 'Nhà xuất bản Trẻ', 2014, 366, 'Vietnamese', 'Natural Sciences', 'Cosmetics', 'Mỹ phẩm từ thiên nhiên cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Cosmetics, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Cosmetics
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
 4. Bài tập ứng dụng và tài liệu tham khảo', array['phả', 'thiên', 'nhiên', 'cosmetics', 'personal'], 'standard', 250000, 'Floor 2 • Shelf NS-02 (East Wing)', null, 'active', 4.75, 13, 51.4, 77, now() - interval '303 days'),
@@ -1312,11 +1312,11 @@ values
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
 4. Bài tập ứng dụng và tài liệu tham khảo', array['nghệ', 'thuật', 'tiếp', 'thành', 'công'], 'standard', 190000, 'Floor 3 • Shelf AR-06 (West Wing)', null, 'active', 3.99, 164, 31.2, 14, now() - interval '340 days'),
-  ('Tìm hiẻ̂u nghệ thuật thơ Việt Nam', array['Nguyẽ̂n, Hưng Quó̂c'], '2906433039', '9782906433038', 'Quê Mẹ', 1988, 223, 'Vietnamese', 'Arts', 'History and criticism', 'Tìm hiẻ̂u nghệ thuật thơ Việt Nam cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực History and criticism, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về History and criticism
+  ('Tìm hiểu nghệ thuật thơ Việt Nam', array['Nguyễn Hưng Quốc'], '2906433039', '9782906433038', 'Quê Mẹ', 1988, 223, 'Vietnamese', 'Arts', 'History and criticism', 'Tìm hiểu nghệ thuật thơ Việt Nam cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực History and criticism, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về History and criticism
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
 4. Bài tập ứng dụng và tài liệu tham khảo', array['hie', 'nghe', 'thua', 'thơ', 'vie'], 'standard', 300000, 'Floor 3 • Shelf AR-07 (West Wing)', null, 'active', 4.28, 64, 59.4, 78, now() - interval '342 days'),
-  ('Kiến trúc sư =', array['Thị Lơ Trần', 'Minh Thuý Đặng', 'Thu Hương Nguyễn'], '6045417356', '9786045417355', 'NXB Tổng hợp TP.HCM', 2015, 304, 'Vietnamese', 'Arts', 'Juvenile literature', 'Kiến trúc sư = cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Juvenile literature, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Juvenile literature
+  ('Kiến trúc sư', array['Thị Lơ Trần', 'Minh Thuý Đặng', 'Thu Hương Nguyễn'], '6045417356', '9786045417355', 'NXB Tổng hợp TP.HCM', 2015, 304, 'Vietnamese', 'Arts', 'Juvenile literature', 'Kiến trúc sư cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực Juvenile literature, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.', '1. Tổng quan về Juvenile literature
 2. Nền tảng lý thuyết và phương pháp luận
 3. Phân tích tình huống thực tế
 4. Bài tập ứng dụng và tài liệu tham khảo', array['kiến', 'trúc', 'juvenile', 'literature', 'architects'], 'premium', 110000, 'Floor 3 • Shelf AR-08 (West Wing)', null, 'active', 4.60, 130, 58.7, 4, now() - interval '344 days'),
