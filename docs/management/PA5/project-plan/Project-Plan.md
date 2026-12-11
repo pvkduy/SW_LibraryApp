@@ -42,7 +42,7 @@
     - [4.2.5 Project Resourcing](#425-project-resourcing)
   - [4.3 Project Monitoring and Control](#43-project-monitoring-and-control)
     - [4.3.1 Requirements Management](#431-requirements-management)
-    - [4.3.2 Reporting and Measurement](#432-reporting-and-measurement)
+    - [4.3.2 Reporting, Quality, and Formatting Standards](#432-reporting-quality-and-formatting-standards)
     - [4.3.3 Risk Management](#433-risk-management)
     - [4.3.4 Configuration Management](#434-configuration-management)
 

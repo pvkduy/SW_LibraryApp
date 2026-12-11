@@ -1,11 +1,11 @@
-# Team HCD (Group 7) - VNUHCM University of Science
-
 # ShelfHelp: Smart Library Management System
 
-## Use-Case Diagrams: PA5
+# Use-Case Diagrams: PA5
 
 **Version:** 1.2  
-**Date:** 27/Nov/2026  
+**Date:** 30/Nov/2026  
+**Document Identifier:** SH-UCD-PA5  
+**Course:** CS300 - CSC13002 - Introduction to Software Engineering | **Team:** HCD (Group 7) | **Process:** Scrum  
 **Performed by:** Lê Văn Vĩ | **Reviewed by:** Nguyễn Anh Khôi | **Edited by:** Nguyễn Anh Khôi
 
 ---

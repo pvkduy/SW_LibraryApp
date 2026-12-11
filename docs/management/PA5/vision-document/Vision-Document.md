@@ -1,7 +1,11 @@
 # ShelfHelp: Smart Library Management System
+
 # Vision Document
 
-**Version:** 2.2
+**Version:** 2.2  
+**Date:** 30/Nov/2026  
+**Document Identifier:** SH-VD-PA5  
+**Course:** CS300 - CSC13002 - Introduction to Software Engineering | **Team:** HCD (Group 7) | **Process:** Scrum  
 
 ---
 
@@ -9,8 +13,8 @@
 
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
-| 28/Oct/2026 | 1.0 | Combined sections 1-3 and 4-6 | Le Van Vi |
-| 13/Nov/2026 | 2.0 | PA3 refinement: added the 7-day membership expiry reminder (FEAT-03) and a brief account-status note (FEAT-14); corrected NFR wording | Le Van Vi |
+| 28/Oct/2026 | 1.0 | Combined sections 1-3 and 4-6 | Lê Văn Vĩ |
+| 13/Nov/2026 | 2.0 | PA3 refinement: added the 7-day membership expiry reminder (FEAT-03) and a brief account-status note (FEAT-14); corrected NFR wording | Lê Văn Vĩ |
 | 27/Nov/2026 | 2.1 | PA4 alignment: updated authentication/session scope for the UC-02 lockout and persistent-session changes and UC-32 active-session management | Nguyễn Anh Khôi |
 | 30/Nov/2026 | 2.2 | PA5 scope cuts: PaymentProvider adapter suite marked out of scope; thin provider helper noted in §4.1 and §4.2 | Nguyễn Anh Khôi |
 
@@ -53,6 +57,7 @@
   - [6.3 Security Requirements](#63-security-requirements)
   - [6.4 Platform and Environmental Requirements](#64-platform-and-environmental-requirements)
   - [6.5 Quality Attributes: Reliability, Usability, and Auditability](#65-quality-attributes-reliability-usability-and-auditability)
+
 ---
 
 ## 1. Introduction
