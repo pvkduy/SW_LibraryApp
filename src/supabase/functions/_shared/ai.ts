@@ -55,12 +55,107 @@ export interface GroundedGenerationResult {
   completionTokens: number
 }
 
+const KEY_COOLDOWN_MS = 60_000
+const cooledDownUntil = new Map<string, number>()
+
 export function getGeminiConfig() {
+  const candidates: string[] = []
+  const pushKey = (raw: string | undefined) => {
+    const trimmed = (raw ?? '').trim()
+    if (trimmed && !candidates.includes(trimmed)) {
+      candidates.push(trimmed)
+    }
+  }
+
+  pushKey(Deno.env.get('GEMINI_API_KEY'))
+
+  const csvKeys = (Deno.env.get('GEMINI_API_KEYS') ?? '').split(',')
+  for (const k of csvKeys) pushKey(k)
+
+  for (let i = 1; i <= 10; i++) {
+    pushKey(Deno.env.get(`GEMINI_API_KEY_FALLBACK_${i}`))
+  }
+
   return {
-    apiKey: (Deno.env.get('GEMINI_API_KEY') ?? '').trim(),
+    apiKey: candidates[0] ?? '',
+    apiKeys: candidates,
     embeddingModel: (Deno.env.get('GEMINI_EMBEDDING_MODEL') ?? DEFAULT_EMBEDDING_MODEL).trim(),
     chatModel: (Deno.env.get('GEMINI_CHAT_MODEL') ?? DEFAULT_CHAT_MODEL).trim(),
   }
+}
+
+function orderKeysByHealth(apiKeys: string[]): string[] {
+  const now = Date.now()
+  const healthy: string[] = []
+  const cooling: string[] = []
+  for (const key of apiKeys) {
+    const until = cooledDownUntil.get(key) ?? 0
+    if (until > now) {
+      cooling.push(key)
+    } else {
+      if (until > 0) cooledDownUntil.delete(key)
+      healthy.push(key)
+    }
+  }
+  return [...healthy, ...cooling]
+}
+
+function shouldFallbackToNextKey(status: number, errText: string): boolean {
+  if (status === 429 || status === 401 || status === 403 || status >= 500) return true
+  if (status === 400 && /API_KEY_INVALID|API key not valid|RESOURCE_EXHAUSTED|QUOTA/i.test(errText)) {
+    return true
+  }
+  return false
+}
+
+async function fetchGeminiWithFallback(
+  apiKeys: string[],
+  buildUrl: (apiKey: string) => string,
+  init: RequestInit,
+  label: string,
+): Promise<Response> {
+  if (!apiKeys.length) {
+    throw new Error('GEMINI_API_KEY is not configured')
+  }
+
+  const orderedKeys = orderKeysByHealth(apiKeys)
+  let lastError: Error | null = null
+
+  for (const [i, key] of orderedKeys.entries()) {
+    const keySlot = apiKeys.indexOf(key) + 1
+    try {
+      const res = await fetch(buildUrl(key), init)
+      if (res.ok) {
+        cooledDownUntil.delete(key)
+        return res
+      }
+
+      const errText = await res.text().catch(() => '')
+      lastError = new Error(`Gemini ${label} error (${res.status}): ${errText.slice(0, 200)}`)
+
+      if (shouldFallbackToNextKey(res.status, errText)) {
+        if (res.status === 429 || res.status === 401 || res.status === 403) {
+          cooledDownUntil.set(key, Date.now() + KEY_COOLDOWN_MS)
+        }
+        if (i + 1 < orderedKeys.length) {
+          console.warn(`[ai] ${label} key #${keySlot} failed (${res.status}); trying fallback key...`)
+          continue
+        }
+      }
+
+      throw lastError
+    } catch (err) {
+      if (err === lastError) throw err
+      lastError = err instanceof Error ? err : new Error(String(err))
+      if (i + 1 < orderedKeys.length) {
+        console.warn(`[ai] ${label} key #${keySlot} network error; trying fallback key...`)
+        continue
+      }
+      throw lastError
+    }
+  }
+
+  throw lastError ?? new Error(`Gemini ${label} failed across all configured API keys`)
 }
 
 /** SHA-256 hex digest for `books.embedding_hash` change detection (FR-AI-02). */
@@ -84,27 +179,23 @@ export async function embedText(
   text: string,
   taskType: 'RETRIEVAL_DOCUMENT' | 'RETRIEVAL_QUERY' = 'RETRIEVAL_QUERY',
 ): Promise<{ vector: number[]; model: string }> {
-  const { apiKey, embeddingModel } = getGeminiConfig()
-  if (!apiKey) {
-    throw new Error('GEMINI_API_KEY is not configured')
-  }
-
-  const url = `${GEMINI_BASE_URL}/${encodeURIComponent(embeddingModel)}:embedContent?key=${encodeURIComponent(apiKey)}`
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      model: `models/${embeddingModel}`,
-      content: { parts: [{ text }] },
-      taskType,
-      outputDimensionality: EMBEDDING_DIMENSIONS,
-    }),
-  })
-
-  if (!res.ok) {
-    const errText = await res.text().catch(() => '')
-    throw new Error(`Gemini embedding error (${res.status}): ${errText.slice(0, 200)}`)
-  }
+  const { apiKeys, embeddingModel } = getGeminiConfig()
+  const res = await fetchGeminiWithFallback(
+    apiKeys,
+    (apiKey) =>
+      `${GEMINI_BASE_URL}/${encodeURIComponent(embeddingModel)}:embedContent?key=${encodeURIComponent(apiKey)}`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: `models/${embeddingModel}`,
+        content: { parts: [{ text }] },
+        taskType,
+        outputDimensionality: EMBEDDING_DIMENSIONS,
+      }),
+    },
+    'embedding',
+  )
 
   const payload = await res.json()
   const values = payload?.embedding?.values
@@ -128,38 +219,34 @@ async function callGeminiJson(params: {
   temperature: number
   maxOutputTokens: number
 }): Promise<GeminiGenerateResponse> {
-  const { apiKey, chatModel } = getGeminiConfig()
-  if (!apiKey) {
-    throw new Error('GEMINI_API_KEY is not configured')
-  }
-
-  const url = `${GEMINI_BASE_URL}/${encodeURIComponent(chatModel)}:generateContent?key=${encodeURIComponent(apiKey)}`
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      systemInstruction: {
-        parts: [{ text: params.systemInstruction }],
-      },
-      contents: [
-        {
-          role: 'user',
-          parts: [{ text: params.userContent }],
+  const { apiKeys, chatModel } = getGeminiConfig()
+  const res = await fetchGeminiWithFallback(
+    apiKeys,
+    (apiKey) =>
+      `${GEMINI_BASE_URL}/${encodeURIComponent(chatModel)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        systemInstruction: {
+          parts: [{ text: params.systemInstruction }],
         },
-      ],
-      generationConfig: {
-        temperature: params.temperature,
-        maxOutputTokens: params.maxOutputTokens,
-        responseMimeType: 'application/json',
-        responseSchema: params.responseSchema,
-      },
-    }),
-  })
-
-  if (!res.ok) {
-    const errText = await res.text().catch(() => '')
-    throw new Error(`Gemini generateContent error (${res.status}): ${errText.slice(0, 200)}`)
-  }
+        contents: [
+          {
+            role: 'user',
+            parts: [{ text: params.userContent }],
+          },
+        ],
+        generationConfig: {
+          temperature: params.temperature,
+          maxOutputTokens: params.maxOutputTokens,
+          responseMimeType: 'application/json',
+          responseSchema: params.responseSchema,
+        },
+      }),
+    },
+    'generateContent',
+  )
 
   const payload = await res.json()
   const text = payload?.candidates?.[0]?.content?.parts
