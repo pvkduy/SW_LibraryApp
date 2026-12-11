@@ -1425,8 +1425,11 @@
 }
 
 .books-select-wrap select {
+  height: 34px;
   min-height: 34px;
+  line-height: 32px;
   padding: 0 30px 0 32px;
+  box-sizing: border-box;
   border: 1px solid var(--admin-border);
   border-radius: 8px;
   background: #ffffff;
@@ -1436,6 +1439,12 @@
   cursor: pointer;
   outline: none;
   appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+}
+
+.books-select-wrap select::picker-icon {
+  display: none;
 }
 
 .books-select-wrap select:hover {

@@ -520,29 +520,6 @@
     "source": "open_library"
   },
   {
-    "title": "Thân phận của tình yêu",
-    "authors": [
-      "Bảo Ninh"
-    ],
-    "isbn13": "9780099483533",
-    "publisher": "Riverhead Books",
-    "year": 1990,
-    "pages": 233,
-    "language": "Vietnamese",
-    "category": "Computer Science",
-    "field": "Vietnamese Conflict, 1961-1975",
-    "keywords": [
-      "thân",
-      "phận",
-      "tình",
-      "yêu",
-      "vietnamese"
-    ],
-    "description": "On the banks of the Ya Crong Poco river, on the northern flank of the B3 battlefield in the Central Highlands, the Missing In Action Remains-Gathering Team awaits the dry season of 1975.",
-    "cover_path": "https://covers.openlibrary.org/b/id/824217-L.jpg",
-    "source": "open_library"
-  },
-  {
     "title": "ALA từ điển giải nghĩa thư viện học và tin học Anh-Việt",
     "authors": [
       "Vĩnh-Thế Lâm",
@@ -554,7 +531,7 @@
     "pages": 279,
     "language": "Vietnamese",
     "category": "Computer Science",
-    "field": "Information science",
+    "field": "Công nghệ Thông tin",
     "keywords": [
       "ala",
       "điển",
@@ -567,209 +544,112 @@
     "source": "open_library"
   },
   {
-    "title": "Món ăn Việt Nam",
+    "title": "Giáo trình Cấu trúc dữ liệu và Giải thuật",
     "authors": [
-      "Văn Châu"
+      "Đỗ Xuân Lôi"
     ],
-    "isbn13": "9786049262425",
-    "publisher": "Phụ nữ",
-    "year": 2013,
-    "pages": 79,
+    "isbn13": "9786049101014",
+    "publisher": "NXB Đại học Quốc gia Hà Nội",
+    "year": 2020,
+    "pages": 344,
     "language": "Vietnamese",
     "category": "Computer Science",
-    "field": "Vietnamese Cooking",
+    "field": "Thuật toán & Cấu trúc dữ liệu",
     "keywords": [
-      "việt",
-      "nam",
-      "vietnamese",
-      "cooking",
-      "matlagning"
+      "cấu trúc dữ liệu",
+      "giải thuật",
+      "lập trình",
+      "tối ưu"
     ],
     "description": "",
-    "cover_path": "https://covers.openlibrary.org/b/id/12136877-L.jpg",
+    "cover_path": null,
     "source": "open_library"
   },
   {
-    "title": "Bí mật Việt Nam qua hồ sơ Wikileaks",
+    "title": "Từ điển tin học Anh - Việt 2016",
     "authors": [
-      "Khôi Nguyên",
-      "Tường Cát Hà"
+      "Đông Yên"
     ],
-    "isbn13": "9780974447162",
-    "publisher": "Người Việt",
-    "year": 2011,
-    "pages": 304,
-    "language": "Vietnamese",
-    "category": "Computer Science",
-    "field": "Official secrets",
-    "keywords": [
-      "mật",
-      "việt",
-      "nam",
-      "qua",
-      "wikileaks"
-    ],
-    "description": "",
-    "cover_path": "https://covers.openlibrary.org/b/id/12938809-L.jpg",
-    "source": "open_library"
-  },
-  {
-    "title": "Việt Nam phong tục",
-    "authors": [
-      "Phan Kế Bính"
-    ],
-    "isbn13": "9782855395364",
-    "publisher": "École française d'Extrême-Orient",
-    "year": 1975,
-    "pages": 304,
-    "language": "Vietnamese",
-    "category": "Computer Science",
-    "field": "Social life and customs",
-    "keywords": [
-      "việt",
-      "nam",
-      "phong",
-      "tuc",
-      "social"
-    ],
-    "description": "",
-    "cover_path": "https://covers.openlibrary.org/b/id/13053787-L.jpg",
-    "source": "open_library"
-  },
-  {
-    "title": "Các thú tiêu khiển Việt Nam",
-    "authors": [
-      "Toan Ánh"
-    ],
-    "isbn13": "9786041001596",
-    "publisher": "Nhà xuất bản Trẻ",
-    "year": 2011,
-    "pages": 235,
-    "language": "Vietnamese",
-    "category": "Computer Science",
-    "field": "Amusements",
-    "keywords": [
-      "thú",
-      "tiêu",
-      "khiển",
-      "việt",
-      "nam"
-    ],
-    "description": "",
-    "cover_path": "https://covers.openlibrary.org/b/id/10656905-L.jpg",
-    "source": "open_library"
-  },
-  {
-    "title": "Phát triển thương mại bền vững trên địa bàn tỉnh Thái Nguyên từ lý luận đến thực tiễn",
-    "authors": [
-      "Dương Thị Tình"
-    ],
-    "isbn13": "9786049153525",
-    "publisher": "NXB Đại học Thái Nguyên",
+    "isbn13": "9781537189550",
+    "publisher": "Nhà xuất bản Tổng hợp TP.HCM",
     "year": 2016,
-    "pages": 304,
+    "pages": 776,
     "language": "Vietnamese",
     "category": "Computer Science",
-    "field": "Software Engineering",
+    "field": "Công nghệ Thông tin",
     "keywords": [
-      "phát",
-      "triên",
-      "thng",
-      "mai",
-      "bên"
+      "điễn",
+      "tin",
+      "học",
+      "anh",
+      "việt"
     ],
     "description": "",
     "cover_path": null,
     "source": "open_library"
   },
   {
-    "title": "Én liệng Truông Mây",
+    "title": "Giáo trình Nhập môn Lập trình C++",
     "authors": [
-      "Vũ Thanh"
+      "Phạm Văn Ất"
     ],
-    "isbn13": "9786041055377",
-    "publisher": "NXB Tổng hợp TP.HCM",
-    "year": 2014,
-    "pages": 442,
+    "isbn13": "9786049101021",
+    "publisher": "NXB Bách Khoa Hà Nội",
+    "year": 2021,
+    "pages": 412,
     "language": "Vietnamese",
     "category": "Computer Science",
-    "field": "Fiction",
+    "field": "Lập trình cơ bản",
     "keywords": [
-      "liệng",
-      "truông",
-      "mây",
-      "fiction",
-      "vietnamese"
+      "lập trình",
+      "c++",
+      "hướng đối tượng",
+      "phần mềm"
     ],
     "description": "",
     "cover_path": null,
     "source": "open_library"
   },
   {
-    "title": "Nghề mây tre đan của người Cống ở huyện Mường Tè, tỉnh Lai Châu",
+    "title": "Giáo trình Cơ sở dữ liệu quan hệ",
     "authors": [
-      "Vũ Hồng Nhi",
-      "Hội Văn học Nghệ thuật các dân tộc thiểu số Việt Nam"
+      "Nguyễn Bá Tường"
     ],
-    "isbn13": "9786047025060",
-    "publisher": "Nhà xuất bản Văn hóa dân tộc",
+    "isbn13": "9786049101038",
+    "publisher": "NXB Đại học Quốc gia TP.HCM",
+    "year": 2020,
+    "pages": 320,
+    "language": "Vietnamese",
+    "category": "Computer Science",
+    "field": "Cơ sở dữ liệu",
+    "keywords": [
+      "cơ sở dữ liệu",
+      "sql",
+      "thiết kế",
+      "truy vấn"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Giáo trình Hệ điều hành máy tính",
+    "authors": [
+      "Trần Hạnh Nhi",
+      "Lê Khắc Nhiên Ân"
+    ],
+    "isbn13": "9786049101045",
+    "publisher": "NXB Đại học Quốc gia TP.HCM",
     "year": 2019,
-    "pages": 301,
+    "pages": 368,
     "language": "Vietnamese",
     "category": "Computer Science",
-    "field": "Handicraft",
+    "field": "Hệ điều hành",
     "keywords": [
-      "nghề",
-      "mây",
-      "tre",
-      "đan",
-      "người"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Những điệp viên may mắn",
-    "authors": [
-      "Văn Tàu Nguyễn"
-    ],
-    "isbn13": "9786041095397",
-    "publisher": "Nhà Xuất Bản Trẻ",
-    "year": 2017,
-    "pages": 207,
-    "language": "Vietnamese",
-    "category": "Computer Science",
-    "field": "Military intelligence",
-    "keywords": [
-      "điệp",
-      "viên",
-      "may",
-      "mắn",
-      "military"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Tình khúc Vũ Thành An",
-    "authors": [
-      "Thành An Vũ"
-    ],
-    "isbn13": "9786046821366",
-    "publisher": "Phương Nam",
-    "year": 2015,
-    "pages": 93,
-    "language": "Vietnamese",
-    "category": "Computer Science",
-    "field": "Popular music",
-    "keywords": [
-      "tình",
-      "khúc",
-      "thành",
-      "popular",
-      "music"
+      "hệ điều hành",
+      "tiến trình",
+      "bộ nhớ",
+      "lập lịch"
     ],
     "description": "",
     "cover_path": null,
@@ -786,7 +666,7 @@
     "pages": 642,
     "language": "Vietnamese",
     "category": "Computer Science",
-    "field": "Information technology",
+    "field": "Công nghệ Thông tin",
     "keywords": [
       "nửa",
       "công",
@@ -809,7 +689,7 @@
     "pages": 91,
     "language": "Vietnamese",
     "category": "Computer Science",
-    "field": "Information technology",
+    "field": "Công nghệ Thông tin",
     "keywords": [
       "sách",
       "trắng",
@@ -832,13 +712,126 @@
     "pages": 85,
     "language": "Vietnamese",
     "category": "Computer Science",
-    "field": "Information technology",
+    "field": "Công nghệ Thông tin",
     "keywords": [
       "sách",
       "trắng",
       "công",
       "nghệ",
       "thông"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Sách trắng công nghệ thông tin và truyền thông Việt Nam 2018",
+    "authors": [
+      "Vietnam. Bộ thông tin và truyền thông"
+    ],
+    "isbn13": "9786048034009",
+    "publisher": "Nhà xuất bản Thông tin và truyền thông",
+    "year": 2019,
+    "pages": 77,
+    "language": "Vietnamese",
+    "category": "Computer Science",
+    "field": "Công nghệ Thông tin",
+    "keywords": [
+      "sách",
+      "trắng",
+      "công",
+      "nghệ",
+      "thông"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Ứng dụng công nghệ thông tin trong sản xuất kinh doanh",
+    "authors": [
+      "Vietnam. Tổng cục thống kê"
+    ],
+    "isbn13": "9786047511730",
+    "publisher": "Nhà xuất bản Thống kê",
+    "year": 2019,
+    "pages": 191,
+    "language": "Vietnamese",
+    "category": "Computer Science",
+    "field": "Công nghệ Thông tin",
+    "keywords": [
+      "ứng",
+      "dụng",
+      "công",
+      "nghệ",
+      "thông"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Việt Nam thời chuyển đổi số",
+    "authors": [
+      "Hiệp hội phần mè̂m và dịch vụ công nghệ thông tin Việt Nam"
+    ],
+    "isbn13": "9786047761975",
+    "publisher": "Nhà xuất bản Thế giới",
+    "year": 2019,
+    "pages": 520,
+    "language": "Vietnamese",
+    "category": "Computer Science",
+    "field": "Công nghệ Thông tin",
+    "keywords": [
+      "việt",
+      "nam",
+      "thời",
+      "chuyển",
+      "đổi"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Giáo trình Mạng máy tính và Giao thức",
+    "authors": [
+      "Nguyễn Thúc Hải"
+    ],
+    "isbn13": "9786049101052",
+    "publisher": "NXB Giáo dục Việt Nam",
+    "year": 2021,
+    "pages": 392,
+    "language": "Vietnamese",
+    "category": "Computer Science",
+    "field": "Mạng máy tính",
+    "keywords": [
+      "mạng máy tính",
+      "giao thức",
+      "tcp/ip",
+      "định tuyến"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Nhập môn Trí tuệ nhân tạo và Học máy",
+    "authors": [
+      "Từ Minh Phương"
+    ],
+    "isbn13": "9786049101069",
+    "publisher": "NXB Thông tin và Truyền thông",
+    "year": 2022,
+    "pages": 356,
+    "language": "Vietnamese",
+    "category": "Computer Science",
+    "field": "Trí tuệ nhân tạo",
+    "keywords": [
+      "trí tuệ nhân tạo",
+      "học máy",
+      "dữ liệu",
+      "mô hình"
     ],
     "description": "",
     "cover_path": null,
@@ -1340,213 +1333,45 @@
     "source": "open_library"
   },
   {
-    "title": "Văn học hiện đại",
+    "title": "Giáo trình Giải tích hàm một biến và nhiều biến",
     "authors": [
-      "Thiên Thụ Nguyễn"
+      "Nguyễn Đình Trí",
+      "Tạ Văn Đĩnh"
     ],
-    "isbn13": "9780978082123",
-    "publisher": "Gia Hội",
-    "year": 2006,
-    "pages": 304,
-    "language": "Vietnamese",
-    "category": "Science",
-    "field": "Vietnamese literature",
-    "keywords": [
-      "văn",
-      "học",
-      "hiện",
-      "đại",
-      "vietnamese"
-    ],
-    "description": "",
-    "cover_path": "https://covers.openlibrary.org/b/id/12943003-L.jpg",
-    "source": "open_library"
-  },
-  {
-    "title": "Kinh Việt",
-    "authors": [
-      "Nam Thiên"
-    ],
-    "isbn13": "9781875413003",
-    "publisher": "NXB Tiên Rồng",
-    "year": 1993,
-    "pages": 534,
-    "language": "Vietnamese",
-    "category": "Science",
-    "field": "History",
-    "keywords": [
-      "kinh",
-      "việt",
-      "history",
-      "vietnamese",
-      "national"
-    ],
-    "description": "",
-    "cover_path": "https://covers.openlibrary.org/b/id/10772888-L.jpg",
-    "source": "open_library"
-  },
-  {
-    "title": "Gạch ngói và vật liệu trang trí trên mái thời Lý-Trần-Hồ",
-    "authors": [
-      "Hồng Sơn Đặng"
-    ],
-    "isbn13": "9786047717439",
-    "publisher": "Nhà xuất bản Thế giới",
-    "year": 2016,
-    "pages": 581,
-    "language": "Vietnamese",
-    "category": "Science",
-    "field": "Architectural Decoration and ornament",
-    "keywords": [
-      "gạch",
-      "ngói",
-      "vật",
-      "liệu",
-      "trang"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Bảng từ sinh vật, lịch sử, địa lý",
-    "authors": [
-      "Helena Korpela",
-      "Sirpa-Leena Rusanen",
-      "Helena Samuli"
-    ],
-    "isbn13": "9789517194051",
-    "publisher": "Ban Giáo dục",
-    "year": 1995,
-    "pages": 136,
-    "language": "Vietnamese",
-    "category": "Science",
-    "field": "Sanakirjat",
-    "keywords": [
-      "bang",
-      "sinh",
-      "vât",
-      "lich",
-      "đia"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Đế quốc An Nam và người dân An Nam",
-    "authors": [
-      "J. Silvestre",
-      "Tín Dụng Phan"
-    ],
-    "isbn13": "9786048451707",
-    "publisher": "Nhà xuất bản Đà Nẵng",
+    "isbn13": "9786049102011",
+    "publisher": "NXB Giáo dục Việt Nam",
     "year": 2020,
-    "pages": 342,
+    "pages": 428,
     "language": "Vietnamese",
     "category": "Science",
-    "field": "Description and travel",
+    "field": "Toán giải tích",
     "keywords": [
-      "quốc",
-      "nam",
-      "người",
-      "dân",
-      "description"
+      "giải tích",
+      "toán học",
+      "vi phân",
+      "tích phân"
     ],
     "description": "",
     "cover_path": null,
     "source": "open_library"
   },
   {
-    "title": "Hang công chúa",
+    "title": "Giáo trình Đại số tuyến tính ứng dụng",
     "authors": [
-      "Lý A Kiều",
-      "Hội Văn học Nghệ thuật các dân tộc thiểu số Việt Nam"
+      "Nguyễn Hữu Việt Hưng"
     ],
-    "isbn13": "9786049771804",
-    "publisher": "Nhà xuất bản Hội nhà văn",
-    "year": 2019,
-    "pages": 251,
+    "isbn13": "9786049102028",
+    "publisher": "NXB Đại học Quốc gia Hà Nội",
+    "year": 2021,
+    "pages": 312,
     "language": "Vietnamese",
     "category": "Science",
-    "field": "Vietnamese Short stories",
+    "field": "Đại số tuyến tính",
     "keywords": [
-      "hang",
-      "công",
-      "chúa",
-      "vietnamese",
-      "short"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Em, facebook và tôi",
-    "authors": [
-      "Quang Minh Lưu"
-    ],
-    "isbn13": "9786046929833",
-    "publisher": "NXB Tổng hợp TP.HCM",
-    "year": 2014,
-    "pages": 215,
-    "language": "Vietnamese",
-    "category": "Science",
-    "field": "Vietnamese Short stories",
-    "keywords": [
-      "facebook",
-      "tôi",
-      "vietnamese",
-      "short",
-      "stories"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "24 cung bậc trái tim",
-    "authors": [
-      "Trang Thơ",
-      "Lâm Moon",
-      "Xuân Oanh"
-    ],
-    "isbn13": "9786041045224",
-    "publisher": "NXB Tổng hợp TP.HCM",
-    "year": 2014,
-    "pages": 224,
-    "language": "Vietnamese",
-    "category": "Science",
-    "field": "Vietnamese Short stories",
-    "keywords": [
-      "cung",
-      "bậc",
-      "trái",
-      "tim",
-      "vietnamese"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Mùa giã cốm",
-    "authors": [
-      "Nguyễn Anh Trần"
-    ],
-    "isbn13": "9786049895357",
-    "publisher": "Nhà xuất bản Văn học",
-    "year": 2020,
-    "pages": 238,
-    "language": "Vietnamese",
-    "category": "Science",
-    "field": "Social life and customs",
-    "keywords": [
-      "mùa",
-      "giã",
-      "cốm",
-      "social",
-      "life"
+      "đại số tuyến tính",
+      "ma trận",
+      "không gian vector",
+      "toán học"
     ],
     "description": "",
     "cover_path": null,
@@ -1563,7 +1388,7 @@
     "pages": 404,
     "language": "Vietnamese",
     "category": "Science",
-    "field": "Psychiatry",
+    "field": "Toán học & Vật lý",
     "keywords": [
       "tâm",
       "bệnh",
@@ -1576,24 +1401,178 @@
     "source": "open_library"
   },
   {
-    "title": "Anh Thơ toàn tập",
+    "title": "Giáo trình Xác suất và Thống kê toán học",
     "authors": [
-      "Anh Thơ",
-      "Cẩm Thơ"
+      "Đào Hữu Hồ"
     ],
-    "isbn13": "9786049760433",
-    "publisher": "Nhà xuất bản Văn học",
+    "isbn13": "9786049102035",
+    "publisher": "NXB Đại học Quốc gia Hà Nội",
+    "year": 2019,
+    "pages": 296,
+    "language": "Vietnamese",
+    "category": "Science",
+    "field": "Xác suất & Thống kê",
+    "keywords": [
+      "xác suất",
+      "thống kê",
+      "phân phối",
+      "kiểm định"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Vật lý đại cương: Cơ học và Nhiệt học",
+    "authors": [
+      "Lương Duyên Bình"
+    ],
+    "isbn13": "9786049102042",
+    "publisher": "NXB Giáo dục Việt Nam",
+    "year": 2020,
+    "pages": 360,
+    "language": "Vietnamese",
+    "category": "Science",
+    "field": "Vật lý đại cương",
+    "keywords": [
+      "vật lý",
+      "cơ học",
+      "nhiệt động lực học",
+      "đại cương"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Vật lý đại cương: Điện học và Quang học",
+    "authors": [
+      "Lương Duyên Bình",
+      "Dư Trí Công"
+    ],
+    "isbn13": "9786049102059",
+    "publisher": "NXB Giáo dục Việt Nam",
+    "year": 2020,
+    "pages": 384,
+    "language": "Vietnamese",
+    "category": "Science",
+    "field": "Vật lý đại cương",
+    "keywords": [
+      "vật lý",
+      "điện từ học",
+      "quang học",
+      "sóng"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Cơ học lượng tử cơ sở",
+    "authors": [
+      "Đào Vọng Đức"
+    ],
+    "isbn13": "9786049102066",
+    "publisher": "NXB Đại học Quốc gia Hà Nội",
     "year": 2018,
     "pages": 304,
     "language": "Vietnamese",
     "category": "Science",
-    "field": "Vietnamese Poets",
+    "field": "Vật lý lượng tử",
     "keywords": [
-      "anh",
-      "thơ",
-      "toàn",
-      "vietnamese",
-      "poets"
+      "lượng tử",
+      "vật lý",
+      "hàm sóng",
+      "nguyên tử"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Nhập môn Phương pháp tính và Tối ưu số",
+    "authors": [
+      "Tạ Văn Đĩnh"
+    ],
+    "isbn13": "9786049102073",
+    "publisher": "NXB Giáo dục Việt Nam",
+    "year": 2019,
+    "pages": 272,
+    "language": "Vietnamese",
+    "category": "Science",
+    "field": "Toán ứng dụng",
+    "keywords": [
+      "phương pháp tính",
+      "giải số",
+      "nội suy",
+      "toán học"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Thiên văn học phổ thông và Hệ Mặt Trời",
+    "authors": [
+      "Nguyễn Quang Riệu"
+    ],
+    "isbn13": "9786049102080",
+    "publisher": "NXB Trẻ",
+    "year": 2018,
+    "pages": 264,
+    "language": "Vietnamese",
+    "category": "Science",
+    "field": "Thiên văn học",
+    "keywords": [
+      "thiên văn",
+      "vũ trụ",
+      "hành tinh",
+      "vật lý thiên văn"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Toán rời rạc ứng dụng trong tin học",
+    "authors": [
+      "Nguyễn Đức Nghĩa",
+      "Nguyễn Tô Thành"
+    ],
+    "isbn13": "9786049102097",
+    "publisher": "NXB Đại học Quốc gia Hà Nội",
+    "year": 2021,
+    "pages": 336,
+    "language": "Vietnamese",
+    "category": "Science",
+    "field": "Toán rời rạc",
+    "keywords": [
+      "toán rời rạc",
+      "đồ thị",
+      "tổ hợp",
+      "logic"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Phương trình vi phân và Hệ động lực",
+    "authors": [
+      "Phạm Phu"
+    ],
+    "isbn13": "9786049102103",
+    "publisher": "NXB Giáo dục Việt Nam",
+    "year": 2019,
+    "pages": 288,
+    "language": "Vietnamese",
+    "category": "Science",
+    "field": "Toán giải tích",
+    "keywords": [
+      "vi phân",
+      "hệ động lực",
+      "toán học",
+      "mô hình"
     ],
     "description": "",
     "cover_path": null,
@@ -1610,13 +1589,13 @@
     "pages": 244,
     "language": "Vietnamese",
     "category": "Science",
-    "field": "Physics",
+    "field": "Toán học & Vật lý",
     "keywords": [
       "trụ",
       "không",
-      "science",
-      "physics",
-      "mathematics"
+      "toán học",
+      "vật lý",
+      "thống kê"
     ],
     "description": "",
     "cover_path": null,
@@ -1628,12 +1607,12 @@
       "Catherine D. Hughes"
     ],
     "isbn13": "9786042011853",
-    "publisher": "NXB Tổng hợp TP.HCM",
+    "publisher": "Nhà xuất bản Tổng hợp TP.HCM",
     "year": 2015,
     "pages": 127,
     "language": "Vietnamese",
     "category": "Science",
-    "field": "Juvenile literature",
+    "field": "Toán học & Vật lý",
     "keywords": [
       "cuốn",
       "sách",
@@ -2152,7 +2131,7 @@
     "pages": 422,
     "language": "Vietnamese",
     "category": "Non-Fiction",
-    "field": "Fiction",
+    "field": "Kinh tế & Lịch sử",
     "keywords": [
       "nhất",
       "thống",
@@ -2167,7 +2146,7 @@
   {
     "title": "Tìm hiểu nước Mỹ",
     "authors": [
-      "Tạ Đức Trí"
+      "Dức Trí Tạ"
     ],
     "isbn13": "9780991093724",
     "publisher": "Việt Tide",
@@ -2175,11 +2154,11 @@
     "pages": 206,
     "language": "Vietnamese",
     "category": "Non-Fiction",
-    "field": "History",
+    "field": "Kinh tế & Lịch sử",
     "keywords": [
       "tìm",
-      "hiê",
-      "nưó",
+      "hiểu",
+      "nước",
       "history",
       "politics"
     ],
@@ -2190,7 +2169,7 @@
   {
     "title": "Triết học là gì?",
     "authors": [
-      "Trần Công Tiến"
+      "Công Tiến Trần"
     ],
     "isbn13": "9780966854244",
     "publisher": "Văn Gia",
@@ -2198,13 +2177,13 @@
     "pages": 60,
     "language": "Vietnamese",
     "category": "Non-Fiction",
-    "field": "Philosophy",
+    "field": "Kinh tế & Lịch sử",
     "keywords": [
-      "trié",
+      "triết",
       "học",
       "philosophy",
-      "non-fiction",
-      "history"
+      "kinh tế",
+      "lịch sử"
     ],
     "description": "",
     "cover_path": "https://covers.openlibrary.org/b/id/12754745-L.jpg",
@@ -2221,7 +2200,7 @@
     "pages": 154,
     "language": "Vietnamese",
     "category": "Non-Fiction",
-    "field": "Interpersonal relations",
+    "field": "Kinh tế & Lịch sử",
     "keywords": [
       "top",
       "năng",
@@ -2239,12 +2218,12 @@
       "Debra Fine"
     ],
     "isbn13": "9786046517085",
-    "publisher": "Nhà xuất bản Lao động - Xã hội",
+    "publisher": "Nhà xuất bản Lao động-xã hội",
     "year": 2014,
     "pages": 238,
     "language": "Vietnamese",
     "category": "Non-Fiction",
-    "field": "Business communication",
+    "field": "Kinh tế & Lịch sử",
     "keywords": [
       "năng",
       "sinh",
@@ -2259,8 +2238,8 @@
   {
     "title": "Kinh tế Việt Nam năm 2012",
     "authors": [
-      "Nguyễn Kế Tuấn",
-      "Trường Đại học Kinh tế Quốc dân Hà Nội"
+      "Kế Tuấn Nguyễn",
+      "Trường đại học kinh tế quốc dân Hà Nội"
     ],
     "isbn13": "9786049274596",
     "publisher": "Nhà xuất bản Đại học kinh tế quốc dân",
@@ -2268,7 +2247,7 @@
     "pages": 263,
     "language": "Vietnamese",
     "category": "Non-Fiction",
-    "field": "Economic conditions",
+    "field": "Kinh tế & Lịch sử",
     "keywords": [
       "kinh",
       "việt",
@@ -2281,32 +2260,9 @@
     "source": "open_library"
   },
   {
-    "title": "Một tư duy khác về kinh tế và xã hội Việt Nam",
-    "authors": [
-      "Alan Phan"
-    ],
-    "isbn13": "9786046500230",
-    "publisher": "ThaiHaBooks",
-    "year": 2011,
-    "pages": 183,
-    "language": "Vietnamese",
-    "category": "Non-Fiction",
-    "field": "Economic conditions",
-    "keywords": [
-      "duy",
-      "khác",
-      "kinh",
-      "hội",
-      "việt"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
     "title": "Cư dân Faifo-Hội An trong lịch sử",
     "authors": [
-      "Nguyễn Chí Trung"
+      "Chí Trung Nguyễn"
     ],
     "isbn13": "9786046200581",
     "publisher": "Nhà xuất bản Đại học quốc gia Hà Nội",
@@ -2314,7 +2270,7 @@
     "pages": 379,
     "language": "Vietnamese",
     "category": "Non-Fiction",
-    "field": "Social life and customs",
+    "field": "Kinh tế & Lịch sử",
     "keywords": [
       "dân",
       "faifo",
@@ -2334,39 +2290,16 @@
     "isbn13": "9786049021688",
     "publisher": "Khoa học xã hội",
     "year": 2007,
-    "pages": 304,
+    "pages": 264,
     "language": "Vietnamese",
     "category": "Non-Fiction",
-    "field": "History",
+    "field": "Kinh tế & Lịch sử",
     "keywords": [
       "lịch",
       "việt",
       "nam",
       "history",
-      "non-fiction"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Điện Biên Phủ, điểm hẹn lịch sử",
-    "authors": [
-      "Võ Nguyên Giáp"
-    ],
-    "isbn13": "9789800117484",
-    "publisher": "Nhà xuất bản Quân đội Nhân dân",
-    "year": 2000,
-    "pages": 474,
-    "language": "Vietnamese",
-    "category": "Non-Fiction",
-    "field": "Indochinese War, 1946-1954",
-    "keywords": [
-      "đie",
-      "bie",
-      "phu",
-      "dien",
-      "bien"
+      "kinh tế"
     ],
     "description": "",
     "cover_path": null,
@@ -2375,7 +2308,7 @@
   {
     "title": "Tâm lý xã hội",
     "authors": [
-      "Vũ Dũng"
+      "Vũ, Dũng (Professor of psychology)"
     ],
     "isbn13": "9786049004315",
     "publisher": "Nhà xuất bản Từ điển bách khoa",
@@ -2383,13 +2316,13 @@
     "pages": 258,
     "language": "Vietnamese",
     "category": "Non-Fiction",
-    "field": "Social psychology",
+    "field": "Kinh tế & Lịch sử",
     "keywords": [
       "tâm",
       "hội",
       "social",
       "psychology",
-      "non-fiction"
+      "kinh tế"
     ],
     "description": "",
     "cover_path": null,
@@ -2403,39 +2336,87 @@
     "isbn13": "9781087968087",
     "publisher": "Anh, Nhan",
     "year": 2023,
-    "pages": 304,
+    "pages": 264,
     "language": "Vietnamese",
     "category": "Non-Fiction",
-    "field": "History",
+    "field": "Kinh tế & Lịch sử",
     "keywords": [
       "nguyên",
       "mẫu",
       "tâm",
       "học",
-      "non-fiction"
+      "kinh tế"
     ],
     "description": "",
     "cover_path": null,
     "source": "open_library"
   },
   {
-    "title": "Lão Tử",
+    "title": "Quốc hội với việc định hình cơ chế mới về quản trị nước",
     "authors": [
-      "Ngô Tất Tố"
+      "Viện nghiên cứu lập pháp (Vietnam)",
+      "Rosa-Luxemburg-Stiftung"
     ],
-    "isbn13": "9782868130204",
-    "publisher": "Institut de l'Asie du Sud-Est",
-    "year": 1987,
-    "pages": 116,
+    "isbn13": "9786048651879",
+    "publisher": "Nhà xuất bản Hồng Đức",
+    "year": 2015,
+    "pages": 340,
     "language": "Vietnamese",
     "category": "Non-Fiction",
-    "field": "Taoism",
+    "field": "Kinh tế & Lịch sử",
     "keywords": [
-      "taoism",
-      "non-fiction",
-      "history",
-      "economics",
-      "society"
+      "quốc",
+      "hội",
+      "việc",
+      "định",
+      "hình"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Lãnh đạo doanh nghiệp Việt Nam",
+    "authors": [
+      "Quân Lê"
+    ],
+    "isbn13": "9786046226826",
+    "publisher": "Nhà xuất bản Đại học quốc gia Hà Nội",
+    "year": 2015,
+    "pages": 467,
+    "language": "Vietnamese",
+    "category": "Non-Fiction",
+    "field": "Kinh tế & Lịch sử",
+    "keywords": [
+      "lãnh",
+      "đạo",
+      "doanh",
+      "nghiệp",
+      "việt"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Tôn tử binh pháp",
+    "authors": [
+      "Gerald A. Michaelson",
+      "Steven Michaelson"
+    ],
+    "isbn13": "9786048676766",
+    "publisher": "Nhà xuất bản Hồng Đức",
+    "year": 2016,
+    "pages": 235,
+    "language": "Vietnamese",
+    "category": "Non-Fiction",
+    "field": "Kinh tế & Lịch sử",
+    "keywords": [
+      "tôn",
+      "binh",
+      "pháp",
+      "military",
+      "art"
     ],
     "description": "",
     "cover_path": null,
@@ -2904,101 +2885,32 @@
     "source": "open_library"
   },
   {
-    "title": "Những thiên đường mù",
+    "title": "Thương nhớ Trà Long",
     "authors": [
-      "Dương Thu Hương"
+      "Nguyễn Nhật Ánh"
     ],
-    "isbn13": "9780140236200",
-    "publisher": "Morrow",
-    "year": 1988,
-    "pages": 272,
+    "isbn13": "9786041056909",
+    "publisher": "Nhà xuất bản Trẻ",
+    "year": 2014,
+    "pages": 214,
     "language": "Vietnamese",
     "category": "Fiction",
-    "field": "Sino-Vietnamese Conflict, 1979",
+    "field": "Văn học & Tiểu thuyết",
     "keywords": [
-      "thiên",
-      "đường",
-      "sino",
-      "vietnamese",
-      "conflict"
-    ],
-    "description": "She looked at me and said: \"Poor little one.",
-    "cover_path": "https://covers.openlibrary.org/b/id/8260736-L.jpg",
-    "source": "open_library"
-  },
-  {
-    "title": "Truyện ngắn song ngữ",
-    "authors": [
-      "Đông Yên"
-    ],
-    "isbn13": "9781565914797",
-    "publisher": "KONG & PARK, Incorporated",
-    "year": 2011,
-    "pages": 384,
-    "language": "Vietnamese",
-    "category": "Fiction",
-    "field": "Korea, description and travel",
-    "keywords": [
-      "truyện",
-      "ngắn",
-      "song",
-      "ngữ",
-      "korea"
+      "thường",
+      "nhé",
+      "trà",
+      "long",
+      "tiểu thuyết"
     ],
     "description": "",
-    "cover_path": "https://covers.openlibrary.org/b/id/12449031-L.jpg",
-    "source": "open_library"
-  },
-  {
-    "title": "Dăm ba điều nghĩ về văn học nghệ thuật",
-    "authors": [
-      "Trần Hồng Châu"
-    ],
-    "isbn13": "9781886566965",
-    "publisher": "Văn Nghệ xuất bản",
-    "year": 2001,
-    "pages": 377,
-    "language": "Vietnamese",
-    "category": "Fiction",
-    "field": "Vietnamese literature",
-    "keywords": [
-      "dăm",
-      "điseu",
-      "nghĩ",
-      "vse",
-      "văn"
-    ],
-    "description": "",
-    "cover_path": "https://covers.openlibrary.org/b/id/10655629-L.jpg",
-    "source": "open_library"
-  },
-  {
-    "title": "Mấy vấn đề phê bình và lý thuyết văn học",
-    "authors": [
-      "Nguyễn Hưng Quốc"
-    ],
-    "isbn13": "9780977596416",
-    "publisher": "Văn Mới",
-    "year": 2007,
-    "pages": 388,
-    "language": "Vietnamese",
-    "category": "Fiction",
-    "field": "Vietnamese literature",
-    "keywords": [
-      "mấy",
-      "vấn",
-      "phê",
-      "bình",
-      "thuyết"
-    ],
-    "description": "",
-    "cover_path": "https://covers.openlibrary.org/b/id/10654309-L.jpg",
+    "cover_path": "https://covers.openlibrary.org/b/id/15611186-L.jpg",
     "source": "open_library"
   },
   {
     "title": "Mắt biếc",
     "authors": [
-      "Nguyễn Nhật Ánh"
+      "Nhật Ánh Nguyễn"
     ],
     "isbn13": "9786041005143",
     "publisher": "Nhà xuất bản Trẻ",
@@ -3006,22 +2918,45 @@
     "pages": 234,
     "language": "Vietnamese",
     "category": "Fiction",
-    "field": "Literary Fiction",
+    "field": "Văn học & Tiểu thuyết",
     "keywords": [
-      "bié",
-      "fiction",
-      "novel",
-      "literature",
-      "story"
+      "mắt",
+      "biếc",
+      "tiểu thuyết",
+      "văn học",
+      "truyện ngắn"
     ],
     "description": "",
     "cover_path": "https://covers.openlibrary.org/b/id/13258074-L.jpg",
     "source": "open_library"
   },
   {
+    "title": "Có hai con mèo ngồi bên cửa sổ",
+    "authors": [
+      "Nhật Ánh Nguyễn"
+    ],
+    "isbn13": "9786041015746",
+    "publisher": "Nhà xuất bản Trẻ",
+    "year": 2012,
+    "pages": 208,
+    "language": "Vietnamese",
+    "category": "Fiction",
+    "field": "Văn học & Tiểu thuyết",
+    "keywords": [
+      "hai",
+      "con",
+      "mèo",
+      "ngồi",
+      "bên"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/13436349-L.jpg",
+    "source": "open_library"
+  },
+  {
     "title": "Ngồi khóc trên cây",
     "authors": [
-      "Nguyễn Nhật Ánh"
+      "Nhật Ánh Nguyễn"
     ],
     "isbn13": "9786041021976",
     "publisher": "Nhà xuất bản Trẻ",
@@ -3029,7 +2964,7 @@
     "pages": 341,
     "language": "Vietnamese",
     "category": "Fiction",
-    "field": "Man-woman relationships",
+    "field": "Văn học & Tiểu thuyết",
     "keywords": [
       "ngồi",
       "khóc",
@@ -3044,7 +2979,7 @@
   {
     "title": "Phòng trọ ba người",
     "authors": [
-      "Nguyễn Nhật Ánh"
+      "Nhật Ánh Nguyễn"
     ],
     "isbn13": "9786041005280",
     "publisher": "Nhà xuất bản Trẻ",
@@ -3052,13 +2987,13 @@
     "pages": 236,
     "language": "Vietnamese",
     "category": "Fiction",
-    "field": "Literary Fiction",
+    "field": "Văn học & Tiểu thuyết",
     "keywords": [
       "phòng",
       "trọ",
       "người",
-      "fiction",
-      "novel"
+      "tiểu thuyết",
+      "văn học"
     ],
     "description": "",
     "cover_path": "https://covers.openlibrary.org/b/id/12758058-L.jpg",
@@ -3067,7 +3002,7 @@
   {
     "title": "Thiên thần nhỏ của tôi",
     "authors": [
-      "Nguyễn Nhật Ánh"
+      "Nhật Ánh Nguyễn"
     ],
     "isbn13": "9786041005396",
     "publisher": "Nhà xuất bản Trẻ",
@@ -3075,7 +3010,7 @@
     "pages": 131,
     "language": "Vietnamese",
     "category": "Fiction",
-    "field": "Vietnamese fiction",
+    "field": "Văn học & Tiểu thuyết",
     "keywords": [
       "thiên",
       "thần",
@@ -3085,6 +3020,76 @@
     ],
     "description": "",
     "cover_path": "https://covers.openlibrary.org/b/id/14373117-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Chúc một ngày tốt lành",
+    "authors": [
+      "Nhật Ánh Nguyễn"
+    ],
+    "isbn13": "9786041045897",
+    "publisher": "Nhà xuất bản Trẻ",
+    "year": 2014,
+    "pages": 282,
+    "language": "Vietnamese",
+    "category": "Fiction",
+    "field": "Văn học & Tiểu thuyết",
+    "keywords": [
+      "chúc",
+      "ngày",
+      "tốt",
+      "lành",
+      "young"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/15611170-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Những thiên đường mù",
+    "authors": [
+      "Dương, Thu Hương.",
+      "Thu Huong Duong"
+    ],
+    "isbn13": "9780140236200",
+    "publisher": "Morrow",
+    "year": 1988,
+    "pages": 272,
+    "language": "Vietnamese",
+    "category": "Fiction",
+    "field": "Văn học & Tiểu thuyết",
+    "keywords": [
+      "thiên",
+      "đường",
+      "sino",
+      "vietnamese",
+      "conflict"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/8260736-L.jpg",
+    "source": "open_library"
+  },
+  {
+    "title": "Truyện ngắn song ngữ",
+    "authors": [
+      "Đông Yên"
+    ],
+    "isbn13": "9781565914797",
+    "publisher": "KONG & PARK, Incorporated",
+    "year": 2011,
+    "pages": 384,
+    "language": "Vietnamese",
+    "category": "Fiction",
+    "field": "Văn học & Tiểu thuyết",
+    "keywords": [
+      "truyện",
+      "ngắn",
+      "song",
+      "ngữ",
+      "korea"
+    ],
+    "description": "",
+    "cover_path": "https://covers.openlibrary.org/b/id/12449031-L.jpg",
     "source": "open_library"
   },
   {
@@ -3098,7 +3103,7 @@
     "pages": 431,
     "language": "Vietnamese",
     "category": "Fiction",
-    "field": "Cold cases (Criminal investigation)",
+    "field": "Văn học & Tiểu thuyết",
     "keywords": [
       "trảng",
       "đất",
@@ -3111,92 +3116,69 @@
     "source": "open_library"
   },
   {
-    "title": "Thương nhớ Trà Long",
+    "title": "Còn chút gì để nhớ",
     "authors": [
-      "Nguyễn Nhật Ánh"
+      "Nhật Ánh Nguyễn"
     ],
-    "isbn13": "9786041056909",
+    "isbn13": "9786041004832",
     "publisher": "Nhà xuất bản Trẻ",
-    "year": 2014,
-    "pages": 214,
+    "year": 2013,
+    "pages": 209,
     "language": "Vietnamese",
     "category": "Fiction",
-    "field": "Literary Fiction",
+    "field": "Văn học & Tiểu thuyết",
     "keywords": [
-      "thường",
-      "nhé",
-      "trà",
-      "long",
+      "còn",
+      "chút",
+      "nhớ",
+      "vietnamese",
       "fiction"
     ],
     "description": "",
-    "cover_path": "https://covers.openlibrary.org/b/id/15611186-L.jpg",
+    "cover_path": null,
     "source": "open_library"
   },
   {
-    "title": "Có hai con mèo ngồi bên cửa sổ",
+    "title": "Hình-ảnh người Việt đất Việt trong tranh Nguyễn Nhật Tân",
     "authors": [
-      "Nguyễn Nhật Ánh"
+      "Hữu Nghĩa Nguyễn"
     ],
-    "isbn13": "9786041015746",
+    "isbn13": "9781896960982",
+    "publisher": "Làng Văn",
+    "year": 2005,
+    "pages": 351,
+    "language": "Vietnamese",
+    "category": "Fiction",
+    "field": "Văn học & Tiểu thuyết",
+    "keywords": [
+      "hình",
+      "ảnh",
+      "người",
+      "việt",
+      "đất"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Người Quảng đi ăn mì Quảng",
+    "authors": [
+      "Nhật Ánh Nguyễn"
+    ],
+    "isbn13": "9786041016743",
     "publisher": "Nhà xuất bản Trẻ",
     "year": 2012,
-    "pages": 208,
+    "pages": 202,
     "language": "Vietnamese",
     "category": "Fiction",
-    "field": "Animal stories",
+    "field": "Văn học & Tiểu thuyết",
     "keywords": [
-      "hai",
-      "con",
-      "mèo",
-      "ngồi",
-      "bên"
-    ],
-    "description": "",
-    "cover_path": "https://covers.openlibrary.org/b/id/13436349-L.jpg",
-    "source": "open_library"
-  },
-  {
-    "title": "Chúc một ngày tốt lành",
-    "authors": [
-      "Nguyễn Nhật Ánh"
-    ],
-    "isbn13": "9786041045897",
-    "publisher": "Nhà xuất bản Trẻ",
-    "year": 2014,
-    "pages": 282,
-    "language": "Vietnamese",
-    "category": "Fiction",
-    "field": "Young adult fiction",
-    "keywords": [
-      "chúc",
-      "ngày",
-      "tốt",
-      "lành",
-      "young"
-    ],
-    "description": "",
-    "cover_path": "https://covers.openlibrary.org/b/id/15611170-L.jpg",
-    "source": "open_library"
-  },
-  {
-    "title": "Nỗi buồn chiến tranh",
-    "authors": [
-      "Bảo Ninh"
-    ],
-    "isbn13": "9786041001985",
-    "publisher": "NXB Trẻ",
-    "year": 1991,
-    "pages": 303,
-    "language": "Vietnamese",
-    "category": "Fiction",
-    "field": "Vietnam War, 1961-1975",
-    "keywords": [
-      "nỗi",
-      "buồn",
-      "chiến",
-      "tranh",
-      "vietnam"
+      "người",
+      "quảng",
+      "tiểu thuyết",
+      "văn học",
+      "truyện ngắn"
     ],
     "description": "",
     "cover_path": null,
@@ -3603,72 +3585,47 @@
     "source": "open_library"
   },
   {
-    "title": "Hầu phi tâm kế",
+    "title": "Giáo trình Sinh học đại cương",
     "authors": [
-      "Shixi Shen"
+      "Nguyễn Như Hiền"
     ],
-    "isbn13": "9786046905202",
-    "publisher": "Nhà xuất bản Văn Học",
-    "year": 2013,
-    "pages": 406,
+    "isbn13": "9786049103018",
+    "publisher": "NXB Giáo dục Việt Nam",
+    "year": 2020,
+    "pages": 376,
     "language": "Vietnamese",
     "category": "Natural Sciences",
-    "field": "Juvenile fiction",
+    "field": "Sinh học đại cương",
     "keywords": [
-      "hầu",
-      "phi",
-      "tâm",
-      "juvenile",
-      "fiction"
+      "sinh học",
+      "tế bào",
+      "di truyền",
+      "sinh lý"
     ],
     "description": "",
-    "cover_path": "https://covers.openlibrary.org/b/id/12363758-L.jpg",
+    "cover_path": null,
     "source": "open_library"
   },
   {
-    "title": "Chim ưng tao ngộ",
+    "title": "Sinh thái học đại cương và Hệ sinh thái",
     "authors": [
-      "Shixi Shen"
+      "Vũ Trung Tạng"
     ],
-    "isbn13": "9786046905066",
-    "publisher": "Nhà xuất bản Văn Học",
-    "year": 2013,
-    "pages": 435,
+    "isbn13": "9786049103025",
+    "publisher": "NXB Giáo dục Việt Nam",
+    "year": 2019,
+    "pages": 328,
     "language": "Vietnamese",
     "category": "Natural Sciences",
-    "field": "Biology",
+    "field": "Sinh thái học",
     "keywords": [
-      "chim",
-      "ưng",
-      "tao",
-      "ngộ",
-      "biology"
+      "sinh thái",
+      "môi trường",
+      "quần thể",
+      "đa dạng sinh học"
     ],
     "description": "",
-    "cover_path": "https://covers.openlibrary.org/b/id/12365451-L.jpg",
-    "source": "open_library"
-  },
-  {
-    "title": "Yoga cho sức khoẻ vững bền",
-    "authors": [
-      "Liz Lark"
-    ],
-    "isbn13": "9786049265792",
-    "publisher": "Nhà xuất bản Phụ Nữ",
-    "year": 2014,
-    "pages": 95,
-    "language": "Vietnamese",
-    "category": "Natural Sciences",
-    "field": "Yoga",
-    "keywords": [
-      "yoga",
-      "sức",
-      "khoẻ",
-      "vững",
-      "bền"
-    ],
-    "description": "",
-    "cover_path": "https://covers.openlibrary.org/b/id/13595274-L.jpg",
+    "cover_path": null,
     "source": "open_library"
   },
   {
@@ -3683,7 +3640,7 @@
     "pages": 550,
     "language": "Vietnamese",
     "category": "Natural Sciences",
-    "field": "Biology",
+    "field": "Sinh học & Môi trường",
     "keywords": [
       "điển",
       "sinh",
@@ -3706,7 +3663,7 @@
     "pages": 256,
     "language": "Vietnamese",
     "category": "Natural Sciences",
-    "field": "Marine resources conservation",
+    "field": "Sinh học & Môi trường",
     "keywords": [
       "bảo",
       "tồn",
@@ -3730,7 +3687,7 @@
     "pages": 347,
     "language": "Vietnamese",
     "category": "Natural Sciences",
-    "field": "Biodiversity conservation",
+    "field": "Sinh học & Môi trường",
     "keywords": [
       "dạng",
       "sinh",
@@ -3753,7 +3710,7 @@
     "pages": 198,
     "language": "Vietnamese",
     "category": "Natural Sciences",
-    "field": "Medicinal plants",
+    "field": "Sinh học & Môi trường",
     "keywords": [
       "tài",
       "nguyên",
@@ -3766,92 +3723,115 @@
     "source": "open_library"
   },
   {
-    "title": "Định hướng giá trị nhân cách của học sinh trung học phổ thông",
+    "title": "Gia đình thực vật",
     "authors": [
-      "Nguyễn Thị Mai Lan"
+      "Trác Việt",
+      "Hương Bùi"
     ],
-    "isbn13": "9786049001697",
-    "publisher": "Nhà xuất bản Từ điển bách khoa",
-    "year": 2010,
-    "pages": 395,
-    "language": "Vietnamese",
-    "category": "Natural Sciences",
-    "field": "Conduct of life",
-    "keywords": [
-      "định",
-      "hướng",
-      "giá",
-      "trị",
-      "nhân"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Mỹ phẩm từ thiên nhiên",
-    "authors": [
-      "Huyên Thảo"
-    ],
-    "isbn13": "9786041052741",
-    "publisher": "Nhà xuất bản Trẻ",
-    "year": 2014,
-    "pages": 366,
-    "language": "Vietnamese",
-    "category": "Natural Sciences",
-    "field": "Cosmetics",
-    "keywords": [
-      "phả",
-      "thiên",
-      "nhiên",
-      "cosmetics",
-      "personal"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Bản sắc thiên nhiên trong truyện Kiều",
-    "authors": [
-      "Thanh Xuân Trần"
-    ],
-    "isbn13": "9786047012466",
-    "publisher": "Nhà xuất bản Văn hóa Dân tộc",
+    "isbn13": "9786045637760",
+    "publisher": "Nhà xuất bản Phụ Nữ",
     "year": 2016,
-    "pages": 219,
+    "pages": 127,
     "language": "Vietnamese",
     "category": "Natural Sciences",
-    "field": "Vietnamese poetry",
+    "field": "Sinh học & Môi trường",
     "keywords": [
-      "bản",
-      "sắc",
-      "thiên",
-      "nhiên",
-      "truyện"
+      "gia",
+      "đình",
+      "thực",
+      "vật",
+      "plants"
     ],
     "description": "",
     "cover_path": null,
     "source": "open_library"
   },
   {
-    "title": "5 Luật Thiên Nhiên để Tạo Tài Sản Vững Bền",
+    "title": "Địa chất đại cương và Tài nguyên Trái Đất",
     "authors": [
-      "Hữu Nghiệp Nguyễn"
+      "Tống Duy Thanh"
     ],
-    "isbn13": "9781087812991",
-    "publisher": "Indy Pub",
-    "year": 2019,
-    "pages": 168,
+    "isbn13": "9786049103032",
+    "publisher": "NXB Đại học Quốc gia Hà Nội",
+    "year": 2018,
+    "pages": 312,
     "language": "Vietnamese",
     "category": "Natural Sciences",
-    "field": "Biology",
+    "field": "Địa chất học",
     "keywords": [
-      "luật",
-      "thiên",
-      "nhiên",
-      "tạo",
-      "tài"
+      "địa chất",
+      "trái đất",
+      "thạch học",
+      "tự nhiên"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Di truyền học phân tử và Ứng dụng",
+    "authors": [
+      "Phan Cự Nhân"
+    ],
+    "isbn13": "9786049103049",
+    "publisher": "NXB Giáo dục Việt Nam",
+    "year": 2020,
+    "pages": 340,
+    "language": "Vietnamese",
+    "category": "Natural Sciences",
+    "field": "Di truyền học",
+    "keywords": [
+      "di truyền",
+      "phân tử",
+      "adn",
+      "sinh học"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Động vật nguy hiểm",
+    "authors": [
+      "Trác Việt",
+      "Hương Thảo"
+    ],
+    "isbn13": "9786045637692",
+    "publisher": "Nhà Xuất Bản Phụ Nữ",
+    "year": 2016,
+    "pages": 127,
+    "language": "Vietnamese",
+    "category": "Natural Sciences",
+    "field": "Sinh học & Môi trường",
+    "keywords": [
+      "động",
+      "vật",
+      "nguy",
+      "hiểm",
+      "animals"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Động vật nuôi",
+    "authors": [
+      "Émilie Beaumont"
+    ],
+    "isbn13": "9786048804770",
+    "publisher": "Nhà xuất bản Dân Trí",
+    "year": 2012,
+    "pages": 264,
+    "language": "Vietnamese",
+    "category": "Natural Sciences",
+    "field": "Sinh học & Môi trường",
+    "keywords": [
+      "động",
+      "vật",
+      "nuôi",
+      "juvenile",
+      "literature"
     ],
     "description": "",
     "cover_path": null,
@@ -4225,7 +4205,7 @@
     "pages": 479,
     "language": "Vietnamese",
     "category": "Arts",
-    "field": "Conduct of life",
+    "field": "Kiến trúc & Nghệ thuật",
     "keywords": [
       "hiểu",
       "trái",
@@ -4248,7 +4228,7 @@
     "pages": 249,
     "language": "Vietnamese",
     "category": "Arts",
-    "field": "Interviews",
+    "field": "Kiến trúc & Nghệ thuật",
     "keywords": [
       "hành",
       "chữ",
@@ -4261,65 +4241,18 @@
     "source": "open_library"
   },
   {
-    "title": "Nghệ thuật giao tiếp để thành công",
-    "authors": [
-      "Leil Lowndes"
-    ],
-    "isbn13": "9786046501763",
-    "publisher": "Nhà xuất bản Lao động-Xã Hội",
-    "year": 2012,
-    "pages": 397,
-    "language": "Vietnamese",
-    "category": "Arts",
-    "field": "Interpersonal communication",
-    "keywords": [
-      "nghệ",
-      "thuật",
-      "tiếp",
-      "thành",
-      "công"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Tìm hiểu nghệ thuật thơ Việt Nam",
-    "authors": [
-      "Nguyễn Hưng Quốc"
-    ],
-    "isbn13": "9782906433038",
-    "publisher": "Quê Mẹ",
-    "year": 1988,
-    "pages": 223,
-    "language": "Vietnamese",
-    "category": "Arts",
-    "field": "History and criticism",
-    "keywords": [
-      "hie",
-      "nghe",
-      "thua",
-      "thơ",
-      "vie"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
     "title": "Kiến trúc sư",
     "authors": [
       "Thị Lơ Trần",
-      "Minh Thuý Đặng",
-      "Thu Hương Nguyễn"
+      "Minh Thuý Đặng"
     ],
     "isbn13": "9786045417355",
-    "publisher": "NXB Tổng hợp TP.HCM",
+    "publisher": "Nhà xuất bản Tổng hợp TP.HCM",
     "year": 2015,
-    "pages": 304,
+    "pages": 264,
     "language": "Vietnamese",
     "category": "Arts",
-    "field": "Juvenile literature",
+    "field": "Kiến trúc & Nghệ thuật",
     "keywords": [
       "kiến",
       "trúc",
@@ -4342,7 +4275,7 @@
     "pages": 264,
     "language": "Vietnamese",
     "category": "Arts",
-    "field": "Architecture and climate",
+    "field": "Kiến trúc & Nghệ thuật",
     "keywords": [
       "kiến",
       "trúc",
@@ -4366,7 +4299,7 @@
     "pages": 483,
     "language": "Vietnamese",
     "category": "Arts",
-    "field": "Architecture",
+    "field": "Kiến trúc & Nghệ thuật",
     "keywords": [
       "kiến",
       "trúc",
@@ -4389,7 +4322,7 @@
     "pages": 215,
     "language": "Vietnamese",
     "category": "Arts",
-    "field": "Sustainable architecture",
+    "field": "Kiến trúc & Nghệ thuật",
     "keywords": [
       "phát",
       "triển",
@@ -4412,7 +4345,7 @@
     "pages": 279,
     "language": "Vietnamese",
     "category": "Arts",
-    "field": "Architecture",
+    "field": "Kiến trúc & Nghệ thuật",
     "keywords": [
       "tìm",
       "hiểu",
@@ -4435,7 +4368,7 @@
     "pages": 147,
     "language": "Vietnamese",
     "category": "Arts",
-    "field": "Pagodas",
+    "field": "Kiến trúc & Nghệ thuật",
     "keywords": [
       "kiến",
       "trúc",
@@ -4458,13 +4391,60 @@
     "pages": 132,
     "language": "Vietnamese",
     "category": "Arts",
-    "field": "Architecture",
+    "field": "Kiến trúc & Nghệ thuật",
     "keywords": [
       "biểu",
       "tượng",
       "không",
       "gian",
       "kiến"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Mỹ thuật thời Mạc",
+    "authors": [
+      "Tiến Cảnh Nguyễn",
+      "Du Chi Nguyễn"
+    ],
+    "isbn13": "9786043058482",
+    "publisher": "Nhà xuất bản Mỹ thuật",
+    "year": 2021,
+    "pages": 256,
+    "language": "Vietnamese",
+    "category": "Arts",
+    "field": "Kiến trúc & Nghệ thuật",
+    "keywords": [
+      "thuật",
+      "thời",
+      "mạc",
+      "vietnamese",
+      "art"
+    ],
+    "description": "",
+    "cover_path": null,
+    "source": "open_library"
+  },
+  {
+    "title": "Mỹ thuật Nguyễn",
+    "authors": [
+      "Hữu Thông Nguyễn"
+    ],
+    "isbn13": "9786045898499",
+    "publisher": "Nhà xuất bản Tổng hợp",
+    "year": 2019,
+    "pages": 291,
+    "language": "Vietnamese",
+    "category": "Arts",
+    "field": "Kiến trúc & Nghệ thuật",
+    "keywords": [
+      "thuật",
+      "nguyễn",
+      "vietnamese",
+      "arts",
+      "art"
     ],
     "description": "",
     "cover_path": null,

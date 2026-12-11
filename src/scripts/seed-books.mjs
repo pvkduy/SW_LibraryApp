@@ -450,10 +450,27 @@ const CATEGORY_SPECS = [
 ]
 
 function buildDescription(book) {
+  const authorText = Array.isArray(book.authors) && book.authors.length > 0 ? book.authors.join(', ') : ''
+  const kwText = Array.isArray(book.keywords) && book.keywords.length > 0 ? book.keywords.slice(0, 4).join(', ') : book.field
   if (book.language === 'Vietnamese') {
-    return `${book.title} cung cấp kiến thức hệ thống và các ví dụ thực tiễn trong lĩnh vực ${book.field}, phù hợp cho sinh viên đại học, giảng viên và bạn đọc nghiên cứu chuyên sâu tại Thư viện ShelfHelp.`
+    if (book.category === 'Fiction') {
+      return `Tác phẩm "${book.title}" của ${authorText} (${book.publisher}, ${book.year}, ${book.pages} trang) mang đến câu chuyện giàu cảm xúc và chiều sâu nhân văn. Cuốn sách khắc họa tinh tế đời sống, ký ức và nội tâm nhân vật qua những chủ đề nổi bật như ${kwText}, phù hợp cho bạn đọc yêu thích văn học tại Thư viện ShelfHelp.`
+    }
+    if (book.category === 'Arts') {
+      return `"${book.title}" do ${authorText} biên soạn (${book.publisher}, ${book.year}, ${book.pages} trang) giới thiệu hệ thống tư liệu, hình khối và giá trị thẩm mỹ trong lĩnh vực ${book.field}. Nội dung tập trung phân tích các chủ đề cốt lõi như ${kwText}, hữu ích cho sinh viên thiết kế, kiến trúc và bạn đọc yêu nghệ thuật.`
+    }
+    if (book.category === 'Non-Fiction') {
+      return `"${book.title}" của ${authorText} (${book.publisher}, ${book.year}, ${book.pages} trang) cung cấp góc nhìn sâu sắc và dẫn chứng thực tiễn về ${book.field}. Tác phẩm đi sâu vào các chủ đề ${kwText}, giúp sinh viên và bạn đọc mở rộng tư duy phản biện, kiến thức xã hội và kỹ năng ứng dụng.`
+    }
+    return `Giáo trình và tài liệu chuyên khảo "${book.title}" của ${authorText} (${book.publisher}, ${book.year}, ${book.pages} trang) trình bày hệ thống kiến thức nền tảng đến nâng cao trong lĩnh vực ${book.field}. Sách kết hợp lý thuyết cốt lõi, ví dụ minh họa và bài tập thực hành xoay quanh ${kwText}, phục vụ hiệu quả cho học tập và nghiên cứu tại Thư viện ShelfHelp.`
   }
-  return `${book.title} offers a structured, practical exploration of ${book.field} with worked examples, reference models, and study exercises curated for university readers at ShelfHelp Library.`
+  if (book.category === 'Fiction') {
+    return `${book.title} by ${authorText} (${book.publisher}, ${book.year}, ${book.pages} pages) is a celebrated work of ${book.field} exploring themes of ${kwText}. Widely read for its memorable storytelling and craft, this edition is curated for university readers and literature courses at ShelfHelp Library.`
+  }
+  if (book.category === 'Arts') {
+    return `${book.title} by ${authorText} (${book.publisher}, ${book.year}, ${book.pages} pages) examines visual principles, craft, and historical context in ${book.field}. Covering ${kwText}, it serves as an essential reference for design, architecture, and fine arts students at ShelfHelp Library.`
+  }
+  return `${book.title} by ${authorText} (${book.publisher}, ${book.year}, ${book.pages} pages) provides a structured, practical exploration of ${book.field} covering ${kwText}. Complete with worked examples, conceptual frameworks, and study material, it is curated for university students and researchers at ShelfHelp Library.`
 }
 
 function buildToc(book) {
