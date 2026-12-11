@@ -23,7 +23,7 @@ enabled = false
 
 [db.seed]
 enabled = true
-sql_paths = ["./seed.sql", "./seed_embeddings.sql"]
+sql_paths = ["./seed.sql", "./seed_embeddings.sql", "./seed_demo.sql"]
 
 [studio]
 enabled = true

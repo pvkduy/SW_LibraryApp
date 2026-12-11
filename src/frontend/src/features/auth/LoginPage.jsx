@@ -3,6 +3,9 @@ import { AuthLayout } from './components/AuthLayout.jsx'
 import { AuthInput } from './components/AuthInput.jsx'
 import { UserIcon, LockIcon } from './components/AuthIcons.jsx'
 import { useAuth } from './AuthContext.jsx'
+import { DEMO_ACCOUNTS, DEMO_SHARED_PASSWORD } from './demoAccounts.js'
+
+const DEMO_MODE_STORAGE_KEY = 'shelfhelp.login.demoMode'
 
 function formatCountdown(totalSeconds) {
   const safe = Math.max(0, Math.floor(totalSeconds))
@@ -21,6 +24,26 @@ export function LoginPage({ onNavigate }) {
   const [unverifiedEmail, setUnverifiedEmail] = useState(null)
   const [resendStatus, setResendStatus] = useState('')
   const [lockoutSeconds, setLockoutSeconds] = useState(0)
+  const [demoMode, setDemoMode] = useState(() => {
+    try {
+      return window.localStorage.getItem(DEMO_MODE_STORAGE_KEY) === '1'
+    } catch {
+      return false
+    }
+  })
+  const [selectedDemoId, setSelectedDemoId] = useState(null)
+
+  const toggleDemoMode = () => {
+    setDemoMode((prev) => {
+      const next = !prev
+      try {
+        window.localStorage.setItem(DEMO_MODE_STORAGE_KEY, next ? '1' : '0')
+      } catch {
+        // Ignore storage errors in restricted contexts
+      }
+      return next
+    })
+  }
 
   // Live countdown timer when server returns HTTP 429 lockout (UC-02 §2.2.3)
   useEffect(() => {
@@ -93,13 +116,17 @@ export function LoginPage({ onNavigate }) {
     }
   }
 
-  const fillDemoAccount = (email, pass) => {
-    setIdentifier(email)
-    setPassword(pass)
+  const fillDemoAccount = (account) => {
+    setIdentifier(account.email)
+    setPassword(DEMO_SHARED_PASSWORD)
+    setSelectedDemoId(account.id)
     setErrorMessage('')
     setUnverifiedEmail(null)
     setResendStatus('')
   }
+
+  const coreDemoAccounts = DEMO_ACCOUNTS.filter((a) => a.group === 'demo')
+  const edgeDemoAccounts = DEMO_ACCOUNTS.filter((a) => a.group === 'edge')
 
   return (
     <AuthLayout
@@ -202,35 +229,6 @@ export function LoginPage({ onNavigate }) {
           </div>
         )}
 
-        {/* Quick Fill Box for Team Dev / Testing */}
-        <div style={{
-          marginTop: '16px',
-          padding: '10px 12px',
-          backgroundColor: '#fcfaf6',
-          borderRadius: '10px',
-          border: '1px dashed #dfd6c8',
-          fontSize: '11.5px',
-          lineHeight: '1.6',
-          color: '#6e665e',
-          textAlign: 'left'
-        }}>
-          <div style={{ fontWeight: 600, color: '#2a2421', marginBottom: '2px' }}>
-            💡 Shared demo accounts:
-          </div>
-          <div>
-            🎓 Student: <button type="button" className="auth-link" style={{ fontSize: '11.5px', textDecoration: 'underline' }} onClick={() => fillDemoAccount('student@shelfhelp.edu.vn', 'Password123!')}>student@shelfhelp.edu.vn</button> (or Student ID <code>24125000</code>)
-          </div>
-          <div>
-            🎓 Minh: <button type="button" className="auth-link" style={{ fontSize: '11.5px', textDecoration: 'underline' }} onClick={() => fillDemoAccount('minh.nguyen@shelfhelp.edu.vn', 'Password123!')}>minh.nguyen@shelfhelp.edu.vn</button> (or Student ID <code>24125088</code>)
-          </div>
-          <div>
-            👔 Librarian: <button type="button" className="auth-link" style={{ fontSize: '11.5px', textDecoration: 'underline' }} onClick={() => fillDemoAccount('admin@shelfhelp.edu.vn', 'Password123!')}>admin@shelfhelp.edu.vn</button>
-          </div>
-          <div style={{ fontSize: '11px', color: '#8c827a', marginTop: '2px' }}>
-            Shared password: <code>Password123!</code> <em>(Click an email to fill it)</em>
-          </div>
-        </div>
-
         <div className="auth-divider" />
 
         <p className="auth-footer-text">
@@ -243,6 +241,84 @@ export function LoginPage({ onNavigate }) {
             Sign up
           </button>
         </p>
+
+        {/* Subtle Demo Mode Toggle (OFF = clean normal user UI; ON = quick-fill account note) */}
+        <div className="auth-demo-toggle-row">
+          <label className="auth-demo-switch-label">
+            <span className="auth-demo-switch-text">Demo mode</span>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={demoMode}
+              aria-label="Toggle demo mode quick-fill accounts"
+              className={`auth-demo-switch ${demoMode ? 'is-on' : ''}`}
+              onClick={toggleDemoMode}
+            >
+              <span className="auth-demo-switch-thumb" />
+            </button>
+          </label>
+        </div>
+
+        {demoMode && (
+          <div className="auth-demo-note" aria-label="Demo quick-fill accounts">
+            <div className="auth-demo-note-head">
+              <strong>Demo Accounts</strong>
+              <span>Click any row to autofill · Password: <code>{DEMO_SHARED_PASSWORD}</code></span>
+            </div>
+
+            <div className="auth-demo-group-label">Core Demo Workflows (W1–W5)</div>
+            <div className="auth-demo-list">
+              {coreDemoAccounts.map((acc) => (
+                <button
+                  key={acc.id}
+                  type="button"
+                  className={`auth-demo-row ${selectedDemoId === acc.id ? 'is-selected' : ''}`}
+                  onClick={() => fillDemoAccount(acc)}
+                >
+                  <div className="auth-demo-row-top">
+                    <span className={`auth-demo-role auth-demo-role--${acc.role.toLowerCase()}`}>
+                      {acc.role}
+                    </span>
+                    <strong className="auth-demo-name">{acc.label}</strong>
+                    <span className={`auth-demo-badge auth-demo-badge--${acc.tone}`}>
+                      {acc.tier === 'Staff' ? acc.status : `${acc.tier} · ${acc.status}`}
+                    </span>
+                  </div>
+                  <div className="auth-demo-row-meta">
+                    <span>{acc.summary}</span>
+                    {acc.studentId && <code className="auth-demo-id">ID {acc.studentId}</code>}
+                  </div>
+                </button>
+              ))}
+            </div>
+
+            <div className="auth-demo-group-label">Edge-Case Account States</div>
+            <div className="auth-demo-list">
+              {edgeDemoAccounts.map((acc) => (
+                <button
+                  key={acc.id}
+                  type="button"
+                  className={`auth-demo-row ${selectedDemoId === acc.id ? 'is-selected' : ''}`}
+                  onClick={() => fillDemoAccount(acc)}
+                >
+                  <div className="auth-demo-row-top">
+                    <span className={`auth-demo-role auth-demo-role--${acc.role.toLowerCase()}`}>
+                      {acc.role}
+                    </span>
+                    <strong className="auth-demo-name">{acc.label}</strong>
+                    <span className={`auth-demo-badge auth-demo-badge--${acc.tone}`}>
+                      {acc.tier} · {acc.status}
+                    </span>
+                  </div>
+                  <div className="auth-demo-row-meta">
+                    <span>{acc.summary}</span>
+                    {acc.studentId && <code className="auth-demo-id">ID {acc.studentId}</code>}
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </form>
     </AuthLayout>
   )
