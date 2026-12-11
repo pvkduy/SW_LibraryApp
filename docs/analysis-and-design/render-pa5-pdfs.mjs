@@ -49,7 +49,7 @@ const files = [
     md: resolve(pa5Dir, 'vision-document/Vision-Document.md'),
     pdf: resolve(pa5Dir, 'vision-document/Vision-Document.pdf'),
     base: resolve(pa5Dir, 'vision-document'),
-    hideDetails: false,
+    hideDetails: true,
   },
   {
     md: resolve(pa5Dir, 'use-case/Use-Case-Diagrams.md'),
@@ -132,6 +132,27 @@ const css = `
       margin: 0;
       padding: 0;
     }
+    h2, h3, h4,
+    p:has(+ p > img) {
+      break-after: avoid;
+      page-break-after: avoid;
+      break-inside: avoid;
+    }
+    table {
+      width: 100%;
+      max-width: 100%;
+    }
+    th, td {
+      padding: 4px 7px;
+      overflow-wrap: break-word;
+    }
+    td code, th code {
+      overflow-wrap: anywhere;
+      font-size: 8.2pt;
+    }
+    tr {
+      break-inside: avoid;
+    }
     body.hide-details details { display: none; }
     .uc-section { break-before: page; }
     body.uc-combined {
@@ -150,10 +171,13 @@ const css = `
     body.uc-combined table { margin: 8px 0; font-size: 9pt; }
     body.uc-combined th, body.uc-combined td { padding: 4px 8px; }
     img {
-      max-height: 240mm;
+      max-height: 180mm;
+      max-width: 100%;
       width: auto;
-      break-before: page;
+      height: auto;
+      break-before: auto;
       break-inside: avoid;
+      margin: 10px auto;
     }
     body.compact-diagrams h2 { break-after: avoid; }
     body.compact-diagrams h2.diagram-heading { break-before: page; margin-top: 0; }

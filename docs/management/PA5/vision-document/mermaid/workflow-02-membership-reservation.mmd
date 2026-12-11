@@ -1,0 +1,19 @@
+---
+config:
+  theme: neutral
+---
+flowchart TD
+    A(["Student Views Out-of-Stock Book"]) --> B{"Active Membership?"}
+    B -- "No" --> C["Add to Wishlist<br/>(Stock Alert if No Queue)"]
+    B -- "Upgrade" --> D["Purchase Membership<br/>(Online or Counter → Receipt)"]
+    D --> E["Join FIFO Reservation Queue<br/>('waiting' with Live Position)"]
+    B -- "Yes" --> E
+    E --> F["Copy Returned or<br/>New Copy Added"]
+    F --> G["Promotion Engine Checks<br/>Eligible Queue Head"]
+    G --> H["Lock Copy ('held'), Status 'ready_for_pickup'<br/>48h Countdown & Notification Sent"]
+    H --> I{"Claimed at Desk<br/>Within 48h?"}
+    I -- "Yes" --> J(["Desk Handover:<br/>Loan Marked 'borrowed'"])
+    I -- "No (Expired)" --> K["Reservation 'expired'<br/>Log Strike (2 in 180d → 30d Ban)"]
+    K --> L{"Next Eligible Member<br/>in Queue?"}
+    L -- "Yes" --> G
+    L -- "No" --> M(["Return Copy to Shelf ('available')<br/>& Notify Wishlist Subscribers"])

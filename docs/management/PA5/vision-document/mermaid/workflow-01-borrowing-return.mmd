@@ -1,0 +1,20 @@
+---
+config:
+  theme: neutral
+---
+flowchart TD
+    A(["Student discovers Book<br/>(Search, Filter, or ISBN Scan)"]) --> B["Add to Borrowing Cart &<br/>Select Loan Duration"]
+    B --> C{"Fee Required?<br/>(Non-member Premium)"}
+    C -- "No (Free)" --> E["Lock Copy ('held') &<br/>Issue 48h Pickup Code/QR"]
+    C -- "Yes" --> D["'awaiting_payment'<br/>(30m Online or 48h Counter)"]
+    D --> D1{"Payment Completed?"}
+    D1 -- "Yes" --> E
+    D1 -- "Expired / Cancelled" --> D2(["Release Copy &<br/>Auto-Refund if Paid"])
+    E --> F["Desk Handover: Verify Code,<br/>Log Condition & Baseline Photos"]
+    F --> G["Loan Active ('borrowed')<br/>& Optional Online Renewal"]
+    G --> H["Student Returns Book at Desk;<br/>Scan Barcode & Compare Photos"]
+    H --> I{"Overdue or Damaged?"}
+    I -- "Yes" --> J["Assess Capped Fine / Damage Fee<br/>(Pay at Desk or Post to Debt)"]
+    I -- "No" --> K["Mark Loan 'returned'<br/>& Release Copy to Stock / Queue"]
+    J --> K
+    K --> L(["Student Submits / Edits<br/>Post-Return Rating & Review"])

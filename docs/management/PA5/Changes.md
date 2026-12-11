@@ -37,7 +37,7 @@ This document summarizes all changes in `docs/management/PA5/` relative to the P
 | **UC-32** (Manage active sessions) | `1.0` | Removed stale PA4 "not implemented" status banner (implemented in PA5). |
 | **Terminology alignment** | — | Reworded generic "Home dashboard" / `/search` / `/browse` references in UC-01, UC-02, UC-06, UC-07, UC-11, and UC-17 to **Catalog / Discover view (`/`)**. |
 | **Use-Case Diagrams** | `1.1 → 1.2` | Bumped to PA5 title/version; diagram topology unchanged across all 32 use cases (`UC-01`–`UC-32`). |
-| **Vision Document** | `2.1 → 2.2` | Replaced full `PaymentProvider` adapter suite (§4.1, §4.2) with local payment simulator invoked via a thin shared provider helper. |
+| **Vision Document** | `2.1 → 2.3` | Replaced full `PaymentProvider` adapter suite (§4.1, §4.2) with local payment simulator invoked via a thin shared provider helper; expanded §5.14 Key Application Workflows to 4 end-to-end workflows with standalone Mermaid sources and PNG embeds. |
 
 > **Note:** Business-level idempotency (e.g., preventing double payment), `audit_logs`, and `inventory_transactions` immutability are **not** scope cuts and remain in force.
 

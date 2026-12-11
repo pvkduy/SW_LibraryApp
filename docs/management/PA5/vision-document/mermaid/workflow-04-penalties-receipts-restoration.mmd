@@ -1,0 +1,17 @@
+---
+config:
+  theme: neutral
+---
+flowchart TD
+    A(["Borrowed Loan Passes Due Date"]) --> B["Nightly Job Marks 'overdue', Accrues Daily Fine<br/>(Capped at Book Price) & Sends Reminders"]
+    B --> C{"Outcome"}
+    C -- "Returned Late / Damaged" --> D["Desk Inspection vs. Checkout Photos;<br/>Assess Overdue & Damage Fees"]
+    D --> E["Collect at Counter or Post to Debt<br/>(Debt Hold Banner Shown)"]
+    C -- "Unreturned ≥ 60d / Marked Lost" --> F["Mark Loan & Copy 'lost', Apply Replacement Fee<br/>& Set Account 'restricted'"]
+    E --> G["Student Pays Unpaid Charges<br/>(Online or Counter)"]
+    F --> G
+    G --> H["Issue Immutable Sequential Receipt (RC-YYYY-XXXXXX)<br/>Download PNG; Refunds via Linked Reversal Receipt"]
+    H --> I{"Account Restricted?"}
+    I -- "No" --> J(["Debt Cleared & Account Active"])
+    I -- "Yes" --> K["Admin Runs 3-Point Clearance Check<br/>(No Unreturned Items, Zero Debt, Verified)"]
+    K --> L(["Restore Account to 'active'"])

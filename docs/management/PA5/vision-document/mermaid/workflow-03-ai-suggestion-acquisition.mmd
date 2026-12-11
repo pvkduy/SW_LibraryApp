@@ -1,0 +1,16 @@
+---
+config:
+  theme: neutral
+---
+flowchart TD
+    A(["Student Describes Research Topic<br/>in ShelfHelp AI Assistant"]) --> B["Semantic RAG Search Over Catalog<br/>(Keyword Fallback if AI Unavailable)"]
+    B --> C{"Relevant Titles<br/>in Catalog?"}
+    C -- "Yes" --> D["Return Reasoned Recommendations,<br/>Reading Order & Live Availability"]
+    D --> E(["One-Click Add to Cart (Available)<br/>or Reserve (Out of Stock)"])
+    C -- "Missing Title" --> F["Submit Book Suggestion<br/>(Prefilled Title, Author, ISBN & Reason)"]
+    F --> G["Group Duplicate Requests<br/>as Campus Demand Votes"]
+    G --> H{"Librarian Triages<br/>Suggestion Group"}
+    H -- "Reject" --> I(["Reject with Reason &<br/>Notify Requesting Students"])
+    H -- "Approve" --> J["Add to Acquisition Batch,<br/>Export PO & Mark 'ordered'"]
+    J --> K["Receive Shipment Against Batch Lines<br/>& Assign Shelf Locations"]
+    K --> L(["Auto-Create Catalog Entry & Barcodes;<br/>Notify Requesting Students"])

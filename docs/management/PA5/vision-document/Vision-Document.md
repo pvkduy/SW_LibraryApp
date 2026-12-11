@@ -2,8 +2,8 @@
 
 # Vision Document
 
-**Version:** 2.2  
-**Date:** 30/Nov/2026  
+**Version:** 2.3  
+**Date:** 12/Dec/2026  
 **Document Identifier:** SH-VD-PA5  
 **Course:** CS300 - CSC13002 - Introduction to Software Engineering | **Team:** HCD (Group 7) | **Process:** Scrum  
 
@@ -17,6 +17,7 @@
 | 13/Nov/2026 | 2.0 | PA3 refinement: added the 7-day membership expiry reminder (FEAT-03) and a brief account-status note (FEAT-14); corrected NFR wording | Lê Văn Vĩ |
 | 27/Nov/2026 | 2.1 | PA4 alignment: updated authentication/session scope for the UC-02 lockout and persistent-session changes and UC-32 active-session management | Nguyễn Anh Khôi |
 | 30/Nov/2026 | 2.2 | PA5 scope cuts: PaymentProvider adapter suite marked out of scope; thin provider helper noted in §4.1 and §4.2 | Nguyễn Anh Khôi |
+| 12/Dec/2026 | 2.3 | Expanded §5.14 Key Application Workflows to 4 end-to-end workflows (borrowing/return, membership/reservations, AI/suggestions/acquisitions, and penalties/receipts/restoration) with standalone Mermaid sources and PNG embeds | Nguyễn Anh Khôi |
 
 ---
 
@@ -322,40 +323,127 @@ The AI Research Assistant provides a conversational chatbot that interprets stud
 
 ## 5.14 Key Application Workflows
 
-### Workflow 1: End-to-End Book Borrowing, Handover, and Return Lifecycle
-This diagram illustrates the primary user journey from digital checkout through counter collection, active borrowing, and return settlement.
+### Workflow 1: Core Book Borrowing, Payment, Handover, and Return Lifecycle
+This diagram illustrates the primary borrowing loop from catalog discovery or ISBN scan through free or fee-bearing checkout, counter handover with baseline condition photos, optional online renewal, return inspection, and post-return review.
+
+<details>
+<summary>Mermaid source — Workflow 1 (Core Borrowing &amp; Return)</summary>
 
 ```mermaid
+---
+config:
+  theme: neutral
+---
 flowchart TD
-    A([Student checks out Book]) --> B[System locks Copy: 'held'<br/>Generates 48h Pickup Code]
-    B --> C[Student presents Pickup Code at Desk]
-    C --> D[Librarian inspects initial condition<br/>Confirms Handover: 'borrowed']
-    D --> E[Student uses book during loan period]
-    E --> F[Student returns book at Counter]
-    F --> G[Librarian scans barcode & inspects condition]
-    G --> H{Overdue or Damaged?}
-    H -- Yes --> I[Assess Fine/Fee & issue Receipt]
-    H -- No --> J[Loan marked 'returned'<br/>Copy marked 'available']
-    I --> J
-    J --> K([Process Completed])
+    A(["Student discovers Book<br/>(Search, Filter, or ISBN Scan)"]) --> B["Add to Borrowing Cart &<br/>Select Loan Duration"]
+    B --> C{"Fee Required?<br/>(Non-member Premium)"}
+    C -- "No (Free)" --> E["Lock Copy ('held') &<br/>Issue 48h Pickup Code/QR"]
+    C -- "Yes" --> D["'awaiting_payment'<br/>(30m Online or 48h Counter)"]
+    D --> D1{"Payment Completed?"}
+    D1 -- "Yes" --> E
+    D1 -- "Expired / Cancelled" --> D2(["Release Copy &<br/>Auto-Refund if Paid"])
+    E --> F["Desk Handover: Verify Code,<br/>Log Condition & Baseline Photos"]
+    F --> G["Loan Active ('borrowed')<br/>& Optional Online Renewal"]
+    G --> H["Student Returns Book at Desk;<br/>Scan Barcode & Compare Photos"]
+    H --> I{"Overdue or Damaged?"}
+    I -- "Yes" --> J["Assess Capped Fine / Damage Fee<br/>(Pay at Desk or Post to Debt)"]
+    I -- "No" --> K["Mark Loan 'returned'<br/>& Release Copy to Stock / Queue"]
+    J --> K
+    K --> L(["Student Submits / Edits<br/>Post-Return Rating & Review"])
 ```
+</details>
 
-### Workflow 2: Reservation Queue and Stock Promotion Flow
-This diagram illustrates how out-of-stock titles are queued and automatically allocated to waiting members once inventory returns.
+![Workflow 1 — Core Borrowing, Payment, Handover, and Return](mermaid/workflow-01-borrowing-return.png)
+
+### Workflow 2: Membership Upgrade, Wishlist, and Reservation Queue Flow
+This diagram illustrates how students handle out-of-stock titles via wishlisting or membership upgrades, FIFO reservation queuing, automated stock promotion, 48-hour pickup holds, and anti-hoarding strike enforcement.
+
+<details>
+<summary>Mermaid source — Workflow 2 (Membership &amp; Reservation Queue)</summary>
 
 ```mermaid
+---
+config:
+  theme: neutral
+---
 flowchart TD
-    A([Member reserves Out-of-Stock Book]) --> B[Added to FIFO Reservation Queue: 'waiting']
-    B --> C[Circulating Copy is Returned to Library]
-    C --> D[Promotion Engine verifies Queue Head]
-    D --> E[Status updated to 'ready_for_pickup'<br/>Copy locked & 48h deadline starts]
-    E --> F{Student claims within 48h?}
-    F -- Yes --> G[Handover at Desk: Loan = 'borrowed']
-    F -- No --> H[Reservation 'expired'<br/>Strike logged against Member]
-    H --> I{Next Member in Queue?}
-    I -- Yes --> D
-    I -- No --> J[Copy returned to shelf: 'available']
+    A(["Student Views Out-of-Stock Book"]) --> B{"Active Membership?"}
+    B -- "No" --> C["Add to Wishlist<br/>(Stock Alert if No Queue)"]
+    B -- "Upgrade" --> D["Purchase Membership<br/>(Online or Counter → Receipt)"]
+    D --> E["Join FIFO Reservation Queue<br/>('waiting' with Live Position)"]
+    B -- "Yes" --> E
+    E --> F["Copy Returned or<br/>New Copy Added"]
+    F --> G["Promotion Engine Checks<br/>Eligible Queue Head"]
+    G --> H["Lock Copy ('held'), Status 'ready_for_pickup'<br/>48h Countdown & Notification Sent"]
+    H --> I{"Claimed at Desk<br/>Within 48h?"}
+    I -- "Yes" --> J(["Desk Handover:<br/>Loan Marked 'borrowed'"])
+    I -- "No (Expired)" --> K["Reservation 'expired'<br/>Log Strike (2 in 180d → 30d Ban)"]
+    K --> L{"Next Eligible Member<br/>in Queue?"}
+    L -- "Yes" --> G
+    L -- "No" --> M(["Return Copy to Shelf ('available')<br/>& Notify Wishlist Subscribers"])
 ```
+</details>
+
+![Workflow 2 — Membership Upgrade, Wishlist, and Reservation Queue](mermaid/workflow-02-membership-reservation.png)
+
+### Workflow 3: AI Research Discovery, Book Suggestion, and Batch Acquisition
+This diagram illustrates how natural-language research queries flow from semantic catalog recommendations into student book suggestions, librarian triage, batch procurement, shipment intake, and requester notification.
+
+<details>
+<summary>Mermaid source — Workflow 3 (AI Discovery, Suggestion &amp; Acquisition)</summary>
+
+```mermaid
+---
+config:
+  theme: neutral
+---
+flowchart TD
+    A(["Student Describes Research Topic<br/>in ShelfHelp AI Assistant"]) --> B["Semantic RAG Search Over Catalog<br/>(Keyword Fallback if AI Unavailable)"]
+    B --> C{"Relevant Titles<br/>in Catalog?"}
+    C -- "Yes" --> D["Return Reasoned Recommendations,<br/>Reading Order & Live Availability"]
+    D --> E(["One-Click Add to Cart (Available)<br/>or Reserve (Out of Stock)"])
+    C -- "Missing Title" --> F["Submit Book Suggestion<br/>(Prefilled Title, Author, ISBN & Reason)"]
+    F --> G["Group Duplicate Requests<br/>as Campus Demand Votes"]
+    G --> H{"Librarian Triages<br/>Suggestion Group"}
+    H -- "Reject" --> I(["Reject with Reason &<br/>Notify Requesting Students"])
+    H -- "Approve" --> J["Add to Acquisition Batch,<br/>Export PO & Mark 'ordered'"]
+    J --> K["Receive Shipment Against Batch Lines<br/>& Assign Shelf Locations"]
+    K --> L(["Auto-Create Catalog Entry & Barcodes;<br/>Notify Requesting Students"])
+```
+</details>
+
+![Workflow 3 — AI Research Discovery, Book Suggestion, and Batch Acquisition](mermaid/workflow-03-ai-suggestion-acquisition.png)
+
+### Workflow 4: Overdue Penalties, Lost Conversion, Financial Ledger, and Account Restoration
+This diagram illustrates overdue fine accrual with replacement-cost caps, damage and lost-book penalties, immutable sequential receipts with linked reversals, and the administrative 3-point clearance flow to restore restricted accounts.
+
+<details>
+<summary>Mermaid source — Workflow 4 (Penalties, Receipts &amp; Account Restoration)</summary>
+
+```mermaid
+---
+config:
+  theme: neutral
+---
+flowchart TD
+    A(["Borrowed Loan Passes Due Date"]) --> B["Nightly Job Marks 'overdue', Accrues Daily Fine<br/>(Capped at Book Price) & Sends Reminders"]
+    B --> C{"Outcome"}
+    C -- "Returned Late / Damaged" --> D["Desk Inspection vs. Checkout Photos;<br/>Assess Overdue & Damage Fees"]
+    D --> E["Collect at Counter or Post to Debt<br/>(Debt Hold Banner Shown)"]
+    C -- "Unreturned ≥ 60d / Marked Lost" --> F["Mark Loan & Copy 'lost', Apply Replacement Fee<br/>& Set Account 'restricted'"]
+    E --> G["Student Pays Unpaid Charges<br/>(Online or Counter)"]
+    F --> G
+    G --> H["Issue Immutable Sequential Receipt (RC-YYYY-XXXXXX)<br/>Download PNG; Refunds via Linked Reversal Receipt"]
+    H --> I{"Account Restricted?"}
+    I -- "No" --> J(["Debt Cleared & Account Active"])
+    I -- "Yes" --> K["Admin Runs 3-Point Clearance Check<br/>(No Unreturned Items, Zero Debt, Verified)"]
+    K --> L(["Restore Account to 'active'"])
+```
+</details>
+
+![Workflow 4 — Overdue Penalties, Lost Conversion, Financial Ledger, and Account Restoration](mermaid/workflow-04-penalties-receipts-restoration.png)
+
+**Sources:** `mermaid/workflow-01-borrowing-return.mmd`, `mermaid/workflow-02-membership-reservation.mmd`, `mermaid/workflow-03-ai-suggestion-acquisition.mmd`, and `mermaid/workflow-04-penalties-receipts-restoration.mmd`.
 
 ---
 
