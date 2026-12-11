@@ -5,6 +5,7 @@ import { supabase } from '../../../lib/supabase'
 import { formatDateTime } from '../../../lib/dateFormat'
 import { useSlidingIndicator } from '../../../lib/useSlidingIndicator'
 import { AdminAvatarEditor } from './AdminAvatarEditor'
+import { AdminTableSkeleton } from '../components/AdminSkeletons'
 
 const PHONE_PATTERN = /^[0-9+\s().-]{9,15}$/
 
@@ -403,7 +404,7 @@ export function AdminProfilePage({ user, profile, initialTab = 'profile', onProf
           )}
 
           {sessionsLoading ? (
-            <p style={{ color: '#6e665e' }}>Loading active sessions...</p>
+            <AdminTableSkeleton rows={3} padding="4px 0" label="Loading active sessions" />
           ) : sessionsError ? (
             /* EC-39 / UC-32 §2.2.6 fallback when session service is unavailable */
             <div style={{ padding: '16px', borderRadius: '10px', background: '#fef2f2', border: '1px solid #fecaca' }}>
@@ -480,8 +481,8 @@ export function AdminProfilePage({ user, profile, initialTab = 'profile', onProf
           aria-modal="true"
           aria-label="Confirm session sign out"
           style={{
-            position: 'fixed', inset: 0, background: 'rgba(36,30,25,0.45)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 400, padding: '16px',
+            position: 'fixed', inset: 0, background: 'rgba(36,30,25,0.48)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '16px',
           }}
         >
           <div style={{ background: '#fff', borderRadius: '12px', padding: '22px', width: '100%', maxWidth: '440px' }}>

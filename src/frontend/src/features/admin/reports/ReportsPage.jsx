@@ -521,7 +521,7 @@ export function ReportsPage({ profile }) {
 
               <div className="rep-module-foot">
                 {loadingCounts
-                  ? 'COMPILING…'
+                  ? <span className="sh-skeleton" aria-label="Compiling report count" style={{ display: 'inline-block', width: '112px', height: '12px', borderRadius: '4px', verticalAlign: 'middle' }} />
                   : `${count.toLocaleString('vi-VN')} ROWS COMPILED`}
               </div>
             </button>
@@ -551,7 +551,7 @@ export function ReportsPage({ profile }) {
             </div>
             <div className="rep-export-sub">
               {loadingCounts
-                ? 'Counting matching rows…'
+                ? <span className="sh-skeleton" aria-label="Counting matching rows" style={{ display: 'inline-block', width: '210px', height: '13px', borderRadius: '4px', verticalAlign: 'middle' }} />
                 : `${activeRowCount.toLocaleString('vi-VN')} rows · Includes ${activeModule.columnsSummary}`}
             </div>
           </div>

@@ -5,6 +5,7 @@ import { formatDate, formatDateTime } from '../../../lib/dateFormat'
 import { formatVndInput, handleVndInputChange } from '../../../lib/currencyFormat'
 import { useSlidingIndicator } from '../../../lib/useSlidingIndicator'
 import { AdminFilterSelect, AdminSearchBar, AdminTablePagination, AdminTableToolbar, formatTableCount } from '../components/AdminTableControls'
+import { AdminTableSkeleton } from '../components/AdminSkeletons'
 import './acquisitions.css'
 
 const ACQ_PAGE_SIZE = 15
@@ -206,8 +207,21 @@ export function AcquisitionsPage({ initialBatchId = null }) {
         g.isbn_norm?.toLowerCase().includes(q)
       )
     })
+    if (groupSort === 'demand_asc') {
+      return [...list].sort((a, b) => (a.demand || 0) - (b.demand || 0))
+    }
     if (groupSort === 'newest') {
       return [...list].sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+    }
+    if (groupSort === 'oldest') {
+      return [...list].sort((a, b) => new Date(a.created_at) - new Date(b.created_at))
+    }
+    if (groupSort === 'title_asc') {
+      return [...list].sort((a, b) => String(a.canonical_title || '').localeCompare(String(b.canonical_title || '')))
+    }
+    if (groupSort === 'status_asc') {
+      const order = { pending: 0, in_batch: 1, received: 2, rejected: 3 }
+      return [...list].sort((a, b) => (order[a.status] ?? 9) - (order[b.status] ?? 9))
     }
     return [...list].sort((a, b) => (b.demand || 0) - (a.demand || 0))
   }, [groups, groupFilter, groupSearch, groupSort])
@@ -231,6 +245,17 @@ export function AcquisitionsPage({ initialBatchId = null }) {
     })
     if (batchSort === 'name') {
       return [...list].sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')))
+    }
+    if (batchSort === 'oldest') {
+      return [...list].sort((a, b) => new Date(a.created_at) - new Date(b.created_at))
+    }
+    if (batchSort === 'status_asc') {
+      const order = { draft: 0, ordered: 1, closed: 2, cancelled: 3 }
+      return [...list].sort((a, b) => (order[a.status] ?? 9) - (order[b.status] ?? 9))
+    }
+    if (batchSort === 'copies_desc') {
+      const countCopies = (batch) => (batch.batch_lines || []).reduce((sum, l) => sum + (Number(l.qty_expected) || 0), 0)
+      return [...list].sort((a, b) => countCopies(b) - countCopies(a))
     }
     if (batchSort === 'target') {
       return [...list].sort((a, b) => {
@@ -1067,9 +1092,7 @@ export function AcquisitionsPage({ initialBatchId = null }) {
       </div>
 
       {loading ? (
-        <div className="acq-card" style={{ padding: '28px', color: '#786d62' }}>
-          Loading acquisitions workspace…
-        </div>
+        <AdminTableSkeleton rows={5} withToolbar card label="Loading acquisitions workspace" />
       ) : activeTab === 'suggestions' ? (
         /* A-11: Suggestions & Inspection Side Panel */
         <>
@@ -1109,8 +1132,12 @@ export function AcquisitionsPage({ initialBatchId = null }) {
                   onChange: (e) => setGroupSort(e.target.value),
                   ariaLabel: 'Sort suggestion groups',
                   options: [
-                    { value: 'demand', label: 'Sort: Vote Count' },
+                    { value: 'demand', label: 'Sort: Most Votes' },
+                    { value: 'demand_asc', label: 'Sort: Fewest Votes' },
                     { value: 'newest', label: 'Sort: Newest' },
+                    { value: 'oldest', label: 'Sort: Oldest' },
+                    { value: 'title_asc', label: 'Sort: Title A→Z' },
+                    { value: 'status_asc', label: 'Sort: Status' },
                   ],
                 }}
                 onRefresh={loadData}
@@ -1435,8 +1462,11 @@ export function AcquisitionsPage({ initialBatchId = null }) {
                   ariaLabel: 'Sort acquisition batches',
                   options: [
                     { value: 'newest', label: 'Sort: Newest' },
+                    { value: 'oldest', label: 'Sort: Oldest' },
                     { value: 'target', label: 'Sort: Target Date' },
                     { value: 'name', label: 'Sort: Name A→Z' },
+                    { value: 'status_asc', label: 'Sort: Status' },
+                    { value: 'copies_desc', label: 'Sort: Most Copies' },
                   ],
                 }}
                 onRefresh={loadData}

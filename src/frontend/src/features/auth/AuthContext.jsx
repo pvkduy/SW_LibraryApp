@@ -3,6 +3,8 @@ import { clearPersistedAuthFlag, setAuthPersistence, supabase } from '../../lib/
 import { api } from '../../lib/api'
 
 const AuthContext = createContext(null)
+const PROFILE_SELECT =
+  'id, role, status, full_name, email, student_id, faculty, phone, avatar_path, debt_outstanding, active_items, reservation_strikes, reservation_ban_until, updated_at'
 
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null)
@@ -56,7 +58,7 @@ export function AuthProvider({ children }) {
     let active = true
     supabase
       .from('profiles')
-      .select('id, role, status, full_name, email, student_id, faculty, phone, avatar_path, debt_outstanding, active_items, updated_at')
+      .select(PROFILE_SELECT)
       .eq('id', uid)
       .single()
       .then(({ data, error }) => {
@@ -73,7 +75,7 @@ export function AuthProvider({ children }) {
     if (!uid) return null
     const { data, error } = await supabase
       .from('profiles')
-      .select('id, role, status, full_name, email, student_id, faculty, phone, avatar_path, debt_outstanding, active_items, updated_at')
+      .select(PROFILE_SELECT)
       .eq('id', uid)
       .single()
     if (!error && data) {

@@ -649,11 +649,17 @@ function App() {
   }, [])
 
   if (loading) {
-    return (
-      <div className="auth-viewport" style={{ alignItems: 'center' }}>
-        <p style={{ color: '#6e665e', fontWeight: 500 }}>Loading ShelfHelp...</p>
-      </div>
-    )
+    const isAdminPath = typeof window !== 'undefined' && window.location.pathname.startsWith('/admin')
+    if (isAdminPath) {
+      return (
+        <div style={{ minHeight: '100vh', background: '#faf7f2', padding: '24px' }}>
+          <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
+            <AdminPageFallback />
+          </div>
+        </div>
+      )
+    }
+    return <ReaderScreenFallback />
   }
 
   // BUG-01 fix (UC-03): Recovery links create a temporary Supabase session,

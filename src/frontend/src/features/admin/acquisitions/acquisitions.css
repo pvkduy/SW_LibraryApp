@@ -431,7 +431,7 @@
   border-radius: 10px;
   padding: 14px;
   display: flex;
-  animation: adminDrawerIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: adminDrawerIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   flex-direction: column;
   gap: 12px;
 }
@@ -567,10 +567,21 @@
   font-weight: 700;
   height: 100%;
   cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
 }
 
 .acq-stepper button:hover:not(:disabled) {
   background: #efe7dc;
+  color: #241e19;
+}
+
+.acq-stepper button:active:not(:disabled) {
+  background: #e4d8c8;
+}
+
+.acq-stepper button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .acq-stepper span {
@@ -726,11 +737,11 @@
 .acq-mini-stepper {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   background: #ffffff;
   border: 1px solid #dfd6c9;
   border-radius: 7px;
-  padding: 2px 6px;
+  padding: 2px 4px;
   height: 28px;
 }
 
@@ -740,6 +751,7 @@
   width: 22px;
   height: 22px;
   padding: 0;
+  border-radius: 5px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -748,6 +760,21 @@
   font-weight: 700;
   color: #463c34;
   cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.acq-mini-stepper button:hover:not(:disabled) {
+  background: #efe7dc;
+  color: #241e19;
+}
+
+.acq-mini-stepper button:active:not(:disabled) {
+  background: #e4d8c8;
+}
+
+.acq-mini-stepper button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .acq-mini-stepper span {
@@ -851,11 +878,11 @@
 .acq-modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(36, 30, 25, 0.45);
+  background: rgba(36, 30, 25, 0.48);
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 400;
+  z-index: 1000;
   padding: 16px;
 }
 

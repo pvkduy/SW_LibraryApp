@@ -636,6 +636,55 @@
   margin-bottom: 14px;
 }
 
+.sh-catalog-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 14px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  border: 1px solid #dfb9aa;
+  background: #f9ece7;
+  color: #8c3f23;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.sh-catalog-error-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.sh-catalog-error-copy strong {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.sh-catalog-error-copy span {
+  font-size: 12.5px;
+  color: #7c3820;
+}
+
+.sh-catalog-error-retry {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border: none;
+  border-radius: 8px;
+  background: #8c3f23;
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sh-catalog-error-retry:hover {
+  background: #73321b;
+  opacity: 1;
+}
+
 /* Unified Outstanding Debt / Debt Hold Alert Banner (matches Profile) */
 .sh-debt-alert {
   display: flex;
@@ -721,6 +770,23 @@
   pointer-events: none;
 }
 
+.sh-reader-status-wrap {
+  z-index: 44;
+}
+
+.sh-reader-status-wrap.is-above-fab {
+  bottom: 134px;
+}
+
+.sh-reader-status-wrap.is-above-fab .sh-floating-alert-inner {
+  max-width: none;
+  padding: 0 20px;
+}
+
+.sh-reader-status-wrap.is-above-fab .sh-debt-alert-floating {
+  max-width: 420px;
+}
+
 .sh-floating-alert-inner {
   max-width: 560px;
   margin: 0 auto;
@@ -730,6 +796,43 @@
   flex-direction: column;
   align-items: flex-end;
   gap: 8px;
+}
+
+.sh-status-pill-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(140, 63, 35, 0.14);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.sh-debt-alert-pill.is-info .sh-status-pill-count {
+  background: rgba(110, 71, 42, 0.14);
+}
+
+.sh-status-bubble-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sh-status-bubble-item + .sh-status-bubble-item {
+  padding-top: 10px;
+  border-top: 1px solid rgba(140, 63, 35, 0.16);
+}
+
+.sh-debt-alert.is-info .sh-status-bubble-item + .sh-status-bubble-item {
+  border-top-color: rgba(110, 71, 42, 0.16);
+}
+
+.sh-status-bubble-item-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  margin-bottom: 2px;
 }
 
 .sh-floating-toast {

@@ -13,6 +13,7 @@ import {
   AdminTableToolbar,
   formatTableCount,
 } from '../components/AdminTableControls'
+import { AdminTableSkeleton } from '../components/AdminSkeletons'
 
 const PAGE_SIZE = 15
 
@@ -386,6 +387,10 @@ export function FinancialLedgerPage({ profile }) {
     return [...list].sort((a, b) => {
       if (receiptSort === 'date_asc') return new Date(a.created_at) - new Date(b.created_at)
       if (receiptSort === 'amount_desc') return Math.abs(Number(b.amount) || 0) - Math.abs(Number(a.amount) || 0)
+      if (receiptSort === 'amount_asc') return Math.abs(Number(a.amount) || 0) - Math.abs(Number(b.amount) || 0)
+      if (receiptSort === 'number_asc') return String(a.number || '').localeCompare(String(b.number || ''))
+      if (receiptSort === 'patron_asc') return String(a.profiles?.full_name || '').localeCompare(String(b.profiles?.full_name || ''))
+      if (receiptSort === 'type_asc') return String(a.type || '').localeCompare(String(b.type || ''))
       return new Date(b.created_at) - new Date(a.created_at)
     })
   }, [activeDataset, activeTab, reversalByOriginalId, filterType, filterMethod, filterStatus, dateFrom, dateTo, searchQuery, receiptSort])
@@ -642,7 +647,7 @@ export function FinancialLedgerPage({ profile }) {
             <div className="admin-kpi-label">Net Revenue Collected</div>
           </div>
           <div className="admin-kpi-bottom">
-            <div className="admin-kpi-value" style={{ color: totalRevenue < 0 ? '#b91c1c' : '#166534' }}>
+            <div className="admin-kpi-value" style={{ color: totalRevenue < 0 ? '#8c3f23' : '#2e6930' }}>
               {totalRevenue < 0 ? `-${formatAbsVnd(totalRevenue)}` : formatAbsVnd(totalRevenue)}
             </div>
             <span className="admin-kpi-sub">{validReceiptsCount} valid</span>
@@ -697,7 +702,7 @@ export function FinancialLedgerPage({ profile }) {
       </div>
 
       {loading ? (
-        <p style={{ color: '#6e665e', margin: 0 }}>Loading financial ledger…</p>
+        <AdminTableSkeleton rows={5} withToolbar card label="Loading financial ledger" />
       ) : activeTab === 'manual' ? (
         /* ===================================================================== */
         /* TAB 2: ISSUE MANUAL RECEIPT WORKSPACE                                 */
@@ -1071,6 +1076,10 @@ export function FinancialLedgerPage({ profile }) {
                     { value: 'date_desc', label: 'Sort: Newest' },
                     { value: 'date_asc', label: 'Sort: Oldest' },
                     { value: 'amount_desc', label: 'Sort: Highest Amount' },
+                    { value: 'amount_asc', label: 'Sort: Lowest Amount' },
+                    { value: 'number_asc', label: 'Sort: Receipt # A→Z' },
+                    { value: 'patron_asc', label: 'Sort: Patron A→Z' },
+                    { value: 'type_asc', label: 'Sort: Type A→Z' },
                   ],
                 }}
                 onRefresh={loadFinancialData}

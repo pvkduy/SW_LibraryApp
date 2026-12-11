@@ -5,6 +5,7 @@ import { formatDate, formatDateTime, formatDayMonth } from '../../../lib/dateFor
 import { useSlidingIndicator } from '../../../lib/useSlidingIndicator'
 import { IconBell, IconCalendar, IconAlertTriangle } from '../components/AdminIcons'
 import { AdminSearchBar, AdminTablePagination, AdminTableToolbar, formatTableCount } from '../components/AdminTableControls'
+import { AdminTableRowSkeleton, AdminTableSkeleton } from '../components/AdminSkeletons'
 
 const QUEUE_PAGE_SIZE = 15
 // Max waiting readers per title (settings: reservation.queue_limit, enforced in rpc_reserve_book)
@@ -117,6 +118,7 @@ export function QueuesPage({ onOpenStudent }) {
   const [singleOverrideModal, setSingleOverrideModal] = useState(null) // { loan, lastRemindedAt }
 
   // Shared feedback & loading
+  const [loading, setLoading] = useState(true)
   const [actionLoading, setActionLoading] = useState(false)
   const [actionFeedback, setActionFeedback] = useState(null)
   const [loadError, setLoadError] = useState(null)
@@ -126,7 +128,8 @@ export function QueuesPage({ onOpenStudent }) {
     return () => clearInterval(timer)
   }, [])
 
-  const loadAll = useCallback(async () => {
+  const loadAll = useCallback(async (opts) => {
+    if (opts && opts.showSkeleton) setLoading(true)
     setLoadError(null)
     try {
       const [{ data: resData, error: resErr }, { data: loanData, error: loanErr }] = await Promise.all([
@@ -159,6 +162,8 @@ export function QueuesPage({ onOpenStudent }) {
       setReminderLoans(loanData || [])
     } catch (err) {
       setLoadError(err?.message || 'Unable to load queues and reminders data.')
+    } finally {
+      setLoading(false)
     }
   }, [])
 
@@ -253,6 +258,17 @@ export function QueuesPage({ onOpenStudent }) {
     groups.sort((a, b) => {
       if (queueSort === 'title_asc') {
         return String(a.book?.title || '').localeCompare(String(b.book?.title || ''))
+      }
+      if (queueSort === 'title_desc') {
+        return String(b.book?.title || '').localeCompare(String(a.book?.title || ''))
+      }
+      if (queueSort === 'queue_asc') {
+        if (a.activeCount !== b.activeCount) return a.activeCount - b.activeCount
+        return String(a.book?.title || '').localeCompare(String(b.book?.title || ''))
+      }
+      if (queueSort === 'ready_desc') {
+        if (b.readyCount !== a.readyCount) return b.readyCount - a.readyCount
+        return b.activeCount - a.activeCount
       }
       if (queueSort === 'expiring_asc') {
         if (a.earliestHoldMs !== b.earliestHoldMs) return a.earliestHoldMs - b.earliestHoldMs
@@ -642,11 +658,15 @@ export function QueuesPage({ onOpenStudent }) {
                   ariaLabel: 'Sort queued titles',
                   options: [
                     { value: 'queue_desc', label: 'Sort: Longest Queue' },
+                    { value: 'queue_asc', label: 'Sort: Shortest Queue' },
+                    { value: 'ready_desc', label: 'Sort: Most Ready Holds' },
                     { value: 'expiring_asc', label: 'Sort: Expiring Soonest' },
                     { value: 'title_asc', label: 'Sort: Title A→Z' },
+                    { value: 'title_desc', label: 'Sort: Title Z→A' },
                   ],
                 }}
-                onRefresh={loadAll}
+                onRefresh={() => loadAll({ showSkeleton: true })}
+                refreshDisabled={loading}
               />
 
               <div className="admin-table-scroll">
@@ -661,7 +681,10 @@ export function QueuesPage({ onOpenStudent }) {
                   </tr>
                 </thead>
                 <tbody>
-                  {visibleBookGroups.map((group) => {
+                  {loading && (
+                    <AdminTableRowSkeleton colSpan={5} rows={5} label="Loading reservation queues" />
+                  )}
+                  {!loading && visibleBookGroups.map((group) => {
                     const isSelected = selectedBookGroup?.bookId === group.bookId
                     const avail = Number(group.book?.available_copies ?? 0)
                     const total = Number(group.book?.total_copies ?? 0)
@@ -720,10 +743,12 @@ export function QueuesPage({ onOpenStudent }) {
                     )
                   })}
 
-                  {groupedByBook.length === 0 && (
+                  {!loading && groupedByBook.length === 0 && (
                     <tr>
                       <td colSpan="5" style={{ textAlign: 'center', padding: '32px', color: '#72685e' }}>
-                        No reservation queues match your filters.
+                        {loadError
+                          ? 'Unable to load reservation queues. Please retry.'
+                          : 'No reservation queues match your filters.'}
                       </td>
                     </tr>
                   )}
@@ -1024,22 +1049,27 @@ export function QueuesPage({ onOpenStudent }) {
                   {formatTableCount(enrichedReminders.length, 'loan', 'loans')} across <strong>{reminderGroups.length}</strong> group{reminderGroups.length === 1 ? '' : 's'}
                 </>
               )}
-              onRefresh={loadAll}
+              onRefresh={() => loadAll({ showSkeleton: true })}
+              refreshDisabled={loading}
             />
           </div>
 
-          {reminderGroups.length === 0 ? (
-            <div
-              className="admin-table-container"
-              style={{ padding: '42px 24px', textAlign: 'center', color: '#467357' }}
-            >
-              <div style={{ fontSize: '17px', fontWeight: 700, marginBottom: '6px' }}>
-                No books are currently due or overdue for this selection.
+          {loading ? (
+            <AdminTableSkeleton rows={4} card label="Loading overdue reminders" />
+          ) : reminderGroups.length === 0 ? (
+            loadError ? null : (
+              <div
+                className="admin-table-container"
+                style={{ padding: '42px 24px', textAlign: 'center', color: '#467357' }}
+              >
+                <div style={{ fontSize: '17px', fontWeight: 700, marginBottom: '6px' }}>
+                  No books are currently due or overdue for this selection.
+                </div>
+                <div style={{ fontSize: '13px', color: '#72685e' }}>
+                  All loans in this filter scope are in good standing!
+                </div>
               </div>
-              <div style={{ fontSize: '13px', color: '#72685e' }}>
-                All loans in this filter scope are in good standing!
-              </div>
-            </div>
+            )
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               {reminderGroups.map((group) => {
@@ -1225,7 +1255,7 @@ export function QueuesPage({ onOpenStudent }) {
             </div>
 
             {strikeLoading ? (
-              <div style={{ fontSize: '13px', color: '#72685e', padding: '12px 0' }}>Loading strike events...</div>
+              <AdminTableSkeleton rows={3} padding="8px 0" label="Loading strike events" />
             ) : strikeEvents.length === 0 ? (
               <div style={{ fontSize: '13px', color: '#72685e', padding: '12px 0' }}>
                 No expired-hold strike events recorded in the past 180 days.

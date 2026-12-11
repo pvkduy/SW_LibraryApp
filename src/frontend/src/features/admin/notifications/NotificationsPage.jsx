@@ -3,6 +3,7 @@ import { supabase } from '../../../lib/supabase'
 import { formatDate } from '../../../lib/dateFormat'
 import { IconBell, IconBooks, IconCalendar, IconQueues, IconCheck } from '../components/AdminIcons'
 import { AdminTablePagination } from '../components/AdminTableControls'
+import { AdminTableSkeleton } from '../components/AdminSkeletons'
 import '../components/admin.css'
 
 const PAGE_SIZE = 30
@@ -143,13 +144,15 @@ export function NotificationsPage({ user, profile }) {
 
       <div className="admin-notification-list" aria-busy={loading}>
         {loading ? (
-          <div className="admin-notification-empty">Loading notifications…</div>
+          <AdminTableSkeleton rows={5} padding="16px" label="Loading notifications" />
         ) : notifications.length === 0 ? (
-          <div className="admin-notification-empty">
-            <IconBell size={28} />
-            <strong>{filter === 'unread' ? 'You have no unread notifications.' : 'You are all caught up!'}</strong>
-            <span>{filter === 'unread' ? 'Choose All to review previous alerts.' : 'No notifications to show.'}</span>
-          </div>
+          error ? null : (
+            <div className="admin-notification-empty">
+              <IconBell size={28} />
+              <strong>{filter === 'unread' ? 'You have no unread notifications.' : 'You are all caught up!'}</strong>
+              <span>{filter === 'unread' ? 'Choose All to review previous alerts.' : 'No notifications to show.'}</span>
+            </div>
+          )
         ) : notifications.map((notification) => {
           const category = categoryFor(notification)
           const Icon = category.icon

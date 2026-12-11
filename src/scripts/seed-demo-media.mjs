@@ -150,10 +150,10 @@ async function main() {
     await patchRest(
       serviceKey,
       'writeoff_slips',
-      'number=in.(WO-2026-D001,WO-2026-D002)&status=eq.draft',
+      'number=eq.WO-2026-D003&status=eq.draft',
       { photos: writeoffPaths },
     )
-    console.log(`Attached ${writeoffPaths.length} evidence photo(s) to draft write-off slips WO-2026-D001 & WO-2026-D002.`)
+    console.log(`Uploaded ${writeoffPaths.length} write-off damage photo(s) into evidence bucket (referenced by all damaged_beyond_repair slips & draft WO-2026-D003).`)
   }
 
   if (missing.length > 0) {

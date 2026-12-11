@@ -6,6 +6,7 @@ import { formatVnd } from '../catalog/cartHelpers'
 import { FinesPage } from '../fines/FinesPage.jsx'
 import { BookReviewPage } from './BookReviewPage.jsx'
 import { LoansSkeleton } from '../components/ReaderSkeletons.jsx'
+import { StarIcon } from '../catalog/CatalogIcons.jsx'
 
 const DAILY_FINE_RATE = 5000
 const LOST_CONVERSION_DAYS = 60
@@ -67,6 +68,7 @@ export function LoansPage({ maxItems = 3, renewalsPerLoan = 1, renewalDays = 7, 
           due_at,
           due_date,
           returned_at,
+          lost_at,
           renew_count,
           payment_deadline,
           pickup_deadline,
@@ -513,23 +515,33 @@ export function LoansPage({ maxItems = 3, renewalsPerLoan = 1, renewalDays = 7, 
                     </span>
                   </div>
                   <div className="my-loan-due-row">
-                    <span>Returned <strong>{formatDate(loan.returned_at)}</strong></span>
+                    {loan.status === 'lost' ? (
+                      <span>Marked lost {loan.lost_at ? <strong>{formatDate(loan.lost_at)}</strong> : ''}</span>
+                    ) : (
+                      <span>Returned <strong>{formatDate(loan.returned_at)}</strong></span>
+                    )}
                     <span>{loan.copies?.barcode || ''}</span>
                   </div>
-                  <div className="my-loan-card-footer">
-                    {loan.review ? (
-                      <span className="my-loan-review-submitted">
-                        ★ Review submitted · {loan.review.rating}/5
-                      </span>
-                    ) : (
-                      <span className="my-loan-review-prompt">Enjoyed this book? Share your thoughts.</span>
-                    )}
-                    {loan.status === 'returned' && (
-                      <button type="button" onClick={() => setReviewLoan(loan)}>
-                        {loan.review ? 'Edit Review' : 'Write a review'}
-                      </button>
-                    )}
-                  </div>
+                  {(loan.status === 'returned' || loan.review) && (
+                    <div className="my-loan-card-footer">
+                      {loan.review ? (
+                        <span className="my-loan-review-submitted">
+                          Review submitted:
+                          <span className="my-loan-review-rating">
+                            {loan.review.rating}
+                            <StarIcon size={13} />
+                          </span>
+                        </span>
+                      ) : (
+                        <span className="my-loan-review-prompt">Enjoyed this book? Share your thoughts.</span>
+                      )}
+                      {loan.status === 'returned' && (
+                        <button type="button" onClick={() => setReviewLoan(loan)}>
+                          {loan.review ? 'Edit Review' : 'Write a review'}
+                        </button>
+                      )}
+                    </div>
+                  )}
                 </div>
               </article>
             )

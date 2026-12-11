@@ -58,7 +58,7 @@ export const DEMO_ACCOUNTS = [
     status: 'Strike Banned',
     tone: 'danger',
     workflow: 'W2',
-    summary: '2 strikes + active 30-day reservation ban banner',
+    summary: '3 strikes + active 30-day reservation ban banner',
   },
   {
     id: 'student-c',

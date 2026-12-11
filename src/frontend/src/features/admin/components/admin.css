@@ -11,12 +11,12 @@
   --admin-primary: #6e472a;
   --admin-primary-hover: #58371f;
   --admin-primary-light: #f7ede4;
-  --admin-danger: #dc2626;
-  --admin-danger-bg: #fee2e2;
-  --admin-warning: #d97706;
-  --admin-warning-bg: #fef3c7;
-  --admin-success: #16a34a;
-  --admin-success-bg: #dcfce7;
+  --admin-danger: #8c3f23;
+  --admin-danger-bg: #f9ece7;
+  --admin-warning: #8a4b10;
+  --admin-warning-bg: #fdf3e7;
+  --admin-success: #2e6930;
+  --admin-success-bg: #e6f4ea;
   --admin-sidebar-w: 224px;
 }
 
@@ -1273,22 +1273,22 @@ button.admin-badge:hover {
 .admin-badge-ready,
 .admin-badge-warn {
   background-color: var(--admin-warning-bg);
-  color: #92400e;
-  box-shadow: inset 0 0 0 1px #fde68a;
+  color: var(--admin-warning);
+  box-shadow: inset 0 0 0 1px #eccfa8;
 }
 
 .admin-badge-borrowed,
 .admin-badge-success {
   background-color: var(--admin-success-bg);
-  color: #166534;
-  box-shadow: inset 0 0 0 1px #bbf7d0;
+  color: var(--admin-success);
+  box-shadow: inset 0 0 0 1px #c6e6cc;
 }
 
 .admin-badge-overdue,
 .admin-badge-danger {
   background-color: var(--admin-danger-bg);
-  color: #991b1b;
-  box-shadow: inset 0 0 0 1px #fecaca;
+  color: var(--admin-danger);
+  box-shadow: inset 0 0 0 1px #dfb9aa;
 }
 
 .admin-badge-gray,
@@ -1362,7 +1362,7 @@ button.admin-badge:hover {
   flex-direction: column;
   gap: 10px;
   min-width: 0;
-  animation: adminDrawerIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: adminDrawerIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 .admin-drawer-topbar {
@@ -3302,13 +3302,13 @@ button.admin-badge:hover {
 }
 
 .people-check-card.is-pass {
-  border-color: #bbf7d0;
-  background: #f7fdf9;
+  border-color: #c6e6cc;
+  background: #f4faf5;
 }
 
 .people-check-card.is-fail {
-  border-color: #fecaca;
-  background: #fef7f7;
+  border-color: #dfb9aa;
+  background: #fcf4f1;
 }
 
 .people-check-title {
@@ -3439,18 +3439,18 @@ button.admin-badge:hover {
 
 .people-safeguard-box {
   padding: 11px 13px;
-  border-radius: 9px;
-  border: 1px solid #fde68a;
-  background: #fffbeb;
-  color: #92400e;
+  border-radius: 10px;
+  border: 1px solid #dfb9aa;
+  background: #f9ece7;
+  color: #8c3f23;
   font-size: 12.5px;
   line-height: 1.45;
 }
 
 .people-safeguard-box.is-ready {
-  border-color: var(--admin-border);
-  background: var(--admin-surface-muted);
-  color: var(--admin-text-muted);
+  border-color: #c6e6cc;
+  background: #e6f4ea;
+  color: #2e6930;
 }
 
 .people-modal-footer {
@@ -3839,7 +3839,7 @@ button.admin-badge:hover {
   }
   to {
     opacity: 1;
-    transform: translateX(0);
+    transform: none;
   }
 }
 
@@ -3850,7 +3850,7 @@ button.admin-badge:hover {
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
   }
 }
 
@@ -3861,17 +3861,17 @@ button.admin-badge:hover {
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: none;
   }
 }
 
 .admin-page-content > * {
-  animation: adminPanelFadeIn 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: adminPanelFadeIn 0.18s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 .admin-mobile-gate-card,
 .people-modal {
-  animation: adminModalPop 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: adminModalPop 0.18s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 @media (prefers-reduced-motion: reduce) {

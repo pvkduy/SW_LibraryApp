@@ -213,7 +213,7 @@ begin
   with roster(id, email, full_name, student_id, faculty, phone, status, strikes, ban_until) as (
     values
       (u_student_a, 'student.a@shelfhelp.edu.vn',          'Nguyễn Minh Khang (Student A)', '24125101', 'Khoa học Máy tính',    '0901-234-101', 'active',               0, null::timestamptz),
-      (u_student_b, 'student.b@shelfhelp.edu.vn',          'Trần Gia Bảo (Student B)',      '24125102', 'Kỹ thuật Phần mềm',    '0901-234-102', 'active',               2, v_now + interval '25 days'),
+      (u_student_b, 'student.b@shelfhelp.edu.vn',          'Trần Gia Bảo (Student B)',      '24125102', 'Kỹ thuật Phần mềm',    '0901-234-102', 'active',               3, v_now + interval '25 days'),
       (u_student_c, 'student.c@shelfhelp.edu.vn',          'Lê Hoàng Châu (Student C)',     '24125103', 'Khoa học Dữ liệu',     '0901-234-103', 'active',               0, null::timestamptz),
       (u_student_d, 'student.d@shelfhelp.edu.vn',          'Phạm Quỳnh Dao (Student D)',    '24125104', 'Hệ thống Thông tin',   '0901-234-104', 'active',               1, null::timestamptz),
       (u_student_e, 'student.e@shelfhelp.edu.vn',          'Vũ Đức Em (Student E)',         '24125105', 'Công nghệ Thông tin',  '0901-234-105', 'active',               0, null::timestamptz),
@@ -271,7 +271,7 @@ begin
     'd0000001-0000-4000-8000-000000000024'::uuid
   ];
 
-  -- First 9 background students + B, C, D, E, H have Premium memberships
+  -- First 9 background students + s22, s23 (11 total) + B, C, D, E, H have active Premium memberships
   v_premium_bg := array[
     'd0000001-0000-4000-8000-000000000011'::uuid,
     'd0000001-0000-4000-8000-000000000012'::uuid,
@@ -281,35 +281,43 @@ begin
     'd0000001-0000-4000-8000-000000000016'::uuid,
     'd0000001-0000-4000-8000-000000000017'::uuid,
     'd0000001-0000-4000-8000-000000000018'::uuid,
-    'd0000001-0000-4000-8000-000000000019'::uuid
+    'd0000001-0000-4000-8000-000000000019'::uuid,
+    'd0000001-0000-4000-8000-000000000022'::uuid,
+    'd0000001-0000-4000-8000-000000000023'::uuid
   ];
 
   -- ===========================================================================
   -- 2. SEED MEMBERSHIPS + PAYMENTS + RECEIPTS (Active, Expiring-Soon, Expired, Terminated)
   -- ===========================================================================
-  -- 14 active Premium memberships (B, C, D, E, H [expiring in 5 days], s11..s19)
+  -- 16 active Premium memberships (B, C, D, E, H [expiring in 5 days], s11..s19, s22, s23)
   -- + 1 expired membership on s20 + 1 terminated/refunded membership on s21
+  -- + active Premium memberships for legacy student@/minh.nguyen@ if present in seed.sql
   with mem_seed(seq, uid, method, start_off_days, end_off_days, terminated_off_days, rcpt_num) as (
     values
-      ( 1, u_student_b, 'online',  -80,  285, null::int, 'RC-2026-DMEM01'),
-      ( 2, u_student_c, 'online',  -65,  300, null::int, 'RC-2026-DMEM02'),
-      ( 3, u_student_d, 'counter', -55,  310, null::int, 'RC-2026-DMEM03'),
-      ( 4, u_student_e, 'online',  -45,  320, null::int, 'RC-2026-DMEM04'),
+      ( 1, u_student_b, 'online',  -95,  270, null::int, 'RC-2026-DMEM01'),
+      ( 2, u_student_c, 'online',  -90,  275, null::int, 'RC-2026-DMEM02'),
+      ( 3, u_student_d, 'counter', -88,  277, null::int, 'RC-2026-DMEM03'),
+      ( 4, u_student_e, 'online',  -85,  280, null::int, 'RC-2026-DMEM04'),
       -- Student H: expiring in 5 days -> triggers "membership expiring within 7 days" banner
       ( 5, u_student_h, 'online', -360,    5, null::int, 'RC-2026-DMEM05'),
-      ( 6, 'd0000001-0000-4000-8000-000000000011'::uuid, 'online',  -75, 290, null::int, 'RC-2026-DMEM06'),
-      ( 7, 'd0000001-0000-4000-8000-000000000012'::uuid, 'counter', -70, 295, null::int, 'RC-2026-DMEM07'),
-      ( 8, 'd0000001-0000-4000-8000-000000000013'::uuid, 'online',  -62, 303, null::int, 'RC-2026-DMEM08'),
-      ( 9, 'd0000001-0000-4000-8000-000000000014'::uuid, 'online',  -58, 307, null::int, 'RC-2026-DMEM09'),
-      (10, 'd0000001-0000-4000-8000-000000000015'::uuid, 'counter', -50, 315, null::int, 'RC-2026-DMEM10'),
-      (11, 'd0000001-0000-4000-8000-000000000016'::uuid, 'online',  -40, 325, null::int, 'RC-2026-DMEM11'),
-      (12, 'd0000001-0000-4000-8000-000000000017'::uuid, 'online',  -32, 333, null::int, 'RC-2026-DMEM12'),
-      (13, 'd0000001-0000-4000-8000-000000000018'::uuid, 'counter', -25, 340, null::int, 'RC-2026-DMEM13'),
-      (14, 'd0000001-0000-4000-8000-000000000019'::uuid, 'online',  -18, 347, null::int, 'RC-2026-DMEM14'),
+      ( 6, 'd0000001-0000-4000-8000-000000000011'::uuid, 'online',  -95, 270, null::int, 'RC-2026-DMEM06'),
+      ( 7, 'd0000001-0000-4000-8000-000000000012'::uuid, 'counter', -92, 273, null::int, 'RC-2026-DMEM07'),
+      ( 8, 'd0000001-0000-4000-8000-000000000013'::uuid, 'online',  -90, 275, null::int, 'RC-2026-DMEM08'),
+      ( 9, 'd0000001-0000-4000-8000-000000000014'::uuid, 'online',  -88, 277, null::int, 'RC-2026-DMEM09'),
+      (10, 'd0000001-0000-4000-8000-000000000015'::uuid, 'counter', -86, 279, null::int, 'RC-2026-DMEM10'),
+      (11, 'd0000001-0000-4000-8000-000000000016'::uuid, 'online',  -84, 281, null::int, 'RC-2026-DMEM11'),
+      (12, 'd0000001-0000-4000-8000-000000000017'::uuid, 'online',  -82, 283, null::int, 'RC-2026-DMEM12'),
+      (13, 'd0000001-0000-4000-8000-000000000018'::uuid, 'counter', -80, 285, null::int, 'RC-2026-DMEM13'),
+      (14, 'd0000001-0000-4000-8000-000000000019'::uuid, 'online',  -78, 287, null::int, 'RC-2026-DMEM14'),
       -- Historical expired membership (s20 is currently Non-member)
       (15, 'd0000001-0000-4000-8000-000000000020'::uuid, 'online', -380, -15, null::int, 'RC-2026-DMEM15'),
       -- Terminated/refunded membership (s21 is currently Non-member; has linked reversal receipt below)
-      (16, 'd0000001-0000-4000-8000-000000000021'::uuid, 'online',  -30, 335, -22,       'RC-2026-DMEM16')
+      (16, 'd0000001-0000-4000-8000-000000000021'::uuid, 'online',  -30, 335, -22,       'RC-2026-DMEM16'),
+      (17, 'd0000001-0000-4000-8000-000000000022'::uuid, 'online',  -85, 280, null::int, 'RC-2026-DMEM17'),
+      (18, 'd0000001-0000-4000-8000-000000000023'::uuid, 'counter', -83, 282, null::int, 'RC-2026-DMEM18'),
+      -- Legacy seed.sql students who hold 14-day loans & reservations (keeps circulation_test.sql valid)
+      (19, '11111111-1111-1111-1111-111111111111'::uuid, 'online',  -90, 275, null::int, 'RC-2026-DMEM19'),
+      (20, '33333333-3333-3333-3333-333333333333'::uuid, 'online',  -90, 275, null::int, 'RC-2026-DMEM20')
   )
   insert into public.payments (
     id, uid, purpose, amount, method, status, provider, deadline,
@@ -330,26 +338,31 @@ begin
     v_now + make_interval(days => m.start_off_days),
     v_now + make_interval(days => coalesce(m.terminated_off_days, m.start_off_days))
   from mem_seed m
+  where exists (select 1 from public.profiles p where p.id = m.uid)
   on conflict (id) do nothing;
 
   with mem_seed(seq, uid, method, start_off_days, rcpt_num) as (
     values
-      ( 1, u_student_b, 'online',  -80, 'RC-2026-DMEM01'),
-      ( 2, u_student_c, 'online',  -65, 'RC-2026-DMEM02'),
-      ( 3, u_student_d, 'cash',    -55, 'RC-2026-DMEM03'),
-      ( 4, u_student_e, 'online',  -45, 'RC-2026-DMEM04'),
+      ( 1, u_student_b, 'online',  -95, 'RC-2026-DMEM01'),
+      ( 2, u_student_c, 'online',  -90, 'RC-2026-DMEM02'),
+      ( 3, u_student_d, 'cash',    -88, 'RC-2026-DMEM03'),
+      ( 4, u_student_e, 'online',  -85, 'RC-2026-DMEM04'),
       ( 5, u_student_h, 'online', -360, 'RC-2026-DMEM05'),
-      ( 6, 'd0000001-0000-4000-8000-000000000011'::uuid, 'online',  -75, 'RC-2026-DMEM06'),
-      ( 7, 'd0000001-0000-4000-8000-000000000012'::uuid, 'cash',    -70, 'RC-2026-DMEM07'),
-      ( 8, 'd0000001-0000-4000-8000-000000000013'::uuid, 'online',  -62, 'RC-2026-DMEM08'),
-      ( 9, 'd0000001-0000-4000-8000-000000000014'::uuid, 'online',  -58, 'RC-2026-DMEM09'),
-      (10, 'd0000001-0000-4000-8000-000000000015'::uuid, 'transfer',-50, 'RC-2026-DMEM10'),
-      (11, 'd0000001-0000-4000-8000-000000000016'::uuid, 'online',  -40, 'RC-2026-DMEM11'),
-      (12, 'd0000001-0000-4000-8000-000000000017'::uuid, 'online',  -32, 'RC-2026-DMEM12'),
-      (13, 'd0000001-0000-4000-8000-000000000018'::uuid, 'cash',    -25, 'RC-2026-DMEM13'),
-      (14, 'd0000001-0000-4000-8000-000000000019'::uuid, 'online',  -18, 'RC-2026-DMEM14'),
+      ( 6, 'd0000001-0000-4000-8000-000000000011'::uuid, 'online',  -95, 'RC-2026-DMEM06'),
+      ( 7, 'd0000001-0000-4000-8000-000000000012'::uuid, 'cash',    -92, 'RC-2026-DMEM07'),
+      ( 8, 'd0000001-0000-4000-8000-000000000013'::uuid, 'online',  -90, 'RC-2026-DMEM08'),
+      ( 9, 'd0000001-0000-4000-8000-000000000014'::uuid, 'online',  -88, 'RC-2026-DMEM09'),
+      (10, 'd0000001-0000-4000-8000-000000000015'::uuid, 'transfer',-86, 'RC-2026-DMEM10'),
+      (11, 'd0000001-0000-4000-8000-000000000016'::uuid, 'online',  -84, 'RC-2026-DMEM11'),
+      (12, 'd0000001-0000-4000-8000-000000000017'::uuid, 'online',  -82, 'RC-2026-DMEM12'),
+      (13, 'd0000001-0000-4000-8000-000000000018'::uuid, 'cash',    -80, 'RC-2026-DMEM13'),
+      (14, 'd0000001-0000-4000-8000-000000000019'::uuid, 'online',  -78, 'RC-2026-DMEM14'),
       (15, 'd0000001-0000-4000-8000-000000000020'::uuid, 'online', -380, 'RC-2026-DMEM15'),
-      (16, 'd0000001-0000-4000-8000-000000000021'::uuid, 'online',  -30, 'RC-2026-DMEM16')
+      (16, 'd0000001-0000-4000-8000-000000000021'::uuid, 'online',  -30, 'RC-2026-DMEM16'),
+      (17, 'd0000001-0000-4000-8000-000000000022'::uuid, 'online',  -85, 'RC-2026-DMEM17'),
+      (18, 'd0000001-0000-4000-8000-000000000023'::uuid, 'cash',    -83, 'RC-2026-DMEM18'),
+      (19, '11111111-1111-1111-1111-111111111111'::uuid, 'online',  -90, 'RC-2026-DMEM19'),
+      (20, '33333333-3333-3333-3333-333333333333'::uuid, 'online',  -90, 'RC-2026-DMEM20')
   )
   insert into public.receipts (
     id, number, uid, amount, method, type, ref_type, ref_id, status, notes,
@@ -371,26 +384,31 @@ begin
     case when m.method in ('cash', 'transfer') then v_admin_id else null end,
     v_now + make_interval(days => m.start_off_days)
   from mem_seed m
+  where exists (select 1 from public.profiles p where p.id = m.uid)
   on conflict (id) do nothing;
 
   with mem_seed(seq, uid, start_off_days, end_off_days, terminated_off_days) as (
     values
-      ( 1, u_student_b,  -80,  285, null::int),
-      ( 2, u_student_c,  -65,  300, null::int),
-      ( 3, u_student_d,  -55,  310, null::int),
-      ( 4, u_student_e,  -45,  320, null::int),
+      ( 1, u_student_b,  -95,  270, null::int),
+      ( 2, u_student_c,  -90,  275, null::int),
+      ( 3, u_student_d,  -88,  277, null::int),
+      ( 4, u_student_e,  -85,  280, null::int),
       ( 5, u_student_h, -360,    5, null::int),
-      ( 6, 'd0000001-0000-4000-8000-000000000011'::uuid,  -75, 290, null::int),
-      ( 7, 'd0000001-0000-4000-8000-000000000012'::uuid,  -70, 295, null::int),
-      ( 8, 'd0000001-0000-4000-8000-000000000013'::uuid,  -62, 303, null::int),
-      ( 9, 'd0000001-0000-4000-8000-000000000014'::uuid,  -58, 307, null::int),
-      (10, 'd0000001-0000-4000-8000-000000000015'::uuid,  -50, 315, null::int),
-      (11, 'd0000001-0000-4000-8000-000000000016'::uuid,  -40, 325, null::int),
-      (12, 'd0000001-0000-4000-8000-000000000017'::uuid,  -32, 333, null::int),
-      (13, 'd0000001-0000-4000-8000-000000000018'::uuid,  -25, 340, null::int),
-      (14, 'd0000001-0000-4000-8000-000000000019'::uuid,  -18, 347, null::int),
+      ( 6, 'd0000001-0000-4000-8000-000000000011'::uuid,  -95, 270, null::int),
+      ( 7, 'd0000001-0000-4000-8000-000000000012'::uuid,  -92, 273, null::int),
+      ( 8, 'd0000001-0000-4000-8000-000000000013'::uuid,  -90, 275, null::int),
+      ( 9, 'd0000001-0000-4000-8000-000000000014'::uuid,  -88, 277, null::int),
+      (10, 'd0000001-0000-4000-8000-000000000015'::uuid,  -86, 279, null::int),
+      (11, 'd0000001-0000-4000-8000-000000000016'::uuid,  -84, 281, null::int),
+      (12, 'd0000001-0000-4000-8000-000000000017'::uuid,  -82, 283, null::int),
+      (13, 'd0000001-0000-4000-8000-000000000018'::uuid,  -80, 285, null::int),
+      (14, 'd0000001-0000-4000-8000-000000000019'::uuid,  -78, 287, null::int),
       (15, 'd0000001-0000-4000-8000-000000000020'::uuid, -380, -15, null::int),
-      (16, 'd0000001-0000-4000-8000-000000000021'::uuid,  -30, 335, -22)
+      (16, 'd0000001-0000-4000-8000-000000000021'::uuid,  -30, 335, -22),
+      (17, 'd0000001-0000-4000-8000-000000000022'::uuid,  -85, 280, null::int),
+      (18, 'd0000001-0000-4000-8000-000000000023'::uuid,  -83, 282, null::int),
+      (19, '11111111-1111-1111-1111-111111111111'::uuid,  -90, 275, null::int),
+      (20, '33333333-3333-3333-3333-333333333333'::uuid,  -90, 275, null::int)
   )
   insert into public.memberships (
     id, uid, plan_id, payment_id, receipt_id, plan_name, price_paid,
@@ -412,6 +430,7 @@ begin
     case when m.terminated_off_days is not null then v_now + make_interval(days => m.terminated_off_days) else null end,
     v_now + make_interval(days => m.start_off_days)
   from mem_seed m
+  where exists (select 1 from public.profiles p where p.id = m.uid)
   on conflict (id) do nothing;
 
   -- Linked negative reversal receipt for s21's refunded membership (DMEM16)
@@ -510,14 +529,63 @@ begin
   perform set_config('app.inventory_type', 'batch_receipt', true);
   perform set_config('app.inventory_reason', 'Demo circulation stock initialization', true);
 
-  -- 4A. BOOK X (W2): Ensure all existing available copies are legitimately borrowed by background users,
+  -- Normalize orphaned legacy seed.sql copies whose status (borrowed/held/lost) has
+  -- no backing loan_items, reservation hold, or completed lost write-off slip.
+  perform set_config('app.inventory_type', 'status_change', true);
+  perform set_config('app.inventory_reason', 'Normalize legacy seed copies without backing circulation records', true);
+  update public.copies c
+  set status = 'available',
+      held_for_type = null,
+      held_for_id = null,
+      held_until = null
+  where (
+      c.status = 'borrowed'
+      and not exists (
+        select 1 from public.loan_items li
+        where li.copy_id = c.id and li.status in ('borrowed', 'overdue')
+      )
+    )
+    or (
+      c.status = 'held'
+      and not exists (
+        select 1 from public.loan_items li
+        where li.copy_id = c.id and li.status in ('awaiting_payment', 'ready_for_pickup')
+      )
+      and not exists (
+        select 1 from public.reservations r
+        where r.copy_id = c.id and r.status = 'ready_for_pickup'
+      )
+    )
+    or (
+      c.status = 'lost'
+      and not exists (
+        select 1 from public.loan_items li
+        where li.copy_id = c.id and li.status = 'lost'
+      )
+      and not exists (
+        select 1 from public.writeoff_slip_copies wc
+        join public.writeoff_slips w on w.id = wc.slip_id
+        where wc.copy_id = c.id and w.status = 'completed' and wc.target_status = 'lost'
+      )
+    );
+  perform set_config('app.inventory_type', 'batch_receipt', true);
+  perform set_config('app.inventory_reason', 'Demo circulation stock initialization', true);
+
+  -- 4A. BOOK X (W2): Ensure all existing available copies are legitimately borrowed by Premium background users,
   --     and Student C holds the dedicated last copy DEMO-BOOKX-01 (return in W2 step 6 -> promotes Student A).
   v_i := 0;
   for v_rec in
     select id, book_id from public.copies where book_id = v_book_x and status = 'available' order by id
   loop
     v_i := v_i + 1;
-    v_uid := v_bg_users[((v_i - 1) % array_length(v_bg_users, 1)) + 1];
+    select p.id into v_uid
+    from public.profiles p
+    where p.id = any(v_premium_bg)
+      and (select count(*) from public.loan_items li where li.uid = p.id and li.status in ('awaiting_payment', 'ready_for_pickup', 'borrowed', 'overdue')) < 7
+      and not exists (select 1 from public.loan_items li where li.uid = p.id and li.book_id = v_book_x and li.status in ('awaiting_payment', 'ready_for_pickup', 'borrowed', 'overdue'))
+    order by (select count(*) from public.loan_items li where li.uid = p.id and li.status in ('awaiting_payment', 'ready_for_pickup', 'borrowed', 'overdue')) asc, p.id asc
+    limit 1;
+    exit when v_uid is null;
     v_loan_id := ('d5000010-0000-4000-8000-' || lpad(v_i::text, 12, '0'))::uuid;
     insert into public.loan_items (
       id, uid, book_id, copy_id, source, status, is_premium, duration_days,
@@ -561,7 +629,14 @@ begin
     select id from public.copies where book_id = v_book_y and status = 'available' order by id
   loop
     v_i := v_i + 1;
-    v_uid := v_bg_users[((v_i + 3) % array_length(v_bg_users, 1)) + 1];
+    select p.id into v_uid
+    from public.profiles p
+    where p.id = any(v_premium_bg)
+      and (select count(*) from public.loan_items li where li.uid = p.id and li.status in ('awaiting_payment', 'ready_for_pickup', 'borrowed', 'overdue')) < 7
+      and not exists (select 1 from public.loan_items li where li.uid = p.id and li.book_id = v_book_y and li.status in ('awaiting_payment', 'ready_for_pickup', 'borrowed', 'overdue'))
+    order by (select count(*) from public.loan_items li where li.uid = p.id and li.status in ('awaiting_payment', 'ready_for_pickup', 'borrowed', 'overdue')) asc, p.id asc
+    limit 1;
+    exit when v_uid is null;
     v_loan_id := ('d5000011-0000-4000-8000-' || lpad(v_i::text, 12, '0'))::uuid;
     insert into public.loan_items (
       id, uid, book_id, copy_id, source, status, duration_days,
@@ -606,7 +681,14 @@ begin
     select id from public.copies where book_id = v_book_z and status = 'available' order by id
   loop
     v_i := v_i + 1;
-    v_uid := v_bg_users[((v_i + 6) % array_length(v_bg_users, 1)) + 1];
+    select p.id into v_uid
+    from public.profiles p
+    where p.id = any(v_premium_bg)
+      and (select count(*) from public.loan_items li where li.uid = p.id and li.status in ('awaiting_payment', 'ready_for_pickup', 'borrowed', 'overdue')) < 7
+      and not exists (select 1 from public.loan_items li where li.uid = p.id and li.book_id = v_book_z and li.status in ('awaiting_payment', 'ready_for_pickup', 'borrowed', 'overdue'))
+    order by (select count(*) from public.loan_items li where li.uid = p.id and li.status in ('awaiting_payment', 'ready_for_pickup', 'borrowed', 'overdue')) asc, p.id asc
+    limit 1;
+    exit when v_uid is null;
     v_loan_id := ('d5000012-0000-4000-8000-' || lpad(v_i::text, 12, '0'))::uuid;
     insert into public.loan_items (
       id, uid, book_id, copy_id, source, status, duration_days,
@@ -701,6 +783,7 @@ begin
   select id into v_copy_id from public.copies where barcode = 'DEMO-STUF-02';
 
   v_due_ts := ((((v_now at time zone 'Asia/Ho_Chi_Minh')::date - 56) + time '23:59:59') at time zone 'Asia/Ho_Chi_Minh');
+  v_cap_amount := least(56 * 5000, greatest(50000, v_book_price));
 
   insert into public.loan_items (
     id, uid, book_id, copy_id, source, status, duration_days,
@@ -712,6 +795,18 @@ begin
     v_now - interval '63 days', v_admin_id, v_due_ts, v_due_ts,
     'good', 'Approaching 60-day auto-lost threshold (W4 Mark Lost demo).',
     v_now - interval '63 days', v_now
+  )
+  on conflict (id) do nothing;
+
+  insert into public.charges (
+    id, uid, type, loan_item_id, amount, status, rate, days_from, days_to, notes, created_at, updated_at
+  )
+  values (
+    'd6000001-0000-4000-8000-000000000004',
+    u_student_f, 'overdue_fine', 'd5000001-0000-4000-8000-000000000004',
+    v_cap_amount, 'unpaid', 5000, v_due_ts, v_now,
+    'Overdue 56 days — capped at replacement price (' || v_book_title || ')',
+    v_now - interval '1 day', v_now
   )
   on conflict (id) do nothing;
 
@@ -817,7 +912,7 @@ begin
   )
   on conflict (id) do nothing;
 
-  -- 4G. STUDENT B (W2 Strike Ban): 2 expired reservations + 2 strike events within 180 days
+  -- 4G. STUDENT B (W2 Strike Ban): 3 expired reservations + 3 strike events within 180 days -> 30-day ban (UC-14 / 0031)
   insert into public.reservations (
     id, uid, book_id, copy_id, status, hold_until, pickup_code, outcome, created_at, updated_at
   )
@@ -825,24 +920,31 @@ begin
     (
       'd7000001-0000-4000-8000-000000000003',
       u_student_b, v_queued_books[7], null, 'expired',
-      v_now - interval '35 days', 'RES-EXP01', 'hold_expired_strike_1',
-      v_now - interval '40 days', v_now - interval '35 days'
+      v_now - interval '45 days', 'RES-EXP01', 'hold_expired_strike_1',
+      v_now - interval '50 days', v_now - interval '45 days'
     ),
     (
       'd7000001-0000-4000-8000-000000000004',
       u_student_b, v_queued_books[8], null, 'expired',
-      v_now - interval '5 days', 'RES-EXP02', 'hold_expired_strike_2_ban',
+      v_now - interval '22 days', 'RES-EXP02', 'hold_expired_strike_2',
+      v_now - interval '27 days', v_now - interval '22 days'
+    ),
+    (
+      'd7000001-0000-4000-8000-000000000005',
+      u_student_b, v_queued_books[9], null, 'expired',
+      v_now - interval '5 days', 'RES-EXP03', 'hold_expired_strike_3_ban',
       v_now - interval '10 days', v_now - interval '5 days'
     )
   on conflict (id) do nothing;
 
   insert into public.reservation_strike_events (id, uid, reservation_id, reason, occurred_at)
   values
-    ('d7500001-0000-4000-8000-000000000001', u_student_b, 'd7000001-0000-4000-8000-000000000003', 'Pickup hold expired (48h) — Strike 1 formal warning', v_now - interval '35 days'),
-    ('d7500001-0000-4000-8000-000000000002', u_student_b, 'd7000001-0000-4000-8000-000000000004', 'Pickup hold expired (48h) — Strike 2 triggered 30-day reservation ban', v_now - interval '5 days'),
-    ('d7500001-0000-4000-8000-000000000003', u_student_d, null, 'Pickup hold expired (48h) — Strike 1 formal warning', v_now - interval '42 days'),
-    ('d7500001-0000-4000-8000-000000000004', u_student_h, null, 'Pickup hold expired (48h) — Strike 1 formal warning', v_now - interval '28 days'),
-    ('d7500001-0000-4000-8000-000000000005', 'd0000001-0000-4000-8000-000000000013'::uuid, null, 'Pickup hold expired (48h) — Strike 1 formal warning', v_now - interval '19 days')
+    ('d7500001-0000-4000-8000-000000000001', u_student_b, 'd7000001-0000-4000-8000-000000000003', 'Pickup hold expired (48h) — Strike 1/3 warning', v_now - interval '45 days'),
+    ('d7500001-0000-4000-8000-000000000002', u_student_b, 'd7000001-0000-4000-8000-000000000004', 'Pickup hold expired (48h) — Strike 2/3 final warning', v_now - interval '22 days'),
+    ('d7500001-0000-4000-8000-000000000006', u_student_b, 'd7000001-0000-4000-8000-000000000005', 'Pickup hold expired (48h) — Strike 3/3 triggered 30-day reservation ban', v_now - interval '5 days'),
+    ('d7500001-0000-4000-8000-000000000003', u_student_d, null, 'Pickup hold expired (48h) — Strike 1/3 warning', v_now - interval '42 days'),
+    ('d7500001-0000-4000-8000-000000000004', u_student_h, null, 'Pickup hold expired (48h) — Strike 1/3 warning', v_now - interval '28 days'),
+    ('d7500001-0000-4000-8000-000000000005', 'd0000001-0000-4000-8000-000000000013'::uuid, null, 'Pickup hold expired (48h) — Strike 1/3 warning', v_now - interval '19 days')
   on conflict (id) do nothing;
 
   -- 4H. W5 WRITE-OFF READY COPY (damaged, no active loan/hold, ready to write off live)
@@ -865,13 +967,20 @@ begin
     v_book_id := v_queued_books[v_i];
     exit when v_book_id is null;
 
-    -- Convert any existing available copies on this book into legitimate loans to background users
+    -- Convert any existing available copies on this book into legitimate loans to Premium background users
     v_idx := 0;
     for v_rec in
       select id from public.copies where book_id = v_book_id and status = 'available' order by id
     loop
       v_idx := v_idx + 1;
-      v_uid := v_bg_users[((v_i + v_idx) % array_length(v_bg_users, 1)) + 1];
+      select p.id into v_uid
+      from public.profiles p
+      where p.id = any(v_premium_bg)
+        and (select count(*) from public.loan_items li where li.uid = p.id and li.status in ('awaiting_payment', 'ready_for_pickup', 'borrowed', 'overdue')) < 7
+        and not exists (select 1 from public.loan_items li where li.uid = p.id and li.book_id = v_book_id and li.status in ('awaiting_payment', 'ready_for_pickup', 'borrowed', 'overdue'))
+      order by (select count(*) from public.loan_items li where li.uid = p.id and li.status in ('awaiting_payment', 'ready_for_pickup', 'borrowed', 'overdue')) asc, p.id asc
+      limit 1;
+      exit when v_uid is null;
       v_loan_id := ('d5000020-0000-4000-8000-' || lpad((v_i * 100 + v_idx)::text, 12, '0'))::uuid;
       insert into public.loan_items (
         id, uid, book_id, copy_id, source, status, duration_days,
@@ -888,62 +997,84 @@ begin
       update public.copies set status = 'borrowed' where id = v_rec.id;
     end loop;
 
-    -- Pick 2-3 distinct active Premium members (not strike-banned) for the queue
-    v_uid  := v_premium_bg[((v_i)     % array_length(v_premium_bg, 1)) + 1];
-    v_uid2 := v_premium_bg[((v_i + 2) % array_length(v_premium_bg, 1)) + 1];
-    v_uid3 := v_premium_bg[((v_i + 4) % array_length(v_premium_bg, 1)) + 1];
+    -- Pick 2 distinct active Premium members (each with <3 active reservations & not currently borrowing this book)
+    -- Skip if already seeded on a prior idempotent run.
+    v_res_id := ('d7000010-0000-4000-8000-' || lpad((v_i * 10 + 1)::text, 12, '0'))::uuid;
+    if not exists (select 1 from public.reservations where id = v_res_id) then
+      select p.id into v_uid
+      from public.profiles p
+      where p.id = any(v_premium_bg)
+        and (select count(*) from public.reservations r where r.uid = p.id and r.status in ('waiting', 'ready_for_pickup')) < 3
+        and not exists (select 1 from public.loan_items li where li.uid = p.id and li.book_id = v_book_id and li.status in ('awaiting_payment', 'ready_for_pickup', 'borrowed', 'overdue'))
+        and not exists (select 1 from public.reservations r where r.uid = p.id and r.book_id = v_book_id and r.status in ('waiting', 'ready_for_pickup'))
+      order by (select count(*) from public.reservations r where r.uid = p.id and r.status in ('waiting', 'ready_for_pickup')) asc, p.id asc
+      limit 1;
 
-    -- For even indices, add a held copy with a ready_for_pickup reservation + 1 waiting behind
-    if v_i % 2 = 0 then
-      select coalesce(shelf_location, 'CS-Q1') into v_book_shelf from public.books where id = v_book_id;
-      insert into public.copies (book_id, barcode, status, shelf_location, condition, source_type, held_for_type, held_until)
-      values (
-        v_book_id, 'DEMO-Q-' || lpad(v_i::text, 2, '0'), 'held',
-        v_book_shelf, 'good', 'batch', 'reservation', v_now + make_interval(hours => 16 + (v_i % 28))
-      )
-      on conflict (barcode) do nothing;
-      select id into v_copy_id from public.copies where barcode = 'DEMO-Q-' || lpad(v_i::text, 2, '0');
+      select p.id into v_uid2
+      from public.profiles p
+      where p.id = any(v_premium_bg)
+        and p.id <> v_uid
+        and (select count(*) from public.reservations r where r.uid = p.id and r.status in ('waiting', 'ready_for_pickup')) < 3
+        and not exists (select 1 from public.loan_items li where li.uid = p.id and li.book_id = v_book_id and li.status in ('awaiting_payment', 'ready_for_pickup', 'borrowed', 'overdue'))
+        and not exists (select 1 from public.reservations r where r.uid = p.id and r.book_id = v_book_id and r.status in ('waiting', 'ready_for_pickup'))
+      order by (select count(*) from public.reservations r where r.uid = p.id and r.status in ('waiting', 'ready_for_pickup')) asc, p.id asc
+      limit 1;
 
-      v_res_id := ('d7000010-0000-4000-8000-' || lpad((v_i * 10 + 1)::text, 12, '0'))::uuid;
-      insert into public.reservations (
-        id, uid, book_id, copy_id, status, hold_until, pickup_code, created_at, updated_at
-      )
-      values (
-        v_res_id, v_uid, v_book_id, v_copy_id, 'ready_for_pickup',
-        v_now + make_interval(hours => 16 + (v_i % 28)),
-        'RES-DM' || lpad(v_i::text, 3, '0'),
-        v_now - interval '3 days', v_now
-      )
-      on conflict (id) do nothing;
+      if v_uid is not null and v_uid2 is not null then
+        -- For even indices, add a held copy with a ready_for_pickup reservation + 1 waiting behind
+        if v_i % 2 = 0 then
+          select coalesce(shelf_location, 'CS-Q1') into v_book_shelf from public.books where id = v_book_id;
+          insert into public.copies (book_id, barcode, status, shelf_location, condition, source_type, held_for_type, held_until)
+          values (
+            v_book_id, 'DEMO-Q-' || lpad(v_i::text, 2, '0'), 'held',
+            v_book_shelf, 'good', 'batch', 'reservation', v_now + make_interval(hours => 16 + (v_i % 28))
+          )
+          on conflict (barcode) do nothing;
+          select id into v_copy_id from public.copies where barcode = 'DEMO-Q-' || lpad(v_i::text, 2, '0');
 
-      update public.copies
-      set held_for_type = 'reservation', held_for_id = v_res_id
-      where id = v_copy_id;
+          insert into public.reservations (
+            id, uid, book_id, copy_id, status, hold_until, pickup_code, created_at, updated_at
+          )
+          values (
+            v_res_id, v_uid, v_book_id, v_copy_id, 'ready_for_pickup',
+            v_now + make_interval(hours => 16 + (v_i % 28)),
+            'RES-DM' || lpad(v_i::text, 3, '0'),
+            v_now - interval '3 days', v_now
+          )
+          on conflict (id) do nothing;
 
-      insert into public.reservations (
-        id, uid, book_id, copy_id, status, queue_position, created_at, updated_at
-      )
-      values (
-        ('d7000010-0000-4000-8000-' || lpad((v_i * 10 + 2)::text, 12, '0'))::uuid,
-        v_uid2, v_book_id, null, 'waiting', 1, v_now - interval '20 hours', v_now
-      )
-      on conflict (id) do nothing;
-    else
-      -- Odd indices: 2 waiting members (#1, #2)
-      insert into public.reservations (
-        id, uid, book_id, copy_id, status, queue_position, created_at, updated_at
-      )
-      values
-        (
-          ('d7000010-0000-4000-8000-' || lpad((v_i * 10 + 1)::text, 12, '0'))::uuid,
-          v_uid, v_book_id, null, 'waiting', 1, v_now - interval '32 hours', v_now
-        ),
-        (
-          ('d7000010-0000-4000-8000-' || lpad((v_i * 10 + 2)::text, 12, '0'))::uuid,
-          v_uid2, v_book_id, null, 'waiting', 2, v_now - interval '12 hours', v_now
-        )
-      on conflict (id) do nothing;
+          update public.copies
+          set held_for_type = 'reservation', held_for_id = v_res_id
+          where id = v_copy_id;
+
+          insert into public.reservations (
+            id, uid, book_id, copy_id, status, queue_position, created_at, updated_at
+          )
+          values (
+            ('d7000010-0000-4000-8000-' || lpad((v_i * 10 + 2)::text, 12, '0'))::uuid,
+            v_uid2, v_book_id, null, 'waiting', 1, v_now - interval '20 hours', v_now
+          )
+          on conflict (id) do nothing;
+        else
+          -- Odd indices: 2 waiting members (#1, #2)
+          insert into public.reservations (
+            id, uid, book_id, copy_id, status, queue_position, created_at, updated_at
+          )
+          values
+            (
+              v_res_id,
+              v_uid, v_book_id, null, 'waiting', 1, v_now - interval '32 hours', v_now
+            ),
+            (
+              ('d7000010-0000-4000-8000-' || lpad((v_i * 10 + 2)::text, 12, '0'))::uuid,
+              v_uid2, v_book_id, null, 'waiting', 2, v_now - interval '12 hours', v_now
+            )
+          on conflict (id) do nothing;
+        end if;
+      end if;
     end if;
+
+    v_uid3 := v_premium_bg[((v_i + 4) % array_length(v_premium_bg, 1)) + 1];
 
     -- Also add a historical fulfilled or staff-cancelled reservation on first 6 queued books
     if v_i <= 12 then
@@ -984,7 +1115,18 @@ begin
     on conflict (barcode) do nothing;
     select id into v_copy_id from public.copies where barcode = 'DEMO-DUE-' || lpad(v_i::text, 2, '0');
 
-    v_uid := v_bg_users[((v_i - 1) % array_length(v_bg_users, 1)) + 1];
+    -- Pick a background student within their tier quota (Premium <=7 with 14d, Non-member <=3 with 7d)
+    select p.id into v_uid
+    from public.profiles p
+    where p.id = any(v_bg_users)
+      and (select count(*) from public.loan_items li where li.uid = p.id and li.status in ('awaiting_payment', 'ready_for_pickup', 'borrowed', 'overdue'))
+          < case when p.id = any(v_premium_bg) then 7 else 3 end
+      and not exists (select 1 from public.loan_items li where li.uid = p.id and li.book_id = v_book_id and li.status in ('awaiting_payment', 'ready_for_pickup', 'borrowed', 'overdue'))
+      and not exists (select 1 from public.reservations r where r.uid = p.id and r.book_id = v_book_id and r.status in ('waiting', 'ready_for_pickup'))
+    order by (select count(*) from public.loan_items li where li.uid = p.id and li.status in ('awaiting_payment', 'ready_for_pickup', 'borrowed', 'overdue')) asc, p.id asc
+    limit 1;
+    exit when v_uid is null;
+
     -- Spread: 1..4 due today/tomorrow/this week; 5..15 overdue 2..22 days; 16..18 near-lost 53..57 days
     v_idx := case
       when v_i <= 2 then 0
@@ -1003,15 +1145,18 @@ begin
       last_reminded_at, created_at, updated_at
     )
     values (
-      v_loan_id, v_uid, v_book_id, v_copy_id, 'cart', v_status_txt, 14,
-      v_due_ts - interval '14 days', v_admin_id, v_due_ts, v_due_ts, 'good',
+      v_loan_id, v_uid, v_book_id, v_copy_id, 'cart', v_status_txt,
+      case when v_uid = any(v_premium_bg) then 14 else 7 end,
+      v_due_ts - make_interval(days => case when v_uid = any(v_premium_bg) then 14 else 7 end),
+      v_admin_id, v_due_ts, v_due_ts, 'good',
       case when v_i in (5, 6) then v_now - interval '3 days' else null end,
-      v_due_ts - interval '14 days', v_now
+      v_due_ts - make_interval(days => case when v_uid = any(v_premium_bg) then 14 else 7 end),
+      v_now
     )
     on conflict (id) do nothing;
 
-    -- For overdue items, create matching unpaid overdue_fine charges (capped at replacement_price)
-    if v_idx < 0 and v_i <= 12 then
+    -- For EVERY overdue item, create matching unpaid overdue_fine charge (capped at replacement_price)
+    if v_idx < 0 then
       v_cap_amount := least((-v_idx) * 5000, greatest(50000, v_book_price));
       insert into public.charges (
         id, uid, type, loan_item_id, amount, status, rate, days_from, days_to, notes, created_at, updated_at
@@ -1206,9 +1351,9 @@ begin
     on conflict (barcode) do nothing;
     select id into v_copy_id from public.copies where barcode = 'DEMO-WO-' || lpad(v_i::text, 3, '0');
 
-    -- Insert slip as DRAFT first
+    -- Insert slip as DRAFT first (damaged_beyond_repair slips include evidence photos per FR-COND-03)
     insert into public.writeoff_slips (
-      id, number, status, reason_code, notes, created_by, created_at, updated_at
+      id, number, status, reason_code, notes, photos, created_by, created_at, updated_at
     )
     values (
       v_slip_id,
@@ -1219,6 +1364,15 @@ begin
         when 'damaged_beyond_repair' then 'Severe spine detachment and liquid staining verified by archival staff.'
         when 'obsolete_edition' then 'Superseded by newer curriculum edition; approved for collection weeding.'
         else 'Missing across two consecutive semester shelf audits.'
+      end,
+      case
+        when v_reason_txt = 'damaged_beyond_repair' then
+          case ((v_i / 3) % 3)
+            when 0 then array['demo/writeoff-damaged-1.jpeg', 'demo/writeoff-damaged-2.jpg']
+            when 1 then array['demo/writeoff-damaged-1.jpeg']
+            else array['demo/writeoff-damaged-2.jpg']
+          end
+        else '{}'::text[]
       end,
       v_admin_id,
       v_now - make_interval(days => 32 - v_i),
@@ -1297,40 +1451,62 @@ begin
   from grp_seed g
   on conflict (id) do nothing;
 
-  -- Seed 26 individual suggestions across groups (including 2 pending for Book M, plus withdrawn examples)
-  for v_i in 1..18 loop
+  -- Link received suggestion groups (seq 11..14) to real existing catalog books so
+  -- Reader Suggestions "View in Catalog" resolves cleanly without creating/editing public.books.
+  for v_i in 11..14 loop
     v_grp_id := ('d8000001-0000-4000-8000-' || lpad(v_i::text, 12, '0'))::uuid;
-    v_uid := case when v_i <= 3 then u_student_e
-                  else v_bg_users[((v_i - 1) % array_length(v_bg_users, 1)) + 1] end;
+    v_book_id := v_general_books[least(array_length(v_general_books, 1), 40 + v_i)];
+    if v_book_id is not null then
+      update public.suggestion_groups sg
+      set book_id = b.id,
+          canonical_title = b.title,
+          canonical_author = coalesce(array_to_string(b.authors, ', '), sg.canonical_author),
+          isbn_norm = coalesce(b.isbn13, sg.isbn_norm)
+      from public.books b
+      where sg.id = v_grp_id and b.id = v_book_id;
+    end if;
+  end loop;
 
-    insert into public.suggestions (
-      id, uid, group_id, title, author, isbn_norm, reason, status, rejection_reason, created_at, updated_at
-    )
-    select
-      ('d8100001-0000-4000-8000-' || lpad(v_i::text, 12, '0'))::uuid,
-      v_uid, g.id, g.canonical_title, g.canonical_author, g.isbn_norm,
-      'Recommended by faculty syllabus for upcoming semester labs and capstone projects.',
-      g.status, g.rejection_reason, g.created_at, g.updated_at
-    from public.suggestion_groups g
-    where g.id = v_grp_id
-    on conflict (id) do nothing;
+  -- Seed exact `demand` distinct student votes per suggestion group so demand == actual votes
+  for v_rec in
+    select id, canonical_title, canonical_author, isbn_norm, demand, status, rejection_reason, created_at, updated_at,
+           row_number() over (order by id) as grp_num
+    from public.suggestion_groups
+    where id::text like 'd8000001-0000-4000-8000-%'
+    order by id
+  loop
+    for v_idx in 1..greatest(1, v_rec.demand) loop
+      if v_idx = 1 and v_rec.grp_num <= 3 then
+        v_uid := u_student_e;
+      else
+        v_uid := v_bg_users[((v_rec.grp_num * 3 + v_idx - 2) % array_length(v_bg_users, 1)) + 1];
+      end if;
 
-    -- Add second vote on high-demand groups (1, 3, 4, 5, 6, 8, 11, 12)
-    if v_i in (1, 3, 4, 5, 6, 8, 11, 12) then
-      v_uid2 := v_bg_users[((v_i + 4) % array_length(v_bg_users, 1)) + 1];
       insert into public.suggestions (
         id, uid, group_id, title, author, isbn_norm, reason, status, rejection_reason, created_at, updated_at
       )
-      select
-        ('d8100002-0000-4000-8000-' || lpad(v_i::text, 12, '0'))::uuid,
-        v_uid2, g.id, g.canonical_title, g.canonical_author, g.isbn_norm,
-        'Multiple students in our study group need this title for course assignments.',
-        g.status, g.rejection_reason, g.created_at + interval '1 day', g.updated_at
-      from public.suggestion_groups g
-      where g.id = v_grp_id
+      values (
+        ('d810' || lpad(v_idx::text, 4, '0') || '-0000-4000-8000-' || lpad(v_rec.grp_num::text, 12, '0'))::uuid,
+        v_uid, v_rec.id, v_rec.canonical_title, v_rec.canonical_author, v_rec.isbn_norm,
+        case when v_idx = 1
+             then 'Recommended by faculty syllabus for upcoming semester labs and capstone projects.'
+             else 'Multiple students in our study group need this title for course assignments.'
+        end,
+        v_rec.status, v_rec.rejection_reason,
+        v_rec.created_at + make_interval(hours => (v_idx - 1) * 18),
+        v_rec.updated_at
+      )
       on conflict (id) do nothing;
-    end if;
+    end loop;
   end loop;
+
+  -- Sync suggestion_groups.demand across ALL groups (including legacy seed.sql groups)
+  update public.suggestion_groups sg
+  set demand = (
+    select count(*)::integer
+    from public.suggestions s
+    where s.group_id = sg.id and s.status <> 'withdrawn'
+  );
 
   -- Seed 17 Acquisition Batches across draft / ordered / closed / cancelled (2 pages in Acquisitions -> Batches)
   -- Batch #1 is an ORDERED backup batch ready for W3 shipment receiving!
@@ -1372,22 +1548,42 @@ begin
     )
     on conflict (id) do nothing;
 
-    -- Add 1-2 lines per batch
+    -- Add 1 line per batch; closed batches (9..14) link to real received books & received suggestion groups (11..14)
     v_line_id := ('d8300001-0000-4000-8000-' || lpad(v_i::text, 12, '0'))::uuid;
-    v_grp_id := case when v_i <= 4 then ('d8000001-0000-4000-8000-' || lpad((6 + v_i)::text, 12, '0'))::uuid else null end;
+    v_grp_id := case
+      when v_i <= 4 then ('d8000001-0000-4000-8000-' || lpad((6 + v_i)::text, 12, '0'))::uuid
+      when v_i between 11 and 14 then ('d8000001-0000-4000-8000-' || lpad(v_i::text, 12, '0'))::uuid
+      else null
+    end;
+    v_book_id := case
+      when v_status_txt = 'closed' then v_general_books[least(array_length(v_general_books, 1), 40 + v_i)]
+      else null
+    end;
 
     insert into public.batch_lines (
-      id, batch_id, suggestion_group_id, title, author, isbn13, qty_expected,
+      id, batch_id, suggestion_group_id, book_id, title, author, isbn13, qty_expected,
       status, staging_location, received_by, received_at, created_at, updated_at
     )
     values (
-      v_line_id, v_batch_id, v_grp_id,
-      case v_i
-        when 1 then 'Building Microservices (2nd Edition)'
-        else 'Academic Reference Volume ' || lpad(v_i::text, 2, '0')
-      end,
-      case v_i when 1 then 'Sam Newman' else 'University Press Editorial Board' end,
-      case v_i when 1 then '9781492034025' else '9786047700' || lpad(v_i::text, 2, '0') || '1' end,
+      v_line_id, v_batch_id, v_grp_id, v_book_id,
+      coalesce(
+        (select b.title from public.books b where b.id = v_book_id),
+        (select sg.canonical_title from public.suggestion_groups sg where sg.id = v_grp_id),
+        case v_i
+          when 1 then 'Building Microservices (2nd Edition)'
+          else 'Academic Reference Volume ' || lpad(v_i::text, 2, '0')
+        end
+      ),
+      coalesce(
+        (select array_to_string(b.authors, ', ') from public.books b where b.id = v_book_id),
+        (select sg.canonical_author from public.suggestion_groups sg where sg.id = v_grp_id),
+        case v_i when 1 then 'Sam Newman' else 'University Press Editorial Board' end
+      ),
+      coalesce(
+        (select b.isbn13 from public.books b where b.id = v_book_id),
+        (select sg.isbn_norm from public.suggestion_groups sg where sg.id = v_grp_id),
+        case v_i when 1 then '9781492034025' else '9786047700' || lpad(v_i::text, 2, '0') || '1' end
+      ),
       2 + (v_i % 4),
       case when v_status_txt = 'closed' then 'received' else 'pending' end,
       case when v_status_txt = 'closed' then 'Floor 2 • Shelf AC-' || lpad(v_i::text, 2, '0') else null end,
@@ -1420,10 +1616,15 @@ begin
   -- 9. WISHLISTS, AI CHATS, NOTIFICATIONS (2+ PAGES), AUDIT LOGS & EMAIL OUTBOX
   -- ===========================================================================
   -- Wishlists across Student E, Student B, and background users (Student A stays empty for W2!)
+  -- Skip any (uid, book_id) where the user already holds an active reservation (UC-14 rule).
   for v_i in 1..15 loop
     v_book_id := v_queued_books[6 + ((v_i - 1) % 15)];
     v_uid := case when v_i <= 4 then u_student_e
                   else v_bg_users[((v_i) % array_length(v_bg_users, 1)) + 1] end;
+    continue when exists (
+      select 1 from public.reservations r
+      where r.uid = v_uid and r.book_id = v_book_id and r.status in ('waiting', 'ready_for_pickup')
+    );
     insert into public.wishlists (uid, book_id, created_at)
     values (v_uid, v_book_id, v_now - make_interval(days => v_i))
     on conflict (uid, book_id) do nothing;
@@ -1519,7 +1720,7 @@ begin
 
   insert into public.notifications (uid, type, title, body, dedupe_key, read_at, created_at)
   values
-    (u_student_b, 'reservation_cancelled', 'Reservation privileges suspended (30 days)', 'Two pickup holds expired within 180 days. Reservation access resumes automatically after 30 days.', 'demo-stub-ban-notif', null, v_now - interval '5 days'),
+    (u_student_b, 'reservation_cancelled', 'Reservation privileges suspended (30 days)', 'Three pickup holds expired within 180 days. Reservation access resumes automatically after 30 days.', 'demo-stub-ban-notif', null, v_now - interval '5 days'),
     (u_student_f, 'reminder', 'Overdue loans require immediate attention', 'You have overdue loans past the fine cap and nearing the 60-day lost threshold. Please visit the library desk.', 'demo-stuf-overdue-notif', null, v_now - interval '1 day'),
     (u_student_r, 'lost', 'Account restricted — unresolved lost book', 'Your account is restricted until the lost book replacement fee is paid or the copy is returned and verified by staff.', 'demo-stur-lost-notif', null, v_now - interval '8 days'),
     (u_student_h, 'reminder', 'Pickup window ending soon & balance due', 'Your ready-for-pickup hold expires within 8 hours, and an unpaid fine of 25,000 VND is on your account.', 'demo-stuh-banner-notif', null, v_now - interval '2 hours')
@@ -1566,7 +1767,15 @@ begin
       select c.id from public.copies c where c.book_id = v_rec.book_id and c.status = 'available' order by c.id
     loop
       v_idx := v_idx + 1;
-      v_uid := v_bg_users[((v_idx) % array_length(v_bg_users, 1)) + 1];
+      select p.id into v_uid
+      from public.profiles p
+      where p.id = any(v_premium_bg)
+        and (select count(*) from public.loan_items li where li.uid = p.id and li.status in ('awaiting_payment', 'ready_for_pickup', 'borrowed', 'overdue')) < 7
+        and not exists (select 1 from public.loan_items li where li.uid = p.id and li.book_id = v_rec.book_id and li.status in ('awaiting_payment', 'ready_for_pickup', 'borrowed', 'overdue'))
+        and not exists (select 1 from public.reservations r where r.uid = p.id and r.book_id = v_rec.book_id and r.status in ('waiting', 'ready_for_pickup'))
+      order by (select count(*) from public.loan_items li where li.uid = p.id and li.status in ('awaiting_payment', 'ready_for_pickup', 'borrowed', 'overdue')) asc, p.id asc
+      limit 1;
+      exit when v_uid is null;
       insert into public.loan_items (
         uid, book_id, copy_id, source, status, duration_days,
         handover_at, handover_by, due_at, due_date, condition_out, created_at, updated_at
@@ -1580,6 +1789,34 @@ begin
       );
       update public.copies set status = 'borrowed' where id = v_copy_id;
     end loop;
+  end loop;
+
+  -- Ensure every legacy book_review is backed by a real returned loan_item for that user & book
+  for v_rec in
+    select br.id as review_id, br.uid, br.book_id, br.created_at
+    from public.book_reviews br
+    where not exists (
+      select 1 from public.loan_items li
+      where li.uid = br.uid and li.book_id = br.book_id and li.status = 'returned'
+    )
+  loop
+    select c.id into v_copy_id from public.copies c where c.book_id = v_rec.book_id order by c.id limit 1;
+    if v_copy_id is not null then
+      v_loan_id := gen_random_uuid();
+      insert into public.loan_items (
+        id, uid, book_id, copy_id, source, status, duration_days,
+        handover_at, handover_by, due_at, due_date, returned_at, returned_by,
+        condition_out, condition_in, created_at, updated_at
+      )
+      values (
+        v_loan_id, v_rec.uid, v_rec.book_id, v_copy_id, 'cart', 'returned', 14,
+        v_rec.created_at - interval '12 days', v_admin_id,
+        v_rec.created_at + interval '2 days', v_rec.created_at + interval '2 days',
+        v_rec.created_at - interval '1 day', v_admin_id,
+        'good', 'good', v_rec.created_at - interval '12 days', v_rec.created_at - interval '1 day'
+      );
+      update public.book_reviews set loan_item_id = v_loan_id where id = v_rec.review_id;
+    end if;
   end loop;
 
   -- Reconcile denormalized book copy counts & profile debt_outstanding
@@ -1610,7 +1847,7 @@ begin
     perform public.sync_book_queue_state(v_rec.book_id);
   end loop;
 
-  -- Sync profiles.active_items accurately across all demo students
+  -- Sync profiles.active_items accurately across ALL student profiles (demo + legacy)
   update public.profiles p
   set active_items = (
     select count(*)::integer
@@ -1618,7 +1855,7 @@ begin
     where li.uid = p.id
       and li.status in ('awaiting_payment', 'ready_for_pickup', 'borrowed', 'overdue')
   )
-  where p.id::text like 'd0000001-0000-4000-8000-%';
+  where p.role = 'student';
 
   -- ---- POST-SEED INVARIANT ASSERTIONS ----
   -- 1. Zero books with waiting reservations AND available copies
@@ -1657,6 +1894,26 @@ begin
     );
   if v_bad_count > 0 then
     raise exception 'INVARIANT VIOLATION: Inactive demo account has non-zero debt, loans, or holds';
+  end if;
+
+  -- 4. Every completed damaged_beyond_repair write-off slip must have photo evidence (FR-COND-03)
+  select count(*) into v_bad_count
+  from public.writeoff_slips w
+  where w.status = 'completed'
+    and w.reason_code = 'damaged_beyond_repair'
+    and coalesce(array_length(w.photos, 1), 0) = 0;
+  if v_bad_count > 0 then
+    raise exception 'INVARIANT VIOLATION: % completed damaged_beyond_repair write-off slip(s) have no photo evidence', v_bad_count;
+  end if;
+
+  -- 5. Every reservation-banned demo account must have >=3 recorded strike events (UC-14 / 0031)
+  select count(*) into v_bad_count
+  from public.profiles p
+  where p.reservation_ban_until is not null
+    and p.reservation_ban_until > v_now
+    and (select count(*) from public.reservation_strike_events e where e.uid = p.id) < 3;
+  if v_bad_count > 0 then
+    raise exception 'INVARIANT VIOLATION: % banned account(s) have fewer than 3 strike events', v_bad_count;
   end if;
 
   return jsonb_build_object(

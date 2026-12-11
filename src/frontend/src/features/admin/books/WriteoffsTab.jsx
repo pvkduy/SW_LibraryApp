@@ -24,6 +24,7 @@ import {
 } from './booksIcons'
 import { EvidenceThumb } from './EvidenceThumb'
 import { AdminSearchBar, AdminTablePagination, AdminTableToolbar, formatTableCount } from '../components/AdminTableControls'
+import { AdminDrawerSkeleton, AdminTableSkeleton } from '../components/AdminSkeletons'
 import { IconBarcode } from '../components/AdminIcons'
 import { DeskScannerModal } from '../circulation/DeskScannerModal'
 
@@ -70,6 +71,7 @@ export function WriteoffsTab({ focusSlipId, onClearFocusSlip, onOpenCopies }) {
   const [total, setTotal] = useState(0)
   const [page, setPage] = useState(1)
   const [filterStatus, setFilterStatus] = useState('all')
+  const [sort, setSort] = useState('created_desc')
   const [search, setSearch] = useState('')
   const [selectedSlipId, setSelectedSlipId] = useState(null)
   const [selectedSlip, setSelectedSlip] = useState(null)
@@ -130,8 +132,16 @@ export function WriteoffsTab({ focusSlipId, onClearFocusSlip, onOpenCopies }) {
       }
 
       const from = (page - 1) * PAGE_SIZE
+      const orderColumn = sort === 'number_asc' || sort === 'number_desc'
+        ? 'number'
+        : sort === 'status_asc'
+          ? 'status'
+          : sort === 'reason_asc'
+            ? 'reason_code'
+            : 'created_at'
+      const orderAscending = sort === 'created_asc' || sort === 'number_asc' || sort === 'status_asc' || sort === 'reason_asc'
       const { data, error, count } = await query
-        .order('created_at', { ascending: false })
+        .order(orderColumn, { ascending: orderAscending })
         .range(from, from + PAGE_SIZE - 1)
 
       if (error) throw error
@@ -153,7 +163,7 @@ export function WriteoffsTab({ focusSlipId, onClearFocusSlip, onOpenCopies }) {
     } finally {
       setLoading(false)
     }
-  }, [filterStatus, focusSlipId, onClearFocusSlip, page, search])
+  }, [filterStatus, focusSlipId, onClearFocusSlip, page, search, sort])
 
   useEffect(() => {
     if (focusSlipId) {
@@ -652,6 +662,23 @@ export function WriteoffsTab({ focusSlipId, onClearFocusSlip, onOpenCopies }) {
           <div className="admin-table-container">
             <AdminTableToolbar
               meta={formatTableCount(total, 'write-off slip', 'write-off slips')}
+              sort={{
+                type: 'select',
+                value: sort,
+                onChange: (event) => {
+                  setSort(event.target.value)
+                  setPage(1)
+                },
+                ariaLabel: 'Sort write-off slips',
+                options: [
+                  { value: 'created_desc', label: 'Sort: Newest' },
+                  { value: 'created_asc', label: 'Sort: Oldest' },
+                  { value: 'number_asc', label: 'Sort: Slip # A→Z' },
+                  { value: 'number_desc', label: 'Sort: Slip # Z→A' },
+                  { value: 'status_asc', label: 'Sort: Status' },
+                  { value: 'reason_asc', label: 'Sort: Reason Code' },
+                ],
+              }}
               onRefresh={loadSlips}
               refreshDisabled={loading}
             />
@@ -677,7 +704,7 @@ export function WriteoffsTab({ focusSlipId, onClearFocusSlip, onOpenCopies }) {
             </table>
 
             {loading && slips.length === 0 && (
-              <div className="books-empty-note"><p>Loading write-off slips…</p></div>
+              <AdminTableSkeleton rows={4} padding="8px" label="Loading write-off slips" />
             )}
 
             {slips.map((slip) => {
@@ -775,7 +802,7 @@ export function WriteoffsTab({ focusSlipId, onClearFocusSlip, onOpenCopies }) {
         {(selectedSlipId || slipLoading) && (
           <aside className="admin-drawer books-detail books-inspector">
             {slipLoading ? (
-              <div className="books-empty-note">Loading slip details…</div>
+              <AdminDrawerSkeleton blocks={3} label="Loading slip details" />
             ) : selectedSlip ? (
               <>
                 <div className="books-detail-header">
@@ -809,20 +836,20 @@ export function WriteoffsTab({ focusSlipId, onClearFocusSlip, onOpenCopies }) {
                 </div>
 
               {isCompleted && (
-                <div className="books-note success">
-                  <IconLock size={13} aria-hidden="true" />
+                <div className="books-note success" role="status">
+                  <IconLock size={15} aria-hidden="true" />
                   <span>
-                    Immutable: completed on {formatDateTime(selectedSlip.completed_at)}. Edit and delete controls
+                    <strong>Immutable:</strong> completed on {formatDateTime(selectedSlip.completed_at)}. Edit and delete controls
                     are disabled.
                   </span>
                 </div>
               )}
 
               {isCancelled && (
-                <div className="books-note danger">
-                  <IconClose size={13} aria-hidden="true" />
+                <div className="books-note danger" role="status">
+                  <IconClose size={15} aria-hidden="true" />
                   <span>
-                    Cancelled: {selectedSlip.cancellation_reason || 'No cancellation reason recorded'}
+                    <strong>Cancelled:</strong> {selectedSlip.cancellation_reason || 'No cancellation reason recorded'}
                     {' '}(on {formatDateTime(selectedSlip.cancelled_at)}).
                   </span>
                 </div>
@@ -991,40 +1018,46 @@ export function WriteoffsTab({ focusSlipId, onClearFocusSlip, onOpenCopies }) {
                 </div>
 
                 <div className="books-evidence">
-                  <div className="books-evidence-grid">
-                    {draftPhotos.map((path, idx) => (
-                      <EvidenceThumb
-                        key={path}
-                        path={path}
-                        size={62}
-                        alt="Slip evidence"
-                        removable={isDraft}
-                        onRemove={() => handleRemoveSlipPhoto(idx)}
-                      />
-                    ))}
-                    {isDraft && (
-                      <label
-                        className="books-evidence-add"
-                        title={uploadingPhoto ? 'Uploading photo…' : 'Add evidence photo'}
-                        aria-label={uploadingPhoto ? 'Uploading photo' : 'Add evidence photo'}
-                      >
-                        <IconCamera size={18} aria-hidden="true" />
-                        {uploadingPhoto && <span>…</span>}
-                        <input
-                          type="file"
-                          accept="image/*"
-                          hidden
-                          onChange={handleUploadSlipPhoto}
-                          disabled={uploadingPhoto}
+                  {(draftPhotos.length > 0 || isDraft) ? (
+                    <div className="books-evidence-grid">
+                      {draftPhotos.map((path, idx) => (
+                        <EvidenceThumb
+                          key={path}
+                          path={path}
+                          size={62}
+                          alt="Slip evidence"
+                          removable={isDraft}
+                          onRemove={() => handleRemoveSlipPhoto(idx)}
                         />
-                      </label>
-                    )}
-                  </div>
-                  <div className="books-evidence-hint">
-                    {draftReason === PHOTO_REQUIRED_REASON
-                      ? 'Photo evidence is required before completing a damaged-beyond-repair slip.'
-                      : 'Attach photos of the condition, damage or disposal authorization for the audit trail.'}
-                  </div>
+                      ))}
+                      {isDraft && (
+                        <label
+                          className="books-evidence-add"
+                          title={uploadingPhoto ? 'Uploading photo…' : 'Add evidence photo'}
+                          aria-label={uploadingPhoto ? 'Uploading photo' : 'Add evidence photo'}
+                        >
+                          <IconCamera size={18} aria-hidden="true" />
+                          {uploadingPhoto && <span>…</span>}
+                          <input
+                            type="file"
+                            accept="image/*"
+                            hidden
+                            onChange={handleUploadSlipPhoto}
+                            disabled={uploadingPhoto}
+                          />
+                        </label>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="books-evidence-hint">No evidence photos attached.</div>
+                  )}
+                  {isDraft && (
+                    <div className="books-evidence-hint">
+                      {draftReason === PHOTO_REQUIRED_REASON
+                        ? 'Photo evidence is required before completing a damaged-beyond-repair slip.'
+                        : 'Optional: attach supporting photos or disposal authorization for the audit trail.'}
+                    </div>
+                  )}
                 </div>
 
                 <div className="books-field">

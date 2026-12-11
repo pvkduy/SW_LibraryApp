@@ -687,13 +687,16 @@ export function CataloguePage({ profile, mode = 'discover', embedded = false, on
         </div>
 
         {error && (
-          <div className="sh-card" style={{ borderColor: '#dfb9aa', background: '#f9ece7', color: '#8c3f23' }}>
-            <strong>Search is temporarily limited:</strong> {error}{' '}
-            <button
-              type="button"
-              onClick={fetchBooks}
-              style={{ marginLeft: '8px', background: 'none', border: 'none', color: '#6e472a', fontWeight: 700, cursor: 'pointer', textDecoration: 'underline' }}
-            >
+          <div className="sh-catalog-error" role="alert">
+            <div className="sh-catalog-error-copy">
+              <strong>
+                {debouncedQuery.trim() || selectedCategory !== 'All' || activeFilterChips.length > 0
+                  ? 'Search is temporarily unavailable'
+                  : 'Catalog is temporarily unavailable'}
+              </strong>
+              <span>Unable to load books right now. Please try again in a moment.</span>
+            </div>
+            <button type="button" className="sh-catalog-error-retry" onClick={fetchBooks}>
               Retry
             </button>
           </div>
@@ -702,35 +705,48 @@ export function CataloguePage({ profile, mode = 'discover', embedded = false, on
         {loading && !hasLoadedOnce ? (
           <CatalogGridSkeleton count={mode === 'wishlist' ? Math.min(Math.max(wishlistIds.length, 1), 6) : 6} />
         ) : displayedBooks.length === 0 ? (
-          <div className="sh-card" style={{ textAlign: 'center', padding: '36px 20px' }}>
-            <p style={{ margin: '0 0 8px', fontWeight: 700, fontSize: '15px' }}>
-              {mode === 'wishlist' ? 'Your wishlist is empty.' : 'No books matched your search criteria.'}
-            </p>
-            <p style={{ margin: '0 0 14px', fontSize: '13px', color: '#7c736a' }}>
-              {mode === 'wishlist'
-                ? 'Tap the heart button on any book detail page to save it here.'
-                : 'Try adjusting your keywords, clearing active filters, or scanning an ISBN barcode.'}
-            </p>
-            {mode === 'discover' && (
-              <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', flexWrap: 'wrap' }}>
-                <button type="button" className="sh-btn-outline" onClick={clearAllFilters}>
-                  Clear All Filters
-                </button>
-                {onOpenAssistant && (
-                  <button
-                    type="button"
-                    className="sh-btn-primary"
-                    onClick={() => onOpenAssistant(query.trim(), { freshChat: true })}
-                  >
-                    Ask ShelfHelp AI
-                  </button>
+          error ? null : (() => {
+            const hasSearchOrFilters = Boolean(
+              debouncedQuery.trim() || selectedCategory !== 'All' || activeFilterChips.length > 0,
+            )
+            return (
+              <div className="sh-card" style={{ textAlign: 'center', padding: '36px 20px' }}>
+                <p style={{ margin: '0 0 8px', fontWeight: 700, fontSize: '15px' }}>
+                  {mode === 'wishlist'
+                    ? 'Your wishlist is empty.'
+                    : hasSearchOrFilters
+                      ? 'No books matched your search criteria.'
+                      : 'No books available right now.'}
+                </p>
+                <p style={{ margin: '0 0 14px', fontSize: '13px', color: '#7c736a' }}>
+                  {mode === 'wishlist'
+                    ? 'Tap the heart button on any book detail page to save it here.'
+                    : hasSearchOrFilters
+                      ? 'Try adjusting your keywords, clearing active filters, or scanning an ISBN barcode.'
+                      : 'Check back soon or refresh the catalog.'}
+                </p>
+                {mode === 'discover' && hasSearchOrFilters && (
+                  <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                    <button type="button" className="sh-btn-outline" onClick={clearAllFilters}>
+                      Clear All Filters
+                    </button>
+                    {onOpenAssistant && (
+                      <button
+                        type="button"
+                        className="sh-btn-primary"
+                        onClick={() => onOpenAssistant(query.trim(), { freshChat: true })}
+                      >
+                        Ask ShelfHelp AI
+                      </button>
+                    )}
+                    <button type="button" className="sh-btn-outline" onClick={onOpenScan}>
+                      Scan ISBN
+                    </button>
+                  </div>
                 )}
-                <button type="button" className="sh-btn-outline" onClick={onOpenScan}>
-                  Scan ISBN
-                </button>
               </div>
-            )}
-          </div>
+            )
+          })()
         ) : (
           <>
             <div

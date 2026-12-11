@@ -1079,8 +1079,19 @@
 }
 
 .my-loan-review-submitted {
-  color: #2e6930;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #241e19;
   font-size: 13px;
+  font-weight: 700;
+}
+
+.my-loan-review-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: #d9822b;
   font-weight: 700;
 }
 

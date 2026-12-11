@@ -7,6 +7,7 @@ import { useSlidingIndicator } from '../../../lib/useSlidingIndicator'
 import { EvidenceThumb } from '../books/EvidenceThumb'
 import { DeskScannerModal } from './DeskScannerModal'
 import { AdminSearchBar, AdminTablePagination, AdminTableToolbar, formatTableCount } from '../components/AdminTableControls'
+import { AdminTableRowSkeleton } from '../components/AdminSkeletons'
 import {
   IconBarcode,
   IconCheck,
@@ -99,6 +100,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
   const [drawerScannerTarget, setDrawerScannerTarget] = useState(null) // null | 'handover' | 'return'
 
   // Data states
+  const [loading, setLoading] = useState(true)
   const [loanItems, setLoanItems] = useState([])
   const [charges, setCharges] = useState([])
   const [selectedItem, setSelectedItem] = useState(null)
@@ -151,7 +153,8 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
   const [paymentNotes, setPaymentNotes] = useState('')
 
   // Fetch loans and charges
-  const loadData = useCallback(async () => {
+  const loadData = useCallback(async (opts) => {
+    if (opts && opts.showSkeleton) setLoading(true)
     setLoadError(null)
     try {
       const [{ data: items, error: itemsErr }, { data: chgData, error: chgErr }] = await Promise.all([
@@ -192,6 +195,8 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
       setSelectedCharge((prev) => safeCharges.find((charge) => charge.id === prev?.id) || null)
     } catch (err) {
       setLoadError(err?.message || 'Failed to load circulation records.')
+    } finally {
+      setLoading(false)
     }
   }, [])
 
@@ -1196,7 +1201,8 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                   label: `Sort: Deadline (${sortAscending ? 'Asc' : 'Desc'})`,
                   onClick: () => setSortAscending((current) => !current),
                 }}
-                onRefresh={loadData}
+                onRefresh={() => loadData({ showSkeleton: true })}
+                refreshDisabled={loading}
               />
 
               <div className="admin-table-scroll">
@@ -1213,7 +1219,10 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                   </tr>
                 </thead>
                 <tbody>
-                  {handoverPageItems.map((item) => {
+                  {loading && (
+                    <AdminTableRowSkeleton colSpan={7} rows={5} label="Loading circulation records" />
+                  )}
+                  {!loading && handoverPageItems.map((item) => {
                     const isSelected = selectedItem?.id === item.id
                     const canBatch = isEligibleForBatchHandover(item)
                     const itemDue = item.due_at || item.due_date
@@ -1316,10 +1325,12 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                     )
                   })}
 
-                  {filteredItems.length === 0 && (
+                  {!loading && filteredItems.length === 0 && (
                     <tr>
                       <td colSpan="7" style={{ textAlign: 'center', padding: '32px', color: '#72685e' }}>
-                        No requests match the selected filters.
+                        {loadError
+                          ? 'Unable to load circulation records. Please retry.'
+                          : 'No requests match the selected filters.'}
                       </td>
                     </tr>
                   )}
@@ -2394,7 +2405,8 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                   label: `Sort: Created (${paymentSortDesc ? 'Newest' : 'Oldest'})`,
                   onClick: () => setPaymentSortDesc((current) => !current),
                 }}
-                onRefresh={loadData}
+                onRefresh={() => loadData({ showSkeleton: true })}
+                refreshDisabled={loading}
               />
 
               <div className="admin-table-scroll">
@@ -2409,7 +2421,10 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                   </tr>
                 </thead>
                 <tbody>
-                  {paymentPageItems.map((chg) => {
+                  {loading && (
+                    <AdminTableRowSkeleton colSpan={5} rows={5} label="Loading outstanding charges" />
+                  )}
+                  {!loading && paymentPageItems.map((chg) => {
                     const isSelected = selectedCharge?.id === chg.id
                     return (
                       <tr
@@ -2461,10 +2476,12 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                     )
                   })}
 
-                  {visibleCharges.length === 0 && (
+                  {!loading && visibleCharges.length === 0 && (
                     <tr>
                       <td colSpan="5" style={{ textAlign: 'center', padding: '32px', color: '#72685e' }}>
-                        No unpaid charges match these filters.
+                        {loadError
+                          ? 'Unable to load unpaid charges. Please retry.'
+                          : 'No unpaid charges match these filters.'}
                       </td>
                     </tr>
                   )}

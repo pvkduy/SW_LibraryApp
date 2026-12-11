@@ -259,7 +259,7 @@ export function ReservationsPage({
         </div>
       )}
 
-      {!loading && activeItems.length > 0 && (
+      {!loading && (activeItems.length > 0 || Number(profile?.reservation_strikes || 0) > 0) && (
         <div className="sh-res-meta-bar">
           <span>
             <strong>{activeItems.length}</strong> of {MAX_ACTIVE_RESERVATIONS} active reservations

@@ -8,7 +8,9 @@ import {
   BackArrowIcon,
   BellIcon,
   CartIcon,
+  ChevronDownIcon,
   HeartIcon,
+  InfoIcon,
   LoansNavIcon,
   ReceiptIcon,
   SearchIcon,
@@ -37,7 +39,36 @@ export function ReaderLayout({
   const [expiringMembership, setExpiringMembership] = useState(null)
   const [pickupEndingSoonCount, setPickupEndingSoonCount] = useState(0)
   const [mountNow] = useState(() => Date.now())
+  const [statusBubbleCollapsed, setStatusBubbleCollapsed] = useState(true)
+  const [statusBubblePhase, setStatusBubblePhase] = useState('idle')
+  const statusBubbleTimerRef = useRef(null)
   const notificationRef = useRef(null)
+
+  const toggleStatusBubble = (nextCollapsed) => {
+    if (statusBubbleTimerRef.current) {
+      window.clearTimeout(statusBubbleTimerRef.current)
+      statusBubbleTimerRef.current = null
+    }
+    if (nextCollapsed) {
+      setStatusBubblePhase('collapsing')
+      statusBubbleTimerRef.current = window.setTimeout(() => {
+        setStatusBubbleCollapsed(true)
+        setStatusBubblePhase('idle')
+        statusBubbleTimerRef.current = null
+      }, 140)
+    } else {
+      setStatusBubblePhase('expanding')
+      statusBubbleTimerRef.current = window.setTimeout(() => {
+        setStatusBubbleCollapsed(false)
+        setStatusBubblePhase('idle')
+        statusBubbleTimerRef.current = null
+      }, 110)
+    }
+  }
+
+  useEffect(() => () => {
+    if (statusBubbleTimerRef.current) window.clearTimeout(statusBubbleTimerRef.current)
+  }, [])
 
   const reservationBanUntil =
     profile?.reservation_ban_until && new Date(profile.reservation_ban_until).getTime() > mountNow
@@ -158,90 +189,72 @@ export function ReaderLayout({
     ? notifications.filter((item) => !item.read_at)
     : notifications
 
+  const statusNotices = []
+  // Serious account-wide restriction: show on browsing/saving tabs; skip Loans, Profile,
+  // Notifications, and Reservations (when a reservation suspension banner is already shown)
+  if (
+    profile?.status === 'restricted' &&
+    (activeTab === 'books' || activeTab === 'wishlist' || (activeTab === 'reservations' && !reservationBanUntil))
+  ) {
+    statusNotices.push({
+      id: 'restricted',
+      title: 'Account Restricted',
+      body: 'Your account is restricted. New borrowing is unavailable until the restriction is resolved.',
+      tone: 'danger',
+      icon: 'info',
+      action: { label: 'View My Loans', onClick: () => onSelectTab('loans') },
+    })
+  } else if (profile?.status !== 'restricted' && debt > 0 && activeTab === 'books') {
+    // Contextual borrowing block: Discover only (My Loans & Profile already display debt inline)
+    statusNotices.push({
+      id: 'debt',
+      title: `Debt Hold · ${formatVnd(debt)}`,
+      body: `Debt hold active (${formatVnd(debt)} unpaid). Settle your balance in My Loans → Fines to restore borrowing.`,
+      tone: 'danger',
+      icon: 'clock',
+      action: { label: 'View Fines', onClick: () => onSelectTab('loans') },
+    })
+  }
+  // Reservation ban: Discover only (Reservations tab & Book Detail already display suspension notices)
+  if (reservationBanUntil && activeTab === 'books') {
+    statusNotices.push({
+      id: 'reservation_ban',
+      title: 'Reservations Suspended',
+      body: `Reservation privileges are suspended until ${formatDate(reservationBanUntil)} due to uncollected holds.`,
+      tone: 'danger',
+      icon: 'clock',
+      action: { label: 'View Reservations', onClick: () => onSelectTab('reservations') },
+    })
+  }
+  // Expiring membership: Profile only
+  if (expiringMembership && activeTab === 'profile') {
+    statusNotices.push({
+      id: 'expiring_membership',
+      title: 'Membership Expiring',
+      body: `Your ${expiringMembership.plan_name} membership expires on ${formatDate(expiringMembership.end_date)}. Renew early in Profile to keep member perks.`,
+      tone: 'info',
+      icon: 'info',
+      action: null,
+    })
+  }
+  // Expiring pickup window: My Loans only
+  if (pickupEndingSoonCount > 0 && activeTab === 'loans') {
+    statusNotices.push({
+      id: 'pickup_ending',
+      title: 'Pickup Ending Soon',
+      body: `Pickup window ending within 12 hours for ${pickupEndingSoonCount} ready ${pickupEndingSoonCount === 1 ? 'book' : 'books'}. Visit the library desk soon.`,
+      tone: 'info',
+      icon: 'clock',
+      action: null,
+    })
+  }
+
+  const primaryNotice = statusNotices[0] || null
+  const primaryIsInfoOnly = statusNotices.length > 0 && statusNotices.every((n) => n.tone === 'info')
+  const extraNoticeCount = Math.max(0, statusNotices.length - 1)
+
   return (
     <div className="sh-app-shell">
-      {/* Global Reader Status Banners (FR-GLOB-01) */}
-      {profile?.status === 'restricted' && (
-        <div
-          role="status"
-          style={{
-            backgroundColor: '#f9ece7',
-            color: '#8c3f23',
-            padding: '9px 18px',
-            textAlign: 'center',
-            fontSize: '12.5px',
-            fontWeight: 600,
-            borderBottom: '1px solid #dfb9aa',
-          }}
-        >
-          Your account is restricted. New borrowing is unavailable until the restriction is resolved.
-        </div>
-      )}
-      {profile?.status !== 'restricted' && debt > 0 && (
-        <div
-          role="status"
-          style={{
-            backgroundColor: '#fdf3e7',
-            color: '#8a4b10',
-            padding: '8px 18px',
-            textAlign: 'center',
-            fontSize: '12.5px',
-            fontWeight: 600,
-            borderBottom: '1px solid #eccfa8',
-          }}
-        >
-          Debt hold active ({formatVnd(debt)} unpaid). Settle your balance in My Loans → Fines to restore borrowing.
-        </div>
-      )}
-      {reservationBanUntil && (
-        <div
-          role="status"
-          style={{
-            backgroundColor: '#f9ece7',
-            color: '#8c3f23',
-            padding: '8px 18px',
-            textAlign: 'center',
-            fontSize: '12.5px',
-            fontWeight: 600,
-            borderBottom: '1px solid #dfb9aa',
-          }}
-        >
-          Reservation privileges are suspended until {formatDate(reservationBanUntil)} due to uncollected holds.
-        </div>
-      )}
-      {expiringMembership && (
-        <div
-          role="status"
-          style={{
-            backgroundColor: '#f6f0e6',
-            color: '#5a3a22',
-            padding: '8px 18px',
-            textAlign: 'center',
-            fontSize: '12.5px',
-            fontWeight: 600,
-            borderBottom: '1px solid #dfd0bc',
-          }}
-        >
-          Your {expiringMembership.plan_name} membership expires on {formatDate(expiringMembership.end_date)}. Renew early in Profile to keep member perks.
-        </div>
-      )}
-      {pickupEndingSoonCount > 0 && (
-        <div
-          role="status"
-          style={{
-            backgroundColor: '#eef5ee',
-            color: '#255c2e',
-            padding: '8px 18px',
-            textAlign: 'center',
-            fontSize: '12.5px',
-            fontWeight: 600,
-            borderBottom: '1px solid #c6dfc7',
-          }}
-        >
-          Pickup window ending within 12 hours for {pickupEndingSoonCount} ready {pickupEndingSoonCount === 1 ? 'book' : 'books'}. Visit the library desk soon.
-        </div>
-      )}
-
       {/* Figma Brown Top Bar (#6E472A): Centered ShelfHelp logo + Right Bell & Cart icons */}
       <header className="sh-topbar">
         <div className="sh-topbar-inner">
@@ -397,6 +410,92 @@ export function ReaderLayout({
       </header>
 
       <main style={{ flex: 1 }}>{children}</main>
+
+      {/* Collapsible Persistent Reader Status Bubble (FR-GLOB-01) */}
+      {primaryNotice && (
+        <div className={`sh-floating-alert-wrap sh-reader-status-wrap ${activeTab === 'books' ? 'is-above-fab' : ''}`}>
+          <div className="sh-floating-alert-inner">
+            {statusBubbleCollapsed ? (
+              <button
+                type="button"
+                className={`sh-debt-alert-pill ${primaryIsInfoOnly ? 'is-info' : ''} ${statusBubblePhase === 'expanding' ? 'is-expanding' : ''}`}
+                onClick={() => toggleStatusBubble(false)}
+                aria-expanded="false"
+                aria-label={`${primaryNotice.title}${extraNoticeCount > 0 ? ` and ${extraNoticeCount} more notices` : ''}`}
+              >
+                {primaryNotice.icon === 'clock' ? (
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 7v6l4 2" />
+                  </svg>
+                ) : (
+                  <InfoIcon size={16} />
+                )}
+                <span>{primaryNotice.title}</span>
+                {extraNoticeCount > 0 && (
+                  <span className="sh-status-pill-count">+{extraNoticeCount}</span>
+                )}
+                <ChevronDownIcon size={15} rotated />
+              </button>
+            ) : (
+              <section
+                className={`sh-debt-alert sh-debt-alert-floating ${primaryIsInfoOnly ? 'is-info' : ''} ${statusBubblePhase === 'collapsing' ? 'is-collapsing' : ''}`}
+                role="status"
+                aria-label="Account status notices"
+              >
+                <span className="sh-debt-alert-icon" aria-hidden="true">
+                  {primaryNotice.icon === 'clock' ? (
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                      <circle cx="12" cy="12" r="9" />
+                      <path d="M12 7v6l4 2" />
+                    </svg>
+                  ) : (
+                    <InfoIcon size={20} />
+                  )}
+                </span>
+                <div className="sh-debt-alert-copy">
+                  <div className="sh-debt-alert-head">
+                    <strong>{statusNotices.length > 1 ? `Account Notices (${statusNotices.length})` : primaryNotice.title}</strong>
+                    <button
+                      type="button"
+                      className="sh-debt-alert-toggle"
+                      onClick={() => toggleStatusBubble(true)}
+                      aria-label="Collapse status alert"
+                      aria-expanded="true"
+                    >
+                      <ChevronDownIcon size={16} />
+                    </button>
+                  </div>
+                  <div className="sh-status-bubble-list">
+                    {statusNotices.map((notice) => (
+                      <div key={notice.id} className="sh-status-bubble-item">
+                        {statusNotices.length > 1 && (
+                          <div className="sh-status-bubble-item-title">{notice.title}</div>
+                        )}
+                        <p>{notice.body}</p>
+                        {notice.action && (
+                          <div className="sh-debt-alert-actions">
+                            <button
+                              type="button"
+                              className="sh-debt-alert-btn"
+                              onClick={() => {
+                                toggleStatusBubble(true)
+                                notice.action.onClick()
+                              }}
+                            >
+                              {notice.action.label}
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </section>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Figma Bottom Navigation Bar (Discover, Wishlist, My Loans, Profile) */}
       <nav className="sh-bottom-nav" aria-label="Primary reader navigation">

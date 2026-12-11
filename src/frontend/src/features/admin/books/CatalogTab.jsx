@@ -3,6 +3,7 @@ import { api } from '../../../lib/api'
 import { supabase } from '../../../lib/supabase'
 import { IconBook } from './booksIcons'
 import { AdminFilterSelect, AdminSearchBar, AdminTablePagination, AdminTableToolbar, formatTableCount } from '../components/AdminTableControls'
+import { AdminTableRowSkeleton } from '../components/AdminSkeletons'
 import {
   BOOK_COLUMNS,
   COLLECTIONS,
@@ -324,7 +325,7 @@ export function CatalogTab({ focusBookId, onClearFocusBook, onOpenCopies }) {
               </thead>
               <tbody>
                 {loading && (
-                  <tr><td colSpan="6" className="books-table-empty">Loading catalog…</td></tr>
+                  <AdminTableRowSkeleton colSpan={6} rows={5} label="Loading catalog" />
                 )}
                 {!loading && books.map((book) => (
                   <tr key={book.id} className={book.id === selectedId ? 'selected' : ''} onClick={() => setSelectedId(book.id)}>

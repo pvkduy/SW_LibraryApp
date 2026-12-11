@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '../../../lib/api'
 import { AdminFilterSelect, AdminSearchBar, AdminTablePagination, AdminTableToolbar, formatTableCount } from '../components/AdminTableControls'
+import { AdminTableRowSkeleton } from '../components/AdminSkeletons'
 import { supabase } from '../../../lib/supabase'
 import {
   CONDITIONS,
@@ -360,7 +361,7 @@ export function CopiesTab({ focusBookId, onClearFocus }) {
                 </tr>
               </thead>
               <tbody>
-                {loading && <tr><td colSpan="7" className="books-table-empty">Loading copies…</td></tr>}
+                {loading && <AdminTableRowSkeleton colSpan={7} rows={5} label="Loading copies" />}
                 {!loading && rows.map((copy) => (
                   <tr key={copy.id} className={copy.id === selectedId ? 'selected' : ''} onClick={() => setSelectedId(copy.id)}>
                     <td className="check" onClick={(event) => event.stopPropagation()}>

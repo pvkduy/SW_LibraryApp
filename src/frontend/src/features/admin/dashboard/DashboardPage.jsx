@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { supabase } from '../../../lib/supabase'
 import './analytics.css'
+import { AdminDashboardSkeleton } from '../components/AdminSkeletons'
 
 const PRESET_RANGES = [
   { id: 'today', label: 'Today' },
@@ -254,7 +255,7 @@ export function DashboardPage() {
 
       {loading && !kpis ? (
         <div className="anly-panel">
-          <div className="anly-empty">Loading operational indicators…</div>
+          <AdminDashboardSkeleton />
         </div>
       ) : (
         <>

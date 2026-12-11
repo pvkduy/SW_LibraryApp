@@ -117,7 +117,9 @@ export function ReaderNotificationsPage({ user, initialFilter = 'all', onFilterC
         {loading ? (
           <NotificationsSkeleton count={4} />
         ) : notifications.length === 0 ? (
-          <div className="reader-notifications-empty"><BellIcon size={28} /><strong>{filter === 'unread' ? 'You have no unread notifications.' : 'You are all caught up!'}</strong><span>No notifications to show.</span></div>
+          error ? null : (
+            <div className="reader-notifications-empty"><BellIcon size={28} /><strong>{filter === 'unread' ? 'You have no unread notifications.' : 'You are all caught up!'}</strong><span>No notifications to show.</span></div>
+          )
         ) : notifications.map((item) => (
           <button
             type="button"
@@ -134,11 +136,13 @@ export function ReaderNotificationsPage({ user, initialFilter = 'all', onFilterC
           </button>
         ))}
       </div>
-      <div className="reader-notifications-pagination">
-        <button type="button" onClick={() => setPage((value) => Math.max(1, value - 1))} disabled={page === 1}>Previous</button>
-        <span>Page {page} of {pageCount}</span>
-        <button type="button" onClick={() => setPage((value) => Math.min(pageCount, value + 1))} disabled={page >= pageCount}>Next</button>
-      </div>
+      {notifications.length > 0 && (
+        <div className="reader-notifications-pagination">
+          <button type="button" onClick={() => setPage((value) => Math.max(1, value - 1))} disabled={page === 1}>Previous</button>
+          <span>Page {page} of {pageCount}</span>
+          <button type="button" onClick={() => setPage((value) => Math.min(pageCount, value + 1))} disabled={page >= pageCount}>Next</button>
+        </div>
+      )}
     </div>
   )
 }

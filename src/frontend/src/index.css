@@ -78,11 +78,14 @@
   --font-sans: 'Space Grotesk Numerals', 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   font-family: var(--font-sans);
   line-height: 1.5;
-  color-scheme: light dark;
+  color-scheme: light;
 }
 
+html,
 body {
   margin: 0;
+  background-color: #faf7f2;
+  color: #241e19;
   font-family: var(--font-sans);
 }
 

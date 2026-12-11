@@ -598,7 +598,18 @@ export function SuggestionsPage({
             aria-label="My book suggestions"
           >
             {loadingList ? (
-              <div className="sug-empty">Loading your suggestions…</div>
+              <div style={{ display: 'grid', gap: '12px' }} aria-busy="true" aria-label="Loading your suggestions">
+                {[0, 1, 2].map((idx) => (
+                  <div key={idx} className="sh-skeleton-card" style={{ display: 'grid', gap: '10px', padding: '16px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
+                      <span className="sh-skeleton" style={{ width: '56%', height: '16px', borderRadius: '6px' }} />
+                      <span className="sh-skeleton" style={{ width: '84px', height: '22px', borderRadius: '999px' }} />
+                    </div>
+                    <span className="sh-skeleton" style={{ width: '38%', height: '13px', borderRadius: '6px' }} />
+                    <span className="sh-skeleton" style={{ width: '100%', height: '32px', borderRadius: '8px' }} />
+                  </div>
+                ))}
+              </div>
             ) : suggestions.length === 0 ? (
               <div className="sug-empty sh-reveal">
                 <h3>No suggestions yet</h3>

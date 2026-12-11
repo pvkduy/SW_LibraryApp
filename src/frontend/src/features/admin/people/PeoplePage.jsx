@@ -10,6 +10,7 @@ import {
   AdminTableToolbar,
   formatTableCount,
 } from '../components/AdminTableControls'
+import { AdminDrawerSkeleton, AdminTableSkeleton } from '../components/AdminSkeletons'
 
 const STUDENT_PAGE_SIZE = 15
 const MEMBERSHIP_PRICE_VND = 150000
@@ -278,8 +279,26 @@ export function PeoplePage({ initialStudentId = null }) {
       )
     })
     return [...list].sort((a, b) => {
+      if (studentSort === 'name_desc') return String(b.full_name || '').localeCompare(String(a.full_name || ''))
+      if (studentSort === 'strikes_desc') {
+        const diff = Number(b.reservation_strikes || 0) - Number(a.reservation_strikes || 0)
+        return diff !== 0 ? diff : String(a.full_name || '').localeCompare(String(b.full_name || ''))
+      }
       if (studentSort === 'debt_desc') return Number(b.debt_outstanding || 0) - Number(a.debt_outstanding || 0)
       if (studentSort === 'loans_desc') return Number(b.active_items || 0) - Number(a.active_items || 0)
+      if (studentSort === 'status_asc') {
+        const order = { restricted: 0, active: 1, pending_verification: 2, inactive: 3 }
+        const diff = (order[a.status] ?? 9) - (order[b.status] ?? 9)
+        return diff !== 0 ? diff : String(a.full_name || '').localeCompare(String(b.full_name || ''))
+      }
+      if (studentSort === 'tier_desc') {
+        const diff = (activeMembershipByUid[b.id] ? 1 : 0) - (activeMembershipByUid[a.id] ? 1 : 0)
+        return diff !== 0 ? diff : String(a.full_name || '').localeCompare(String(b.full_name || ''))
+      }
+      if (studentSort === 'faculty_asc') {
+        const diff = String(a.faculty || '').localeCompare(String(b.faculty || ''))
+        return diff !== 0 ? diff : String(a.full_name || '').localeCompare(String(b.full_name || ''))
+      }
       if (studentSort === 'id_asc') return String(a.student_id || '').localeCompare(String(b.student_id || ''))
       return String(a.full_name || '').localeCompare(String(b.full_name || ''))
     })
@@ -672,9 +691,14 @@ export function PeoplePage({ initialStudentId = null }) {
               ariaLabel: 'Sort students',
               options: [
                 { value: 'name_asc', label: 'Sort: Name A→Z' },
+                { value: 'name_desc', label: 'Sort: Name Z→A' },
+                { value: 'strikes_desc', label: 'Sort: Most Strikes' },
                 { value: 'debt_desc', label: 'Sort: Highest Debt' },
                 { value: 'loans_desc', label: 'Sort: Active Loans' },
+                { value: 'status_asc', label: 'Sort: Status' },
+                { value: 'tier_desc', label: 'Sort: Premium First' },
                 { value: 'id_asc', label: 'Sort: Student ID' },
+                { value: 'faculty_asc', label: 'Sort: Faculty A→Z' },
               ],
             }}
             onRefresh={loadDirectory}
@@ -682,7 +706,7 @@ export function PeoplePage({ initialStudentId = null }) {
           />
 
           {loading ? (
-            <p style={{ padding: '24px', color: '#6e665e', margin: 0 }}>Loading student directory…</p>
+            <AdminTableSkeleton rows={6} padding="16px" label="Loading student directory" />
           ) : (
             <div className="admin-table-scroll">
               <table className="admin-table">
@@ -701,7 +725,9 @@ export function PeoplePage({ initialStudentId = null }) {
                 {filteredStudents.length === 0 ? (
                   <tr>
                     <td colSpan={7} style={{ padding: '28px', textAlign: 'center', color: '#6e665e' }}>
-                      No student accounts match your filters.
+                      {errorMessage
+                        ? 'Unable to load student accounts. Please retry.'
+                        : 'No student accounts match your filters.'}
                     </td>
                   </tr>
                 ) : (
@@ -829,7 +855,7 @@ export function PeoplePage({ initialStudentId = null }) {
             </div>
 
             {detailLoading ? (
-              <p style={{ color: '#6e665e', margin: 0, fontSize: '13px' }}>Loading student record…</p>
+              <AdminDrawerSkeleton blocks={3} label="Loading student record" />
             ) : (
               <>
                 {/* Borrowing Quota Allocation */}
@@ -1251,7 +1277,7 @@ export function PeoplePage({ initialStudentId = null }) {
                 <button
                   type="submit"
                   className="admin-btn-primary"
-                  style={{ backgroundColor: canDeactivate ? '#b91c1c' : undefined }}
+                  style={{ backgroundColor: canDeactivate ? '#8c3f23' : undefined }}
                   disabled={submitting || !canDeactivate || (inactivePreset === 'Other' && !reasonText.trim())}
                 >
                   {submitting ? 'Deactivating…' : 'Confirm Account Deactivation'}
@@ -1379,7 +1405,7 @@ export function PeoplePage({ initialStudentId = null }) {
                   <div className="people-privilege-grid">
                     <div className="people-privilege-card">
                       <span className="people-privilege-kicker">Account Status</span>
-                      <span className="people-privilege-val" style={{ color: '#166534' }}>Active</span>
+                      <span className="people-privilege-val" style={{ color: '#2e6930' }}>Active</span>
                       <span className="people-privilege-sub">Sign-in &amp; checkout restored</span>
                     </div>
                     <div className="people-privilege-card">

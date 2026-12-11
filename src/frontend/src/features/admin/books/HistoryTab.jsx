@@ -4,6 +4,7 @@ import { api } from '../../../lib/api'
 import './booksIcons'
 import { IconCalendar, IconHistory, IconRefresh } from './booksIcons'
 import { AdminExportModal, AdminSearchBar, AdminTablePagination, AdminTableToolbar, formatTableCount } from '../components/AdminTableControls'
+import { AdminTableRowSkeleton } from '../components/AdminSkeletons'
 import { useAuth } from '../../auth/AuthContext'
 import {
   HISTORY_GROUPS,
@@ -264,7 +265,7 @@ export function HistoryTab({ onOpenWriteoff, onOpenCatalog, onOpenBatch }) {
                 </tr>
               </thead>
               <tbody>
-                {loading && <tr><td colSpan="6" className="books-table-empty">Loading audit log…</td></tr>}
+                {loading && <AdminTableRowSkeleton colSpan={6} rows={5} label="Loading audit log" />}
                 {!loading && rows.map((row) => (
                   <tr key={row.id} className={row.id === selected?.id ? 'selected' : ''} onClick={() => setSelectedId(row.id)}>
                     <td>
