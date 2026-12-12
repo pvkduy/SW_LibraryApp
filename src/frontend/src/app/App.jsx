@@ -464,6 +464,7 @@ function ReaderWorkspace({ user, profile, onRequestLogout, onRefreshProfile }) {
           onOpenBook={openBook}
           onOpenScan={() => setReaderScreen('scan')}
           onOpenAssistant={openAssistant}
+          onOpenSuggestions={openSuggestions}
         />
       )}
 

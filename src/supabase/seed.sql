@@ -1969,3 +1969,27 @@ end $$;
 -- =============================================================================
 -- END GENERATED BOOK SEED (SCRUM-81)
 -- =============================================================================
+
+-- UC-06 visibility fixture. The book remains draft so student search tests can
+-- prove unpublished catalog records are hidden by search/RLS.
+insert into public.books (
+  title, authors, isbn13, publisher, year, language, category, field,
+  description, collection, shelf_location, status
+)
+values (
+  'UC06 Draft Hidden Fixture',
+  array['PA5 QA'],
+  '9786049999996',
+  'QA Press',
+  2026,
+  'English',
+  'Fiction',
+  'Mystery & Thriller',
+  'Draft visibility fixture for UC-06.',
+  'standard',
+  'QA-TEST',
+  'draft'
+)
+on conflict (isbn13) where isbn13 is not null do update set
+  title = excluded.title,
+  status = 'draft';

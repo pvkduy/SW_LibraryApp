@@ -86,7 +86,7 @@ function readUrlParam(key, fallback = '') {
 /**
  * Figma Screen 2: Catalogue / Discover & Wishlist (R-05, R-06, UC-06, UC-08).
  */
-export function CataloguePage({ profile, mode = 'discover', embedded = false, onOpenBook, onOpenScan, onOpenAssistant }) {
+export function CataloguePage({ profile, mode = 'discover', embedded = false, onOpenBook, onOpenScan, onOpenAssistant, onOpenSuggestions }) {
   const { wishlistIds, toggleWishlist } = useCart()
 
   const [query, setQuery] = useState(() => (mode === 'discover' ? readUrlParam('q', '') : ''))
@@ -737,6 +737,15 @@ export function CataloguePage({ profile, mode = 'discover', embedded = false, on
                         onClick={() => onOpenAssistant(query.trim(), { freshChat: true })}
                       >
                         Ask ShelfHelp AI
+                      </button>
+                    )}
+                    {onOpenSuggestions && (
+                      <button
+                        type="button"
+                        className="sh-btn-outline"
+                        onClick={() => onOpenSuggestions({ title: query.trim(), author: '', isbn: '', reason: '' })}
+                      >
+                        Suggest a New Book
                       </button>
                     )}
                     <button type="button" className="sh-btn-outline" onClick={onOpenScan}>
