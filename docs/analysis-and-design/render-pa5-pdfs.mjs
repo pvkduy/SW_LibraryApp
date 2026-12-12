@@ -59,6 +59,12 @@ const files = [
     hideMermaidCode: true,
     compactDiagrams: true,
   },
+  {
+    md: resolve(pa5Dir, 'reflective-report/Reflective-Report.md'),
+    pdf: resolve(pa5Dir, 'reflective-report/Reflective-Report.pdf'),
+    base: resolve(pa5Dir, 'reflective-report'),
+    hideDetails: false,
+  },
 ];
 
 const mimeTypes = {
