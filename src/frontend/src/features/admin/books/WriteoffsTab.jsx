@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { api } from '../../../lib/api'
 import { supabase } from '../../../lib/supabase'
+import { getCachedView, setCachedView } from '../../../lib/viewCache'
 import {
   formatDateTime,
   formatShortDate,
@@ -67,16 +68,18 @@ function escapeHtml(value) {
 }
 
 export function WriteoffsTab({ focusSlipId, onClearFocusSlip, onOpenCopies }) {
-  const [slips, setSlips] = useState([])
-  const [total, setTotal] = useState(0)
   const [page, setPage] = useState(1)
   const [filterStatus, setFilterStatus] = useState('all')
   const [sort, setSort] = useState('created_desc')
   const [search, setSearch] = useState('')
-  const [selectedSlipId, setSelectedSlipId] = useState(null)
+  const cacheKey = `admin:books:writeoffs:${page}:${filterStatus}:${sort}:${search.trim()}`
+  const initialSlips = getCachedView(cacheKey)
+  const [slips, setSlips] = useState(() => initialSlips?.slips || [])
+  const [total, setTotal] = useState(() => initialSlips?.total || 0)
+  const [selectedSlipId, setSelectedSlipId] = useState(() => initialSlips?.slips?.[0]?.id ?? null)
   const [selectedSlip, setSelectedSlip] = useState(null)
   const [stagedCopies, setStagedCopies] = useState([])
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(() => initialSlips === undefined)
   const [slipLoading, setSlipLoading] = useState(false)
   const [feedback, setFeedback] = useState(null)
   const [saving, setSaving] = useState(false)
@@ -110,8 +113,17 @@ export function WriteoffsTab({ focusSlipId, onClearFocusSlip, onOpenCopies }) {
   const [stageUploading, setStageUploading] = useState(false)
 
   // 1. Fetch write-off slips list
-  const loadSlips = useCallback(async () => {
-    setLoading(true)
+  const loadSlips = useCallback(async ({ showSkeleton = false } = {}) => {
+    const existing = getCachedView(cacheKey)
+    if (showSkeleton) {
+      setLoading(true)
+    } else if (existing) {
+      setSlips(existing.slips)
+      setTotal(existing.total)
+      setLoading(false)
+    } else {
+      setLoading(true)
+    }
     try {
       let query = supabase
         .from('writeoff_slips')
@@ -146,16 +158,19 @@ export function WriteoffsTab({ focusSlipId, onClearFocusSlip, onOpenCopies }) {
 
       if (error) throw error
 
-      setSlips(data ?? [])
-      setTotal(count ?? 0)
+      const nextSlips = data ?? []
+      const nextTotal = count ?? 0
+      setCachedView(cacheKey, { slips: nextSlips, total: nextTotal })
+      setSlips(nextSlips)
+      setTotal(nextTotal)
 
       // Keep the current selection when it is still on the page, or honor deep-link focusSlipId.
       setSelectedSlipId((current) => {
-        if (focusSlipId && (data ?? []).some((item) => item.id === focusSlipId)) return focusSlipId
-        if (current && (data ?? []).some((item) => item.id === current)) return current
-        return (data ?? [])[0]?.id ?? null
+        if (focusSlipId && nextSlips.some((item) => item.id === focusSlipId)) return focusSlipId
+        if (current && nextSlips.some((item) => item.id === current)) return current
+        return nextSlips[0]?.id ?? null
       })
-      if (focusSlipId && (data ?? []).some((item) => item.id === focusSlipId)) {
+      if (focusSlipId && nextSlips.some((item) => item.id === focusSlipId)) {
         onClearFocusSlip?.()
       }
     } catch (err) {
@@ -163,7 +178,7 @@ export function WriteoffsTab({ focusSlipId, onClearFocusSlip, onOpenCopies }) {
     } finally {
       setLoading(false)
     }
-  }, [filterStatus, focusSlipId, onClearFocusSlip, page, search, sort])
+  }, [cacheKey, filterStatus, focusSlipId, onClearFocusSlip, page, search, sort])
 
   useEffect(() => {
     if (focusSlipId) {
@@ -679,7 +694,7 @@ export function WriteoffsTab({ focusSlipId, onClearFocusSlip, onOpenCopies }) {
                   { value: 'reason_asc', label: 'Sort: Reason Code' },
                 ],
               }}
-              onRefresh={loadSlips}
+              onRefresh={() => loadSlips({ showSkeleton: true })}
               refreshDisabled={loading}
             />
           </div>
@@ -703,11 +718,9 @@ export function WriteoffsTab({ focusSlipId, onClearFocusSlip, onOpenCopies }) {
               </tbody>
             </table>
 
-            {loading && slips.length === 0 && (
+            {loading ? (
               <AdminTableSkeleton rows={4} padding="8px" label="Loading write-off slips" />
-            )}
-
-            {slips.map((slip) => {
+            ) : slips.map((slip) => {
               const isSelected = slip.id === selectedSlipId
               const copyCount = slip.writeoff_slip_copies?.[0]?.count ?? 0
               const curator = slip.profiles?.full_name || 'Staff'

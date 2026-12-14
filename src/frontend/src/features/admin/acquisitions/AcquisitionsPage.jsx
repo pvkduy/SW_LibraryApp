@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { api } from '../../../lib/api'
 import { supabase } from '../../../lib/supabase'
+import { getCachedView, setCachedView } from '../../../lib/viewCache'
 import { formatDate, formatDateTime } from '../../../lib/dateFormat'
 import { formatVndInput, handleVndInputChange } from '../../../lib/currencyFormat'
 import { useSlidingIndicator } from '../../../lib/useSlidingIndicator'
 import { AdminFilterSelect, AdminSearchBar, AdminTablePagination, AdminTableToolbar, formatTableCount } from '../components/AdminTableControls'
 import { AdminBookCover } from '../components/AdminBookCover'
-import { AdminTableSkeleton } from '../components/AdminSkeletons'
+import { AdminTableRowSkeleton } from '../components/AdminSkeletons'
 import './acquisitions.css'
 
 const ACQ_PAGE_SIZE = 15
@@ -65,12 +66,13 @@ export function AcquisitionsPage({ initialBatchId = null }) {
   const acqTabsSlider = useSlidingIndicator(activeTab)
   const [batchDetailViewId, setBatchDetailViewId] = useState(null)
 
-  const [groups, setGroups] = useState([])
-  const [suggestions, setSuggestions] = useState([])
-  const [batches, setBatches] = useState([])
-  const [batchLines, setBatchLines] = useState([])
-  const [batchActivity, setBatchActivity] = useState([])
-  const [loading, setLoading] = useState(true)
+  const cachedAcq = getCachedView('admin:acquisitions')
+  const [groups, setGroups] = useState(() => cachedAcq?.groups || [])
+  const [suggestions, setSuggestions] = useState(() => cachedAcq?.suggestions || [])
+  const [batches, setBatches] = useState(() => cachedAcq?.batches || [])
+  const [batchLines, setBatchLines] = useState(() => cachedAcq?.batchLines || [])
+  const [batchActivity, setBatchActivity] = useState(() => cachedAcq?.batchActivity || [])
+  const [loading, setLoading] = useState(() => cachedAcq === undefined)
   const [feedback, setFeedback] = useState(null)
 
   // Suggestions filters & selection (A-11)
@@ -116,8 +118,8 @@ export function AcquisitionsPage({ initialBatchId = null }) {
   const [cancelBatchReason, setCancelBatchReason] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
-  const loadData = useCallback(async () => {
-    setLoading(true)
+  const loadData = useCallback(async ({ showSkeleton = false } = {}) => {
+    if (showSkeleton || getCachedView('admin:acquisitions') === undefined) setLoading(true)
     try {
       const [
         { data: grpData, error: grpErr },
@@ -156,11 +158,23 @@ export function AcquisitionsPage({ initialBatchId = null }) {
       if (lineErr) throw lineErr
       if (actErr) throw actErr
 
-      setGroups(grpData || [])
-      setSuggestions(sugData || [])
-      setBatches(batData || [])
-      setBatchLines(lineData || [])
-      setBatchActivity(actData || [])
+      const nextGroups = grpData || []
+      const nextSuggestions = sugData || []
+      const nextBatches = batData || []
+      const nextLines = lineData || []
+      const nextActivity = actData || []
+      setCachedView('admin:acquisitions', {
+        groups: nextGroups,
+        suggestions: nextSuggestions,
+        batches: nextBatches,
+        batchLines: nextLines,
+        batchActivity: nextActivity,
+      })
+      setGroups(nextGroups)
+      setSuggestions(nextSuggestions)
+      setBatches(nextBatches)
+      setBatchLines(nextLines)
+      setBatchActivity(nextActivity)
 
       const drafts = (batData || []).filter((b) => b.status === 'draft')
       setTargetBatchId((prev) => (prev && drafts.some((b) => b.id === prev) ? prev : (drafts[0]?.id || '')))
@@ -750,7 +764,8 @@ export function AcquisitionsPage({ initialBatchId = null }) {
                   ))}
                 </div>
               )}
-              onRefresh={loadData}
+              onRefresh={() => loadData({ showSkeleton: true })}
+              refreshDisabled={loading}
             />
 
             <div className="acq-table-wrap">
@@ -765,7 +780,9 @@ export function AcquisitionsPage({ initialBatchId = null }) {
                   </tr>
                 </thead>
                 <tbody>
-                  {visibleDetailLines.length === 0 ? (
+                  {loading ? (
+                    <AdminTableRowSkeleton colSpan={5} rows={4} label="Loading batch lines" />
+                  ) : visibleDetailLines.length === 0 ? (
                     <tr>
                       <td colSpan={5} style={{ textAlign: 'center', color: '#786d62', padding: '28px' }}>
                         No lines match this filter.
@@ -1097,9 +1114,7 @@ export function AcquisitionsPage({ initialBatchId = null }) {
         </button>
       </div>
 
-      {loading ? (
-        <AdminTableSkeleton rows={5} withToolbar card label="Loading acquisitions workspace" />
-      ) : activeTab === 'suggestions' ? (
+      {activeTab === 'suggestions' ? (
         /* A-11: Suggestions & Inspection Side Panel */
         <>
           <AdminSearchBar
@@ -1146,7 +1161,8 @@ export function AcquisitionsPage({ initialBatchId = null }) {
                     { value: 'status_asc', label: 'Sort: Status' },
                   ],
                 }}
-                onRefresh={loadData}
+                onRefresh={() => loadData({ showSkeleton: true })}
+                refreshDisabled={loading}
               />
               <div className="acq-table-wrap">
                 <table className="acq-table">
@@ -1159,7 +1175,9 @@ export function AcquisitionsPage({ initialBatchId = null }) {
                     </tr>
                   </thead>
                   <tbody>
-                    {filteredGroups.length === 0 ? (
+                    {loading ? (
+                      <AdminTableRowSkeleton colSpan={4} rows={5} label="Loading suggestion groups" />
+                    ) : filteredGroups.length === 0 ? (
                       <tr>
                         <td colSpan={4} style={{ textAlign: 'center', color: '#786d62', padding: '28px' }}>
                           No student suggestion clusters match your filters.
@@ -1475,7 +1493,8 @@ export function AcquisitionsPage({ initialBatchId = null }) {
                     { value: 'copies_desc', label: 'Sort: Most Copies' },
                   ],
                 }}
-                onRefresh={loadData}
+                onRefresh={() => loadData({ showSkeleton: true })}
+                refreshDisabled={loading}
               />
               <div className="acq-table-wrap">
                 <table className="acq-table">
@@ -1488,7 +1507,9 @@ export function AcquisitionsPage({ initialBatchId = null }) {
                     </tr>
                   </thead>
                   <tbody>
-                    {filteredBatches.length === 0 ? (
+                    {loading ? (
+                      <AdminTableRowSkeleton colSpan={4} rows={5} label="Loading acquisition batches" />
+                    ) : filteredBatches.length === 0 ? (
                       <tr>
                         <td colSpan={4} style={{ textAlign: 'center', color: '#786d62', padding: '28px' }}>
                           No acquisition batches found. Click &ldquo;Create Batch&rdquo; to start a new draft.

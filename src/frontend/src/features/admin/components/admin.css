@@ -900,6 +900,21 @@
   white-space: nowrap;
 }
 
+.admin-icon-spin {
+  animation: adminSpin 0.8s linear infinite;
+}
+
+@keyframes adminSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-icon-spin {
+    animation: none;
+  }
+}
+
 /* Unified Filter Row (Selection Chips + Square-y Dropdowns) */
 .admin-filter-row {
   display: flex;

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '../../../lib/supabase'
+import { getCachedView, setCachedView } from '../../../lib/viewCache'
 import { useCart } from './useCart'
 import { BOOK_SAFE_COLUMNS, WISHLIST_MAX, getGreeting, rankBooksClient } from './cartHelpers'
 import {
@@ -16,7 +17,6 @@ import { BookCoverImage } from '../components/BookCoverImage'
 import './catalog.css'
 
 const PAGE_SIZE = 20
-const wishlistBooksCache = new Map()
 const CATEGORY_PILLS = ['All', 'Fiction', 'Non-Fiction', 'Science', 'Computer Science', 'Natural Sciences', 'Arts']
 
 const CATEGORY_FIELDS = {
@@ -112,18 +112,49 @@ export function CataloguePage({ profile, mode = 'discover', embedded = false, on
   const [hasNextPage, setHasNextPage] = useState(false)
   const [showFilters, setShowFilters] = useState(false)
 
-  const wishlistCacheKey = mode === 'wishlist' ? wishlistIds.join(',') : ''
-  const cachedWishlistBooks = mode === 'wishlist' ? wishlistBooksCache.get(wishlistCacheKey) : undefined
-  const [books, setBooks] = useState(() => cachedWishlistBooks || [])
-  const [popularBooks, setPopularBooks] = useState([])
+  const discoverCacheKey = mode === 'discover'
+    ? `reader:discover:${JSON.stringify({
+        q: debouncedQuery.trim(),
+        cat: selectedCategory,
+        field: fieldFilter,
+        col: collectionFilter,
+        lang: languageFilter,
+        avail: availableOnly,
+        ymin: yearMin,
+        ymax: yearMax,
+        sort: sortBy,
+        page,
+      })}`
+    : ''
+  const wishlistCacheKey = mode === 'wishlist' ? `reader:wishlist:${wishlistIds.join(',')}` : ''
+  const activeCacheKey = mode === 'wishlist' ? wishlistCacheKey : discoverCacheKey
+  const initialCached = getCachedView(activeCacheKey)
+  const [books, setBooks] = useState(() => (
+    mode === 'wishlist'
+      ? (initialCached || [])
+      : (initialCached?.books || [])
+  ))
+  const [popularBooks, setPopularBooks] = useState(() => (
+    mode === 'discover' ? (getCachedView('reader:discover:popular') || []) : []
+  ))
   const [loading, setLoading] = useState(() => (
-    mode === 'wishlist' ? (wishlistIds.length > 0 && cachedWishlistBooks === undefined) : true
+    mode === 'wishlist'
+      ? (wishlistIds.length > 0 && initialCached === undefined)
+      : initialCached === undefined
   ))
   const [hasLoadedOnce, setHasLoadedOnce] = useState(() => (
-    mode === 'wishlist' && (wishlistIds.length === 0 || cachedWishlistBooks !== undefined)
+    mode === 'wishlist'
+      ? (wishlistIds.length === 0 || initialCached !== undefined)
+      : initialCached !== undefined
   ))
   const hasLoadedOnceRef = useRef(hasLoadedOnce)
   const [error, setError] = useState(null)
+
+  useEffect(() => {
+    if (mode === 'discover' && initialCached?.hasNextPage !== undefined) {
+      setHasNextPage(initialCached.hasNextPage)
+    }
+  }, [mode, initialCached])
 
   useEffect(() => {
     hasLoadedOnceRef.current = hasLoadedOnce
@@ -175,7 +206,10 @@ export function CataloguePage({ profile, mode = 'discover', embedded = false, on
       .order('added_at', { ascending: false })
       .limit(8)
       .then(({ data }) => {
-        if (active && data) setPopularBooks(data)
+        if (active && data) {
+          setCachedView('reader:discover:popular', data)
+          setPopularBooks(data)
+        }
       })
     return () => {
       active = false
@@ -194,8 +228,8 @@ export function CataloguePage({ profile, mode = 'discover', embedded = false, on
           setLoading(false)
           return
         }
-        const key = wishlistIds.join(',')
-        if (!wishlistBooksCache.has(key) && !hasLoadedOnceRef.current) {
+        const key = `reader:wishlist:${wishlistIds.join(',')}`
+        if (getCachedView(key) === undefined && !hasLoadedOnceRef.current) {
           setLoading(true)
         }
         const { data, error: wlErr } = await supabase
@@ -206,14 +240,21 @@ export function CataloguePage({ profile, mode = 'discover', embedded = false, on
           .order('title', { ascending: true })
         if (wlErr) throw wlErr
         const rows = data || []
-        wishlistBooksCache.set(key, rows)
+        setCachedView(key, rows)
         setBooks(rows)
         setHasNextPage(false)
         setLoading(false)
         return
       }
 
-      setLoading(true)
+      const cachedDiscover = getCachedView(discoverCacheKey)
+      if (cachedDiscover) {
+        setBooks(cachedDiscover.books)
+        setHasNextPage(cachedDiscover.hasNextPage)
+        setHasLoadedOnce(true)
+      } else if (!hasLoadedOnceRef.current) {
+        setLoading(true)
+      }
 
       const offset = (page - 1) * PAGE_SIZE
       const { data, error: rpcErr } = await supabase.rpc('rpc_search_books', {
@@ -231,8 +272,11 @@ export function CataloguePage({ profile, mode = 'discover', embedded = false, on
       })
 
       if (!rpcErr && data) {
-        setHasNextPage(data.length > PAGE_SIZE)
-        setBooks(data.slice(0, PAGE_SIZE))
+        const nextHasMore = data.length > PAGE_SIZE
+        const slice = data.slice(0, PAGE_SIZE)
+        setCachedView(discoverCacheKey, { books: slice, hasNextPage: nextHasMore })
+        setHasNextPage(nextHasMore)
+        setBooks(slice)
         setLoading(false)
         return
       }
@@ -265,8 +309,11 @@ export function CataloguePage({ profile, mode = 'discover', embedded = false, on
       } else if (sortBy === 'popularity') {
         list = [...list].sort((a, b) => (b.popularity_score || 0) - (a.popularity_score || 0))
       }
-      setHasNextPage(list.length > offset + PAGE_SIZE)
-      setBooks(list.slice(offset, offset + PAGE_SIZE))
+      const nextHasMore = list.length > offset + PAGE_SIZE
+      const slice = list.slice(offset, offset + PAGE_SIZE)
+      setCachedView(discoverCacheKey, { books: slice, hasNextPage: nextHasMore })
+      setHasNextPage(nextHasMore)
+      setBooks(slice)
     } catch (err) {
       setError(err.message || 'Search is temporarily limited. Please retry.')
     } finally {
@@ -276,6 +323,7 @@ export function CataloguePage({ profile, mode = 'discover', embedded = false, on
   }, [
     mode,
     wishlistIds,
+    discoverCacheKey,
     page,
     debouncedQuery,
     selectedCategory,

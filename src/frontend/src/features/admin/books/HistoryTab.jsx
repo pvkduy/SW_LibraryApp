@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { api } from '../../../lib/api'
 import { supabase } from '../../../lib/supabase'
+import { getCachedView, setCachedView } from '../../../lib/viewCache'
 // Side-effect import: also keeps the module order stable for Vite's HMR.
 import './booksIcons'
 import { IconCalendar, IconHistory, IconRefresh } from './booksIcons'
@@ -56,19 +57,31 @@ export function HistoryTab({ onOpenWriteoff, onOpenCatalog, onOpenBatch }) {
   const [start, setStart] = useState('')
   const [end, setEnd] = useState('')
   const [page, setPage] = useState(1)
-  const [rows, setRows] = useState([])
-  const [coverByBookId, setCoverByBookId] = useState({})
-  const [total, setTotal] = useState(0)
+  const cacheKey = `admin:books:history:${group}:${search}:${start}:${end}:${page}`
+  const initialHistory = getCachedView(cacheKey)
+  const [rows, setRows] = useState(() => initialHistory?.rows || [])
+  const [coverByBookId, setCoverByBookId] = useState(() => initialHistory?.coverByBookId || {})
+  const [total, setTotal] = useState(() => initialHistory?.total || 0)
   const [selectedId, setSelectedId] = useState(null)
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(() => initialHistory === undefined)
   const [busy, setBusy] = useState(false)
   const [showExportModal, setShowExportModal] = useState(false)
   const [feedback, setFeedback] = useState(null)
 
   const selected = useMemo(() => rows.find((row) => row.id === selectedId) ?? null, [rows, selectedId])
 
-  const load = useCallback(async () => {
-    setLoading(true)
+  const load = useCallback(async ({ showSkeleton = false } = {}) => {
+    const existing = getCachedView(cacheKey)
+    if (showSkeleton) {
+      setLoading(true)
+    } else if (existing) {
+      setRows(existing.rows)
+      setTotal(existing.total)
+      if (existing.coverByBookId) setCoverByBookId(existing.coverByBookId)
+      setLoading(false)
+    } else {
+      setLoading(true)
+    }
     try {
       const response = await api.invoke('inventory-history', {
         q: search || null,
@@ -80,26 +93,28 @@ export function HistoryTab({ onOpenWriteoff, onOpenCatalog, onOpenBatch }) {
       })
       const data = response.data ?? {}
       const loadedRows = data.rows ?? []
+      const nextTotal = Number(data.total ?? 0)
       setRows(loadedRows)
-      setTotal(Number(data.total ?? 0))
+      setTotal(nextTotal)
       setSelectedId((current) => (current && loadedRows.some((row) => row.id === current) ? current : null))
       const bookIds = Array.from(new Set(loadedRows.map((row) => row.book_id).filter(Boolean)))
+      let nextCovers = existing?.coverByBookId || {}
       if (bookIds.length > 0) {
         const { data: coverRows } = await supabase.from('books').select('id, cover_path').in('id', bookIds)
         if (Array.isArray(coverRows)) {
-          setCoverByBookId((prev) => {
-            const next = { ...prev }
-            for (const b of coverRows) next[b.id] = b.cover_path ?? null
-            return next
-          })
+          const merged = { ...nextCovers }
+          for (const b of coverRows) merged[b.id] = b.cover_path ?? null
+          nextCovers = merged
+          setCoverByBookId((prev) => ({ ...prev, ...merged }))
         }
       }
+      setCachedView(cacheKey, { rows: loadedRows, total: nextTotal, coverByBookId: nextCovers })
     } catch (error) {
       setFeedback({ type: 'error', message: error.message })
     } finally {
       setLoading(false)
     }
-  }, [end, group, page, search, start])
+  }, [cacheKey, end, group, page, search, start])
 
   useEffect(() => {
     load()
@@ -264,7 +279,8 @@ export function HistoryTab({ onOpenWriteoff, onOpenCatalog, onOpenBatch }) {
                 {formatTableCount(total, 'transaction', 'transactions')}
               </>
             )}
-            onRefresh={load}
+            onRefresh={() => load({ showSkeleton: true })}
+            refreshDisabled={loading}
           />
 
           <div className="books-table-scroll">

@@ -4,6 +4,7 @@ import { AdminFilterSelect, AdminSearchBar, AdminTablePagination, AdminTableTool
 import { AdminBookCover } from '../components/AdminBookCover'
 import { AdminTableRowSkeleton } from '../components/AdminSkeletons'
 import { supabase } from '../../../lib/supabase'
+import { getCachedView, setCachedView } from '../../../lib/viewCache'
 import {
   CONDITIONS,
   COPY_STATUSES,
@@ -27,8 +28,6 @@ const SORT_OPTIONS = [
 ]
 
 export function CopiesTab({ focusBookId, onClearFocus }) {
-  const [rows, setRows] = useState([])
-  const [total, setTotal] = useState(0)
   const [page, setPage] = useState(1)
   const [searchInput, setSearchInput] = useState('')
   const searchRef = useRef(null)
@@ -38,9 +37,13 @@ export function CopiesTab({ focusBookId, onClearFocus }) {
   const [shelf, setShelf] = useState('all')
   const [shelves, setShelves] = useState([])
   const [sort, setSort] = useState('created_desc')
+  const cacheKey = `admin:books:copies:${focusBookId || ''}:${page}:${search}:${status}:${condition}:${shelf}:${sort}`
+  const initialCopies = getCachedView(cacheKey)
+  const [rows, setRows] = useState(() => initialCopies?.rows || [])
+  const [total, setTotal] = useState(() => initialCopies?.total || 0)
   const [selectedId, setSelectedId] = useState(null)
   const [checked, setChecked] = useState(() => new Set())
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(() => initialCopies === undefined)
   const [feedback, setFeedback] = useState(null)
   const [targetStatus, setTargetStatus] = useState('available')
   const [reason, setReason] = useState('')
@@ -91,8 +94,17 @@ export function CopiesTab({ focusBookId, onClearFocus }) {
     return (data ?? []).map((book) => book.id)
   }, [])
 
-  const loadCopies = useCallback(async () => {
-    setLoading(true)
+  const loadCopies = useCallback(async ({ showSkeleton = false } = {}) => {
+    const existing = getCachedView(cacheKey)
+    if (showSkeleton) {
+      setLoading(true)
+    } else if (existing) {
+      setRows(existing.rows)
+      setTotal(existing.total)
+      setLoading(false)
+    } else {
+      setLoading(true)
+    }
     try {
       const safeSearch = search.replace(/[,()]/g, ' ').trim()
       const bookIds = await resolveBookIds(safeSearch)
@@ -119,15 +131,18 @@ export function CopiesTab({ focusBookId, onClearFocus }) {
       const from = (page - 1) * PAGE_SIZE
       const { data, error, count } = await query.range(from, from + PAGE_SIZE - 1)
       if (error) throw error
-      setRows(data ?? [])
-      setTotal(count ?? 0)
-      setSelectedId((current) => (current && (data ?? []).some((row) => row.id === current) ? current : null))
+      const nextRows = data ?? []
+      const nextTotal = count ?? 0
+      setCachedView(cacheKey, { rows: nextRows, total: nextTotal })
+      setRows(nextRows)
+      setTotal(nextTotal)
+      setSelectedId((current) => (current && nextRows.some((row) => row.id === current) ? current : null))
     } catch (error) {
       setFeedback({ type: 'error', message: error.message })
     } finally {
       setLoading(false)
     }
-  }, [condition, focusBookId, page, resolveBookIds, search, shelf, sort, status])
+  }, [cacheKey, condition, focusBookId, page, resolveBookIds, search, shelf, sort, status])
 
   useEffect(() => {
     loadCopies()
@@ -343,7 +358,8 @@ export function CopiesTab({ focusBookId, onClearFocus }) {
               ariaLabel: 'Sort copies',
               options: SORT_OPTIONS,
             }}
-            onRefresh={refresh}
+            onRefresh={() => loadCopies({ showSkeleton: true })}
+            refreshDisabled={loading}
           />
 
           <div className="books-table-scroll">

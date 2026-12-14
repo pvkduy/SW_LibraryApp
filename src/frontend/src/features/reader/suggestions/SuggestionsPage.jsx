@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { api } from '../../../lib/api'
 import { supabase } from '../../../lib/supabase'
+import { getCachedView, setCachedView } from '../../../lib/viewCache'
 import { formatDate } from '../../../lib/dateFormat'
 import { isValidIsbn, normalizeIsbn } from '../catalog/cartHelpers'
 import { BookCoverImage } from '../components/BookCoverImage'
@@ -51,8 +52,10 @@ export function SuggestionsPage({
   onOpenBook,
 }) {
   const [activeTab, setActiveTab] = useState('new') // 'new' | 'history'
-  const [suggestions, setSuggestions] = useState([])
-  const [loadingList, setLoadingList] = useState(true)
+  const suggCacheKey = user?.id ? `reader:suggestions:${user.id}` : ''
+  const cachedSuggestions = getCachedView(suggCacheKey)
+  const [suggestions, setSuggestions] = useState(() => cachedSuggestions || [])
+  const [loadingList, setLoadingList] = useState(() => cachedSuggestions === undefined)
 
   // Form state
   const [title, setTitle] = useState(initialPrefill?.title || '')
@@ -89,7 +92,7 @@ export function SuggestionsPage({
 
   const loadMySuggestions = useCallback(async () => {
     if (!user?.id) return
-    setLoadingList(true)
+    if (getCachedView(suggCacheKey) === undefined) setLoadingList(true)
     try {
       const { data, error } = await supabase
         .from('suggestions')
@@ -98,13 +101,15 @@ export function SuggestionsPage({
         .order('created_at', { ascending: false })
 
       if (error) throw error
-      setSuggestions(data || [])
+      const rows = data || []
+      setCachedView(suggCacheKey, rows)
+      setSuggestions(rows)
     } catch (err) {
       setFeedback({ type: 'error', message: err?.message || 'Unable to load your suggestions.' })
     } finally {
       setLoadingList(false)
     }
-  }, [user?.id])
+  }, [user?.id, suggCacheKey])
 
   useEffect(() => {
     loadMySuggestions()

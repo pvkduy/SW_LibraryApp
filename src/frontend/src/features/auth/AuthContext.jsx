@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { clearPersistedAuthFlag, setAuthPersistence, supabase } from '../../lib/supabase'
 import { api } from '../../lib/api'
+import { clearViewCache } from '../../lib/viewCache'
 
 const AuthContext = createContext(null)
 const PROFILE_SELECT =
@@ -44,6 +45,7 @@ export function AuthProvider({ children }) {
       authReqIdRef.current += 1
       inFlightRef.current = null
       currentUidRef.current = null
+      clearViewCache()
       if (!mountedRef.current) return null
       setSession(null)
       setProfile(null)
@@ -73,6 +75,9 @@ export function AuthProvider({ children }) {
         inFlightRef.current = null
       }
       if (!mountedRef.current || reqId !== authReqIdRef.current) return null
+      if (currentUidRef.current && currentUidRef.current !== nextUid) {
+        clearViewCache()
+      }
       currentUidRef.current = nextUid
       setSession(entry.session)
       setProfile(nextProfile)
@@ -202,6 +207,7 @@ export function AuthProvider({ children }) {
     authReqIdRef.current += 1
     inFlightRef.current = null
     currentUidRef.current = null
+    clearViewCache()
     await supabase.auth.signOut()
     clearPersistedAuthFlag()
     setIsPasswordRecovery(false)

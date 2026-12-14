@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback, useMemo } from 'react'
 import { supabase } from '../../../lib/supabase'
 import { api } from '../../../lib/api'
+import { getCachedView, setCachedView } from '../../../lib/viewCache'
 import { formatDate, formatDateTime, formatDayMonth } from '../../../lib/dateFormat'
 import { useSlidingIndicator } from '../../../lib/useSlidingIndicator'
 import { IconBell, IconCalendar, IconAlertTriangle } from '../components/AdminIcons'
@@ -96,7 +97,8 @@ export function QueuesPage({ onOpenStudent }) {
   const [nowMs, setNowMs] = useState(() => Date.now())
 
   // ---------------- UC-29 Queues state ----------------
-  const [reservations, setReservations] = useState([])
+  const cachedQueues = getCachedView('admin:queues')
+  const [reservations, setReservations] = useState(() => cachedQueues?.reservations || [])
   const [selectedBookId, setSelectedBookId] = useState(null)
   const [selectedResId, setSelectedResId] = useState(null)
   const [queueFilter, setQueueFilter] = useState('active') // 'active' | 'ready_for_pickup' | 'waiting' | 'closed' | 'all'
@@ -110,7 +112,7 @@ export function QueuesPage({ onOpenStudent }) {
   const [strikeLoading, setStrikeLoading] = useState(false)
 
   // ---------------- UC-30 Reminders state ----------------
-  const [reminderLoans, setReminderLoans] = useState([])
+  const [reminderLoans, setReminderLoans] = useState(() => cachedQueues?.reminderLoans || [])
   const [reminderGroupBy, setReminderGroupBy] = useState('day') // 'day' | 'week'
   const [reminderFilter, setReminderFilter] = useState('all') // 'all' | 'due_soon' | 'overdue_lt7' | 'overdue_7_14' | 'overdue_gt14'
   const [reminderSearch, setReminderSearch] = useState('')
@@ -119,7 +121,7 @@ export function QueuesPage({ onOpenStudent }) {
   const [singleOverrideModal, setSingleOverrideModal] = useState(null) // { loan, lastRemindedAt }
 
   // Shared feedback & loading
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(() => cachedQueues === undefined)
   const [actionLoading, setActionLoading] = useState(false)
   const [actionFeedback, setActionFeedback] = useState(null)
   const [loadError, setLoadError] = useState(null)
@@ -159,8 +161,10 @@ export function QueuesPage({ onOpenStudent }) {
       if (loanErr) throw loanErr
 
       const safeRes = resData || []
+      const safeLoans = loanData || []
+      setCachedView('admin:queues', { reservations: safeRes, reminderLoans: safeLoans })
       setReservations(safeRes)
-      setReminderLoans(loanData || [])
+      setReminderLoans(safeLoans)
     } catch (err) {
       setLoadError(err?.message || 'Unable to load queues and reminders data.')
     } finally {

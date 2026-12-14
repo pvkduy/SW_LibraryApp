@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../../../lib/supabase'
 import { api } from '../../../lib/api'
+import { getCachedView, setCachedView } from '../../../lib/viewCache'
 import { formatDate } from '../../../lib/dateFormat'
 import { useCart } from '../catalog/useCart'
 import { BackArrowIcon, ChevronDownIcon, ShelfBookLogo } from '../catalog/CatalogIcons'
@@ -9,7 +10,6 @@ import './reservations.css'
 
 const MAX_ACTIVE_RESERVATIONS = 3
 const MAX_QUEUE_DEPTH = 5
-const reservationsCache = new Map()
 
 function formatHoldRemaining(holdUntil, nowMs) {
   if (!holdUntil) return { label: 'Ready to Pickup (48 hrs left)', urgent: false, expired: false }
@@ -54,7 +54,7 @@ export function ReservationsPage({
   onCountChange,
 }) {
   const { canReserve } = useCart()
-  const cachedReservations = profile?.id ? reservationsCache.get(profile.id) : undefined
+  const cachedReservations = profile?.id ? getCachedView(`reader:reservations:${profile.id}`) : undefined
   const [reservations, setReservations] = useState(() => cachedReservations || [])
   const [loading, setLoading] = useState(() => cachedReservations === undefined)
   const [toast, setToast] = useState(null)
@@ -116,7 +116,7 @@ export function ReservationsPage({
 
       if (error) throw error
       const rows = data || []
-      reservationsCache.set(user.id, rows)
+      setCachedView(`reader:reservations:${user.id}`, rows)
       setReservations(rows)
       const activeCount = rows.filter((r) => r.status === 'ready_for_pickup' || r.status === 'waiting').length
       onCountChange?.(activeCount)
@@ -128,7 +128,7 @@ export function ReservationsPage({
   }, [onCountChange])
 
   useEffect(() => {
-    const hasCache = Boolean(profile?.id && reservationsCache.has(profile.id))
+    const hasCache = Boolean(profile?.id && getCachedView(`reader:reservations:${profile.id}`) !== undefined)
     const t = window.setTimeout(() => {
       loadReservations({ silent: hasCache })
     }, 0)
@@ -513,20 +513,22 @@ export function ReservationsPage({
 }
 
 export function ReservationQueueDetailPage({ bookInfo, profile, onBack }) {
-  const [entries, setEntries] = useState([])
-  const [bookMeta, setBookMeta] = useState(bookInfo || null)
-  const [avatarUrls, setAvatarUrls] = useState({})
-  const [loading, setLoading] = useState(true)
-
   const bookId = bookInfo?.id || null
+  const queueCacheKey = bookId ? `reader:queueDetail:${bookId}` : ''
+  const cachedQueue = getCachedView(queueCacheKey)
+  const [entries, setEntries] = useState(() => cachedQueue?.entries || [])
+  const [bookMeta, setBookMeta] = useState(() => ({ ...(cachedQueue?.bookMeta || {}), ...(bookInfo || {}) }))
+  const [avatarUrls, setAvatarUrls] = useState(() => cachedQueue?.avatarUrls || {})
+  const [loading, setLoading] = useState(() => cachedQueue === undefined)
+
   const myPosition = bookInfo?.myPosition ?? null
   const totalQueue = bookInfo?.totalQueue ?? 0
   const myFullName = profile?.full_name || 'You'
   const myStudentId = profile?.student_id || 'MEMBER'
 
-  const loadQueue = useCallback(async () => {
+  const loadQueue = useCallback(async ({ silent = false } = {}) => {
     if (!bookId) return
-    setLoading(true)
+    if (!silent && getCachedView(queueCacheKey) === undefined) setLoading(true)
     try {
       const { data, error } = await supabase.rpc('rpc_get_book_queue', {
         p_book_id: bookId,
@@ -534,11 +536,14 @@ export function ReservationQueueDetailPage({ bookInfo, profile, onBack }) {
       if (!error && data?.success) {
         const list = Array.isArray(data.entries) ? data.entries : []
         setEntries(list)
+        let nextBookMeta = bookInfo || null
         if (data.book) {
+          nextBookMeta = { ...(bookInfo || {}), ...data.book }
           setBookMeta((prev) => ({ ...prev, ...data.book }))
         }
         // Resolve signed avatar URLs for members with avatar_path
         const paths = [...new Set(list.map((e) => e.avatar_path).filter(Boolean))]
+        let resolvedAvatars = {}
         if (paths.length > 0) {
           const resolved = {}
           await Promise.all(
@@ -551,8 +556,10 @@ export function ReservationQueueDetailPage({ bookInfo, profile, onBack }) {
               }
             }),
           )
+          resolvedAvatars = resolved
           setAvatarUrls(resolved)
         }
+        setCachedView(queueCacheKey, { entries: list, bookMeta: nextBookMeta, avatarUrls: resolvedAvatars })
         return
       }
       throw error || new Error('Queue RPC unavailable')
@@ -575,14 +582,14 @@ export function ReservationQueueDetailPage({ bookInfo, profile, onBack }) {
     } finally {
       setLoading(false)
     }
-  }, [bookId, myPosition, totalQueue, myFullName, myStudentId])
+  }, [bookId, bookInfo, myPosition, totalQueue, myFullName, myStudentId, queueCacheKey])
 
   useEffect(() => {
     const t = window.setTimeout(() => {
-      loadQueue()
+      loadQueue({ silent: getCachedView(queueCacheKey) !== undefined })
     }, 0)
     return () => window.clearTimeout(t)
-  }, [loadQueue])
+  }, [loadQueue, queueCacheKey])
 
   useEffect(() => {
     if (!bookInfo?.id) return undefined

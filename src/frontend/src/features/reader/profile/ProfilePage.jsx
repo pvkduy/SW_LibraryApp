@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { isValidPassword } from '@shelfhelp/shared'
 import { api } from '../../../lib/api'
 import { supabase } from '../../../lib/supabase'
+import { clearViewCache, getCachedView, setCachedView } from '../../../lib/viewCache'
 import { formatDate as formatNumericDate, formatDateTime } from '../../../lib/dateFormat'
 import { BackArrowIcon, ReceiptIcon, ShelfBookLogo } from '../catalog/CatalogIcons'
 import { SessionsSkeleton } from '../components/ReaderSkeletons'
@@ -10,7 +11,6 @@ import './profile.css'
 const EMPTY_PASSWORDS = { current: '', next: '', confirm: '' }
 const PHONE_PATTERN = /^[0-9+\s().-]{9,15}$/
 const AVATAR_URL_TTL_MS = 10 * 60 * 1000
-const accountCache = new Map()
 
 function Icon({ name, size = 18 }) {
   const paths = {
@@ -700,27 +700,31 @@ function MembershipHistory({ history }) {
   )
 }
 
-function Sessions({ onBack, onSignOutCurrent }) {
+function Sessions({ userId, onBack, onSignOutCurrent }) {
   const [renderedAt] = useState(() => Date.now())
-  const [sessions, setSessions] = useState([])
-  const [loading, setLoading] = useState(true)
+  const cacheKey = userId ? `reader:sessions:${userId}` : 'reader:sessions:self'
+  const cachedSessions = getCachedView(cacheKey)
+  const [sessions, setSessions] = useState(() => cachedSessions || [])
+  const [loading, setLoading] = useState(() => cachedSessions === undefined)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [pending, setPending] = useState(null)
 
-  const load = async () => {
-    setLoading(true)
+  const load = async ({ silent = false } = {}) => {
+    if (!silent && getCachedView(cacheKey) === undefined) setLoading(true)
     setError('')
     try {
       const data = await api.invoke('list-sessions')
-      setSessions(data.sessions || [])
+      const rows = data.sessions || []
+      setCachedView(cacheKey, rows)
+      setSessions(rows)
     } catch {
       setError('Active sessions are temporarily unavailable. You can still sign out of this device.')
     } finally {
       setLoading(false)
     }
   }
-  useEffect(() => { load() }, [])
+  useEffect(() => { load({ silent: getCachedView(cacheKey) !== undefined }) }, [])
 
   const revoke = async () => {
     const all = pending === 'all'
@@ -800,7 +804,7 @@ function Sessions({ onBack, onSignOutCurrent }) {
 }
 
 export function ProfilePage({ user, profile, initialScreen = 'overview', onRefreshProfile, onLogout }) {
-  const cached = profile?.id ? accountCache.get(profile.id) : null
+  const cached = profile?.id ? getCachedView(`reader:account:${profile.id}`) : null
   const [screen, setScreen] = useState(initialScreen)
   const [membership, setMembership] = useState(() => cached?.membership ?? null)
   const [history, setHistory] = useState(() => cached?.history ?? [])
@@ -825,7 +829,7 @@ export function ProfilePage({ user, profile, initialScreen = 'overview', onRefre
     const activeProfile = profileOverride || profile
     if (!activeProfile?.id) return
     const now = new Date().toISOString()
-    const existing = accountCache.get(activeProfile.id)
+    const existing = getCachedView(`reader:account:${activeProfile.id}`)
     const canReuseAvatar = (
       !forceAvatar
       && Boolean(activeProfile.avatar_path)
@@ -882,7 +886,7 @@ export function ProfilePage({ user, profile, initialScreen = 'overview', onRefre
       }
     }
 
-    accountCache.set(activeProfile.id, {
+    setCachedView(`reader:account:${activeProfile.id}`, {
       membership: nextMembership,
       history: nextHistory,
       quota: nextQuota,
@@ -904,7 +908,7 @@ export function ProfilePage({ user, profile, initialScreen = 'overview', onRefre
   useEffect(() => {
     let cancelled = false
     if (!profile?.id) return undefined
-    if (!accountCache.get(profile.id)) setAccountReady(false)
+    if (!getCachedView(`reader:account:${profile.id}`)) setAccountReady(false)
     loadAccount({ isCancelled: () => cancelled })
     return () => { cancelled = true }
   }, [profile?.id, profile?.avatar_path, profile?.updated_at, profile?.debt_outstanding])
@@ -938,9 +942,10 @@ export function ProfilePage({ user, profile, initialScreen = 'overview', onRefre
   if (screen === 'sessions') {
     return (
       <Sessions
+        userId={profile?.id || user?.id}
         onBack={() => setScreen('overview')}
         onSignOutCurrent={() => {
-          accountCache.clear()
+          clearViewCache()
           onLogout()
         }}
       />

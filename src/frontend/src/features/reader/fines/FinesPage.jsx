@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../../../lib/supabase'
+import { getCachedView, setCachedView } from '../../../lib/viewCache'
 import { formatDate } from '../../../lib/dateFormat'
 import { useSlidingIndicator } from '../../../lib/useSlidingIndicator'
 import { formatVnd } from '../catalog/cartHelpers'
@@ -57,17 +58,20 @@ export function FinesPage({
   onTabChange,
   onStartFineCheckout,
 }) {
-  const [charges, setCharges] = useState([])
-  const [receipts, setReceipts] = useState([])
-  const [loading, setLoading] = useState(true)
+  const uid = user?.id || profile?.id || null
+  const cacheKey = uid ? `reader:fines:${uid}` : ''
+  const cachedFines = getCachedView(cacheKey)
+  const [charges, setCharges] = useState(() => cachedFines?.charges || [])
+  const [receipts, setReceipts] = useState(() => cachedFines?.receipts || [])
+  const [loading, setLoading] = useState(() => cachedFines === undefined)
   const [selectedChargeIds, setSelectedChargeIds] = useState([])
   const [selectedReceipt, setSelectedReceipt] = useState(null)
   const [inlineCheckoutCharges, setInlineCheckoutCharges] = useState(null)
   const [activeTab, setActiveTab] = useState(initialTab) // unpaid | history
   const finesTabsSlider = useSlidingIndicator(activeTab, `${charges.length}:${receipts.length}`)
 
-  const loadData = async () => {
-    setLoading(true)
+  const loadData = async ({ silent = false } = {}) => {
+    if (!silent && getCachedView(cacheKey) === undefined) setLoading(true)
     try {
       const { data: { user: authUser } } = await supabase.auth.getUser()
       if (!authUser) return
@@ -120,8 +124,11 @@ export function FinesPage({
           .order('created_at', { ascending: false }),
       ])
 
-      setCharges(chData || [])
-      setReceipts((rcData || []).filter((receipt) => FINE_RECEIPT_TYPES.has(receipt.type)))
+      const nextCharges = chData || []
+      const nextReceipts = (rcData || []).filter((receipt) => FINE_RECEIPT_TYPES.has(receipt.type))
+      setCachedView(`reader:fines:${authUser.id}`, { charges: nextCharges, receipts: nextReceipts })
+      setCharges(nextCharges)
+      setReceipts(nextReceipts)
     } catch (err) {
       console.error('Error loading fines:', err)
     } finally {
@@ -130,7 +137,7 @@ export function FinesPage({
   }
 
   useEffect(() => {
-    loadData()
+    loadData({ silent: getCachedView(cacheKey) !== undefined })
   }, [])
 
   const selectTab = (tab) => {

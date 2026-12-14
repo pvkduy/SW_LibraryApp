@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react'
 import { supabase } from '../../../lib/supabase'
 import { api } from '../../../lib/api'
+import { getCachedView, setCachedView } from '../../../lib/viewCache'
 import { formatDate, formatDateTime } from '../../../lib/dateFormat'
 import { formatVndInput, handleVndInputChange } from '../../../lib/currencyFormat'
 import { useSlidingIndicator } from '../../../lib/useSlidingIndicator'
@@ -100,9 +101,10 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
   const [drawerScannerTarget, setDrawerScannerTarget] = useState(null) // null | 'handover' | 'return'
 
   // Data states
-  const [loading, setLoading] = useState(true)
-  const [loanItems, setLoanItems] = useState([])
-  const [charges, setCharges] = useState([])
+  const cachedCirc = getCachedView('admin:circulation')
+  const [loading, setLoading] = useState(() => cachedCirc === undefined)
+  const [loanItems, setLoanItems] = useState(() => cachedCirc?.loanItems || [])
+  const [charges, setCharges] = useState(() => cachedCirc?.charges || [])
   const [selectedItem, setSelectedItem] = useState(null)
   const [selectedCharge, setSelectedCharge] = useState(null)
   const [checkedHandoverIds, setCheckedHandoverIds] = useState(() => new Set())
@@ -184,6 +186,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
 
       const safeItems = items || []
       const safeCharges = chgData || []
+      setCachedView('admin:circulation', { loanItems: safeItems, charges: safeCharges })
       setLoanItems(safeItems)
       setSelectedItem((prev) => safeItems.find((item) => item.id === prev?.id) || null)
       setCheckedHandoverIds((prev) => {

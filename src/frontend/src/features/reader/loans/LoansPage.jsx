@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../../../lib/supabase'
 import { api } from '../../../lib/api'
+import { getCachedView, setCachedView } from '../../../lib/viewCache'
 import { formatDate } from '../../../lib/dateFormat'
 import { formatVnd } from '../catalog/cartHelpers'
 import { FinesPage } from '../fines/FinesPage.jsx'
@@ -39,8 +40,11 @@ function getDaysRemaining(dueDate, now) {
 }
 
 export function LoansPage({ maxItems = 3, renewalsPerLoan = 1, renewalDays = 7, onProfileRefresh, profile, user, initialTab = 'active', finesInitialTab = 'unpaid', onTabChange, onFinesTabChange, onStartFineCheckout }) {
-  const [loans, setLoans] = useState([])
-  const [loading, setLoading] = useState(true)
+  const uid = user?.id || profile?.id || null
+  const cacheKey = uid ? `reader:loans:${uid}` : ''
+  const cachedLoans = getCachedView(cacheKey)
+  const [loans, setLoans] = useState(() => cachedLoans || [])
+  const [loading, setLoading] = useState(() => cachedLoans === undefined)
   const [localTab, setLocalTab] = useState(initialTab)
   const activeTab = onTabChange ? initialTab : localTab
   const [reviewLoan, setReviewLoan] = useState(null)
@@ -54,8 +58,8 @@ export function LoansPage({ maxItems = 3, renewalsPerLoan = 1, renewalDays = 7, 
     onTabChange?.(tab)
   }
 
-  const loadLoans = useCallback(async () => {
-    setLoading(true)
+  const loadLoans = useCallback(async ({ silent = false } = {}) => {
+    if (!silent && getCachedView(cacheKey) === undefined) setLoading(true)
     try {
       const { data: { user: authUser } } = await supabase.auth.getUser()
       if (!authUser) return
@@ -110,22 +114,24 @@ export function LoansPage({ maxItems = 3, renewalsPerLoan = 1, renewalDays = 7, 
         (reviewRows || []).filter((review) => review.loan_item_id).map((review) => [review.loan_item_id, review]),
       )
 
-      setLoans((data || []).map((item) => ({
+      const nextLoans = (data || []).map((item) => ({
         ...item,
         due_date: item.due_date || item.due_at,
         review: reviewsByLoan[item.id] || null,
-      })))
+      }))
+      setCachedView(`reader:loans:${authUser.id}`, nextLoans)
+      setLoans(nextLoans)
     } catch (err) {
       console.error('Error loading loans:', err)
       setMessage({ type: 'error', text: 'Could not load your loans. Please try again.' })
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [cacheKey])
 
   useEffect(() => {
-    loadLoans()
-  }, [loadLoans])
+    loadLoans({ silent: getCachedView(cacheKey) !== undefined })
+  }, [loadLoans, cacheKey])
 
   // Realtime subscription for own loan_items updates
   useEffect(() => {

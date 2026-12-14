@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../../../lib/supabase'
+import { getCachedView, setCachedView } from '../../../lib/viewCache'
 import { formatDate } from '../../../lib/dateFormat'
 import { IconBell, IconBooks, IconCalendar, IconQueues, IconCheck } from '../components/AdminIcons'
 import { AdminTablePagination } from '../components/AdminTableControls'
@@ -39,16 +40,26 @@ export function NotificationsPage({ user, profile }) {
   const uid = user?.id || profile?.id
   const [filter, setFilter] = useState('all')
   const [page, setPage] = useState(1)
-  const [notifications, setNotifications] = useState([])
-  const [total, setTotal] = useState(0)
-  const [unreadCount, setUnreadCount] = useState(0)
-  const [loading, setLoading] = useState(true)
+  const cacheKey = uid ? `admin:notifications:${uid}:${filter}:${page}` : ''
+  const cached = getCachedView(cacheKey)
+  const [notifications, setNotifications] = useState(() => cached?.notifications || [])
+  const [total, setTotal] = useState(() => cached?.total || 0)
+  const [unreadCount, setUnreadCount] = useState(() => cached?.unreadCount || 0)
+  const [loading, setLoading] = useState(() => cached === undefined)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
 
-  const loadNotifications = useCallback(async () => {
+  const loadNotifications = useCallback(async ({ silent = false } = {}) => {
     if (!uid) return
-    setLoading(true)
+    const existing = getCachedView(cacheKey)
+    if (existing) {
+      setNotifications(existing.notifications)
+      setTotal(existing.total)
+      setUnreadCount(existing.unreadCount)
+      setLoading(false)
+    } else if (!silent) {
+      setLoading(true)
+    }
     setError('')
     const from = (page - 1) * PAGE_SIZE
     let query = supabase
@@ -66,14 +77,18 @@ export function NotificationsPage({ user, profile }) {
     if (listResult.error) {
       setError('Notifications are temporarily unavailable. Please try again.')
     } else {
-      setNotifications(listResult.data || [])
-      setTotal(listResult.count || 0)
+      const nextList = listResult.data || []
+      const nextTotal = listResult.count || 0
+      const nextUnread = unreadResult.error ? (existing?.unreadCount || 0) : (unreadResult.count || 0)
+      setNotifications(nextList)
+      setTotal(nextTotal)
+      setCachedView(cacheKey, { notifications: nextList, total: nextTotal, unreadCount: nextUnread })
     }
     if (!unreadResult.error) setUnreadCount(unreadResult.count || 0)
     setLoading(false)
-  }, [filter, page, uid])
+  }, [cacheKey, filter, page, uid])
 
-  useEffect(() => { loadNotifications() }, [loadNotifications])
+  useEffect(() => { loadNotifications({ silent: getCachedView(cacheKey) !== undefined }) }, [loadNotifications, cacheKey])
 
   useEffect(() => {
     if (!uid) return undefined
@@ -84,7 +99,7 @@ export function NotificationsPage({ user, profile }) {
         schema: 'public',
         table: 'notifications',
         filter: `uid=eq.${uid}`,
-      }, loadNotifications)
+      }, () => loadNotifications({ silent: true }))
       .subscribe()
     return () => { supabase.removeChannel(channel) }
   }, [loadNotifications, uid])

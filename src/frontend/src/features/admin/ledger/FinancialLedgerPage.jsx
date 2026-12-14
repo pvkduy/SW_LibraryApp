@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { api } from '../../../lib/api'
 import { supabase } from '../../../lib/supabase'
+import { getCachedView, setCachedView } from '../../../lib/viewCache'
 import { formatDate, formatDateTime } from '../../../lib/dateFormat'
 import { formatVndInput, handleVndInputChange } from '../../../lib/currencyFormat'
 import { useSlidingIndicator } from '../../../lib/useSlidingIndicator'
@@ -13,7 +14,7 @@ import {
   AdminTableToolbar,
   formatTableCount,
 } from '../components/AdminTableControls'
-import { AdminTableSkeleton } from '../components/AdminSkeletons'
+import { AdminTableRowSkeleton, AdminTableSkeleton } from '../components/AdminSkeletons'
 
 const PAGE_SIZE = 15
 
@@ -210,10 +211,11 @@ function printReceiptWindow(rc, isReversed, reversalRec, creatorName) {
 }
 
 export function FinancialLedgerPage({ profile }) {
-  const [receipts, setReceipts] = useState([])
-  const [students, setStudents] = useState([])
-  const [staffNames, setStaffNames] = useState({})
-  const [loading, setLoading] = useState(true)
+  const cachedLedger = getCachedView('admin:ledger')
+  const [receipts, setReceipts] = useState(() => cachedLedger?.receipts || [])
+  const [students, setStudents] = useState(() => cachedLedger?.students || [])
+  const [staffNames, setStaffNames] = useState(() => cachedLedger?.staffNames || {})
+  const [loading, setLoading] = useState(() => cachedLedger === undefined)
   const [errorMessage, setErrorMessage] = useState(null)
   const [feedback, setFeedback] = useState(null)
   const [todayIso] = useState(() => new Date().toISOString())
@@ -262,8 +264,8 @@ export function FinancialLedgerPage({ profile }) {
     return () => window.clearTimeout(timer)
   }, [feedback])
 
-  const loadFinancialData = useCallback(async () => {
-    setLoading(true)
+  const loadFinancialData = useCallback(async ({ showSkeleton = false } = {}) => {
+    if (showSkeleton || getCachedView('admin:ledger') === undefined) setLoading(true)
     setErrorMessage(null)
     try {
       const [{ data: rcData, error: rcErr }, { data: profData, error: profErr }] = await Promise.all([
@@ -292,7 +294,9 @@ export function FinancialLedgerPage({ profile }) {
         if (p.role === 'student') studentList.push(p)
       }
 
-      setReceipts(rcData || [])
+      const nextReceipts = rcData || []
+      setCachedView('admin:ledger', { receipts: nextReceipts, students: studentList, staffNames: staffMap })
+      setReceipts(nextReceipts)
       setStudents(studentList)
       setStaffNames(staffMap)
     } catch (err) {
@@ -701,7 +705,7 @@ export function FinancialLedgerPage({ profile }) {
         </button>
       </div>
 
-      {loading ? (
+      {loading && activeTab === 'manual' ? (
         <AdminTableSkeleton rows={5} withToolbar card label="Loading financial ledger" />
       ) : activeTab === 'manual' ? (
         /* ===================================================================== */
@@ -1082,7 +1086,8 @@ export function FinancialLedgerPage({ profile }) {
                     { value: 'type_asc', label: 'Sort: Type A→Z' },
                   ],
                 }}
-                onRefresh={loadFinancialData}
+                onRefresh={() => loadFinancialData({ showSkeleton: true })}
+                refreshDisabled={loading}
               />
 
               <div className="admin-table-scroll">
@@ -1100,7 +1105,9 @@ export function FinancialLedgerPage({ profile }) {
                   </tr>
                 </thead>
                 <tbody>
-                  {visibleReceipts.length === 0 ? (
+                  {loading ? (
+                    <AdminTableRowSkeleton colSpan={8} rows={6} label="Loading financial ledger" />
+                  ) : visibleReceipts.length === 0 ? (
                     <tr>
                       <td colSpan={8} style={{ padding: '28px', textAlign: 'center', color: '#6e665e' }}>
                         No receipts match the selected filters.
