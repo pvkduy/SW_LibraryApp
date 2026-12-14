@@ -334,22 +334,27 @@ export function ReservationsPage({
                 </button>
 
                 <div className="sh-res-body">
-                  {isReady ? (
-                    <span className={`sh-res-pill ${holdInfo?.urgent ? 'ready-urgent' : 'ready'}`}>
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                        <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm-1.2 14.3L7 12.5l1.4-1.4 2.4 2.4 5-5 1.4 1.4Z" />
-                      </svg>
-                      {holdInfo?.label}
-                    </span>
-                  ) : (
-                    <span className="sh-res-pill waiting">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <circle cx="12" cy="12" r="9" />
-                        <line x1="5.6" y1="5.6" x2="18.4" y2="18.4" />
-                      </svg>
-                      All Copies Checked Out
-                    </span>
-                  )}
+                  <div className="sh-res-pills">
+                    {isReady ? (
+                      <span className={`sh-res-pill ${holdInfo?.urgent ? 'ready-urgent' : 'ready'}`}>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                          <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm-1.2 14.3L7 12.5l1.4-1.4 2.4 2.4 5-5 1.4 1.4Z" />
+                        </svg>
+                        {holdInfo?.label}
+                      </span>
+                    ) : (
+                      <span className="sh-res-pill waiting">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <circle cx="12" cy="12" r="9" />
+                          <line x1="5.6" y1="5.6" x2="18.4" y2="18.4" />
+                        </svg>
+                        All Copies Checked Out
+                      </span>
+                    )}
+                    {book?.collection === 'premium' && (
+                      <span className="sh-res-badge-premium">Premium</span>
+                    )}
+                  </div>
 
                   <button
                     type="button"
