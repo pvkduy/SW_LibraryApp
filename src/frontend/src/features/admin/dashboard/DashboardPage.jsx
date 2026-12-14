@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { supabase } from '../../../lib/supabase'
 import './analytics.css'
+import { AdminBookCover } from '../components/AdminBookCover'
 import { AdminDashboardSkeleton } from '../components/AdminSkeletons'
 
 const PRESET_RANGES = [
@@ -81,6 +82,7 @@ export function DashboardPage() {
 
   const [kpis, setKpis] = useState(null)
   const [rankings, setRankings] = useState({ top_titles: [], category_trends: [] })
+  const [coverByBookId, setCoverByBookId] = useState({})
   const [loading, setLoading] = useState(true)
   const [errorMessage, setErrorMessage] = useState(null)
 
@@ -105,10 +107,22 @@ export function DashboardPage() {
       if (rankErr) throw rankErr
 
       setKpis(kpiData || null)
+      const topTitles = Array.isArray(rankData?.top_titles) ? rankData.top_titles : []
       setRankings({
-        top_titles: Array.isArray(rankData?.top_titles) ? rankData.top_titles : [],
+        top_titles: topTitles,
         category_trends: Array.isArray(rankData?.category_trends) ? rankData.category_trends : [],
       })
+      const topIds = Array.from(new Set(topTitles.map((item) => item.book_id).filter(Boolean)))
+      if (topIds.length > 0) {
+        const { data: coverRows } = await supabase.from('books').select('id, cover_path').in('id', topIds)
+        if (Array.isArray(coverRows)) {
+          const map = {}
+          for (const b of coverRows) map[b.id] = b.cover_path ?? null
+          setCoverByBookId(map)
+        }
+      } else {
+        setCoverByBookId({})
+      }
     } catch (err) {
       setErrorMessage(err?.message || 'Unable to load analytics dashboard.')
     } finally {
@@ -407,8 +421,13 @@ export function DashboardPage() {
                         <tr key={item.book_id}>
                           <td className="anly-rank-num">{String(idx + 1).padStart(2, '0')}</td>
                           <td>
-                            <div style={{ fontWeight: 700, color: '#241e19' }}>{item.title}</div>
-                            <div style={{ fontSize: '12px', color: '#84786c' }}>{item.authors || 'Unknown Author'}</div>
+                            <div className="admin-book-cell">
+                              <AdminBookCover coverPath={coverByBookId[item.book_id]} title={item.title} size="sm" />
+                              <div className="admin-book-cell-text">
+                                <div style={{ fontWeight: 700, color: '#241e19' }}>{item.title}</div>
+                                <div style={{ fontSize: '12px', color: '#84786c' }}>{item.authors || 'Unknown Author'}</div>
+                              </div>
+                            </div>
                           </td>
                           <td>
                             <span

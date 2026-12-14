@@ -5,6 +5,7 @@ import { formatDate, formatDateTime, formatDayMonth } from '../../../lib/dateFor
 import { useSlidingIndicator } from '../../../lib/useSlidingIndicator'
 import { IconBell, IconCalendar, IconAlertTriangle } from '../components/AdminIcons'
 import { AdminSearchBar, AdminTablePagination, AdminTableToolbar, formatTableCount } from '../components/AdminTableControls'
+import { AdminBookCover } from '../components/AdminBookCover'
 import { AdminTableRowSkeleton, AdminTableSkeleton } from '../components/AdminSkeletons'
 
 const QUEUE_PAGE_SIZE = 15
@@ -137,7 +138,7 @@ export function QueuesPage({ onOpenStudent }) {
           .from('reservations')
           .select(`
             id, status, queue_position, hold_until, pickup_code, cancellation_reason, cancelled_at, created_at,
-            books ( id, title, authors, replacement_price, shelf_location, isbn13, total_copies, available_copies ),
+            books ( id, title, authors, replacement_price, shelf_location, isbn13, cover_path, total_copies, available_copies ),
             copies ( id, barcode, status, shelf_location ),
             profiles:uid ( id, full_name, student_id, email, debt_outstanding, status, reservation_ban_until, reservation_strikes )
           `)
@@ -146,7 +147,7 @@ export function QueuesPage({ onOpenStudent }) {
           .from('loan_items')
           .select(`
             id, uid, status, due_at, due_date, handover_at, last_reminded_at,
-            books ( id, title, replacement_price ),
+            books ( id, title, cover_path, replacement_price ),
             copies ( id, barcode ),
             profiles:uid ( id, full_name, student_id, email, status, debt_outstanding )
           `)
@@ -702,11 +703,16 @@ export function QueuesPage({ onOpenStudent }) {
                         style={{ cursor: 'pointer' }}
                       >
                         <td>
-                          <div style={{ fontWeight: 700, color: '#241e19' }}>
-                            {group.book?.title || 'Unknown title'}
-                          </div>
-                          <div style={{ fontSize: '12px', color: '#72685e' }}>
-                            {group.book?.authors?.join(', ') || 'Unknown author'}
+                          <div className="admin-book-cell">
+                            <AdminBookCover book={group.book} size="sm" />
+                            <div className="admin-book-cell-text">
+                              <div style={{ fontWeight: 700, color: '#241e19' }}>
+                                {group.book?.title || 'Unknown title'}
+                              </div>
+                              <div style={{ fontSize: '12px', color: '#72685e' }}>
+                                {group.book?.authors?.join(', ') || 'Unknown author'}
+                              </div>
+                            </div>
                           </div>
                         </td>
                         <td>
@@ -771,14 +777,17 @@ export function QueuesPage({ onOpenStudent }) {
               <aside className="admin-drawer">
                 <div className="admin-queue-header">
                   <div className="admin-queue-header-top">
-                    <div style={{ minWidth: 0 }}>
-                      <div className="admin-queue-badges">
-                        {renderGroupStateBadge(selectedBookGroup)}
-                        {selectedBookGroup.book?.isbn13 && (
-                          <span className="admin-table-barcode">{selectedBookGroup.book.isbn13}</span>
-                        )}
+                    <div className="admin-book-cell" style={{ alignItems: 'flex-start', flex: 1 }}>
+                      <AdminBookCover book={selectedBookGroup.book} size="md" />
+                      <div style={{ minWidth: 0 }}>
+                        <div className="admin-queue-badges">
+                          {renderGroupStateBadge(selectedBookGroup)}
+                          {selectedBookGroup.book?.isbn13 && (
+                            <span className="admin-table-barcode">{selectedBookGroup.book.isbn13}</span>
+                          )}
+                        </div>
+                        <h2 className="admin-queue-title">{selectedBookGroup.book?.title || 'Unknown title'}</h2>
                       </div>
-                      <h2 className="admin-queue-title">{selectedBookGroup.book?.title || 'Unknown title'}</h2>
                     </div>
                     <button
                       type="button"
@@ -1142,13 +1151,18 @@ export function QueuesPage({ onOpenStudent }) {
                                 </div>
                               </td>
                               <td>
-                                <div style={{ fontWeight: 600 }}>{loan.books?.title}</div>
-                                <div style={{ marginTop: '4px' }}>
-                                  {loan.copies?.barcode ? (
-                                    <span className="admin-table-barcode">{loan.copies.barcode}</span>
-                                  ) : (
-                                    <span style={{ fontSize: '12px', color: '#9d9388' }}>N/A</span>
-                                  )}
+                                <div className="admin-book-cell">
+                                  <AdminBookCover book={loan.books} size="sm" />
+                                  <div className="admin-book-cell-text">
+                                    <div style={{ fontWeight: 600 }}>{loan.books?.title}</div>
+                                    <div style={{ marginTop: '4px' }}>
+                                      {loan.copies?.barcode ? (
+                                        <span className="admin-table-barcode">{loan.copies.barcode}</span>
+                                      ) : (
+                                        <span style={{ fontSize: '12px', color: '#9d9388' }}>N/A</span>
+                                      )}
+                                    </div>
+                                  </div>
                                 </div>
                               </td>
                               <td>

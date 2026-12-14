@@ -15,6 +15,7 @@
 | Date        | Version | Description                                                                                                              | Author          |
 | :---------- | :------ | :----------------------------------------------------------------------------------------------------------------------- | :-------------- |
 | 10/Dec/2026 | 1.0     | Consolidated PA5 change log relative to PA3/PA4 baselines: scope cuts, feature alignments, and final sync (`0031`)       | Nguyễn Anh Khôi |
+| 15/Dec/2026 | 1.1     | Synced UC-17 (`1.1 → 1.2`) and `Component.md` with extended ShelfHelp AI structured filtering/sorting and Premium badges | Nguyễn Anh Khôi |
 
 ---
 
@@ -32,7 +33,7 @@ This document summarizes all changes in `docs/management/PA5/` relative to the P
 | **UC-05** (Manage membership) | `1.0 → 1.1` | Replaced runtime `settings`/`settings_history` table reference (§3.1) with `@shelfhelp/shared` build-time defaults and env vars; snapshot immutability retained. |
 | **UC-10** (Check out books) | PA5 note | Corrected placeholder cron job `expire-held-items` (§3.3) to `job-hold-expiry` and `job-payment-expiry`. |
 | **UC-11** (Loans, charges & receipts) | `1.0 → 1.1` | Corrected cron job `accrue-overdue-fines` → `job-nightly-loans` (§3.1); aligned Payment History (§1.1, §2.1.3) to merge `receipts` with non-cancelled `loan_requests`/`payments` (without inserting zero-amount receipt rows), show pickup QR conditionally, and export PNG via **Save Receipt**. |
-| **UC-17** (AI research assistant) | `1.0 → 1.1` | Locked Google Gemini API; standardized `chats`/`chat_messages` + service-role `chat_usage_log` (tamper-proof `20/hr`, `100/day` limits); added chat **Rename** (≤80 chars); removed prompt chips & `level` badges; clarified study-nudge vs. refusal behavior. |
+| **UC-17** (AI research assistant) | `1.0 → 1.2` | Locked Google Gemini API; standardized `chats`/`chat_messages` + service-role `chat_usage_log` (tamper-proof `20/hr`, `100/day` limits); added chat **Rename** (≤80 chars); removed prompt chips & `level` badges; clarified study-nudge vs. refusal behavior; added server-enforced structured filtering/sorting (Standard/Premium `collection`, availability, language, category, year range, rating, page bounds, author, publisher, sort order, result count, and server-only active-loan exclusion), pure browse/filter queries, and `Premium` badges on recommended cards. |
 | **UC-19** (Catalog & copies) | `1.1 → 1.2` | Replaced async `embed-queue` worker and `book_embeddings` (§2.1, §3.3) with inline `save-book` sync via `embedding_hash` on `books.embedding` + one-time backfill script. |
 | **UC-32** (Manage active sessions) | `1.0` | Removed stale PA4 "not implemented" status banner (implemented in PA5). |
 | **Terminology alignment** | — | Reworded generic "Home dashboard" / `/search` / `/browse` references in UC-01, UC-02, UC-06, UC-07, UC-11, and UC-17 to **Catalog / Discover view (`/`)**. |

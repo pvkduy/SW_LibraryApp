@@ -1,9 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { api } from '../../../lib/api'
+import { supabase } from '../../../lib/supabase'
 // Side-effect import: also keeps the module order stable for Vite's HMR.
 import './booksIcons'
 import { IconCalendar, IconHistory, IconRefresh } from './booksIcons'
 import { AdminExportModal, AdminSearchBar, AdminTablePagination, AdminTableToolbar, formatTableCount } from '../components/AdminTableControls'
+import { AdminBookCover } from '../components/AdminBookCover'
 import { AdminTableRowSkeleton } from '../components/AdminSkeletons'
 import { useAuth } from '../../auth/AuthContext'
 import {
@@ -55,6 +57,7 @@ export function HistoryTab({ onOpenWriteoff, onOpenCatalog, onOpenBatch }) {
   const [end, setEnd] = useState('')
   const [page, setPage] = useState(1)
   const [rows, setRows] = useState([])
+  const [coverByBookId, setCoverByBookId] = useState({})
   const [total, setTotal] = useState(0)
   const [selectedId, setSelectedId] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -76,9 +79,21 @@ export function HistoryTab({ onOpenWriteoff, onOpenCatalog, onOpenBatch }) {
         offset: (page - 1) * PAGE_SIZE,
       })
       const data = response.data ?? {}
-      setRows(data.rows ?? [])
+      const loadedRows = data.rows ?? []
+      setRows(loadedRows)
       setTotal(Number(data.total ?? 0))
-      setSelectedId((current) => (current && (data.rows ?? []).some((row) => row.id === current) ? current : null))
+      setSelectedId((current) => (current && loadedRows.some((row) => row.id === current) ? current : null))
+      const bookIds = Array.from(new Set(loadedRows.map((row) => row.book_id).filter(Boolean)))
+      if (bookIds.length > 0) {
+        const { data: coverRows } = await supabase.from('books').select('id, cover_path').in('id', bookIds)
+        if (Array.isArray(coverRows)) {
+          setCoverByBookId((prev) => {
+            const next = { ...prev }
+            for (const b of coverRows) next[b.id] = b.cover_path ?? null
+            return next
+          })
+        }
+      }
     } catch (error) {
       setFeedback({ type: 'error', message: error.message })
     } finally {
@@ -280,10 +295,15 @@ export function HistoryTab({ onOpenWriteoff, onOpenCatalog, onOpenBatch }) {
                       </span>
                     </td>
                     <td>
-                      <div className="books-title-line">{row.book_title}</div>
-                      <div className="books-subline" style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', marginTop: '4px' }}>
-                        {row.copy_barcode ? <span className="books-barcode-pill">{row.copy_barcode}</span> : <span>Title-level</span>}
-                        <span>· ISBN {row.isbn13 || row.isbn10 || '—'}</span>
+                      <div className="admin-book-cell">
+                        <AdminBookCover coverPath={coverByBookId[row.book_id]} title={row.book_title} size="sm" />
+                        <div className="admin-book-cell-text">
+                          <div className="books-title-line">{row.book_title}</div>
+                          <div className="books-subline" style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', marginTop: '4px' }}>
+                            {row.copy_barcode ? <span className="books-barcode-pill">{row.copy_barcode}</span> : <span>Title-level</span>}
+                            <span>· ISBN {row.isbn13 || row.isbn10 || '—'}</span>
+                          </div>
+                        </div>
                       </div>
                     </td>
                     <td>

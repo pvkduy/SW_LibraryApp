@@ -4,6 +4,7 @@ import { supabase } from '../../../lib/supabase'
 import { formatDate, formatDateTime } from '../../../lib/dateFormat'
 import { formatVnd } from '../catalog/cartHelpers'
 import { BackArrowIcon, CheckCircleIcon, ReceiptIcon } from '../catalog/CatalogIcons'
+import { BookCoverImage } from '../components/BookCoverImage'
 import '../catalog/catalog.css'
 
 function chargeTypeText(type) {
@@ -232,7 +233,7 @@ export function FineCheckoutPage({
         {/* Selected Fine Card(s) */}
         <section className="fine-checkout-items">
           {charges.map((c) => {
-            const book = c.loan_items?.copies?.books
+            const book = c.loan_items?.copies?.books || c.loan_items?.books
             const barcode = c.loan_items?.copies?.barcode
             const title = book?.title || chargeTypeText(c.type)
             const authors = book?.authors?.join(', ') || `Issued ${formatDate(c.created_at)}`
@@ -241,11 +242,11 @@ export function FineCheckoutPage({
             return (
               <article key={c.id} className="fine-checkout-item-card">
                 <div className="fine-charge-cover">
-                  {book?.cover_path ? (
-                    <img src={book.cover_path} alt="" />
-                  ) : (
-                    <span aria-hidden="true">{title.slice(0, 1).toUpperCase()}</span>
-                  )}
+                  <BookCoverImage
+                    coverPath={book?.cover_path}
+                    alt={title}
+                    fallback={<span aria-hidden="true">{title.slice(0, 1).toUpperCase()}</span>}
+                  />
                 </div>
                 <div className="fine-charge-body">
                   <h3>{title}</h3>

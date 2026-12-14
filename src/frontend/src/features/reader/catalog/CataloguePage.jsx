@@ -12,6 +12,7 @@ import {
   StarIcon,
 } from './CatalogIcons'
 import { CatalogGridSkeleton } from '../components/ReaderSkeletons'
+import { BookCoverImage } from '../components/BookCoverImage'
 import './catalog.css'
 
 const PAGE_SIZE = 20
@@ -387,11 +388,11 @@ export function CataloguePage({ profile, mode = 'discover', embedded = false, on
         onClick={() => onOpenBook(book.id)}
       >
         <div className="sh-book-cover">
-          {book.cover_path ? (
-            <img src={book.cover_path} alt={book.title} />
-          ) : (
-            <ShelfBookLogo size={44} color="rgba(255,255,255,0.9)" />
-          )}
+          <BookCoverImage
+            coverPath={book.cover_path}
+            alt={book.title}
+            fallback={<ShelfBookLogo size={44} color="rgba(255,255,255,0.9)" />}
+          />
           <span className={`sh-book-cover-avail ${isOut ? 'out' : ''}`}>
             {isOut
               ? Number(book.queue_length || 0) > 0
@@ -411,6 +412,7 @@ export function CataloguePage({ profile, mode = 'discover', embedded = false, on
                 position: 'absolute',
                 top: '8px',
                 right: '8px',
+                zIndex: 1,
                 width: '32px',
                 height: '32px',
                 padding: 0,

@@ -16,6 +16,7 @@ import {
 } from './CatalogIcons'
 import { formatDate } from '../../../lib/dateFormat'
 import { BookDetailSkeleton } from '../components/ReaderSkeletons'
+import { BookCoverImage } from '../components/BookCoverImage'
 import './catalog.css'
 import '../reservations/reservations.css'
 
@@ -523,15 +524,12 @@ export function BookDetailPage({
             {/* Hero Card (Figma Screen 3) */}
             <section className="sh-detail-hero">
               <div className="sh-detail-cover">
-                {book.cover_path ? (
-                  <img
-                    src={book.cover_path}
-                    alt={book.title}
-                    style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '12px' }}
-                  />
-                ) : (
-                  <ShelfBookLogo size={38} color="rgba(255,255,255,0.88)" />
-                )}
+                <BookCoverImage
+                  coverPath={book.cover_path}
+                  alt={book.title}
+                  style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '12px' }}
+                  fallback={<ShelfBookLogo size={38} color="rgba(255,255,255,0.88)" />}
+                />
               </div>
 
               <div className="sh-detail-info">
@@ -621,6 +619,8 @@ export function BookDetailPage({
                           onOpenQueueDetail({
                             id: book.id,
                             title: book.title,
+                            authors: book.authors || [],
+                            cover_path: book.cover_path || null,
                             myPosition: myBookReservation?.status === 'waiting' ? myBookReservation.queue_position : null,
                             totalQueue: bookQueueLength,
                           })

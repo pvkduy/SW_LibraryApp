@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '../../../lib/api'
 import { AdminFilterSelect, AdminSearchBar, AdminTablePagination, AdminTableToolbar, formatTableCount } from '../components/AdminTableControls'
+import { AdminBookCover } from '../components/AdminBookCover'
 import { AdminTableRowSkeleton } from '../components/AdminSkeletons'
 import { supabase } from '../../../lib/supabase'
 import {
@@ -103,7 +104,7 @@ export function CopiesTab({ focusBookId, onClearFocus }) {
 
       let query = supabase
         .from('copies')
-        .select('*, books(id, title, authors, isbn13, shelf_location, replacement_price)', { count: 'exact' })
+        .select('*, books(id, title, authors, isbn13, shelf_location, replacement_price, cover_path)', { count: 'exact' })
 
       if (focusBookId) query = query.eq('book_id', focusBookId)
       if (orParts.length > 0) query = query.or(orParts.join(','))
@@ -369,8 +370,13 @@ export function CopiesTab({ focusBookId, onClearFocus }) {
                     </td>
                     <td><span className="books-barcode-pill">{copy.barcode}</span></td>
                     <td className="books-cell-wrap">
-                      <div className="books-title-line">{copy.books?.title || 'Unknown title'}</div>
-                      <div className="books-subline">{copy.books?.authors?.join(', ') || 'Unknown author'}</div>
+                      <div className="books-title-cell">
+                        <AdminBookCover book={copy.books} className="books-cover books-cover-sm" />
+                        <div>
+                          <div className="books-title-line">{copy.books?.title || 'Unknown title'}</div>
+                          <div className="books-subline">{copy.books?.authors?.join(', ') || 'Unknown author'}</div>
+                        </div>
+                      </div>
                     </td>
                     <td><span className={`books-badge tone-${statusTone(copy.status)}`}>{statusLabel(copy.status)}</span></td>
                     <td className="books-cell-wrap">{copyShelf(copy, copy.books)}</td>
@@ -399,12 +405,15 @@ export function CopiesTab({ focusBookId, onClearFocus }) {
           <aside className="admin-drawer books-detail">
             <div className="books-detail-header">
               <div className="books-detail-header-top">
-                <div style={{ minWidth: 0 }}>
-                  <div className="books-detail-badges" style={{ marginBottom: '6px' }}>
-                    <span className={`books-badge tone-${statusTone(selected.status)}`}>{statusLabel(selected.status)}</span>
-                    <span className="books-barcode-pill">{selected.barcode}</span>
+                <div className="admin-book-cell" style={{ alignItems: 'flex-start', flex: 1 }}>
+                  <AdminBookCover book={selected.books} size="md" />
+                  <div style={{ minWidth: 0 }}>
+                    <div className="books-detail-badges" style={{ marginBottom: '6px' }}>
+                      <span className={`books-badge tone-${statusTone(selected.status)}`}>{statusLabel(selected.status)}</span>
+                      <span className="books-barcode-pill">{selected.barcode}</span>
+                    </div>
+                    <h2 className="books-detail-title">{selected.books?.title || 'Untitled copy'}</h2>
                   </div>
-                  <h2 className="books-detail-title">{selected.books?.title || 'Untitled copy'}</h2>
                 </div>
                 <button
                   type="button"

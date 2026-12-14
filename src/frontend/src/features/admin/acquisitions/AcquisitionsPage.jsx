@@ -5,6 +5,7 @@ import { formatDate, formatDateTime } from '../../../lib/dateFormat'
 import { formatVndInput, handleVndInputChange } from '../../../lib/currencyFormat'
 import { useSlidingIndicator } from '../../../lib/useSlidingIndicator'
 import { AdminFilterSelect, AdminSearchBar, AdminTablePagination, AdminTableToolbar, formatTableCount } from '../components/AdminTableControls'
+import { AdminBookCover } from '../components/AdminBookCover'
 import { AdminTableSkeleton } from '../components/AdminSkeletons'
 import './acquisitions.css'
 
@@ -140,7 +141,7 @@ export function AcquisitionsPage({ initialBatchId = null }) {
           .order('created_at', { ascending: false }),
         supabase
           .from('batch_lines')
-          .select('*')
+          .select('*, books ( id, cover_path )')
           .order('created_at', { ascending: true }),
         supabase
           .from('batch_activity')
@@ -786,18 +787,23 @@ export function AcquisitionsPage({ initialBatchId = null }) {
                           }}
                         >
                           <td>
-                            <div className="acq-book-title">{line.title}</div>
-                            <div className="acq-book-sub">
-                              {line.author || 'Unknown Author'}
+                            <div className="admin-book-cell">
+                              <AdminBookCover coverPath={line.books?.cover_path} title={line.title} size="sm" />
+                              <div className="admin-book-cell-text">
+                                <div className="acq-book-title">{line.title}</div>
+                                <div className="acq-book-sub">
+                                  {line.author || 'Unknown Author'}
+                                </div>
+                                {!line.book_id && !isRec && (
+                                  <span className="admin-badge admin-badge-warn" style={{ marginTop: '4px' }}>
+                                    Not yet in catalog
+                                  </span>
+                                )}
+                                {isRec && line.staging_location && (
+                                  <span className="acq-meta-chip">Shelf: {line.staging_location}</span>
+                                )}
+                              </div>
                             </div>
-                            {!line.book_id && !isRec && (
-                              <span className="admin-badge admin-badge-warn" style={{ marginTop: '4px' }}>
-                                Not yet in catalog
-                              </span>
-                            )}
-                            {isRec && line.staging_location && (
-                              <span className="acq-meta-chip">Shelf: {line.staging_location}</span>
-                            )}
                           </td>
                           <td>
                             {line.isbn13 ? (

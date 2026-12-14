@@ -1,10 +1,23 @@
-import { createContext, useContext, useEffect, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { clearPersistedAuthFlag, setAuthPersistence, supabase } from '../../lib/supabase'
 import { api } from '../../lib/api'
 
 const AuthContext = createContext(null)
 const PROFILE_SELECT =
   'id, role, status, full_name, email, student_id, faculty, phone, avatar_path, debt_outstanding, active_items, reservation_strikes, reservation_ban_until, updated_at'
+
+async function fetchProfileById(uid) {
+  try {
+    const { data, error } = await supabase
+      .from('profiles')
+      .select(PROFILE_SELECT)
+      .eq('id', uid)
+      .single()
+    return !error && data ? data : null
+  } catch {
+    return null
+  }
+}
 
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null)
@@ -18,69 +31,106 @@ export function AuthProvider({ children }) {
     )
   })
 
+  const mountedRef = useRef(true)
+  const authReqIdRef = useRef(0)
+  const currentUidRef = useRef(null)
+  const inFlightRef = useRef(null)
+
+  // Commit session and profile atomically so role-based routing never flashes Reader mode for admins
+  const applySession = useCallback(async (nextSession, { forceProfileFetch = false } = {}) => {
+    const nextUid = nextSession?.user?.id ?? null
+
+    if (!nextUid) {
+      authReqIdRef.current += 1
+      inFlightRef.current = null
+      currentUidRef.current = null
+      if (!mountedRef.current) return null
+      setSession(null)
+      setProfile(null)
+      setLoading(false)
+      return null
+    }
+
+    // Same authenticated user (e.g. TOKEN_REFRESHED): update session without refetching/flashing
+    if (!forceProfileFetch && currentUidRef.current === nextUid) {
+      if (!mountedRef.current) return null
+      setSession(nextSession)
+      setLoading(false)
+      return null
+    }
+
+    // Deduplicate concurrent profile fetches for the same user (e.g. loginWithEmail + onAuthStateChange)
+    if (inFlightRef.current && inFlightRef.current.uid === nextUid) {
+      inFlightRef.current.session = nextSession
+      return inFlightRef.current.promise
+    }
+
+    const reqId = ++authReqIdRef.current
+    const entry = { uid: nextUid, session: nextSession, promise: null }
+    entry.promise = (async () => {
+      const nextProfile = await fetchProfileById(nextUid)
+      if (inFlightRef.current === entry) {
+        inFlightRef.current = null
+      }
+      if (!mountedRef.current || reqId !== authReqIdRef.current) return null
+      currentUidRef.current = nextUid
+      setSession(entry.session)
+      setProfile(nextProfile)
+      setLoading(false)
+      return nextProfile
+    })()
+
+    inFlightRef.current = entry
+    return entry.promise
+  }, [])
+
   // Listen for session and auth changes
   useEffect(() => {
+    mountedRef.current = true
     let active = true
 
     supabase.auth.getSession().then(({ data }) => {
       if (!active) return
-      setSession(data.session ?? null)
-      setLoading(false)
+      applySession(data.session ?? null)
     })
 
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event, nextSession) => {
+      if (!active) return
       if (event === 'PASSWORD_RECOVERY') {
         setIsPasswordRecovery(true)
-      } else if (event === 'SIGNED_OUT') {
+        setSession(nextSession)
+        setLoading(false)
+        return
+      }
+      if (event === 'SIGNED_OUT' || !nextSession?.user) {
         clearPersistedAuthFlag()
         setIsPasswordRecovery(false)
+        applySession(null)
+        return
       }
-      setSession(nextSession)
-      if (!nextSession?.user) {
-        setProfile(null)
-      }
-      setLoading(false)
+      // Defer async Supabase query off the synchronous onAuthStateChange callback to avoid auth-lock deadlocks
+      setTimeout(() => {
+        if (active) applySession(nextSession)
+      }, 0)
     })
 
     return () => {
       active = false
+      mountedRef.current = false
+      inFlightRef.current = null
       subscription.unsubscribe()
     }
-  }, [])
-
-  // Load the caller's profile row whenever session user ID changes
-  useEffect(() => {
-    const uid = session?.user?.id
-    if (!uid) return
-
-    let active = true
-    supabase
-      .from('profiles')
-      .select(PROFILE_SELECT)
-      .eq('id', uid)
-      .single()
-      .then(({ data, error }) => {
-        if (active && !error) setProfile(data)
-      })
-
-    return () => {
-      active = false
-    }
-  }, [session?.user?.id])
+  }, [applySession])
 
   const refreshProfile = async () => {
-    const uid = session?.user?.id
+    const uid = session?.user?.id || currentUidRef.current
     if (!uid) return null
-    const { data, error } = await supabase
-      .from('profiles')
-      .select(PROFILE_SELECT)
-      .eq('id', uid)
-      .single()
-    if (!error && data) {
-      setProfile(data)
-      return data
+    const nextProfile = await fetchProfileById(uid)
+    if (mountedRef.current && nextProfile) {
+      setProfile(nextProfile)
+      return nextProfile
     }
     return null
   }
@@ -106,6 +156,7 @@ export function AuthProvider({ children }) {
       refresh_token: res.session.refresh_token,
     })
     if (error) throw error
+    await applySession(data.session, { forceProfileFetch: true })
     return data
   }
 
@@ -113,7 +164,11 @@ export function AuthProvider({ children }) {
   const verifyOtp = async (email, token, type = 'signup') => {
     const res = await supabase.auth.verifyOtp({ email, token, type })
     if (res.error) throw res.error
-    await refreshProfile()
+    if (res.data?.session) {
+      await applySession(res.data.session, { forceProfileFetch: true })
+    } else {
+      await refreshProfile()
+    }
     return res.data
   }
 
@@ -144,11 +199,15 @@ export function AuthProvider({ children }) {
 
   // Sign out (FR-AUTH-03, UC-02 §2.2.1)
   const logout = async () => {
+    authReqIdRef.current += 1
+    inFlightRef.current = null
+    currentUidRef.current = null
     await supabase.auth.signOut()
     clearPersistedAuthFlag()
     setIsPasswordRecovery(false)
     setSession(null)
     setProfile(null)
+    setLoading(false)
   }
 
   return (

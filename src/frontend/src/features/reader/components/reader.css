@@ -912,12 +912,13 @@
 }
 
 .my-loan-cover {
-  display: grid;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 74px;
   height: 102px;
   flex: 0 0 74px;
   overflow: hidden;
-  place-items: center;
   border-radius: 10px;
   background: linear-gradient(145deg, #8ea492 0%, #7c9380 100%);
   color: rgba(255, 255, 255, 0.9);
@@ -930,6 +931,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  display: block;
 }
 
 .my-loan-main {
@@ -1141,7 +1143,37 @@
   border-top: 1px solid #f0eae1;
 }
 
-.my-loans-pending-item > div:first-child {
+.my-loans-pending-book {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.my-loans-pending-cover {
+  width: 40px;
+  height: 54px;
+  flex: 0 0 40px;
+  border-radius: 7px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(145deg, #8ea492 0%, #7c9380 100%);
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.my-loans-pending-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.my-loans-pending-copy {
   display: grid;
   gap: 3px;
   min-width: 0;
@@ -1156,7 +1188,7 @@
   white-space: nowrap;
 }
 
-.my-loans-pending-item > div:first-child span {
+.my-loans-pending-copy span {
   overflow: hidden;
   color: #7c736a;
   font-size: 12.5px;
@@ -1290,12 +1322,13 @@
 }
 
 .fine-charge-cover {
-  display: grid;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 60px;
   height: 80px;
   flex: 0 0 60px;
   overflow: hidden;
-  place-items: center;
   border-radius: 10px;
   background: linear-gradient(145deg, #8ea492 0%, #7c9380 100%);
   color: rgba(255, 255, 255, 0.9);
@@ -1307,6 +1340,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  display: block;
 }
 
 .fine-charge-body {
@@ -1455,10 +1489,66 @@
   line-height: 1.25;
 }
 
-.review-book-title {
-  margin: 5px 0 20px;
-  color: #6e665e;
+.review-book-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0 20px;
+  padding: 10px 12px;
+  border: 1px solid #ede6db;
+  border-radius: 12px;
+  background: #faf7f2;
+  text-align: left;
+}
+
+.review-book-cover {
+  width: 48px;
+  height: 66px;
+  flex: 0 0 48px;
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(145deg, #8ea492 0%, #7c9380 100%);
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.review-book-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.review-book-meta {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  gap: 2px;
+}
+
+.review-book-meta strong {
+  color: #241e19;
   font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.review-book-meta span,
+.review-book-author {
+  color: #7c736a;
+  font-size: 12.5px;
+}
+
+.review-book-title {
+  margin: 0;
+  color: #241e19;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
 }
 
 .review-rating-field {

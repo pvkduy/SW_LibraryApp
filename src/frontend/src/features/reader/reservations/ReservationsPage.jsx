@@ -4,6 +4,7 @@ import { api } from '../../../lib/api'
 import { formatDate } from '../../../lib/dateFormat'
 import { useCart } from '../catalog/useCart'
 import { BackArrowIcon, ChevronDownIcon, ShelfBookLogo } from '../catalog/CatalogIcons'
+import { BookCoverImage } from '../components/BookCoverImage'
 import './reservations.css'
 
 const MAX_ACTIVE_RESERVATIONS = 3
@@ -325,11 +326,11 @@ export function ReservationsPage({
                   onClick={() => bookId && onOpenBook?.(bookId)}
                   aria-label={`View ${book?.title || 'book'}`}
                 >
-                  {book?.cover_path ? (
-                    <img src={book.cover_path} alt={book.title} />
-                  ) : (
-                    <ShelfBookLogo size={34} color="rgba(255,255,255,0.9)" />
-                  )}
+                  <BookCoverImage
+                    coverPath={book?.cover_path}
+                    alt={book?.title || ''}
+                    fallback={<ShelfBookLogo size={34} color="rgba(255,255,255,0.9)" />}
+                  />
                 </button>
 
                 <div className="sh-res-body">
@@ -396,6 +397,8 @@ export function ReservationsPage({
                             onOpenQueue?.({
                               id: bookId,
                               title: book?.title || 'Book Queue',
+                              authors: book?.authors || [],
+                              cover_path: book?.cover_path || null,
                               myPosition: res.queue_position || 1,
                               totalQueue: Math.max(Number(book?.queue_length || 0), Number(res.queue_position || 1)),
                             })
@@ -617,11 +620,22 @@ export function ReservationQueueDetailPage({ bookInfo, profile, onBack }) {
       </header>
 
       <main className="sh-queue-content">
-        <h1 className="sh-queue-heading">Currently Queueing</h1>
-        <p className="sh-queue-sub">
-          {bookMeta?.title ? `${bookMeta.title} · ` : ''}
-          {entries.length} of {MAX_QUEUE_DEPTH} in queue
-        </p>
+        <div className="sh-queue-book-header">
+          <div className="sh-queue-book-cover">
+            <BookCoverImage
+              coverPath={bookMeta?.cover_path}
+              alt={bookMeta?.title || ''}
+              fallback={<ShelfBookLogo size={26} color="rgba(255,255,255,0.9)" />}
+            />
+          </div>
+          <div className="sh-queue-book-copy">
+            <h1 className="sh-queue-heading">Currently Queueing</h1>
+            <p className="sh-queue-sub">
+              {bookMeta?.title ? `${bookMeta.title} · ` : ''}
+              {entries.length} of {MAX_QUEUE_DEPTH} in queue
+            </p>
+          </div>
+        </div>
 
         {loading ? (
           <div className="sh-queue-stack">

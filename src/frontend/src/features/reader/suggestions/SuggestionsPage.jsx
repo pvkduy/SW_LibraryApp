@@ -3,6 +3,7 @@ import { api } from '../../../lib/api'
 import { supabase } from '../../../lib/supabase'
 import { formatDate } from '../../../lib/dateFormat'
 import { isValidIsbn, normalizeIsbn } from '../catalog/cartHelpers'
+import { BookCoverImage } from '../components/BookCoverImage'
 import './suggestions.css'
 
 const MAX_OPEN_SUGGESTIONS = 5
@@ -357,14 +358,23 @@ export function SuggestionsPage({
                 <div className="sug-match-list">
                   {matches.catalog_matches.map((book) => (
                     <div key={book.id} className="sug-match-item">
-                      <div className="sug-match-info">
-                        <span className="sug-match-title">{book.title}</span>
-                        <span className="sug-match-meta">
-                          {book.authors} {book.isbn13 ? `· ISBN ${book.isbn13}` : ''} ·{' '}
-                          {book.available_copies > 0
-                            ? `${book.available_copies} available now`
-                            : 'Currently checked out (can reserve/wishlist)'}
-                        </span>
+                      <div className="sug-match-left">
+                        <div className="sug-match-cover">
+                          <BookCoverImage
+                            coverPath={book.cover_path}
+                            alt={book.title}
+                            fallback={<span aria-hidden="true">{(book.title || 'B').slice(0, 1).toUpperCase()}</span>}
+                          />
+                        </div>
+                        <div className="sug-match-info">
+                          <span className="sug-match-title">{book.title}</span>
+                          <span className="sug-match-meta">
+                            {book.authors} {book.isbn13 ? `· ISBN ${book.isbn13}` : ''} ·{' '}
+                            {book.available_copies > 0
+                              ? `${book.available_copies} available now`
+                              : 'Currently checked out (can reserve/wishlist)'}
+                          </span>
+                        </div>
                       </div>
                       {onOpenBook && (
                         <button

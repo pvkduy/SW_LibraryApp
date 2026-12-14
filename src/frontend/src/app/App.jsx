@@ -98,6 +98,16 @@ function AdminPageFallback() {
   )
 }
 
+function AdminShellFallback() {
+  return (
+    <div style={{ minHeight: '100vh', background: '#faf7f2', padding: '24px' }}>
+      <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
+        <AdminPageFallback />
+      </div>
+    </div>
+  )
+}
+
 function RouteFallback() {
   return <ReaderScreenFallback />
 }
@@ -652,13 +662,7 @@ function App() {
   if (loading) {
     const isAdminPath = typeof window !== 'undefined' && window.location.pathname.startsWith('/admin')
     if (isAdminPath) {
-      return (
-        <div style={{ minHeight: '100vh', background: '#faf7f2', padding: '24px' }}>
-          <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
-            <AdminPageFallback />
-          </div>
-        </div>
-      )
+      return <AdminShellFallback />
     }
     return <ReaderScreenFallback />
   }
@@ -730,7 +734,7 @@ function App() {
     // 1A. Admin Experience (All Admin UCs wired)
     if (profile?.role === 'admin') {
       return (
-        <>
+        <Suspense fallback={<AdminShellFallback />}>
           <AdminLayout
             activePage={adminPage}
             onNavigate={navigateAdmin}
@@ -783,7 +787,7 @@ function App() {
               onCancel={() => setShowLogoutConfirm(false)}
             />
           )}
-        </>
+        </Suspense>
       )
     }
 

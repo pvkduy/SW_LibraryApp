@@ -1,4 +1,5 @@
 import { supabase } from '../../../lib/supabase'
+import { getBookCoverUrl } from '../../../lib/bookCover'
 
 /**
  * Columns of `public.books` granted to the `authenticated` role.
@@ -177,9 +178,7 @@ export function copiesTone(book) {
 }
 
 export function getCoverUrl(path) {
-  if (!path) return null
-  if (/^https?:\/\//i.test(path)) return path
-  return supabase.storage.from('covers').getPublicUrl(path).data.publicUrl
+  return getBookCoverUrl(path)
 }
 
 export async function uploadToBucket(bucket, folder, file) {

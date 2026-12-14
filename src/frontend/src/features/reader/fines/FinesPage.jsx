@@ -7,6 +7,7 @@ import { BackArrowIcon } from '../catalog/CatalogIcons.jsx'
 import { ReceiptDetailView } from '../payments/ReceiptDetailView.jsx'
 import { receiptLabel } from '../payments/receiptExport'
 import { FinesSkeleton, ReceiptListSkeleton } from '../components/ReaderSkeletons.jsx'
+import { BookCoverImage } from '../components/BookCoverImage.jsx'
 import { FineCheckoutPage } from './FineCheckoutPage.jsx'
 
 const FINE_RECEIPT_TYPES = new Set(['fine', 'overdue_fine', 'damage', 'damage_fee', 'loss', 'loss_fee'])
@@ -91,6 +92,13 @@ export function FinesPage({
               due_at,
               due_date,
               returned_at,
+              books (
+                id,
+                title,
+                authors,
+                cover_path,
+                replacement_price
+              ),
               copies (
                 barcode,
                 books (
@@ -344,11 +352,11 @@ export function FinesPage({
                     </label>
 
                     <div className="fine-charge-cover">
-                      {book?.cover_path ? (
-                        <img src={book.cover_path} alt="" />
-                      ) : (
-                        <span aria-hidden="true">{title.slice(0, 1).toUpperCase()}</span>
-                      )}
+                      <BookCoverImage
+                        coverPath={(book || c.loan_items?.books)?.cover_path}
+                        alt={title}
+                        fallback={<span aria-hidden="true">{title.slice(0, 1).toUpperCase()}</span>}
+                      />
                     </div>
 
                     <div className="fine-charge-body">

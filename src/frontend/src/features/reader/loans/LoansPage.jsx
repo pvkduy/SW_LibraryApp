@@ -6,6 +6,7 @@ import { formatVnd } from '../catalog/cartHelpers'
 import { FinesPage } from '../fines/FinesPage.jsx'
 import { BookReviewPage } from './BookReviewPage.jsx'
 import { LoansSkeleton } from '../components/ReaderSkeletons.jsx'
+import { BookCoverImage } from '../components/BookCoverImage.jsx'
 import { StarIcon } from '../catalog/CatalogIcons.jsx'
 
 const DAILY_FINE_RATE = 5000
@@ -72,6 +73,14 @@ export function LoansPage({ maxItems = 3, renewalsPerLoan = 1, renewalDays = 7, 
           renew_count,
           payment_deadline,
           pickup_deadline,
+          books (
+            id,
+            title,
+            authors,
+            collection,
+            cover_path,
+            replacement_price
+          ),
           copies (
             id,
             barcode,
@@ -353,7 +362,7 @@ export function LoansPage({ maxItems = 3, renewalsPerLoan = 1, renewalDays = 7, 
           ) : (
             <div className="my-loans-list sh-stagger">
               {activeLoans.map((loan) => {
-                const book = loan.copies?.books
+                const book = loan.copies?.books || loan.books
                 const barcode = loan.copies?.barcode
                 const daysRemaining = getDaysRemaining(loan.due_date, now)
                 const isOverdue = loan.status === 'overdue' || (daysRemaining !== null && daysRemaining < 0)
@@ -378,9 +387,11 @@ export function LoansPage({ maxItems = 3, renewalsPerLoan = 1, renewalDays = 7, 
                   <article key={loan.id} className={`my-loan-card my-loan-card-active ${isOverdue ? 'overdue' : ''}`}>
                     <div className="my-loan-top">
                       <div className="my-loan-cover">
-                        {book?.cover_path
-                          ? <img src={book.cover_path} alt="" />
-                          : <span aria-hidden="true">{book?.title?.slice(0, 1) || 'B'}</span>}
+                        <BookCoverImage
+                          coverPath={book?.cover_path}
+                          alt={book?.title || ''}
+                          fallback={<span aria-hidden="true">{book?.title?.slice(0, 1) || 'B'}</span>}
+                        />
                       </div>
                       <div className="my-loan-main">
                         <div className="my-loan-heading">
@@ -470,16 +481,25 @@ export function LoansPage({ maxItems = 3, renewalsPerLoan = 1, renewalDays = 7, 
               <h2>Pending checkout</h2>
               <p>These items are not on loan yet, but they count toward your borrowing limit.</p>
               {pendingLoans.map((loan) => {
-                const book = loan.copies?.books
+                const book = loan.copies?.books || loan.books
                 const pendingUntil = loan.status === 'ready_for_pickup'
                   ? loan.pickup_deadline
                   : loan.payment_deadline
 
                 return (
                   <div key={loan.id} className="my-loans-pending-item">
-                    <div>
-                      <strong>{book?.title || 'Library book'}</strong>
-                      <span>{book?.authors?.join(', ') || 'Unknown author'}</span>
+                    <div className="my-loans-pending-book">
+                      <div className="my-loans-pending-cover">
+                        <BookCoverImage
+                          coverPath={book?.cover_path}
+                          alt={book?.title || ''}
+                          fallback={<span aria-hidden="true">{book?.title?.slice(0, 1) || 'B'}</span>}
+                        />
+                      </div>
+                      <div className="my-loans-pending-copy">
+                        <strong>{book?.title || 'Library book'}</strong>
+                        <span>{book?.authors?.join(', ') || 'Unknown author'}</span>
+                      </div>
                     </div>
                     <div className="my-loans-pending-status">
                       <span>{STATUS_LABELS[loan.status]}</span>
@@ -496,13 +516,15 @@ export function LoansPage({ maxItems = 3, renewalsPerLoan = 1, renewalDays = 7, 
       ) : (
         <div className="my-loans-list sh-stagger">
           {historyLoans.map((loan) => {
-            const book = loan.copies?.books
+            const book = loan.copies?.books || loan.books
             return (
               <article key={loan.id} className="my-loan-card history">
                 <div className="my-loan-cover">
-                  {book?.cover_path
-                    ? <img src={book.cover_path} alt="" />
-                    : <span aria-hidden="true">{book?.title?.slice(0, 1) || 'B'}</span>}
+                  <BookCoverImage
+                    coverPath={book?.cover_path}
+                    alt={book?.title || ''}
+                    fallback={<span aria-hidden="true">{book?.title?.slice(0, 1) || 'B'}</span>}
+                  />
                 </div>
                 <div className="my-loan-main">
                   <div className="my-loan-heading">

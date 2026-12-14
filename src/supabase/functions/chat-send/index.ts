@@ -21,16 +21,31 @@ import {
   toPgVectorLiteral,
   type CandidateBookForPrompt,
   type ChatTurn,
+  type PreviousRosterItem,
   type QueryIntent,
 } from '../_shared/ai.ts'
 import { DEFAULT_SETTINGS } from '../../../shared/src/settings-defaults/index.ts'
 import {
+  describeActiveAssistantFilters,
+  detectRosterRefinementMode,
   filterGroundedRecommendations,
+  hasStrictStructuredFilters,
+  matchesAssistantBookFilters,
   normalizeAssistantCategoryFilter,
+  normalizeAssistantCollectionFilter,
   normalizeAssistantLanguageFilter,
+  normalizeAssistantMaxResults,
+  normalizeAssistantMinRating,
+  normalizeAssistantPageBound,
+  normalizeAssistantSortOption,
+  normalizeAssistantTextFilter,
+  normalizeAssistantYear,
   replaceBookIdsWithTitles,
   sanitizeReadingOrder,
+  shouldSuppressRedundantReadingOrder,
+  sortAssistantCandidates,
   validateChatMessage,
+  type AssistantBookFilters,
 } from '../../../shared/src/domain/assistant.ts'
 
 interface MatchedBookRow {
@@ -44,13 +59,125 @@ interface MatchedBookRow {
   language: string | null
   keywords: string[]
   collection: string
+  year?: number | null
+  pages?: number | null
+  publisher?: string | null
   shelf_location: string | null
   cover_path: string | null
   total_copies: number
   available_copies: number
   rating_avg: number | null
   rating_count: number | null
+  popularity_score?: number | null
+  borrow_count?: number | null
+  added_at?: string | null
   similarity?: number | null
+}
+
+const BOOK_ENRICH_COLUMNS = 'id, year, pages, publisher, popularity_score, borrow_count, added_at'
+const STRUCTURED_BOOK_COLUMNS =
+  'id, title, authors, description, toc, category, field, language, keywords, collection, year, pages, publisher, shelf_location, cover_path, total_copies, available_copies, rating_avg, rating_count, popularity_score, borrow_count, added_at'
+
+function mapSortToSearchRpc(sortBy: AssistantBookFilters['sort_by']): string {
+  if (sortBy === 'rating') return 'rating'
+  if (sortBy === 'popularity') return 'popularity'
+  if (sortBy === 'newest') return 'recency'
+  return 'relevance'
+}
+
+async function enrichCandidatesMetadata(
+  // deno-lint-ignore no-explicit-any
+  supabaseAdmin: any,
+  rows: MatchedBookRow[],
+): Promise<MatchedBookRow[]> {
+  if (rows.length === 0) return rows
+  const missingMetaIds = rows
+    .filter((r) => r.year === undefined || r.pages === undefined || r.publisher === undefined)
+    .map((r) => r.id)
+  if (missingMetaIds.length === 0) return rows
+
+  const { data: metaRows } = await supabaseAdmin
+    .from('books')
+    .select(BOOK_ENRICH_COLUMNS)
+    .in('id', missingMetaIds)
+
+  if (!Array.isArray(metaRows) || metaRows.length === 0) return rows
+
+  const metaById = new Map<string, Record<string, unknown>>(
+    (metaRows as Array<Record<string, unknown>>).map((m) => [String(m.id), m]),
+  )
+  return rows.map((row) => {
+    const meta = metaById.get(row.id)
+    if (!meta) return row
+    return {
+      ...row,
+      year: meta.year != null ? Number(meta.year) : null,
+      pages: meta.pages != null ? Number(meta.pages) : null,
+      publisher: typeof meta.publisher === 'string' ? meta.publisher : null,
+      popularity_score: meta.popularity_score != null ? Number(meta.popularity_score) : null,
+      borrow_count: meta.borrow_count != null ? Number(meta.borrow_count) : null,
+      added_at: typeof meta.added_at === 'string' ? meta.added_at : null,
+    }
+  })
+}
+
+async function queryStructuredBooks(
+  // deno-lint-ignore no-explicit-any
+  supabaseAdmin: any,
+  filters: AssistantBookFilters,
+  borrowedBookIds: ReadonlySet<string>,
+  limit = 25,
+): Promise<MatchedBookRow[]> {
+  let q = supabaseAdmin.from('books').select(STRUCTURED_BOOK_COLUMNS).eq('status', 'active')
+
+  if (filters.available_only) q = q.gt('available_copies', 0)
+  if (filters.collection) q = q.eq('collection', filters.collection)
+  if (filters.language) q = q.ilike('language', filters.language)
+  if (filters.category) {
+    const safeCat = filters.category.replace(/[,()]/g, ' ').trim()
+    if (safeCat) q = q.or(`category.ilike.${safeCat},field.ilike.${safeCat}`)
+  }
+  if (filters.year_min != null) q = q.gte('year', filters.year_min)
+  if (filters.year_max != null) q = q.lte('year', filters.year_max)
+  if (filters.min_rating != null) q = q.gte('rating_avg', filters.min_rating)
+  if (filters.min_pages != null) q = q.gte('pages', filters.min_pages)
+  if (filters.max_pages != null) q = q.lte('pages', filters.max_pages)
+  if (filters.publisher) {
+    const safePub = filters.publisher.replace(/[%_]/g, '')
+    if (safePub) q = q.ilike('publisher', `%${safePub}%`)
+  }
+
+  switch (filters.sort_by) {
+    case 'rating':
+      q = q.order('rating_avg', { ascending: false, nullsFirst: false }).order('rating_count', { ascending: false })
+      break
+    case 'newest':
+      q = q.order('year', { ascending: false, nullsFirst: false }).order('added_at', { ascending: false })
+      break
+    case 'oldest':
+      q = q.order('year', { ascending: true, nullsFirst: false })
+      break
+    case 'shortest':
+      q = q.order('pages', { ascending: true, nullsFirst: false })
+      break
+    case 'longest':
+      q = q.order('pages', { ascending: false, nullsFirst: false })
+      break
+    case 'popularity':
+    default:
+      q = q.order('popularity_score', { ascending: false }).order('borrow_count', { ascending: false })
+      break
+  }
+
+  // Fetch extra rows if client-side author or borrowed filtering will narrow the list
+  const fetchLimit = filters.author || filters.exclude_borrowed ? Math.min(100, Math.max(limit * 3, 40)) : limit
+  const { data, error } = await q.limit(fetchLimit)
+  if (error || !Array.isArray(data)) return []
+
+  return (data as MatchedBookRow[])
+    .filter((row) => matchesAssistantBookFilters(row, filters, borrowedBookIds))
+    .slice(0, limit)
+    .map((row) => ({ ...row, similarity: null }))
 }
 
 function buildSuggestionPrefill(query: string) {
@@ -156,24 +283,85 @@ Deno.serve(async (req: Request) => {
     )
   }
 
-  // Load recent conversation history (role + text only — zero PII)
+  // Load recent conversation history + prior recommended book IDs & reading-order state (zero PII)
   let history: ChatTurn[] = []
+  let lastAssistantBookIds: string[] = []
+  let lastAssistantRoster: PreviousRosterItem[] = []
+  const priorReadingOrderSets: Array<Set<string>> = []
+  let priorReadingOrderGiven = false
+
   if (chatId) {
     const { data: prevRows } = await auth.supabaseAdmin
       .from('chat_messages')
-      .select('role, text')
+      .select('role, text, book_ids, metadata')
       .eq('chat_id', chatId)
       .eq('uid', auth.user.id)
       .order('created_at', { ascending: false })
       .limit(6)
 
     if (Array.isArray(prevRows)) {
-      history = prevRows
-        .reverse()
-        .map((r: { role: string; text: string }) => ({
-          role: r.role === 'assistant' ? 'assistant' : 'user',
+      const chronological = prevRows.reverse() as Array<{
+        role: string
+        text: string
+        book_ids?: string[] | null
+        metadata?: { reading_order?: string | null } | null
+      }>
+
+      const allHistoryBookIds = Array.from(
+        new Set(
+          chronological.flatMap((r) => (Array.isArray(r.book_ids) ? r.book_ids.filter(Boolean) : [])),
+        ),
+      )
+
+      const historyBookMetaById = new Map<string, { title: string; collection: string }>()
+      if (allHistoryBookIds.length > 0) {
+        const { data: hBooks } = await auth.supabaseAdmin
+          .from('books')
+          .select('id, title, collection')
+          .in('id', allHistoryBookIds)
+        for (const b of (hBooks ?? []) as Array<{ id: string; title: string; collection: string }>) {
+          historyBookMetaById.set(String(b.id), {
+            title: String(b.title ?? ''),
+            collection: String(b.collection ?? 'standard').toLowerCase(),
+          })
+        }
+      }
+
+      history = chronological.map((r) => {
+        const role = r.role === 'assistant' ? 'assistant' : 'user'
+        const ids = Array.isArray(r.book_ids) ? r.book_ids.filter(Boolean) : []
+        const hadOrder = Boolean(
+          role === 'assistant' &&
+            typeof r.metadata?.reading_order === 'string' &&
+            r.metadata.reading_order.trim().length > 0,
+        )
+        if (role === 'assistant' && ids.length > 0) {
+          lastAssistantBookIds = ids
+          lastAssistantRoster = ids
+            .map((id) => {
+              const info = historyBookMetaById.get(id)
+              return info ? { id, title: info.title, collection: info.collection } : null
+            })
+            .filter((item): item is PreviousRosterItem => item !== null)
+          if (hadOrder) {
+            priorReadingOrderSets.push(new Set(ids))
+          }
+        }
+        const recommendedTitles =
+          role === 'assistant' && ids.length > 0
+            ? ids.map((id) => historyBookMetaById.get(id)?.title).filter((t): t is string => Boolean(t))
+            : null
+        return {
+          role,
           text: String(r.text ?? ''),
-        }))
+          ...(recommendedTitles && recommendedTitles.length > 0 ? { recommendedTitles } : {}),
+          hadReadingOrder: hadOrder,
+        }
+      })
+
+      priorReadingOrderGiven =
+        lastAssistantBookIds.length >= 2 &&
+        priorReadingOrderSets.some((s) => lastAssistantBookIds.every((id) => s.has(id)))
     }
   }
 
@@ -181,10 +369,26 @@ Deno.serve(async (req: Request) => {
   let totalCompletionTokens = 0
   let intent: QueryIntent = 'catalog_recommendation'
   let standaloneQuery = userMessageText
-  let filterAvailableOnly = false
-  let filterLanguage: string | null = null
-  let filterCategory: string | null = null
+  let hasExplicitTopic = true
   let shortCircuitReply: string | null = null
+  const heuristicFilters = extractHeuristicFilters(userMessageText)
+
+  const filters: AssistantBookFilters = {
+    available_only: heuristicFilters.available_only,
+    language: normalizeAssistantLanguageFilter(heuristicFilters.language),
+    category: null,
+    collection: heuristicFilters.collection,
+    year_min: normalizeAssistantYear(heuristicFilters.year_min),
+    year_max: normalizeAssistantYear(heuristicFilters.year_max),
+    min_rating: normalizeAssistantMinRating(heuristicFilters.min_rating),
+    min_pages: normalizeAssistantPageBound(heuristicFilters.min_pages),
+    max_pages: normalizeAssistantPageBound(heuristicFilters.max_pages),
+    author: null,
+    publisher: null,
+    sort_by: heuristicFilters.sort_by ?? 'relevance',
+    max_results: normalizeAssistantMaxResults(heuristicFilters.max_results, max_recommendations),
+    exclude_borrowed: heuristicFilters.exclude_borrowed,
+  }
 
   // Step 4: Layer 1 — Intent classification + query rewrite + filter extraction
   try {
@@ -192,12 +396,29 @@ Deno.serve(async (req: Request) => {
     totalPromptTokens += rewritten.promptTokens
     totalCompletionTokens += rewritten.completionTokens
     intent = rewritten.intent
-    filterAvailableOnly = rewritten.available_only
-    filterLanguage = normalizeAssistantLanguageFilter(rewritten.language)
-    filterCategory = normalizeAssistantCategoryFilter(rewritten.category)
+    filters.available_only = rewritten.available_only || heuristicFilters.available_only
+    filters.language = heuristicFilters.language ?? normalizeAssistantLanguageFilter(rewritten.language)
+    filters.category = normalizeAssistantCategoryFilter(rewritten.category)
+    filters.collection = heuristicFilters.collection ?? normalizeAssistantCollectionFilter(rewritten.collection)
+    filters.year_min = heuristicFilters.year_min ?? normalizeAssistantYear(rewritten.year_min)
+    filters.year_max = heuristicFilters.year_max ?? normalizeAssistantYear(rewritten.year_max)
+    filters.min_rating = heuristicFilters.min_rating ?? normalizeAssistantMinRating(rewritten.min_rating)
+    filters.min_pages = heuristicFilters.min_pages ?? normalizeAssistantPageBound(rewritten.min_pages)
+    filters.max_pages = heuristicFilters.max_pages ?? normalizeAssistantPageBound(rewritten.max_pages)
+    filters.author = normalizeAssistantTextFilter(rewritten.author)
+    filters.publisher = normalizeAssistantTextFilter(rewritten.publisher)
+    filters.sort_by = heuristicFilters.sort_by ?? normalizeAssistantSortOption(rewritten.sort_by)
+    filters.max_results =
+      normalizeAssistantMaxResults(heuristicFilters.max_results, max_recommendations) ??
+      normalizeAssistantMaxResults(rewritten.max_results, max_recommendations)
+    filters.exclude_borrowed = rewritten.exclude_borrowed || heuristicFilters.exclude_borrowed
 
     if (rewritten.standalone_query) {
       standaloneQuery = rewritten.standalone_query
+      hasExplicitTopic = true
+    } else if (hasStrictStructuredFilters(filters) || filters.sort_by !== 'relevance') {
+      standaloneQuery = ''
+      hasExplicitTopic = false
     }
 
     if (intent === 'off_topic') {
@@ -221,9 +442,32 @@ Deno.serve(async (req: Request) => {
     }
   } catch (err) {
     console.warn('[chat-send] rewrite step failed, falling back to raw query + heuristic filters:', err)
-    const heuristic = extractHeuristicFilters(userMessageText)
-    filterAvailableOnly = heuristic.available_only
-    filterLanguage = normalizeAssistantLanguageFilter(heuristic.language)
+  }
+
+  // Normalize inverted numeric bounds defensively
+  if (filters.year_min != null && filters.year_max != null && filters.year_min > filters.year_max) {
+    ;[filters.year_min, filters.year_max] = [filters.year_max, filters.year_min]
+  }
+  if (filters.min_pages != null && filters.max_pages != null && filters.min_pages > filters.max_pages) {
+    ;[filters.min_pages, filters.max_pages] = [filters.max_pages, filters.min_pages]
+  }
+
+  const effectiveMaxRecs = filters.max_results ?? max_recommendations
+  const activeFilterSummaryEn = describeActiveAssistantFilters(filters, false)
+  const activeFilterSummaryLocalized = describeActiveAssistantFilters(filters, vi)
+
+  // Server-only lookup when student asks to exclude books already on loan (POL-15: never sent to Gemini)
+  const borrowedBookIds = new Set<string>()
+  if (!shortCircuitReply && filters.exclude_borrowed) {
+    const { data: currentLoans } = await auth.supabaseAdmin
+      .from('loan_items')
+      .select('book_id')
+      .eq('uid', auth.user.id)
+      .in('status', ['awaiting_payment', 'payment_failed', 'ready_for_pickup', 'borrowed', 'overdue'])
+
+    for (const row of (currentLoans ?? []) as Array<{ book_id?: string | null }>) {
+      if (row.book_id) borrowedBookIds.add(String(row.book_id))
+    }
   }
 
   let assistantText = ''
@@ -246,84 +490,220 @@ Deno.serve(async (req: Request) => {
     assistantText = shortCircuitReply
     usageStatus = intent === 'prompt_injection' ? 'prompt_injection' : intent === 'off_topic' ? 'off_topic' : 'study_nudge'
   } else {
-    // Step 5: Retrieval via pgvector HNSW (`rpc_match_books`) with `rpc_search_books` fallback (FR-AI-03, FR-AI-07)
+    // Step 5: Retrieval via pgvector HNSW (`rpc_match_books`) + structured SQL filtering & prior-roster anchoring (FR-AI-03, FR-AI-07)
     let candidates: MatchedBookRow[] = []
+    const hasExtraFilters = hasStrictStructuredFilters(filters) || filters.sort_by !== 'relevance'
+    const searchSort = mapSortToSearchRpc(filters.sort_by)
+    const refinementMode = lastAssistantBookIds.length > 0 ? detectRosterRefinementMode(userMessageText) : 'none'
 
-    try {
-      const { vector } = await embedText(standaloneQuery, 'RETRIEVAL_QUERY')
-      const queryEmbedding = toPgVectorLiteral(vector)
-      const { data: matched, error: matchErr } = await auth.supabaseAdmin.rpc('rpc_match_books', {
-        p_query_embedding: queryEmbedding,
-        p_limit: top_k,
-        p_min_similarity: min_similarity,
-        p_available_only: filterAvailableOnly,
-        p_category: filterCategory,
-        p_language: filterLanguage,
-      })
+    // Load surviving books from the previous assistant turn when refining an active roster
+    let priorSurvivingCandidates: MatchedBookRow[] = []
+    if (refinementMode !== 'none' && lastAssistantBookIds.length > 0) {
+      const { data: prevBookRows } = await auth.supabaseAdmin
+        .from('books')
+        .select(STRUCTURED_BOOK_COLUMNS)
+        .in('id', lastAssistantBookIds)
+        .eq('status', 'active')
 
-      if (matchErr) throw matchErr
-      candidates = Array.isArray(matched) ? (matched as MatchedBookRow[]) : []
+      if (Array.isArray(prevBookRows)) {
+        const prevById = new Map<string, MatchedBookRow>(
+          (prevBookRows as MatchedBookRow[]).map((b) => [String(b.id), { ...b, similarity: null }]),
+        )
+        priorSurvivingCandidates = lastAssistantBookIds
+          .map((id) => prevById.get(id))
+          .filter((b): b is MatchedBookRow => Boolean(b))
+          .filter((b) => matchesAssistantBookFilters(b, filters, borrowedBookIds))
+      }
+    }
 
-      // If a strict category filter yielded zero hits, broaden to full semantic search
-      if (candidates.length === 0 && filterCategory) {
-        const { data: broadened, error: broadenErr } = await auth.supabaseAdmin.rpc('rpc_match_books', {
+    if (refinementMode === 'strict') {
+      // Student explicitly asked to narrow ONLY the previous list ("from those", "trong số đó")
+      candidates = priorSurvivingCandidates
+    } else if (!hasExplicitTopic && hasExtraFilters) {
+      // Pure catalog browse/filter query (e.g. "top 3 highest rated standard books available now")
+      candidates = await queryStructuredBooks(auth.supabaseAdmin, filters, borrowedBookIds, Math.max(top_k, 15))
+    } else {
+      try {
+        const { vector } = await embedText(standaloneQuery, 'RETRIEVAL_QUERY')
+        const queryEmbedding = toPgVectorLiteral(vector)
+        const matchLimit = hasExtraFilters ? 25 : top_k
+        const { data: matched, error: matchErr } = await auth.supabaseAdmin.rpc('rpc_match_books', {
           p_query_embedding: queryEmbedding,
-          p_limit: top_k,
+          p_limit: matchLimit,
           p_min_similarity: min_similarity,
-          p_available_only: filterAvailableOnly,
-          p_category: null,
-          p_language: filterLanguage,
+          p_available_only: filters.available_only,
+          p_category: filters.category,
+          p_language: filters.language,
         })
-        if (!broadenErr && Array.isArray(broadened)) {
-          candidates = broadened as MatchedBookRow[]
+
+        if (matchErr) throw matchErr
+        const enriched = await enrichCandidatesMetadata(
+          auth.supabaseAdmin,
+          Array.isArray(matched) ? (matched as MatchedBookRow[]) : [],
+        )
+        candidates = enriched.filter((c) => matchesAssistantBookFilters(c, filters, borrowedBookIds))
+
+        // If a strict category filter yielded zero hits, broaden to full semantic search
+        if (candidates.length === 0 && filters.category) {
+          const { data: broadened, error: broadenErr } = await auth.supabaseAdmin.rpc('rpc_match_books', {
+            p_query_embedding: queryEmbedding,
+            p_limit: matchLimit,
+            p_min_similarity: min_similarity,
+            p_available_only: filters.available_only,
+            p_category: null,
+            p_language: filters.language,
+          })
+          if (!broadenErr && Array.isArray(broadened)) {
+            const enrichedBroad = await enrichCandidatesMetadata(auth.supabaseAdmin, broadened as MatchedBookRow[])
+            candidates = enrichedBroad.filter((c) => matchesAssistantBookFilters(c, filters, borrowedBookIds))
+          }
         }
-      }
-    } catch (embedErr) {
-      console.warn('[chat-send] embedding/vector search failed, falling back to rpc_search_books:', embedErr)
-      degradedMode = 'keyword_fallback'
-      usageStatus = 'keyword_fallback'
 
-      const { data: kwRows, error: kwErr } = await auth.supabaseAdmin.rpc('rpc_search_books', {
-        p_query: standaloneQuery,
-        p_category: filterCategory,
-        p_language: filterLanguage,
-        p_available_only: filterAvailableOnly,
-        p_sort: 'relevance',
-        p_limit: top_k,
-        p_offset: 0,
-      })
+        // If strict filters narrowed semantic hits below effectiveMaxRecs, supplement via SQL keyword search
+        if (hasExtraFilters && candidates.length < effectiveMaxRecs) {
+          const { data: kwSupp, error: kwSuppErr } = await auth.supabaseAdmin.rpc('rpc_search_books', {
+            p_query: standaloneQuery,
+            p_category: filters.category,
+            p_collection: filters.collection,
+            p_language: filters.language,
+            p_year_min: filters.year_min,
+            p_year_max: filters.year_max,
+            p_available_only: filters.available_only,
+            p_sort: searchSort,
+            p_limit: 25,
+            p_offset: 0,
+          })
+          if (!kwSuppErr && Array.isArray(kwSupp)) {
+            const seenIds = new Set(candidates.map((c) => c.id))
+            for (const row of kwSupp as MatchedBookRow[]) {
+              if (!seenIds.has(row.id) && matchesAssistantBookFilters(row, filters, borrowedBookIds)) {
+                seenIds.add(row.id)
+                candidates.push({ ...row, similarity: null })
+              }
+            }
+          }
+        }
 
-      if (!kwErr && Array.isArray(kwRows)) {
-        candidates = (kwRows as MatchedBookRow[]).map((row) => ({ ...row, similarity: null }))
-      }
+        if (hasExtraFilters && candidates.length === 0 && filters.category) {
+          const { data: kwSuppBroad, error: kwSuppBroadErr } = await auth.supabaseAdmin.rpc('rpc_search_books', {
+            p_query: standaloneQuery,
+            p_category: null,
+            p_collection: filters.collection,
+            p_language: filters.language,
+            p_year_min: filters.year_min,
+            p_year_max: filters.year_max,
+            p_available_only: filters.available_only,
+            p_sort: searchSort,
+            p_limit: 25,
+            p_offset: 0,
+          })
+          if (!kwSuppBroadErr && Array.isArray(kwSuppBroad)) {
+            candidates = (kwSuppBroad as MatchedBookRow[])
+              .filter((c) => matchesAssistantBookFilters(c, filters, borrowedBookIds))
+              .map((row) => ({ ...row, similarity: null }))
+          }
+        }
 
-      if (candidates.length === 0 && filterCategory) {
-        const { data: kwBroad, error: kwBroadErr } = await auth.supabaseAdmin.rpc('rpc_search_books', {
+        // If explicit author or publisher filter is active and still short, supplement via direct structured query
+        if ((filters.author || filters.publisher) && candidates.length < effectiveMaxRecs) {
+          const structured = await queryStructuredBooks(auth.supabaseAdmin, filters, borrowedBookIds, top_k)
+          const seenIds = new Set(candidates.map((c) => c.id))
+          for (const row of structured) {
+            if (!seenIds.has(row.id)) {
+              seenIds.add(row.id)
+              candidates.push(row)
+            }
+          }
+        }
+      } catch (embedErr) {
+        console.warn('[chat-send] embedding/vector search failed, falling back to rpc_search_books:', embedErr)
+        degradedMode = 'keyword_fallback'
+        usageStatus = 'keyword_fallback'
+
+        const { data: kwRows, error: kwErr } = await auth.supabaseAdmin.rpc('rpc_search_books', {
           p_query: standaloneQuery,
-          p_category: null,
-          p_language: filterLanguage,
-          p_available_only: filterAvailableOnly,
-          p_sort: 'relevance',
-          p_limit: top_k,
+          p_category: filters.category,
+          p_collection: filters.collection,
+          p_language: filters.language,
+          p_year_min: filters.year_min,
+          p_year_max: filters.year_max,
+          p_available_only: filters.available_only,
+          p_sort: searchSort,
+          p_limit: 25,
           p_offset: 0,
         })
-        if (!kwBroadErr && Array.isArray(kwBroad)) {
-          candidates = (kwBroad as MatchedBookRow[]).map((row) => ({ ...row, similarity: null }))
+
+        if (!kwErr && Array.isArray(kwRows)) {
+          candidates = (kwRows as MatchedBookRow[])
+            .filter((c) => matchesAssistantBookFilters(c, filters, borrowedBookIds))
+            .map((row) => ({ ...row, similarity: null }))
+        }
+
+        if (candidates.length === 0 && filters.category) {
+          const { data: kwBroad, error: kwBroadErr } = await auth.supabaseAdmin.rpc('rpc_search_books', {
+            p_query: standaloneQuery,
+            p_category: null,
+            p_collection: filters.collection,
+            p_language: filters.language,
+            p_year_min: filters.year_min,
+            p_year_max: filters.year_max,
+            p_available_only: filters.available_only,
+            p_sort: searchSort,
+            p_limit: 25,
+            p_offset: 0,
+          })
+          if (!kwBroadErr && Array.isArray(kwBroad)) {
+            candidates = (kwBroad as MatchedBookRow[])
+              .filter((c) => matchesAssistantBookFilters(c, filters, borrowedBookIds))
+              .map((row) => ({ ...row, similarity: null }))
+          }
+        }
+
+        if (candidates.length === 0 && (filters.author || filters.publisher)) {
+          candidates = await queryStructuredBooks(auth.supabaseAdmin, filters, borrowedBookIds, top_k)
         }
       }
     }
+
+    // Anchor surviving prior-roster books at the top when refining an active recommendation list
+    if (refinementMode === 'prefer' && priorSurvivingCandidates.length > 0) {
+      const candidateById = new Map(candidates.map((c) => [c.id, c]))
+      const anchored: MatchedBookRow[] = []
+      const seenAnchored = new Set<string>()
+      for (const priorBook of priorSurvivingCandidates) {
+        const matchWithSim = candidateById.get(priorBook.id) ?? priorBook
+        anchored.push(matchWithSim)
+        seenAnchored.add(priorBook.id)
+      }
+      for (const c of candidates) {
+        if (!seenAnchored.has(c.id)) {
+          seenAnchored.add(c.id)
+          anchored.push(c)
+        }
+      }
+      candidates = anchored
+    }
+
+    // Apply requested sort order deterministically across surviving candidates
+    candidates = sortAssistantCandidates(candidates, filters.sort_by).slice(0, top_k)
 
     // Step 6: No-match branch (UC-17 §2.2.1, FR-AI-05)
     if (candidates.length === 0) {
       noMatch = true
       if (usageStatus === 'ok') usageStatus = 'no_match'
-      suggestionPrefill = buildSuggestionPrefill(standaloneQuery)
-      assistantText = vi
-        ? 'Thư viện hiện chưa có đầu sách chuyên sâu phù hợp với chủ đề này trong danh mục. Bạn có thể gửi đề xuất bổ sung sách cho thư viện để thủ thư xem xét nhập về nhé.'
-        : 'The library currently does not have specialized holdings covering this specific subtopic. You can submit a book suggestion so our librarians can consider acquiring it.'
+      suggestionPrefill = buildSuggestionPrefill(standaloneQuery || userMessageText)
+      if (activeFilterSummaryLocalized) {
+        assistantText = vi
+          ? `Thư viện hiện chưa có đầu sách nào khớp đồng thời với bộ lọc bạn yêu cầu (${activeFilterSummaryLocalized}). Bạn có thể nới lỏng một điều kiện lọc hoặc gửi đề xuất bổ sung sách cho thư viện nhé.`
+          : `The library currently does not have titles matching all of your requested filters (${activeFilterSummaryLocalized}). You can try relaxing one of the filters or submit a book suggestion for our librarians.`
+      } else {
+        assistantText = vi
+          ? 'Thư viện hiện chưa có đầu sách chuyên sâu phù hợp với chủ đề này trong danh mục. Bạn có thể gửi đề xuất bổ sung sách cho thư viện để thủ thư xem xét nhập về nhé.'
+          : 'The library currently does not have specialized holdings covering this specific subtopic. You can submit a book suggestion so our librarians can consider acquiring it.'
+      }
     } else if (degradedMode === 'keyword_fallback') {
       // Embedding failed -> return keyword search results directly with clear notice (FR-AI-07)
-      const top = candidates.slice(0, max_recommendations)
+      const top = candidates.slice(0, effectiveMaxRecs)
       finalBookIds = top.map((b) => b.id)
       finalRecommendations = top.map((b) => ({ book_id: b.id, reason: '', similarity: null }))
       assistantText = vi
@@ -344,9 +724,14 @@ Deno.serve(async (req: Request) => {
           category: c.category ?? null,
           field: c.field ?? null,
           language: c.language ?? null,
+          collection: (c.collection ?? 'standard').toLowerCase(),
+          year: c.year ?? null,
+          pages: c.pages ?? null,
+          publisher: c.publisher ?? null,
           keywords: c.keywords ?? [],
           available_copies: Number(c.available_copies ?? 0),
           rating_avg: c.rating_avg != null ? Number(c.rating_avg) : null,
+          rating_count: c.rating_count != null ? Number(c.rating_count) : null,
         }))
 
         const generated = await generateGroundedRecommendations({
@@ -354,7 +739,10 @@ Deno.serve(async (req: Request) => {
           latestMessage: userMessageText,
           intent: intent === 'study_nudge' ? 'study_nudge' : 'catalog_recommendation',
           candidates: promptCandidates,
-          maxRecommendations: max_recommendations,
+          maxRecommendations: effectiveMaxRecs,
+          activeFilterSummary: activeFilterSummaryEn,
+          previousRoster: lastAssistantRoster,
+          priorReadingOrderGiven,
         })
 
         totalPromptTokens += generated.promptTokens
@@ -363,13 +751,13 @@ Deno.serve(async (req: Request) => {
         const validated = filterGroundedRecommendations(
           generated.recommendations,
           candidateIdSet,
-          max_recommendations,
+          effectiveMaxRecs,
         )
 
         if (generated.not_in_catalog || validated.length === 0) {
           noMatch = true
           usageStatus = 'no_match'
-          suggestionPrefill = buildSuggestionPrefill(standaloneQuery)
+          suggestionPrefill = buildSuggestionPrefill(standaloneQuery || userMessageText)
           assistantText =
             generated.reply ||
             (vi
@@ -390,7 +778,7 @@ Deno.serve(async (req: Request) => {
         console.warn('[chat-send] LLM synthesis failed, degrading to plain ranked list:', llmErr)
         degradedMode = 'llm_unavailable'
         usageStatus = 'llm_fallback'
-        const top = candidates.slice(0, max_recommendations)
+        const top = candidates.slice(0, effectiveMaxRecs)
         finalBookIds = top.map((b) => b.id)
         finalRecommendations = top.map((b) => ({
           book_id: b.id,
@@ -409,14 +797,19 @@ Deno.serve(async (req: Request) => {
   let loanAwarenessNote: string | null = null
 
   if (finalBookIds.length > 0) {
+    let liveBooksQuery = auth.supabaseAdmin
+      .from('books')
+      .select(
+        'id, title, authors, category, field, language, collection, year, pages, publisher, shelf_location, cover_path, total_copies, available_copies, rating_avg, rating_count, status',
+      )
+      .in('id', finalBookIds)
+      .eq('status', 'active')
+    if (filters.collection) {
+      liveBooksQuery = liveBooksQuery.eq('collection', filters.collection)
+    }
+
     const [{ data: liveBooks }, { data: activeLoans }] = await Promise.all([
-      auth.supabaseAdmin
-        .from('books')
-        .select(
-          'id, title, authors, category, field, language, collection, shelf_location, cover_path, total_copies, available_copies, rating_avg, rating_count, status',
-        )
-        .in('id', finalBookIds)
-        .eq('status', 'active'),
+      liveBooksQuery,
       // Local server-only check (POL-15 / SC-002: borrowing data never leaves Supabase to Gemini)
       auth.supabaseAdmin
         .from('loan_items')
@@ -426,10 +819,17 @@ Deno.serve(async (req: Request) => {
         .in('book_id', finalBookIds),
     ])
 
-    const byId = new Map<string, Record<string, unknown>>(
-      ((liveBooks ?? []) as Array<Record<string, unknown>>).map((b) => [String(b.id), b]),
+    const onLoanIdSet = new Set(
+      ((activeLoans ?? []) as Array<{ book_id: string }>).map((row) => String(row.book_id)),
     )
-    // Preserve ranked recommendation order and drop any inactive book
+    const combinedBorrowed = new Set([...borrowedBookIds, ...onLoanIdSet])
+
+    const byId = new Map<string, Record<string, unknown>>(
+      ((liveBooks ?? []) as Array<Record<string, unknown>>)
+        .filter((b) => matchesAssistantBookFilters(b as unknown as MatchedBookRow, filters, combinedBorrowed))
+        .map((b) => [String(b.id), b]),
+    )
+    // Preserve ranked recommendation order and drop any book violating live DB filters or inactive status
     const orderedLive: Array<Record<string, unknown>> = []
     for (const rec of finalRecommendations) {
       const book = byId.get(rec.book_id)
@@ -444,15 +844,14 @@ Deno.serve(async (req: Request) => {
       orderedLive.map((b) => [String(b.id), String(b.title ?? '').trim()]),
     )
     assistantText = replaceBookIdsWithTitles(assistantText, titleById)
-    readingOrder = sanitizeReadingOrder(readingOrder, titleById, vi)
+    readingOrder = shouldSuppressRedundantReadingOrder(finalBookIds, priorReadingOrderSets, userMessageText)
+      ? ''
+      : sanitizeReadingOrder(readingOrder, titleById, vi)
     finalRecommendations = finalRecommendations.map((r) => ({
       ...r,
       reason: replaceBookIdsWithTitles(r.reason, titleById),
     }))
 
-    const onLoanIdSet = new Set(
-      ((activeLoans ?? []) as Array<{ book_id: string }>).map((row) => String(row.book_id)),
-    )
     const onLoanTitles = orderedLive
       .filter((b) => onLoanIdSet.has(String(b.id)))
       .map((b) => String(b.title ?? '').trim())

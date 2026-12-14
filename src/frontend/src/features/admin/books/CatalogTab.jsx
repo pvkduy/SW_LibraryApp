@@ -3,6 +3,7 @@ import { api } from '../../../lib/api'
 import { supabase } from '../../../lib/supabase'
 import { IconBook } from './booksIcons'
 import { AdminFilterSelect, AdminSearchBar, AdminTablePagination, AdminTableToolbar, formatTableCount } from '../components/AdminTableControls'
+import { AdminBookCover } from '../components/AdminBookCover'
 import { AdminTableRowSkeleton } from '../components/AdminSkeletons'
 import {
   BOOK_COLUMNS,
@@ -11,7 +12,6 @@ import {
   copiesTone,
   formatDateTime,
   formatVnd,
-  getCoverUrl,
   statusLabel,
   statusTone,
 } from './booksUtils'
@@ -21,13 +21,7 @@ import { BookEditorModal } from './BookEditorModal'
 const PAGE_SIZE = 25
 
 function Cover({ book, size = 'sm' }) {
-  const url = getCoverUrl(book.cover_path)
-  const initials = String(book.title || '?').split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase()
-  return (
-    <div className={`books-cover books-cover-${size}`}>
-      {url ? <img src={url} alt="" /> : <span>{initials}</span>}
-    </div>
-  )
+  return <AdminBookCover book={book} className={`books-cover books-cover-${size}`} />
 }
 
 export function CatalogTab({ focusBookId, onClearFocusBook, onOpenCopies }) {

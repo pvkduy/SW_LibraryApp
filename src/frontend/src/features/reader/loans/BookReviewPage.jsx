@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { BackArrowIcon } from '../catalog/CatalogIcons'
+import { BookCoverImage } from '../components/BookCoverImage'
 
 const RATING_LABELS = {
   1: 'Not for me',
@@ -17,7 +18,9 @@ export function BookReviewPage({ loan, onBack, onSubmit }) {
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
   const [submitted, setSubmitted] = useState(false)
-  const bookTitle = loan.copies?.books?.title || 'this book'
+  const book = loan.copies?.books || loan.books
+  const bookTitle = book?.title || 'this book'
+  const bookAuthors = book?.authors?.join(', ') || ''
 
   const handleSubmit = async (event) => {
     event.preventDefault()
@@ -43,10 +46,22 @@ export function BookReviewPage({ loan, onBack, onSubmit }) {
           <h1>Review Recorded</h1>
           <p>Your review helps other readers discover their next favorite book.</p>
           <div className="review-recorded-card">
+            <div className="review-book-banner">
+              <div className="review-book-cover">
+                <BookCoverImage
+                  coverPath={book?.cover_path}
+                  alt={bookTitle}
+                  fallback={<span aria-hidden="true">{bookTitle.slice(0, 1).toUpperCase()}</span>}
+                />
+              </div>
+              <div className="review-book-meta">
+                <strong>{bookTitle}</strong>
+                {bookAuthors && <span>{bookAuthors}</span>}
+              </div>
+            </div>
             <div className="review-stars" aria-label={`${rating} out of 5 stars`}>{'★'.repeat(rating)}{'☆'.repeat(5 - rating)}</div>
             <strong>{headline}</strong>
             <p>{comment}</p>
-            <small>{bookTitle}</small>
           </div>
           <button type="button" className="review-primary-button" onClick={onBack}>Back to My Loans</button>
         </div>
@@ -60,7 +75,19 @@ export function BookReviewPage({ loan, onBack, onSubmit }) {
       <div className="review-form-card">
         <p className="review-eyebrow">YOUR READING JOURNAL</p>
         <h1>{isEditing ? 'Edit Review' : 'Rate & Review'}</h1>
-        <p className="review-book-title">{bookTitle}</p>
+        <div className="review-book-banner">
+          <div className="review-book-cover">
+            <BookCoverImage
+              coverPath={book?.cover_path}
+              alt={bookTitle}
+              fallback={<span aria-hidden="true">{bookTitle.slice(0, 1).toUpperCase()}</span>}
+            />
+          </div>
+          <div className="review-book-meta">
+            <p className="review-book-title">{bookTitle}</p>
+            {bookAuthors && <span className="review-book-author">{bookAuthors}</span>}
+          </div>
+        </div>
 
         <form onSubmit={handleSubmit}>
           <fieldset className="review-rating-field">
