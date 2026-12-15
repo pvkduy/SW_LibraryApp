@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '../../../lib/api'
 import { supabase } from '../../../lib/supabase'
+import { getCachedView, setCachedView } from '../../../lib/viewCache'
 import { formatDate, formatDateTime } from '../../../lib/dateFormat'
 import '../dashboard/analytics.css'
 
@@ -186,13 +187,15 @@ export function ReportsPage({ profile }) {
   const [customFrom, setCustomFrom] = useState(() => isoDateOffset(30))
   const [customTo, setCustomTo] = useState(() => isoDateOffset(0))
 
-  const [moduleCounts, setModuleCounts] = useState({ circulation: 0, revenues: 0, inventory: 0 })
-  const [loadingCounts, setLoadingCounts] = useState(true)
-  const [exporting, setExporting] = useState(false)
-  const [feedback, setFeedback] = useState(null)
-
   const { fromDate, toDate } = getDateBounds(preset, customFrom, customTo)
   const isInvalidRange = preset === 'custom' && fromDate && toDate && fromDate > toDate
+  const countsCacheKey = `admin:reports:${fromDate || ''}:${toDate || ''}`
+  const initialCounts = getCachedView(countsCacheKey)
+
+  const [moduleCounts, setModuleCounts] = useState(() => initialCounts || { circulation: 0, revenues: 0, inventory: 0 })
+  const [loadingCounts, setLoadingCounts] = useState(() => initialCounts === undefined)
+  const [exporting, setExporting] = useState(false)
+  const [feedback, setFeedback] = useState(null)
 
   const loadModuleCounts = useCallback(async () => {
     if (isInvalidRange) {
@@ -200,7 +203,13 @@ export function ReportsPage({ profile }) {
       setLoadingCounts(false)
       return
     }
-    setLoadingCounts(true)
+    const existing = getCachedView(countsCacheKey)
+    if (existing) {
+      setModuleCounts(existing)
+      setLoadingCounts(false)
+    } else {
+      setLoadingCounts(true)
+    }
     setFeedback(null)
     try {
       const fromIso = fromDate ? new Date(`${fromDate}T00:00:00`).toISOString() : null
@@ -224,17 +233,19 @@ export function ReportsPage({ profile }) {
       if (rRes.error) throw rRes.error
       if (iRes.error) throw iRes.error
 
-      setModuleCounts({
+      const nextCounts = {
         circulation: cRes.count || 0,
         revenues: rRes.count || 0,
         inventory: iRes.count || 0,
-      })
+      }
+      setCachedView(countsCacheKey, nextCounts)
+      setModuleCounts(nextCounts)
     } catch (err) {
       setFeedback({ type: 'error', message: err?.message || 'Unable to compile report counts.' })
     } finally {
       setLoadingCounts(false)
     }
-  }, [fromDate, toDate, isInvalidRange])
+  }, [countsCacheKey, fromDate, toDate, isInvalidRange])
 
   useEffect(() => {
     loadModuleCounts()

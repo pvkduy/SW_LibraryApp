@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { api } from '../../../lib/api'
 import { supabase } from '../../../lib/supabase'
+import { getCachedView, setCachedView } from '../../../lib/viewCache'
 import { formatDate, formatDateTime } from '../../../lib/dateFormat'
 import { useSlidingIndicator } from '../../../lib/useSlidingIndicator'
 import {
@@ -10,7 +11,7 @@ import {
   AdminTableToolbar,
   formatTableCount,
 } from '../components/AdminTableControls'
-import { AdminDrawerSkeleton, AdminTableSkeleton } from '../components/AdminSkeletons'
+import { AdminDrawerSkeleton, AdminTableRowSkeleton } from '../components/AdminSkeletons'
 
 const STUDENT_PAGE_SIZE = 15
 const MEMBERSHIP_PRICE_VND = 150000
@@ -75,9 +76,10 @@ function formatVnd(amount) {
 }
 
 export function PeoplePage({ initialStudentId = null }) {
-  const [students, setStudents] = useState([])
-  const [activeMembershipByUid, setActiveMembershipByUid] = useState({})
-  const [loading, setLoading] = useState(true)
+  const cachedPeople = getCachedView('admin:people')
+  const [students, setStudents] = useState(() => cachedPeople?.students || [])
+  const [activeMembershipByUid, setActiveMembershipByUid] = useState(() => cachedPeople?.activeMembershipByUid || {})
+  const [loading, setLoading] = useState(() => cachedPeople === undefined)
   const [errorMessage, setErrorMessage] = useState(null)
   const [feedback, setFeedback] = useState(null)
   const [nowMs, setNowMs] = useState(() => Date.now())
@@ -121,8 +123,8 @@ export function PeoplePage({ initialStudentId = null }) {
     return () => window.clearTimeout(timer)
   }, [feedback])
 
-  const loadDirectory = useCallback(async () => {
-    setLoading(true)
+  const loadDirectory = useCallback(async ({ showSkeleton = false } = {}) => {
+    if (showSkeleton || getCachedView('admin:people') === undefined) setLoading(true)
     setErrorMessage(null)
     try {
       const currentNow = Date.now()
@@ -151,8 +153,10 @@ export function PeoplePage({ initialStudentId = null }) {
         if (!memMap[m.uid]) memMap[m.uid] = m
       }
 
+      const nextStudents = profData || []
+      setCachedView('admin:people', { students: nextStudents, activeMembershipByUid: memMap })
       setNowMs(currentNow)
-      setStudents(profData || [])
+      setStudents(nextStudents)
       setActiveMembershipByUid(memMap)
     } catch (err) {
       setErrorMessage(err?.message || 'Unable to load student directory.')
@@ -701,19 +705,16 @@ export function PeoplePage({ initialStudentId = null }) {
                 { value: 'faculty_asc', label: 'Sort: Faculty A→Z' },
               ],
             }}
-            onRefresh={loadDirectory}
+            onRefresh={() => loadDirectory({ showSkeleton: true })}
             refreshDisabled={loading}
           />
 
-          {loading ? (
-            <AdminTableSkeleton rows={6} padding="16px" label="Loading student directory" />
-          ) : (
-            <div className="admin-table-scroll">
-              <table className="admin-table">
-                <thead>
-                  <tr>
-                    <th>Student &amp; ID</th>
-                    <th>Email &amp; Faculty</th>
+          <div className="admin-table-scroll">
+            <table className="admin-table">
+              <thead>
+                <tr>
+                  <th>Student &amp; ID</th>
+                  <th>Email &amp; Faculty</th>
                   <th>Tier</th>
                   <th>Active Loans</th>
                   <th>Debt</th>
@@ -722,7 +723,9 @@ export function PeoplePage({ initialStudentId = null }) {
                 </tr>
               </thead>
               <tbody>
-                {filteredStudents.length === 0 ? (
+                {loading ? (
+                  <AdminTableRowSkeleton colSpan={7} rows={6} label="Loading student directory" />
+                ) : filteredStudents.length === 0 ? (
                   <tr>
                     <td colSpan={7} style={{ padding: '28px', textAlign: 'center', color: '#6e665e' }}>
                       {errorMessage
@@ -787,8 +790,7 @@ export function PeoplePage({ initialStudentId = null }) {
                 )}
               </tbody>
             </table>
-            </div>
-          )}
+          </div>
 
           {!loading && (
             <AdminTablePagination

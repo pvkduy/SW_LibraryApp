@@ -1,10 +1,12 @@
 import React, { useEffect, useState, useCallback } from 'react'
 import { supabase } from '../../../lib/supabase'
 import { api } from '../../../lib/api'
+import { getCachedView, setCachedView } from '../../../lib/viewCache'
 import { formatDate, formatDateTime } from '../../../lib/dateFormat'
 import { formatVndInput, handleVndInputChange } from '../../../lib/currencyFormat'
 import { useSlidingIndicator } from '../../../lib/useSlidingIndicator'
 import { EvidenceThumb } from '../books/EvidenceThumb'
+import { AdminBookCover } from '../components/AdminBookCover'
 import { DeskScannerModal } from './DeskScannerModal'
 import { AdminSearchBar, AdminTablePagination, AdminTableToolbar, formatTableCount } from '../components/AdminTableControls'
 import { AdminTableRowSkeleton } from '../components/AdminSkeletons'
@@ -12,7 +14,6 @@ import {
   IconBarcode,
   IconCheck,
   IconReturn,
-  IconBooks,
   IconAlertTriangle,
   IconMoney,
 } from '../components/AdminIcons'
@@ -100,9 +101,10 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
   const [drawerScannerTarget, setDrawerScannerTarget] = useState(null) // null | 'handover' | 'return'
 
   // Data states
-  const [loading, setLoading] = useState(true)
-  const [loanItems, setLoanItems] = useState([])
-  const [charges, setCharges] = useState([])
+  const cachedCirc = getCachedView('admin:circulation')
+  const [loading, setLoading] = useState(() => cachedCirc === undefined)
+  const [loanItems, setLoanItems] = useState(() => cachedCirc?.loanItems || [])
+  const [charges, setCharges] = useState(() => cachedCirc?.charges || [])
   const [selectedItem, setSelectedItem] = useState(null)
   const [selectedCharge, setSelectedCharge] = useState(null)
   const [checkedHandoverIds, setCheckedHandoverIds] = useState(() => new Set())
@@ -164,7 +166,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
             id, request_id, status, is_premium, fee, duration_days, pickup_deadline, handover_at, due_at, due_date, returned_at, lost_at,
             condition_out, condition_out_media, condition_in, condition_in_notes, condition_in_media, notes, created_at,
             loan_requests ( id, pickup_code, status ),
-            books ( id, title, authors, replacement_price, shelf_location, isbn13 ),
+            books ( id, title, authors, replacement_price, shelf_location, isbn13, cover_path ),
             copies ( id, barcode, status, shelf_location, condition ),
             profiles:uid ( id, full_name, student_id, email, debt_outstanding, active_items, status )
           `)
@@ -174,7 +176,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
           .select(`
             id, type, amount, status, rate, frozen, paid_at, notes, created_at,
             profiles:uid ( id, full_name, student_id, email, debt_outstanding ),
-            loan_items ( id, due_at, books ( title ) )
+            loan_items ( id, due_at, books ( id, title, cover_path ) )
           `)
           .order('created_at', { ascending: false }),
       ])
@@ -184,6 +186,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
 
       const safeItems = items || []
       const safeCharges = chgData || []
+      setCachedView('admin:circulation', { loanItems: safeItems, charges: safeCharges })
       setLoanItems(safeItems)
       setSelectedItem((prev) => safeItems.find((item) => item.id === prev?.id) || null)
       setCheckedHandoverIds((prev) => {
@@ -1255,15 +1258,20 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                         </td>
 
                         <td>
-                          <div style={{ fontWeight: 600 }}>{item.books?.title}</div>
-                          <div style={{ fontSize: '12px', color: '#9d9388', whiteSpace: 'nowrap' }}>
-                            {item.copies?.shelf_location || item.books?.shelf_location || 'Main shelf'}
-                          </div>
-                          {item.is_premium && (
-                            <div style={{ marginTop: '4px' }}>
-                              <span className="admin-badge-premium">Premium</span>
+                          <div className="admin-book-cell">
+                            <AdminBookCover book={item.books} size="sm" />
+                            <div className="admin-book-cell-text">
+                              <div style={{ fontWeight: 600 }}>{item.books?.title}</div>
+                              <div style={{ fontSize: '12px', color: '#9d9388', whiteSpace: 'nowrap' }}>
+                                {item.copies?.shelf_location || item.books?.shelf_location || 'Main shelf'}
+                              </div>
+                              {item.is_premium && (
+                                <div style={{ marginTop: '4px' }}>
+                                  <span className="admin-badge-premium">Premium</span>
+                                </div>
+                              )}
                             </div>
-                          )}
+                          </div>
                         </td>
 
                         <td>
@@ -1489,7 +1497,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                     <div className="admin-drawer-box">
                       <div className="admin-drawer-box-title">Physical Copy Verification</div>
                       <div className="admin-copy-summary">
-                        <div className="admin-copy-thumbnail"><IconBooks size={22} /></div>
+                        <AdminBookCover book={selectedItem.books} className="admin-copy-thumbnail" fallback="icon" iconSize={22} />
                         <div>
                           <div style={{ fontWeight: 700, fontSize: '14px', color: '#241e19' }}>{selectedItem.books?.title}</div>
                           <div style={{ fontSize: '12px', color: '#72685e' }}>
@@ -1731,7 +1739,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                     <div className="admin-drawer-box">
                       <div className="admin-drawer-box-title">Returned Copy Summary</div>
                       <div className="admin-copy-summary">
-                        <div className="admin-copy-thumbnail"><IconBooks size={22} /></div>
+                        <AdminBookCover book={selectedItem.books} className="admin-copy-thumbnail" fallback="icon" iconSize={22} />
                         <div>
                           <div style={{ fontWeight: 700, fontSize: '14px', color: '#241e19' }}>{selectedItem.books?.title || 'Book title'}</div>
                           <div style={{ fontSize: '12px', color: '#72685e' }}>
@@ -1924,7 +1932,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                       {selectedItem && (
                         <>
                           <div className="admin-copy-summary">
-                            <div className="admin-copy-thumbnail"><IconBooks size={22} /></div>
+                            <AdminBookCover book={selectedItem.books} className="admin-copy-thumbnail" fallback="icon" iconSize={22} />
                             <div>
                               <div style={{ fontWeight: 700, fontSize: '14px', color: '#241e19' }}>{selectedItem.books?.title || 'Book title'}</div>
                               <div style={{ fontSize: '12px', color: '#72685e' }}>
@@ -2454,8 +2462,20 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                         </td>
 
                         <td>
-                          <div style={{ fontWeight: 600 }}>{chg.loan_items?.books?.title || '—'}</div>
-                          <div style={{ fontSize: '12px', color: '#72685e', fontFamily: 'monospace' }}>{chg.loan_items?.id?.slice(0, 8) || 'Counter charge'}</div>
+                          {chg.loan_items?.books ? (
+                            <div className="admin-book-cell">
+                              <AdminBookCover book={chg.loan_items.books} size="sm" />
+                              <div className="admin-book-cell-text">
+                                <div style={{ fontWeight: 600 }}>{chg.loan_items.books.title}</div>
+                                <div style={{ fontSize: '12px', color: '#72685e', fontFamily: 'monospace' }}>{chg.loan_items?.id?.slice(0, 8) || 'Counter charge'}</div>
+                              </div>
+                            </div>
+                          ) : (
+                            <>
+                              <div style={{ fontWeight: 600 }}>—</div>
+                              <div style={{ fontSize: '12px', color: '#72685e', fontFamily: 'monospace' }}>{chg.loan_items?.id?.slice(0, 8) || 'Counter charge'}</div>
+                            </>
+                          )}
                         </td>
 
                         <td>

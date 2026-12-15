@@ -1,10 +1,12 @@
 import React, { useEffect, useState, useCallback, useMemo } from 'react'
 import { supabase } from '../../../lib/supabase'
 import { api } from '../../../lib/api'
+import { getCachedView, setCachedView } from '../../../lib/viewCache'
 import { formatDate, formatDateTime, formatDayMonth } from '../../../lib/dateFormat'
 import { useSlidingIndicator } from '../../../lib/useSlidingIndicator'
 import { IconBell, IconCalendar, IconAlertTriangle } from '../components/AdminIcons'
 import { AdminSearchBar, AdminTablePagination, AdminTableToolbar, formatTableCount } from '../components/AdminTableControls'
+import { AdminBookCover } from '../components/AdminBookCover'
 import { AdminTableRowSkeleton, AdminTableSkeleton } from '../components/AdminSkeletons'
 
 const QUEUE_PAGE_SIZE = 15
@@ -95,7 +97,8 @@ export function QueuesPage({ onOpenStudent }) {
   const [nowMs, setNowMs] = useState(() => Date.now())
 
   // ---------------- UC-29 Queues state ----------------
-  const [reservations, setReservations] = useState([])
+  const cachedQueues = getCachedView('admin:queues')
+  const [reservations, setReservations] = useState(() => cachedQueues?.reservations || [])
   const [selectedBookId, setSelectedBookId] = useState(null)
   const [selectedResId, setSelectedResId] = useState(null)
   const [queueFilter, setQueueFilter] = useState('active') // 'active' | 'ready_for_pickup' | 'waiting' | 'closed' | 'all'
@@ -109,7 +112,7 @@ export function QueuesPage({ onOpenStudent }) {
   const [strikeLoading, setStrikeLoading] = useState(false)
 
   // ---------------- UC-30 Reminders state ----------------
-  const [reminderLoans, setReminderLoans] = useState([])
+  const [reminderLoans, setReminderLoans] = useState(() => cachedQueues?.reminderLoans || [])
   const [reminderGroupBy, setReminderGroupBy] = useState('day') // 'day' | 'week'
   const [reminderFilter, setReminderFilter] = useState('all') // 'all' | 'due_soon' | 'overdue_lt7' | 'overdue_7_14' | 'overdue_gt14'
   const [reminderSearch, setReminderSearch] = useState('')
@@ -118,7 +121,7 @@ export function QueuesPage({ onOpenStudent }) {
   const [singleOverrideModal, setSingleOverrideModal] = useState(null) // { loan, lastRemindedAt }
 
   // Shared feedback & loading
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(() => cachedQueues === undefined)
   const [actionLoading, setActionLoading] = useState(false)
   const [actionFeedback, setActionFeedback] = useState(null)
   const [loadError, setLoadError] = useState(null)
@@ -137,7 +140,7 @@ export function QueuesPage({ onOpenStudent }) {
           .from('reservations')
           .select(`
             id, status, queue_position, hold_until, pickup_code, cancellation_reason, cancelled_at, created_at,
-            books ( id, title, authors, replacement_price, shelf_location, isbn13, total_copies, available_copies ),
+            books ( id, title, authors, replacement_price, shelf_location, isbn13, cover_path, total_copies, available_copies ),
             copies ( id, barcode, status, shelf_location ),
             profiles:uid ( id, full_name, student_id, email, debt_outstanding, status, reservation_ban_until, reservation_strikes )
           `)
@@ -146,7 +149,7 @@ export function QueuesPage({ onOpenStudent }) {
           .from('loan_items')
           .select(`
             id, uid, status, due_at, due_date, handover_at, last_reminded_at,
-            books ( id, title, replacement_price ),
+            books ( id, title, cover_path, replacement_price ),
             copies ( id, barcode ),
             profiles:uid ( id, full_name, student_id, email, status, debt_outstanding )
           `)
@@ -158,8 +161,10 @@ export function QueuesPage({ onOpenStudent }) {
       if (loanErr) throw loanErr
 
       const safeRes = resData || []
+      const safeLoans = loanData || []
+      setCachedView('admin:queues', { reservations: safeRes, reminderLoans: safeLoans })
       setReservations(safeRes)
-      setReminderLoans(loanData || [])
+      setReminderLoans(safeLoans)
     } catch (err) {
       setLoadError(err?.message || 'Unable to load queues and reminders data.')
     } finally {
@@ -702,11 +707,16 @@ export function QueuesPage({ onOpenStudent }) {
                         style={{ cursor: 'pointer' }}
                       >
                         <td>
-                          <div style={{ fontWeight: 700, color: '#241e19' }}>
-                            {group.book?.title || 'Unknown title'}
-                          </div>
-                          <div style={{ fontSize: '12px', color: '#72685e' }}>
-                            {group.book?.authors?.join(', ') || 'Unknown author'}
+                          <div className="admin-book-cell">
+                            <AdminBookCover book={group.book} size="sm" />
+                            <div className="admin-book-cell-text">
+                              <div style={{ fontWeight: 700, color: '#241e19' }}>
+                                {group.book?.title || 'Unknown title'}
+                              </div>
+                              <div style={{ fontSize: '12px', color: '#72685e' }}>
+                                {group.book?.authors?.join(', ') || 'Unknown author'}
+                              </div>
+                            </div>
                           </div>
                         </td>
                         <td>
@@ -771,14 +781,17 @@ export function QueuesPage({ onOpenStudent }) {
               <aside className="admin-drawer">
                 <div className="admin-queue-header">
                   <div className="admin-queue-header-top">
-                    <div style={{ minWidth: 0 }}>
-                      <div className="admin-queue-badges">
-                        {renderGroupStateBadge(selectedBookGroup)}
-                        {selectedBookGroup.book?.isbn13 && (
-                          <span className="admin-table-barcode">{selectedBookGroup.book.isbn13}</span>
-                        )}
+                    <div className="admin-book-cell" style={{ alignItems: 'flex-start', flex: 1 }}>
+                      <AdminBookCover book={selectedBookGroup.book} size="md" />
+                      <div style={{ minWidth: 0 }}>
+                        <div className="admin-queue-badges">
+                          {renderGroupStateBadge(selectedBookGroup)}
+                          {selectedBookGroup.book?.isbn13 && (
+                            <span className="admin-table-barcode">{selectedBookGroup.book.isbn13}</span>
+                          )}
+                        </div>
+                        <h2 className="admin-queue-title">{selectedBookGroup.book?.title || 'Unknown title'}</h2>
                       </div>
-                      <h2 className="admin-queue-title">{selectedBookGroup.book?.title || 'Unknown title'}</h2>
                     </div>
                     <button
                       type="button"
@@ -1142,13 +1155,18 @@ export function QueuesPage({ onOpenStudent }) {
                                 </div>
                               </td>
                               <td>
-                                <div style={{ fontWeight: 600 }}>{loan.books?.title}</div>
-                                <div style={{ marginTop: '4px' }}>
-                                  {loan.copies?.barcode ? (
-                                    <span className="admin-table-barcode">{loan.copies.barcode}</span>
-                                  ) : (
-                                    <span style={{ fontSize: '12px', color: '#9d9388' }}>N/A</span>
-                                  )}
+                                <div className="admin-book-cell">
+                                  <AdminBookCover book={loan.books} size="sm" />
+                                  <div className="admin-book-cell-text">
+                                    <div style={{ fontWeight: 600 }}>{loan.books?.title}</div>
+                                    <div style={{ marginTop: '4px' }}>
+                                      {loan.copies?.barcode ? (
+                                        <span className="admin-table-barcode">{loan.copies.barcode}</span>
+                                      ) : (
+                                        <span style={{ fontSize: '12px', color: '#9d9388' }}>N/A</span>
+                                      )}
+                                    </div>
+                                  </div>
                                 </div>
                               </td>
                               <td>

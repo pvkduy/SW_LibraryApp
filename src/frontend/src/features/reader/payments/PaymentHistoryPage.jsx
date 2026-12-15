@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../../../lib/supabase'
+import { getCachedView, setCachedView } from '../../../lib/viewCache'
 import { formatDate } from '../../../lib/dateFormat'
 import { BackArrowIcon } from '../catalog/CatalogIcons.jsx'
 import { ReceiptDetailView } from './ReceiptDetailView.jsx'
@@ -38,8 +39,11 @@ function matchesPaymentFilter(entry, filter) {
  * so every completed checkout and payment appears with its real pickup QR / receipt details.
  */
 export function PaymentHistoryPage({ profile, user, onBack }) {
-  const [entries, setEntries] = useState([])
-  const [loading, setLoading] = useState(true)
+  const uid = profile?.id || user?.id || null
+  const cacheKey = uid ? `reader:payments:${uid}` : ''
+  const cachedEntries = getCachedView(cacheKey)
+  const [entries, setEntries] = useState(() => cachedEntries || [])
+  const [loading, setLoading] = useState(() => cachedEntries === undefined)
   const [activeFilter, setActiveFilter] = useState('all')
   const [selectedEntry, setSelectedEntry] = useState(null)
 
@@ -47,9 +51,8 @@ export function PaymentHistoryPage({ profile, user, onBack }) {
     let cancelled = false
 
     const loadHistory = async () => {
-      setLoading(true)
+      if (getCachedView(cacheKey) === undefined) setLoading(true)
       try {
-        const uid = profile?.id || user?.id
         if (!uid) return
 
         const [receiptsRes, loanReqRes, paymentsRes] = await Promise.all([
@@ -160,6 +163,7 @@ export function PaymentHistoryPage({ profile, user, onBack }) {
         }
 
         merged.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+        setCachedView(cacheKey, merged)
         setEntries(merged)
       } finally {
         if (!cancelled) setLoading(false)
@@ -168,7 +172,7 @@ export function PaymentHistoryPage({ profile, user, onBack }) {
 
     loadHistory()
     return () => { cancelled = true }
-  }, [profile?.id, user?.id])
+  }, [uid, cacheKey])
 
   const patronName = profile?.full_name || user?.email || 'Library Patron'
   const filteredEntries = entries.filter((entry) => matchesPaymentFilter(entry, activeFilter))

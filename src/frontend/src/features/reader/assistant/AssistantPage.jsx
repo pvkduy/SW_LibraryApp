@@ -8,8 +8,10 @@ import {
 } from '@shelfhelp/shared'
 import { supabase } from '../../../lib/supabase'
 import { api } from '../../../lib/api'
+import { getCachedView, setCachedView } from '../../../lib/viewCache'
 import { useCart } from '../catalog/useCart'
 import { BackArrowIcon, CartIcon, HeartIcon, ShelfBookLogo, SparklesIcon } from '../catalog/CatalogIcons'
+import { BookCoverImage } from '../components/BookCoverImage'
 import historyIcon from '../../../components/icons/history.png'
 import './assistant.css'
 
@@ -271,7 +273,9 @@ export function AssistantPage({
   const isRestricted = profile?.status === 'restricted'
   const hasDebtHold = (profile?.debt_outstanding || 0) > 0
 
-  const [chats, setChats] = useState([])
+  const chatsCacheKey = uid ? `reader:assistantChats:${uid}` : ''
+  const cachedChats = getCachedView(chatsCacheKey)
+  const [chats, setChats] = useState(() => cachedChats || [])
   const [activeChatId, setActiveChatIdState] = useState(initialChatId)
   const setActiveChatId = useCallback(
     (id) => {
@@ -282,7 +286,7 @@ export function AssistantPage({
   )
   const [messages, setMessages] = useState([])
   const [booksById, setBooksById] = useState({})
-  const [loadingChats, setLoadingChats] = useState(true)
+  const [loadingChats, setLoadingChats] = useState(() => cachedChats === undefined)
   const [loadingMessages, setLoadingMessages] = useState(false)
 
   const [input, setInput] = useState('')
@@ -373,7 +377,7 @@ export function AssistantPage({
 
   const loadChats = useCallback(async () => {
     if (!uid) return
-    setLoadingChats(true)
+    if (getCachedView(chatsCacheKey) === undefined) setLoadingChats(true)
     const { data, error } = await supabase
       .from('chats')
       .select('id, title, created_at, updated_at, expires_at')
@@ -381,10 +385,11 @@ export function AssistantPage({
       .order('updated_at', { ascending: false })
 
     if (!error && Array.isArray(data)) {
+      setCachedView(chatsCacheKey, data)
       setChats(data)
     }
     setLoadingChats(false)
-  }, [uid])
+  }, [uid, chatsCacheKey])
 
   const loadRateQuota = useCallback(async () => {
     if (!uid) return
@@ -974,35 +979,43 @@ export function AssistantPage({
                             book.category || book.field || null,
                           ].filter(Boolean)
 
+                          const isPremium = book.collection === 'premium'
+
                           return (
                             <article key={book.id} className="sh-ai-book-card">
-                              {pillParts.length > 0 && (
-                                <div className={`sh-ai-book-pill ${matchPct == null ? 'neutral' : ''}`}>
-                                  {pillParts.join(' • ')}
+                              {(pillParts.length > 0 || isPremium) && (
+                                <div className="sh-ai-book-pill-row">
+                                  {pillParts.length > 0 && (
+                                    <div className={`sh-ai-book-pill ${matchPct == null ? 'neutral' : ''}`}>
+                                      {pillParts.join(' • ')}
+                                    </div>
+                                  )}
+                                  {isPremium && (
+                                    <span className="sh-ai-badge-premium">Premium</span>
+                                  )}
                                 </div>
                               )}
 
                               <div className="sh-ai-book-body">
-                                {book.cover_path ? (
-                                  <img
-                                    src={book.cover_path}
-                                    alt={book.title}
-                                    className="sh-ai-book-cover"
-                                    onClick={() => onOpenBook?.(book.id)}
-                                  />
-                                ) : (
-                                  <div
-                                    className="sh-ai-book-cover-fallback"
-                                    onClick={() => onOpenBook?.(book.id)}
-                                    role="button"
-                                    tabIndex={0}
-                                    onKeyDown={(ev) => {
-                                      if (ev.key === 'Enter') onOpenBook?.(book.id)
-                                    }}
-                                  >
-                                    {(book.title || 'B').charAt(0).toUpperCase()}
-                                  </div>
-                                )}
+                                <BookCoverImage
+                                  coverPath={book.cover_path}
+                                  alt={book.title}
+                                  className="sh-ai-book-cover"
+                                  onClick={() => onOpenBook?.(book.id)}
+                                  fallback={
+                                    <div
+                                      className="sh-ai-book-cover-fallback"
+                                      onClick={() => onOpenBook?.(book.id)}
+                                      role="button"
+                                      tabIndex={0}
+                                      onKeyDown={(ev) => {
+                                        if (ev.key === 'Enter') onOpenBook?.(book.id)
+                                      }}
+                                    >
+                                      {(book.title || 'B').charAt(0).toUpperCase()}
+                                    </div>
+                                  }
+                                />
 
                                 <div className="sh-ai-book-info">
                                   <button

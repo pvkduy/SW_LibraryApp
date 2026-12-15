@@ -179,8 +179,9 @@ export function AdminTableToolbar({
             onClick={onRefresh}
             disabled={refreshDisabled}
             aria-label={refreshLabel}
+            aria-busy={refreshDisabled || undefined}
           >
-            <IconRefresh size={12} />
+            <IconRefresh size={12} className={refreshDisabled ? 'admin-icon-spin' : ''} />
             {refreshLabel}
           </button>
         )}

@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { api } from '../../../lib/api'
 import { supabase } from '../../../lib/supabase'
+import { getCachedView, setCachedView } from '../../../lib/viewCache'
 import { formatDate } from '../../../lib/dateFormat'
 import { isValidIsbn, normalizeIsbn } from '../catalog/cartHelpers'
+import { BookCoverImage } from '../components/BookCoverImage'
 import './suggestions.css'
 
 const MAX_OPEN_SUGGESTIONS = 5
@@ -50,8 +52,10 @@ export function SuggestionsPage({
   onOpenBook,
 }) {
   const [activeTab, setActiveTab] = useState('new') // 'new' | 'history'
-  const [suggestions, setSuggestions] = useState([])
-  const [loadingList, setLoadingList] = useState(true)
+  const suggCacheKey = user?.id ? `reader:suggestions:${user.id}` : ''
+  const cachedSuggestions = getCachedView(suggCacheKey)
+  const [suggestions, setSuggestions] = useState(() => cachedSuggestions || [])
+  const [loadingList, setLoadingList] = useState(() => cachedSuggestions === undefined)
 
   // Form state
   const [title, setTitle] = useState(initialPrefill?.title || '')
@@ -88,7 +92,7 @@ export function SuggestionsPage({
 
   const loadMySuggestions = useCallback(async () => {
     if (!user?.id) return
-    setLoadingList(true)
+    if (getCachedView(suggCacheKey) === undefined) setLoadingList(true)
     try {
       const { data, error } = await supabase
         .from('suggestions')
@@ -97,13 +101,15 @@ export function SuggestionsPage({
         .order('created_at', { ascending: false })
 
       if (error) throw error
-      setSuggestions(data || [])
+      const rows = data || []
+      setCachedView(suggCacheKey, rows)
+      setSuggestions(rows)
     } catch (err) {
       setFeedback({ type: 'error', message: err?.message || 'Unable to load your suggestions.' })
     } finally {
       setLoadingList(false)
     }
-  }, [user?.id])
+  }, [user?.id, suggCacheKey])
 
   useEffect(() => {
     loadMySuggestions()
@@ -357,14 +363,23 @@ export function SuggestionsPage({
                 <div className="sug-match-list">
                   {matches.catalog_matches.map((book) => (
                     <div key={book.id} className="sug-match-item">
-                      <div className="sug-match-info">
-                        <span className="sug-match-title">{book.title}</span>
-                        <span className="sug-match-meta">
-                          {book.authors} {book.isbn13 ? `· ISBN ${book.isbn13}` : ''} ·{' '}
-                          {book.available_copies > 0
-                            ? `${book.available_copies} available now`
-                            : 'Currently checked out (can reserve/wishlist)'}
-                        </span>
+                      <div className="sug-match-left">
+                        <div className="sug-match-cover">
+                          <BookCoverImage
+                            coverPath={book.cover_path}
+                            alt={book.title}
+                            fallback={<span aria-hidden="true">{(book.title || 'B').slice(0, 1).toUpperCase()}</span>}
+                          />
+                        </div>
+                        <div className="sug-match-info">
+                          <span className="sug-match-title">{book.title}</span>
+                          <span className="sug-match-meta">
+                            {book.authors} {book.isbn13 ? `· ISBN ${book.isbn13}` : ''} ·{' '}
+                            {book.available_copies > 0
+                              ? `${book.available_copies} available now`
+                              : 'Currently checked out (can reserve/wishlist)'}
+                          </span>
+                        </div>
                       </div>
                       {onOpenBook && (
                         <button

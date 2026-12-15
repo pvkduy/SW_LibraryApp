@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { supabase } from '../../../lib/supabase'
+import { getCachedView, setCachedView } from '../../../lib/viewCache'
 import './analytics.css'
+import { AdminBookCover } from '../components/AdminBookCover'
 import { AdminDashboardSkeleton } from '../components/AdminSkeletons'
 
 const PRESET_RANGES = [
@@ -79,9 +81,12 @@ export function DashboardPage() {
   const [customFrom, setCustomFrom] = useState(() => isoDateOffset(30))
   const [customTo, setCustomTo] = useState(() => isoDateOffset(0))
 
-  const [kpis, setKpis] = useState(null)
-  const [rankings, setRankings] = useState({ top_titles: [], category_trends: [] })
-  const [loading, setLoading] = useState(true)
+  const dashCacheKey = `admin:dashboard:${preset}:${preset === 'custom' ? `${customFrom}:${customTo}` : ''}`
+  const initialDash = getCachedView(dashCacheKey)
+  const [kpis, setKpis] = useState(() => initialDash?.kpis ?? null)
+  const [rankings, setRankings] = useState(() => initialDash?.rankings ?? { top_titles: [], category_trends: [] })
+  const [coverByBookId, setCoverByBookId] = useState(() => initialDash?.coverByBookId ?? {})
+  const [loading, setLoading] = useState(() => initialDash === undefined)
   const [errorMessage, setErrorMessage] = useState(null)
 
   const isInvalidCustomRange = preset === 'custom' && customFrom && customTo && customFrom > customTo
@@ -92,7 +97,15 @@ export function DashboardPage() {
       setLoading(false)
       return
     }
-    setLoading(true)
+    const existing = getCachedView(dashCacheKey)
+    if (existing) {
+      setKpis(existing.kpis)
+      setRankings(existing.rankings)
+      setCoverByBookId(existing.coverByBookId)
+      setLoading(false)
+    } else {
+      setLoading(true)
+    }
     setErrorMessage(null)
     try {
       const { from, to } = buildRangeIso(preset, customFrom, customTo)
@@ -104,17 +117,32 @@ export function DashboardPage() {
       if (kpiErr) throw kpiErr
       if (rankErr) throw rankErr
 
-      setKpis(kpiData || null)
-      setRankings({
-        top_titles: Array.isArray(rankData?.top_titles) ? rankData.top_titles : [],
+      const nextKpis = kpiData || null
+      const topTitles = Array.isArray(rankData?.top_titles) ? rankData.top_titles : []
+      const nextRankings = {
+        top_titles: topTitles,
         category_trends: Array.isArray(rankData?.category_trends) ? rankData.category_trends : [],
-      })
+      }
+      setKpis(nextKpis)
+      setRankings(nextRankings)
+      const topIds = Array.from(new Set(topTitles.map((item) => item.book_id).filter(Boolean)))
+      let nextCovers = {}
+      if (topIds.length > 0) {
+        const { data: coverRows } = await supabase.from('books').select('id, cover_path').in('id', topIds)
+        if (Array.isArray(coverRows)) {
+          const map = {}
+          for (const b of coverRows) map[b.id] = b.cover_path ?? null
+          nextCovers = map
+        }
+      }
+      setCoverByBookId(nextCovers)
+      setCachedView(dashCacheKey, { kpis: nextKpis, rankings: nextRankings, coverByBookId: nextCovers })
     } catch (err) {
       setErrorMessage(err?.message || 'Unable to load analytics dashboard.')
     } finally {
       setLoading(false)
     }
-  }, [preset, customFrom, customTo, isInvalidCustomRange])
+  }, [dashCacheKey, preset, customFrom, customTo, isInvalidCustomRange])
 
   useEffect(() => {
     loadAnalytics()
@@ -407,8 +435,13 @@ export function DashboardPage() {
                         <tr key={item.book_id}>
                           <td className="anly-rank-num">{String(idx + 1).padStart(2, '0')}</td>
                           <td>
-                            <div style={{ fontWeight: 700, color: '#241e19' }}>{item.title}</div>
-                            <div style={{ fontSize: '12px', color: '#84786c' }}>{item.authors || 'Unknown Author'}</div>
+                            <div className="admin-book-cell">
+                              <AdminBookCover coverPath={coverByBookId[item.book_id]} title={item.title} size="sm" />
+                              <div className="admin-book-cell-text">
+                                <div style={{ fontWeight: 700, color: '#241e19' }}>{item.title}</div>
+                                <div style={{ fontSize: '12px', color: '#84786c' }}>{item.authors || 'Unknown Author'}</div>
+                              </div>
+                            </div>
                           </td>
                           <td>
                             <span

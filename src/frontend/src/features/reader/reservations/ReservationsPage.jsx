@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../../../lib/supabase'
 import { api } from '../../../lib/api'
+import { getCachedView, setCachedView } from '../../../lib/viewCache'
 import { formatDate } from '../../../lib/dateFormat'
 import { useCart } from '../catalog/useCart'
 import { BackArrowIcon, ChevronDownIcon, ShelfBookLogo } from '../catalog/CatalogIcons'
+import { BookCoverImage } from '../components/BookCoverImage'
 import './reservations.css'
 
 const MAX_ACTIVE_RESERVATIONS = 3
 const MAX_QUEUE_DEPTH = 5
-const reservationsCache = new Map()
 
 function formatHoldRemaining(holdUntil, nowMs) {
   if (!holdUntil) return { label: 'Ready to Pickup (48 hrs left)', urgent: false, expired: false }
@@ -53,7 +54,7 @@ export function ReservationsPage({
   onCountChange,
 }) {
   const { canReserve } = useCart()
-  const cachedReservations = profile?.id ? reservationsCache.get(profile.id) : undefined
+  const cachedReservations = profile?.id ? getCachedView(`reader:reservations:${profile.id}`) : undefined
   const [reservations, setReservations] = useState(() => cachedReservations || [])
   const [loading, setLoading] = useState(() => cachedReservations === undefined)
   const [toast, setToast] = useState(null)
@@ -115,7 +116,7 @@ export function ReservationsPage({
 
       if (error) throw error
       const rows = data || []
-      reservationsCache.set(user.id, rows)
+      setCachedView(`reader:reservations:${user.id}`, rows)
       setReservations(rows)
       const activeCount = rows.filter((r) => r.status === 'ready_for_pickup' || r.status === 'waiting').length
       onCountChange?.(activeCount)
@@ -127,7 +128,7 @@ export function ReservationsPage({
   }, [onCountChange])
 
   useEffect(() => {
-    const hasCache = Boolean(profile?.id && reservationsCache.has(profile.id))
+    const hasCache = Boolean(profile?.id && getCachedView(`reader:reservations:${profile.id}`) !== undefined)
     const t = window.setTimeout(() => {
       loadReservations({ silent: hasCache })
     }, 0)
@@ -325,30 +326,35 @@ export function ReservationsPage({
                   onClick={() => bookId && onOpenBook?.(bookId)}
                   aria-label={`View ${book?.title || 'book'}`}
                 >
-                  {book?.cover_path ? (
-                    <img src={book.cover_path} alt={book.title} />
-                  ) : (
-                    <ShelfBookLogo size={34} color="rgba(255,255,255,0.9)" />
-                  )}
+                  <BookCoverImage
+                    coverPath={book?.cover_path}
+                    alt={book?.title || ''}
+                    fallback={<ShelfBookLogo size={34} color="rgba(255,255,255,0.9)" />}
+                  />
                 </button>
 
                 <div className="sh-res-body">
-                  {isReady ? (
-                    <span className={`sh-res-pill ${holdInfo?.urgent ? 'ready-urgent' : 'ready'}`}>
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                        <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm-1.2 14.3L7 12.5l1.4-1.4 2.4 2.4 5-5 1.4 1.4Z" />
-                      </svg>
-                      {holdInfo?.label}
-                    </span>
-                  ) : (
-                    <span className="sh-res-pill waiting">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <circle cx="12" cy="12" r="9" />
-                        <line x1="5.6" y1="5.6" x2="18.4" y2="18.4" />
-                      </svg>
-                      All Copies Checked Out
-                    </span>
-                  )}
+                  <div className="sh-res-pills">
+                    {isReady ? (
+                      <span className={`sh-res-pill ${holdInfo?.urgent ? 'ready-urgent' : 'ready'}`}>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                          <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm-1.2 14.3L7 12.5l1.4-1.4 2.4 2.4 5-5 1.4 1.4Z" />
+                        </svg>
+                        {holdInfo?.label}
+                      </span>
+                    ) : (
+                      <span className="sh-res-pill waiting">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <circle cx="12" cy="12" r="9" />
+                          <line x1="5.6" y1="5.6" x2="18.4" y2="18.4" />
+                        </svg>
+                        All Copies Checked Out
+                      </span>
+                    )}
+                    {book?.collection === 'premium' && (
+                      <span className="sh-res-badge-premium">Premium</span>
+                    )}
+                  </div>
 
                   <button
                     type="button"
@@ -396,6 +402,8 @@ export function ReservationsPage({
                             onOpenQueue?.({
                               id: bookId,
                               title: book?.title || 'Book Queue',
+                              authors: book?.authors || [],
+                              cover_path: book?.cover_path || null,
                               myPosition: res.queue_position || 1,
                               totalQueue: Math.max(Number(book?.queue_length || 0), Number(res.queue_position || 1)),
                             })
@@ -510,20 +518,22 @@ export function ReservationsPage({
 }
 
 export function ReservationQueueDetailPage({ bookInfo, profile, onBack }) {
-  const [entries, setEntries] = useState([])
-  const [bookMeta, setBookMeta] = useState(bookInfo || null)
-  const [avatarUrls, setAvatarUrls] = useState({})
-  const [loading, setLoading] = useState(true)
-
   const bookId = bookInfo?.id || null
+  const queueCacheKey = bookId ? `reader:queueDetail:${bookId}` : ''
+  const cachedQueue = getCachedView(queueCacheKey)
+  const [entries, setEntries] = useState(() => cachedQueue?.entries || [])
+  const [bookMeta, setBookMeta] = useState(() => ({ ...(cachedQueue?.bookMeta || {}), ...(bookInfo || {}) }))
+  const [avatarUrls, setAvatarUrls] = useState(() => cachedQueue?.avatarUrls || {})
+  const [loading, setLoading] = useState(() => cachedQueue === undefined)
+
   const myPosition = bookInfo?.myPosition ?? null
   const totalQueue = bookInfo?.totalQueue ?? 0
   const myFullName = profile?.full_name || 'You'
   const myStudentId = profile?.student_id || 'MEMBER'
 
-  const loadQueue = useCallback(async () => {
+  const loadQueue = useCallback(async ({ silent = false } = {}) => {
     if (!bookId) return
-    setLoading(true)
+    if (!silent && getCachedView(queueCacheKey) === undefined) setLoading(true)
     try {
       const { data, error } = await supabase.rpc('rpc_get_book_queue', {
         p_book_id: bookId,
@@ -531,11 +541,14 @@ export function ReservationQueueDetailPage({ bookInfo, profile, onBack }) {
       if (!error && data?.success) {
         const list = Array.isArray(data.entries) ? data.entries : []
         setEntries(list)
+        let nextBookMeta = bookInfo || null
         if (data.book) {
+          nextBookMeta = { ...(bookInfo || {}), ...data.book }
           setBookMeta((prev) => ({ ...prev, ...data.book }))
         }
         // Resolve signed avatar URLs for members with avatar_path
         const paths = [...new Set(list.map((e) => e.avatar_path).filter(Boolean))]
+        let resolvedAvatars = {}
         if (paths.length > 0) {
           const resolved = {}
           await Promise.all(
@@ -548,8 +561,10 @@ export function ReservationQueueDetailPage({ bookInfo, profile, onBack }) {
               }
             }),
           )
+          resolvedAvatars = resolved
           setAvatarUrls(resolved)
         }
+        setCachedView(queueCacheKey, { entries: list, bookMeta: nextBookMeta, avatarUrls: resolvedAvatars })
         return
       }
       throw error || new Error('Queue RPC unavailable')
@@ -572,14 +587,14 @@ export function ReservationQueueDetailPage({ bookInfo, profile, onBack }) {
     } finally {
       setLoading(false)
     }
-  }, [bookId, myPosition, totalQueue, myFullName, myStudentId])
+  }, [bookId, bookInfo, myPosition, totalQueue, myFullName, myStudentId, queueCacheKey])
 
   useEffect(() => {
     const t = window.setTimeout(() => {
-      loadQueue()
+      loadQueue({ silent: getCachedView(queueCacheKey) !== undefined })
     }, 0)
     return () => window.clearTimeout(t)
-  }, [loadQueue])
+  }, [loadQueue, queueCacheKey])
 
   useEffect(() => {
     if (!bookInfo?.id) return undefined
@@ -617,11 +632,22 @@ export function ReservationQueueDetailPage({ bookInfo, profile, onBack }) {
       </header>
 
       <main className="sh-queue-content">
-        <h1 className="sh-queue-heading">Currently Queueing</h1>
-        <p className="sh-queue-sub">
-          {bookMeta?.title ? `${bookMeta.title} · ` : ''}
-          {entries.length} of {MAX_QUEUE_DEPTH} in queue
-        </p>
+        <div className="sh-queue-book-header">
+          <div className="sh-queue-book-cover">
+            <BookCoverImage
+              coverPath={bookMeta?.cover_path}
+              alt={bookMeta?.title || ''}
+              fallback={<ShelfBookLogo size={26} color="rgba(255,255,255,0.9)" />}
+            />
+          </div>
+          <div className="sh-queue-book-copy">
+            <h1 className="sh-queue-heading">Currently Queueing</h1>
+            <p className="sh-queue-sub">
+              {bookMeta?.title ? `${bookMeta.title} · ` : ''}
+              {entries.length} of {MAX_QUEUE_DEPTH} in queue
+            </p>
+          </div>
+        </div>
 
         {loading ? (
           <div className="sh-queue-stack">

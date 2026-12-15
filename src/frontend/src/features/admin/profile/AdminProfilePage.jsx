@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { isValidPassword } from '@shelfhelp/shared'
 import { api } from '../../../lib/api'
 import { supabase } from '../../../lib/supabase'
+import { getCachedView, setCachedView } from '../../../lib/viewCache'
 import { formatDateTime } from '../../../lib/dateFormat'
 import { useSlidingIndicator } from '../../../lib/useSlidingIndicator'
 import { AdminAvatarEditor } from './AdminAvatarEditor'
@@ -32,7 +33,9 @@ export function AdminProfilePage({ user, profile, initialTab = 'profile', onProf
   const [savingPassword, setSavingPassword] = useState(false)
   const [passwordMsg, setPasswordMsg] = useState(null)
 
-  const [sessions, setSessions] = useState([])
+  const sessionsCacheKey = user?.id ? `admin:sessions:${user.id}` : 'admin:sessions:self'
+  const cachedSessions = getCachedView(sessionsCacheKey)
+  const [sessions, setSessions] = useState(() => cachedSessions || [])
   const [sessionsLoading, setSessionsLoading] = useState(false)
   const [sessionsError, setSessionsError] = useState(null)
   const profileTabsSlider = useSlidingIndicator(activeTab, String(sessions.length))
@@ -52,17 +55,19 @@ export function AdminProfilePage({ user, profile, initialTab = 'profile', onProf
   }, [profile?.full_name, profile?.phone, profile?.faculty])
 
   const loadSessions = useCallback(async () => {
-    setSessionsLoading(true)
+    if (getCachedView(sessionsCacheKey) === undefined) setSessionsLoading(true)
     setSessionsError(null)
     try {
       const res = await api.invoke('list-sessions', {})
-      setSessions(Array.isArray(res?.sessions) ? res.sessions : [])
+      const nextSessions = Array.isArray(res?.sessions) ? res.sessions : []
+      setCachedView(sessionsCacheKey, nextSessions)
+      setSessions(nextSessions)
     } catch (err) {
       setSessionsError(err?.message || 'Unable to load active sessions right now.')
     } finally {
       setSessionsLoading(false)
     }
-  }, [])
+  }, [sessionsCacheKey])
 
   useEffect(() => {
     if (activeTab === 'sessions') {

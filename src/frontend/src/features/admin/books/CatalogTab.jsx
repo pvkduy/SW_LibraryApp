@@ -1,8 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '../../../lib/api'
 import { supabase } from '../../../lib/supabase'
+import { getCachedView, setCachedView } from '../../../lib/viewCache'
 import { IconBook } from './booksIcons'
 import { AdminFilterSelect, AdminSearchBar, AdminTablePagination, AdminTableToolbar, formatTableCount } from '../components/AdminTableControls'
+import { AdminBookCover } from '../components/AdminBookCover'
 import { AdminTableRowSkeleton } from '../components/AdminSkeletons'
 import {
   BOOK_COLUMNS,
@@ -11,7 +13,6 @@ import {
   copiesTone,
   formatDateTime,
   formatVnd,
-  getCoverUrl,
   statusLabel,
   statusTone,
 } from './booksUtils'
@@ -21,18 +22,10 @@ import { BookEditorModal } from './BookEditorModal'
 const PAGE_SIZE = 25
 
 function Cover({ book, size = 'sm' }) {
-  const url = getCoverUrl(book.cover_path)
-  const initials = String(book.title || '?').split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase()
-  return (
-    <div className={`books-cover books-cover-${size}`}>
-      {url ? <img src={url} alt="" /> : <span>{initials}</span>}
-    </div>
-  )
+  return <AdminBookCover book={book} className={`books-cover books-cover-${size}`} />
 }
 
 export function CatalogTab({ focusBookId, onClearFocusBook, onOpenCopies }) {
-  const [books, setBooks] = useState([])
-  const [total, setTotal] = useState(0)
   const [page, setPage] = useState(1)
   const [searchInput, setSearchInput] = useState('')
   const searchRef = useRef(null)
@@ -40,10 +33,14 @@ export function CatalogTab({ focusBookId, onClearFocusBook, onOpenCopies }) {
   const [status, setStatus] = useState('all')
   const [condition, setCondition] = useState('all')
   const [sort, setSort] = useState('added_desc')
+  const cacheKey = `admin:books:catalog:${page}:${search}:${status}:${condition}:${sort}`
+  const initialCatalog = getCachedView(cacheKey)
+  const [books, setBooks] = useState(() => initialCatalog?.books || [])
+  const [total, setTotal] = useState(() => initialCatalog?.total || 0)
   const [selectedId, setSelectedId] = useState(null)
   const [checked, setChecked] = useState(() => new Set())
   const [copies, setCopies] = useState([])
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(() => initialCatalog === undefined)
   const [feedback, setFeedback] = useState(null)
   const [editorBook, setEditorBook] = useState(undefined)
   const [addCopiesBook, setAddCopiesBook] = useState(null)
@@ -103,8 +100,17 @@ export function CatalogTab({ focusBookId, onClearFocusBook, onOpenCopies }) {
     return query.range(from, from + PAGE_SIZE - 1)
   }, [condition, page, search, status])
 
-  const loadBooks = useCallback(async () => {
-    setLoading(true)
+  const loadBooks = useCallback(async ({ showSkeleton = false } = {}) => {
+    const existing = getCachedView(cacheKey)
+    if (showSkeleton) {
+      setLoading(true)
+    } else if (existing) {
+      setBooks(existing.books)
+      setTotal(existing.total)
+      setLoading(false)
+    } else {
+      setLoading(true)
+    }
     try {
       // A copy barcode resolves to its title so the lookup bar matches its hint.
       const bookIds = search
@@ -121,8 +127,10 @@ export function CatalogTab({ focusBookId, onClearFocusBook, onOpenCopies }) {
       if (error) throw error
 
       const rows = data ?? []
+      const nextTotal = count ?? rows.length
+      setCachedView(cacheKey, { books: rows, total: nextTotal })
       setBooks(rows)
-      setTotal(count ?? rows.length)
+      setTotal(nextTotal)
       setSelectedId((current) => {
         if (focusBookId && rows.some((book) => book.id === focusBookId)) return focusBookId
         return current && rows.some((book) => book.id === current) ? current : null
@@ -135,7 +143,7 @@ export function CatalogTab({ focusBookId, onClearFocusBook, onOpenCopies }) {
     } finally {
       setLoading(false)
     }
-  }, [buildQueryFor, condition, focusBookId, onClearFocusBook, search, sort])
+  }, [buildQueryFor, cacheKey, condition, focusBookId, onClearFocusBook, search, sort])
 
   useEffect(() => {
     loadBooks()
@@ -301,7 +309,8 @@ export function CatalogTab({ focusBookId, onClearFocusBook, onOpenCopies }) {
                 { value: 'available_desc', label: 'Sort: Most Available' },
               ],
             }}
-            onRefresh={refresh}
+            onRefresh={() => loadBooks({ showSkeleton: true })}
+            refreshDisabled={loading}
           />
 
           <div className="books-table-scroll">

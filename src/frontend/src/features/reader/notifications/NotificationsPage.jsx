@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../../../lib/supabase'
+import { getCachedView, setCachedView } from '../../../lib/viewCache'
 import { BellIcon } from '../catalog/CatalogIcons'
 import { NotificationsSkeleton } from '../components/ReaderSkeletons'
 import './notifications.css'
@@ -22,16 +23,26 @@ function relativeTime(value) {
 export function ReaderNotificationsPage({ user, initialFilter = 'all', onFilterChange }) {
   const [filter, setFilter] = useState(initialFilter)
   const [page, setPage] = useState(1)
-  const [notifications, setNotifications] = useState([])
-  const [total, setTotal] = useState(0)
-  const [unreadCount, setUnreadCount] = useState(0)
-  const [loading, setLoading] = useState(true)
+  const cacheKey = user?.id ? `reader:notifications:${user.id}:${filter}:${page}` : ''
+  const cached = getCachedView(cacheKey)
+  const [notifications, setNotifications] = useState(() => cached?.notifications || [])
+  const [total, setTotal] = useState(() => cached?.total || 0)
+  const [unreadCount, setUnreadCount] = useState(() => cached?.unreadCount || 0)
+  const [loading, setLoading] = useState(() => cached === undefined)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
 
-  const load = useCallback(async () => {
+  const load = useCallback(async ({ silent = false } = {}) => {
     if (!user?.id) return
-    setLoading(true)
+    const existing = getCachedView(cacheKey)
+    if (existing) {
+      setNotifications(existing.notifications)
+      setTotal(existing.total)
+      setUnreadCount(existing.unreadCount)
+      setLoading(false)
+    } else if (!silent) {
+      setLoading(true)
+    }
     setError('')
     const from = (page - 1) * PAGE_SIZE
     let query = supabase
@@ -48,14 +59,18 @@ export function ReaderNotificationsPage({ user, initialFilter = 'all', onFilterC
     ])
     if (listResult.error) setError('Notifications are temporarily unavailable.')
     else {
-      setNotifications(listResult.data || [])
-      setTotal(listResult.count || 0)
+      const nextList = listResult.data || []
+      const nextTotal = listResult.count || 0
+      const nextUnread = unreadResult.error ? (existing?.unreadCount || 0) : (unreadResult.count || 0)
+      setNotifications(nextList)
+      setTotal(nextTotal)
+      setCachedView(cacheKey, { notifications: nextList, total: nextTotal, unreadCount: nextUnread })
     }
     if (!unreadResult.error) setUnreadCount(unreadResult.count || 0)
     setLoading(false)
-  }, [filter, page, user?.id])
+  }, [cacheKey, filter, page, user?.id])
 
-  useEffect(() => { load() }, [load])
+  useEffect(() => { load({ silent: getCachedView(cacheKey) !== undefined }) }, [load, cacheKey])
   useEffect(() => {
     if (!user?.id) return undefined
     const channel = supabase
@@ -65,7 +80,7 @@ export function ReaderNotificationsPage({ user, initialFilter = 'all', onFilterC
         schema: 'public',
         table: 'notifications',
         filter: `uid=eq.${user.id}`,
-      }, load)
+      }, () => load({ silent: true }))
       .subscribe()
     return () => { supabase.removeChannel(channel) }
   }, [load, user?.id])

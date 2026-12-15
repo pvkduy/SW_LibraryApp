@@ -1,8 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '../../../lib/api'
 import { AdminFilterSelect, AdminSearchBar, AdminTablePagination, AdminTableToolbar, formatTableCount } from '../components/AdminTableControls'
+import { AdminBookCover } from '../components/AdminBookCover'
 import { AdminTableRowSkeleton } from '../components/AdminSkeletons'
 import { supabase } from '../../../lib/supabase'
+import { getCachedView, setCachedView } from '../../../lib/viewCache'
 import {
   CONDITIONS,
   COPY_STATUSES,
@@ -26,8 +28,6 @@ const SORT_OPTIONS = [
 ]
 
 export function CopiesTab({ focusBookId, onClearFocus }) {
-  const [rows, setRows] = useState([])
-  const [total, setTotal] = useState(0)
   const [page, setPage] = useState(1)
   const [searchInput, setSearchInput] = useState('')
   const searchRef = useRef(null)
@@ -37,9 +37,13 @@ export function CopiesTab({ focusBookId, onClearFocus }) {
   const [shelf, setShelf] = useState('all')
   const [shelves, setShelves] = useState([])
   const [sort, setSort] = useState('created_desc')
+  const cacheKey = `admin:books:copies:${focusBookId || ''}:${page}:${search}:${status}:${condition}:${shelf}:${sort}`
+  const initialCopies = getCachedView(cacheKey)
+  const [rows, setRows] = useState(() => initialCopies?.rows || [])
+  const [total, setTotal] = useState(() => initialCopies?.total || 0)
   const [selectedId, setSelectedId] = useState(null)
   const [checked, setChecked] = useState(() => new Set())
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(() => initialCopies === undefined)
   const [feedback, setFeedback] = useState(null)
   const [targetStatus, setTargetStatus] = useState('available')
   const [reason, setReason] = useState('')
@@ -90,8 +94,17 @@ export function CopiesTab({ focusBookId, onClearFocus }) {
     return (data ?? []).map((book) => book.id)
   }, [])
 
-  const loadCopies = useCallback(async () => {
-    setLoading(true)
+  const loadCopies = useCallback(async ({ showSkeleton = false } = {}) => {
+    const existing = getCachedView(cacheKey)
+    if (showSkeleton) {
+      setLoading(true)
+    } else if (existing) {
+      setRows(existing.rows)
+      setTotal(existing.total)
+      setLoading(false)
+    } else {
+      setLoading(true)
+    }
     try {
       const safeSearch = search.replace(/[,()]/g, ' ').trim()
       const bookIds = await resolveBookIds(safeSearch)
@@ -103,7 +116,7 @@ export function CopiesTab({ focusBookId, onClearFocus }) {
 
       let query = supabase
         .from('copies')
-        .select('*, books(id, title, authors, isbn13, shelf_location, replacement_price)', { count: 'exact' })
+        .select('*, books(id, title, authors, isbn13, shelf_location, replacement_price, cover_path)', { count: 'exact' })
 
       if (focusBookId) query = query.eq('book_id', focusBookId)
       if (orParts.length > 0) query = query.or(orParts.join(','))
@@ -118,15 +131,18 @@ export function CopiesTab({ focusBookId, onClearFocus }) {
       const from = (page - 1) * PAGE_SIZE
       const { data, error, count } = await query.range(from, from + PAGE_SIZE - 1)
       if (error) throw error
-      setRows(data ?? [])
-      setTotal(count ?? 0)
-      setSelectedId((current) => (current && (data ?? []).some((row) => row.id === current) ? current : null))
+      const nextRows = data ?? []
+      const nextTotal = count ?? 0
+      setCachedView(cacheKey, { rows: nextRows, total: nextTotal })
+      setRows(nextRows)
+      setTotal(nextTotal)
+      setSelectedId((current) => (current && nextRows.some((row) => row.id === current) ? current : null))
     } catch (error) {
       setFeedback({ type: 'error', message: error.message })
     } finally {
       setLoading(false)
     }
-  }, [condition, focusBookId, page, resolveBookIds, search, shelf, sort, status])
+  }, [cacheKey, condition, focusBookId, page, resolveBookIds, search, shelf, sort, status])
 
   useEffect(() => {
     loadCopies()
@@ -342,7 +358,8 @@ export function CopiesTab({ focusBookId, onClearFocus }) {
               ariaLabel: 'Sort copies',
               options: SORT_OPTIONS,
             }}
-            onRefresh={refresh}
+            onRefresh={() => loadCopies({ showSkeleton: true })}
+            refreshDisabled={loading}
           />
 
           <div className="books-table-scroll">
@@ -369,8 +386,13 @@ export function CopiesTab({ focusBookId, onClearFocus }) {
                     </td>
                     <td><span className="books-barcode-pill">{copy.barcode}</span></td>
                     <td className="books-cell-wrap">
-                      <div className="books-title-line">{copy.books?.title || 'Unknown title'}</div>
-                      <div className="books-subline">{copy.books?.authors?.join(', ') || 'Unknown author'}</div>
+                      <div className="books-title-cell">
+                        <AdminBookCover book={copy.books} className="books-cover books-cover-sm" />
+                        <div>
+                          <div className="books-title-line">{copy.books?.title || 'Unknown title'}</div>
+                          <div className="books-subline">{copy.books?.authors?.join(', ') || 'Unknown author'}</div>
+                        </div>
+                      </div>
                     </td>
                     <td><span className={`books-badge tone-${statusTone(copy.status)}`}>{statusLabel(copy.status)}</span></td>
                     <td className="books-cell-wrap">{copyShelf(copy, copy.books)}</td>
@@ -399,12 +421,15 @@ export function CopiesTab({ focusBookId, onClearFocus }) {
           <aside className="admin-drawer books-detail">
             <div className="books-detail-header">
               <div className="books-detail-header-top">
-                <div style={{ minWidth: 0 }}>
-                  <div className="books-detail-badges" style={{ marginBottom: '6px' }}>
-                    <span className={`books-badge tone-${statusTone(selected.status)}`}>{statusLabel(selected.status)}</span>
-                    <span className="books-barcode-pill">{selected.barcode}</span>
+                <div className="admin-book-cell" style={{ alignItems: 'flex-start', flex: 1 }}>
+                  <AdminBookCover book={selected.books} size="md" />
+                  <div style={{ minWidth: 0 }}>
+                    <div className="books-detail-badges" style={{ marginBottom: '6px' }}>
+                      <span className={`books-badge tone-${statusTone(selected.status)}`}>{statusLabel(selected.status)}</span>
+                      <span className="books-barcode-pill">{selected.barcode}</span>
+                    </div>
+                    <h2 className="books-detail-title">{selected.books?.title || 'Untitled copy'}</h2>
                   </div>
-                  <h2 className="books-detail-title">{selected.books?.title || 'Untitled copy'}</h2>
                 </div>
                 <button
                   type="button"

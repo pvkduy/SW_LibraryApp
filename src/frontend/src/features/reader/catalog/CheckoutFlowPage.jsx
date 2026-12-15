@@ -12,6 +12,7 @@ import {
   ReceiptIcon,
   ShelfBookLogo,
 } from './CatalogIcons'
+import { BookCoverImage } from '../components/BookCoverImage'
 import './catalog.css'
 
 const SHOW_SIMULATOR_CONTROLS = import.meta.env.VITE_PAYMENT_SIMULATOR_CONTROLS === 'true'
@@ -503,7 +504,11 @@ export function CheckoutFlowPage({ profile, user, onBack, onBackToCatalog, onGoT
                   return (
                     <div key={item.book_id} className={`sh-cart-item ${blocked ? 'unavailable' : ''}`}>
                       <div className="sh-cart-thumb">
-                        <ShelfBookLogo size={24} color="#8c8277" />
+                        <BookCoverImage
+                          coverPath={item.book?.cover_path}
+                          alt={item.book?.title || ''}
+                          fallback={<ShelfBookLogo size={24} color="#8c8277" />}
+                        />
                       </div>
 
                       <div style={{ flex: 1, minWidth: 0 }}>

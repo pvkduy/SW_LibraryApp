@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '../../../lib/supabase'
 import { api } from '../../../lib/api'
+import { getCachedView, setCachedView } from '../../../lib/viewCache'
 import { useCart } from './useCart'
 import { BOOK_SAFE_COLUMNS, BOOK_SAFE_COLUMNS_WITH_PAGES } from './cartHelpers'
 import {
@@ -16,6 +17,7 @@ import {
 } from './CatalogIcons'
 import { formatDate } from '../../../lib/dateFormat'
 import { BookDetailSkeleton } from '../components/ReaderSkeletons'
+import { BookCoverImage } from '../components/BookCoverImage'
 import './catalog.css'
 import '../reservations/reservations.css'
 
@@ -49,11 +51,15 @@ export function BookDetailPage({
     refreshCartState,
   } = useCart()
 
-  const [book, setBook] = useState(null)
-  const [copies, setCopies] = useState([])
-  const [reviews, setReviews] = useState([])
-  const [myReservations, setMyReservations] = useState([])
-  const [loading, setLoading] = useState(true)
+  const profileId = profile?.id || null
+  const detailCacheKey = bookId ? `reader:bookDetail:${bookId}:${profileId || 'anon'}` : ''
+  const initialDetail = getCachedView(detailCacheKey)
+
+  const [book, setBook] = useState(() => initialDetail?.book ?? null)
+  const [copies, setCopies] = useState(() => initialDetail?.copies ?? [])
+  const [reviews, setReviews] = useState(() => initialDetail?.reviews ?? [])
+  const [myReservations, setMyReservations] = useState(() => initialDetail?.myReservations ?? [])
+  const [loading, setLoading] = useState(() => !initialDetail)
   const [notFound, setNotFound] = useState(false)
   const [expandedSynopsis, setExpandedSynopsis] = useState(false)
   const [synopsisOverflows, setSynopsisOverflows] = useState(false)
@@ -62,21 +68,24 @@ export function BookDetailPage({
   const [blockAlertPhase, setBlockAlertPhase] = useState('idle') // 'idle' | 'collapsing' | 'expanding'
   const [showVariantSheet, setShowVariantSheet] = useState(false)
   const [showReserveConfirm, setShowReserveConfirm] = useState(false)
-  const [selectedCopyId, setSelectedCopyId] = useState(null)
+  const [selectedCopyId, setSelectedCopyId] = useState(() => (
+    initialDetail?.copies?.find((c) => c.status === 'available')?.id ?? null
+  ))
   const [actionToast, setActionToast] = useState(null)
   const [heartPopping, setHeartPopping] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [nowMs] = useState(() => Date.now())
-  const prevAvailableRef = useRef(null)
+  const prevAvailableRef = useRef(
+    initialDetail?.copies ? initialDetail.copies.filter((c) => c.status === 'available').length : null,
+  )
   const synopsisRef = useRef(null)
   const alertAnimTimerRef = useRef(null)
   const heartTimerRef = useRef(null)
 
-  const profileId = profile?.id || null
-
-  const loadBookDetail = useCallback(async () => {
+  const loadBookDetail = useCallback(async ({ silent = false } = {}) => {
     if (!bookId) return
-    setLoading(true)
+    const hasCached = Boolean(getCachedView(detailCacheKey))
+    if (!silent && !hasCached) setLoading(true)
     setNotFound(false)
 
     try {
@@ -145,21 +154,29 @@ export function BookDetailPage({
           ? prev
           : firstAvail?.id ?? null,
       )
-      setReviews(reviewRows || [])
-      setMyReservations(myResRows || [])
+      const nextReviews = reviewRows || []
+      const nextMyRes = myResRows || []
+      setReviews(nextReviews)
+      setMyReservations(nextMyRes)
+      setCachedView(detailCacheKey, {
+        book: bookRow,
+        copies: activeCopies,
+        reviews: nextReviews,
+        myReservations: nextMyRes,
+      })
     } catch {
-      setNotFound(true)
+      if (!getCachedView(detailCacheKey)) setNotFound(true)
     } finally {
       setLoading(false)
     }
-  }, [bookId, profileId])
+  }, [bookId, profileId, detailCacheKey])
 
   useEffect(() => {
     const t = window.setTimeout(() => {
-      loadBookDetail()
+      loadBookDetail({ silent: Boolean(getCachedView(detailCacheKey)) })
     }, 0)
     return () => window.clearTimeout(t)
-  }, [loadBookDetail])
+  }, [loadBookDetail, detailCacheKey])
 
   // Real-time availability & queue subscription (FR-SRCH-05, UC-14 §3.3)
   useEffect(() => {
@@ -170,7 +187,7 @@ export function BookDetailPage({
         'postgres_changes',
         { event: '*', schema: 'public', table: 'copies', filter: `book_id=eq.${bookId}` },
         () => {
-          loadBookDetail()
+          loadBookDetail({ silent: true })
         },
       )
       .on(
@@ -523,15 +540,12 @@ export function BookDetailPage({
             {/* Hero Card (Figma Screen 3) */}
             <section className="sh-detail-hero">
               <div className="sh-detail-cover">
-                {book.cover_path ? (
-                  <img
-                    src={book.cover_path}
-                    alt={book.title}
-                    style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '12px' }}
-                  />
-                ) : (
-                  <ShelfBookLogo size={38} color="rgba(255,255,255,0.88)" />
-                )}
+                <BookCoverImage
+                  coverPath={book.cover_path}
+                  alt={book.title}
+                  style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '12px' }}
+                  fallback={<ShelfBookLogo size={38} color="rgba(255,255,255,0.88)" />}
+                />
               </div>
 
               <div className="sh-detail-info">
@@ -628,6 +642,8 @@ export function BookDetailPage({
                           onOpenQueueDetail({
                             id: book.id,
                             title: book.title,
+                            authors: book.authors || [],
+                            cover_path: book.cover_path || null,
                             myPosition: myBookReservation?.status === 'waiting' ? myBookReservation.queue_position : null,
                             totalQueue: bookQueueLength,
                           })
