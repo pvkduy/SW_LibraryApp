@@ -87,7 +87,7 @@ function readUrlParam(key, fallback = '') {
  * Figma Screen 2: Catalogue / Discover & Wishlist (R-05, R-06, UC-06, UC-08).
  */
 export function CataloguePage({ profile, mode = 'discover', embedded = false, onOpenBook, onOpenScan, onOpenAssistant, onOpenSuggestions }) {
-  const { wishlistIds, toggleWishlist } = useCart()
+  const { wishlistIds, toggleWishlist, canReserve } = useCart()
 
   const [query, setQuery] = useState(() => (mode === 'discover' ? readUrlParam('q', '') : ''))
   const [debouncedQuery, setDebouncedQuery] = useState(query)
@@ -521,7 +521,7 @@ export function CataloguePage({ profile, mode = 'discover', embedded = false, on
                 >
                   <option value="">All Collections</option>
                   <option value="standard">Standard (Free)</option>
-                  <option value="premium">Premium (5.000₫/7d)</option>
+                  <option value="premium">{canReserve ? 'Premium (Free)' : 'Premium (5.000₫/7d)'}</option>
                 </select>
               </div>
               <div className="sh-filter-group">

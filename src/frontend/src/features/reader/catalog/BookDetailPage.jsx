@@ -553,8 +553,15 @@ export function BookDetailPage({
                   <strong>{book.rating_avg ? Number(book.rating_avg).toFixed(1) : '—'}</strong>
                   <span style={{ color: '#82786e' }}>({book.rating_count ?? reviews.length})</span>
                   {book.collection === 'premium' && (
-                    <span style={{ marginLeft: 'auto', fontSize: '11.5px', fontWeight: 700, color: '#6e472a' }}>
-                      5.000₫ / 7 days
+                    <span
+                      style={{
+                        marginLeft: 'auto',
+                        fontSize: '11.5px',
+                        fontWeight: 700,
+                        color: canReserve ? '#2e6930' : '#6e472a',
+                      }}
+                    >
+                      {canReserve ? 'Free (Member)' : '5.000₫ / 7 days'}
                     </span>
                   )}
                 </div>

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { supabase } from '../../../lib/supabase'
+import './evidence-thumb.css'
 
 /**
  * Evidence thumbnails live in a private bucket, so previews need a short-lived
