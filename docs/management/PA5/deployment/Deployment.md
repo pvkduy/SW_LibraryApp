@@ -281,18 +281,18 @@ These three services are managed platform services, not team-owned containers (`
 
 ### 4.5 Implementation status of the topology
 
-This table summarizes the deployed topology components implemented in `src/` through migration `0031`.
+This table summarizes the deployed topology components implemented in `src/` through migration `0036`.
 
-| Node or integration | Implemented in `src/` (through migration `0031`) |
+| Node or integration | Implemented in `src/` (through migration `0036`) |
 | :--- | :--- |
 | **Static Hosting & Edge CDN** | Vercel-ready Vite SPA build with `React.lazy` / `Suspense` route-level code-splitting (Admin chunks isolated from Reader mode) |
 | **Edge Functions Runtime Node** | 50 business Edge Functions (+ `hello` and `_shared/{ai,auth,http,inventory-rpc}.ts`), colocated with Postgres in `ap-northeast-2`, including UC-02 `sign-in`, UC-32 session handlers, `chat-send`, inline `save-book` embedding sync, and `job-email-outbox` |
-| **Managed Database Server Node** | Complete schema (`0001`–`0031`), RLS, immutable triggers, transactional RPCs, Vietnamese FTS, HNSW vector index (`books_embedding_hnsw_idx`) + `rpc_match_books`, and 11 `pg_cron` jobs tracked in `cron.job_run_details` |
+| **Managed Database Server Node** | Complete schema (`0001`–`0036`), RLS, immutable triggers, transactional RPCs, Vietnamese FTS, HNSW vector index (`books_embedding_hnsw_idx`) + `rpc_match_books`, virtual shelf auto-assigner (`0036`), and 11 `pg_cron` jobs tracked in `cron.job_run_details` |
 | **Auth Service Node** | Registration (`register-student`), OTP verification, Supabase Auth rate limits, UC-02 server-enforced lockout & selectable session persistence, password reset, JWT issuance, and UC-32 session listing/revocation |
 | **Storage Service Node** | Buckets for `covers`, `avatars` (owner RLS in `0021`), `evidence`, and `imports` + scheduled 7-day `imports-storage-cleanup` job |
 | **Realtime Cluster Node** | `supabase_realtime` publication and frontend subscriptions for `notifications`, `copies`, `reservations`, and `loan_items` |
 | **External integrations** | ISBN lookup (Google Books / Open Library), local simulated payment, Google Gemini API (`_shared/ai.ts`), `email_outbox` + `job-email-outbox` |
-| **Supporting services & testing** | CI pipeline (`.github/workflows/ci.yml` on port `55321`), static hosting, 10 pgTAP suites (166 assertions), 4 Playwright E2E specs (`src/e2e/`), `ErrorBoundary`, and Supabase platform logs |
+| **Supporting services & testing** | CI pipeline (`.github/workflows/ci.yml` on port `55321`), static hosting, 13 pgTAP suites (210 assertions), 4 Playwright E2E specs (`src/e2e/`), `ErrorBoundary`, and Supabase platform logs |
 
 ---
 

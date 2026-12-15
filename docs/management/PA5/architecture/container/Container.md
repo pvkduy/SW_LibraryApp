@@ -422,18 +422,18 @@ If the Supabase project is unavailable, reads, writes, auth, and storage fail; t
 
 **Performed by:** Nguyễn Anh Khôi | **Reviewed by:** Nguyễn Minh Phú | **Edited by:** Nguyễn Anh Khôi
 
-This section summarizes the implemented container state in `src/` through migration `0031`; the repository source remains the authority.
+This section summarizes the implemented container state in `src/` through migration `0036`; the repository source remains the authority.
 
-| Container or service | Implemented in `src/` (through migration `0031`) |
+| Container or service | Implemented in `src/` (through migration `0036`) |
 | :--- | :--- |
 | **Web Application** | Full Reader Mode (Discover, Book Detail, Scan, Cart/Checkout, Loans/Fines/Payment History + PNG receipts, Edit Review, Wishlist & Reservations, Suggestions, AI Assistant, Notifications, Profile/Membership/Sessions, global status banners) and full Admin Mode (Dashboard, Circulation, Books, Acquisitions, Queues, People, Money, Reports, Notifications, Profile/Sessions), `React.lazy` / `Suspense` code-splitting, `ErrorBoundary`, `OfflineBanner`, and 404 view |
 | **ShelfHelp API** | 50 business Edge Functions (+ `hello` and 4 `_shared/` modules: `ai.ts`, `auth.ts`, `http.ts`, `inventory-rpc.ts`), including UC-02 `sign-in`/lockout, UC-32 session management, acquisitions/batches, manual & reversed receipts, memberships, `chat-send`, and `job-email-outbox` |
-| **PostgreSQL Database** | Complete schema through `0031` (`profiles`, `books`, `copies`, `inventory_transactions`, `loan_requests`, `loan_items`, `reservations`, `reservation_strike_events`, `wishlists`, `cart_items`, `book_reviews`, `charges`, `payments`, `payment_idempotency_keys`, `receipts`, `writeoff_slips`, `notifications`, `audit_logs`, `email_outbox`, `membership_plans`, `memberships`, `chats`, `chat_messages`, `chat_usage_log`, `suggestion_groups`, `suggestions`, `batches`, `batch_lines`, `batch_activity`, `auth_login_attempts`), HNSW `rpc_match_books`, RLS, immutable triggers, and `service_role`-only mutation RPCs |
+| **PostgreSQL Database** | Complete schema through `0036` (`profiles`, `books`, `copies`, `inventory_transactions`, `loan_requests`, `loan_items`, `reservations`, `reservation_strike_events`, `wishlists`, `cart_items`, `book_reviews`, `charges`, `payments`, `payment_idempotency_keys`, `receipts`, `writeoff_slips`, `notifications`, `audit_logs`, `email_outbox`, `membership_plans`, `memberships`, `chats`, `chat_messages`, `chat_usage_log`, `suggestion_groups`, `suggestions`, `batches`, `batch_lines`, `batch_activity`, `auth_login_attempts`), HNSW `rpc_match_books`, `account_restore_ready` deep links (`0035`), `assign_virtual_shelf_location` (`0036`), RLS, immutable triggers, and `service_role`-only mutation RPCs |
 | **Supabase Auth** | Registration (`register-student`), OTP verification, `sign-in` with Supabase Auth rate limits and server-enforced UC-02 lockout (`Retry-After`), password reset, JWT with `app_metadata.role`, selectable *"Keep me signed in"* storage, and UC-32 session listing/revocation via `SECURITY DEFINER` SQL RPCs |
 | **Supabase Storage** | Buckets for `covers`, `avatars` (owner RLS policies in `0021`), `evidence`, and `imports` + scheduled 7-day `imports-storage-cleanup` job |
 | **Supabase Realtime** | `supabase_realtime` publication enabled for `notifications`, `copies`, `reservations`, and `loan_items` with active frontend subscriptions |
 | **Scheduled work** | 11 `pg_cron` pure-SQL jobs (`ttl-notifications`, `job-nightly-loans`, `job-due-notifications`, `job-hold-expiry`, `job-payment-expiry`, `job-membership-reminders`, `job-pickup-warnings`, `unverified-cleanup`, `ttl-cleanup`, `reconcile`, `imports-storage-cleanup`) with run history in `cron.job_run_details` + `job-email-outbox` Edge Function |
-| **External integrations & ops** | ISBN lookup (Google Books / Open Library), local simulated payment, Google Gemini API (`_shared/ai.ts`) with inline `save-book` embedding sync and backfill script, `email_outbox` + `job-email-outbox`; 10 pgTAP suites (166 assertions) and 4 Playwright E2E specs |
+| **External integrations & ops** | ISBN lookup (Google Books / Open Library), local simulated payment, Google Gemini API (`_shared/ai.ts`) with inline `save-book` embedding sync and backfill script, `email_outbox` + `job-email-outbox`; 13 pgTAP suites (210 assertions) and 4 Playwright E2E specs |
 
 ---
 

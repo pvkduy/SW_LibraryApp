@@ -11,7 +11,7 @@
 | **Password Recovery** | Supporting | Forgot Password / Reset Password | Request a password reset email and set a new password. |
 | **Personal Profile, Password & Avatar Editor** | Supporting | Reader: Profile / Admin: Staff Profile | Update personal contact info, change password, and upload/crop a profile photo. |
 | **Active Session Management** | Supporting | Profile → Active Sessions | View all signed-in devices ("This device" badge, browser/location) and remotely sign out one or all other devices. |
-| **Notification Center & Bell** | Supporting | Top Bar Bell / Notifications | Live unread notification badge, quick preview dropdown, full inbox with All/Unread filters, and mark read / mark all read. |
+| **Notification Center & Bell** | Supporting | Top Bar Bell / Notifications | Live unread notification badge, quick preview dropdown, full inbox with All/Unread filters, mark read / mark all read, and full-card clickable deep links (e.g., Book Detail, Suggestions, Fines/Loans, Ready-to-Restore student drawer, Acquisitions batches, Queues). |
 
 ---
 
@@ -23,7 +23,7 @@
 | **Catalog Discovery, Search, Filter & Sort** | **Key** | Discover | Search books in Vietnamese or English (accent-insensitive) by title, author, ISBN, or keyword; browse "Popular This Week"; filter by category, year, language, and Standard/Premium; sort results. |
 | **Book Detail & Physical Shelf Location** | **Key** | Book Detail | View book synopsis, details, peer ratings/reviews, live copy availability, and exact shelf coordinates (Area, Genre, Shelf, Tier). |
 | **Mobile ISBN Barcode Scanner** | **Key** | Discover → Scan ISBN | Scan a physical book's ISBN barcode with the camera (or type it manually) to open its record immediately—or suggest the book if it's not in the catalog. |
-| **ShelfHelp AI Research Assistant** | **Key** | Discover → AI Assistant | Chat in natural language about a research topic to get book recommendations from the library catalog with a suggested reading order, live availability cards, one-click Add to Cart / Reserve, and saved chat history (new, rename, delete). |
+| **ShelfHelp AI Research Assistant** | **Key** | Discover → AI Assistant | Chat in natural language (reply language strictly follows the student's prompt language) to get grounded book recommendations with structured filters/sorting, suggested reading order, live availability cards, one-click Add to Cart / Reserve, soft book-suggestion fallback on missing/weak matches, and saved chat history (new, rename, delete). |
 | **Multi-Item Borrowing Cart** | **Key** | Top Bar Cart → Checkout | Add multiple books to a borrowing cart, pick a loan duration per book, see borrowing limit checks, and review itemized fees before submitting. |
 | **Checkout & Payment Flow** | **Key** | Checkout | Check out free books immediately for a 48-hour pickup code/QR, or pay for fee-bearing books online (30-min window) or at the library counter (48-hour window). |
 | **My Loans Dashboard** | **Key** | My Loans (Active / History) | Track ongoing and past loans (`Awaiting Payment`, `Ready for Pickup`, `Borrowed`, `Overdue`, `Returned`, `Lost`), pickup QR/countdowns, due dates, and accrued late fines with fine caps. |
@@ -45,10 +45,10 @@
 | :--- | :---: | :--- | :--- |
 | **Executive Analytics Dashboard** | **Key** | Dashboard | View live KPIs (circulation, collection utilization, revenue, overdue/debt, demand signals), date-range filters, category borrowing trends, and top/least borrowed book rankings. |
 | **Desk Handover & Barcode Scanner** | **Key** | Circulation | Look up pending pickups by pickup code, student ID, or camera barcode scanner; log outbound condition and photos; collect counter fees; confirm full or partial handover. |
-| **Desk Return, Condition Check & Fines** | **Key** | Circulation | Scan returned copy barcodes, compare return condition against checkout photos, assess overdue/damage fees, collect payment on the spot or post to student debt, recover lost copies, and correct return conditions if needed. |
+| **Desk Return, Condition Check & Fines** | **Key** | Circulation | Scan returned copy barcodes, compare return condition against checkout photos, assess overdue/damage fees, collect payment on the spot or defer to student debt hold, recover lost copies, and log clerical post-return condition corrections via an audited modal. |
 | **Mark Lost & Counter Fine Collection** | **Key** | Circulation | Mark unreturned loans as lost (applying replacement fee and restricting the student) and record in-person counter payments for any unpaid student charges. |
 | **Catalog Management & ISBN Lookup** | **Key** | Books → Catalog | Add and edit books, auto-fill book details by ISBN, manage covers, and set Standard vs. Premium collection tiers. |
-| **Physical Copy Management & Barcode Printing** | **Key** | Books → Copies | Add physical copies, update copy statuses (`Available`, `Damaged`, `Under Repair`, etc.), and print Code 128 barcode labels. |
+| **Physical Copy Management & Barcode Printing** | **Key** | Books → Copies | Add physical copies (auto-assigned to category virtual shelves at 20 active copies/shelf when shelf is blank), update copy statuses (`Available`, `Damaged`, `Under Repair`, etc.), and print Code 128 barcode labels. |
 | **Bulk CSV Book Import** | Supporting | Books → Import | Batch-import books and copies from a CSV file with validation feedback. |
 | **Inventory Audit History** | Supporting | Books → History | View the complete history of all copy status and stock changes, filter by type/date/barcode, and export to CSV, Excel, or PDF. |
 | **Damage Assessment & Write-Off Slips** | **Key** | Books → Write-Offs | Create formal write-off slips (`WO-YYYY-XXXX`) for lost, irreparable, or obsolete copies with photo evidence; save as draft, cancel, complete, and print slips. |
@@ -56,7 +56,7 @@
 | **Shipment Receiving & Auto-Cataloging** | **Key** | Acquisitions → Batches | Check in delivered books against ordered batch lines, assign shelf locations, automatically create catalog entries and copy barcodes, and notify the requesting students. |
 | **Reservation Queue Oversight** | **Key** | Queues | Monitor reservation queues (grouped by book or flat list), track 48-hour pickup countdowns, cancel reservations with a reason (without penalizing the student), and inspect student strike history. |
 | **Due/Overdue Monitoring & Bulk Reminders** | **Key** | Queues | View due and overdue loans grouped by day/week, spot loans nearing the 60-day lost threshold, and send individual or bulk "Remind All" notices. |
-| **Student Directory & Account Lifecycle** | **Key** | People | Search students, view their loans, memberships, and strikes, set departing accounts Inactive, and restore Restricted or reactivate Inactive accounts back to Active. |
+| **Student Directory & Account Lifecycle** | **Key** | People | Search students, view their loans, memberships, and strikes, track cleared restricted accounts in the **Ready to Restore** queue (with sidebar notification dot & deep-linked alert), set departing accounts Inactive, and restore Restricted or reactivate Inactive accounts back to Active after 2-point checklist verification. |
 | **Counter Membership Administration** | Supporting | People (Student Detail) | Sell, renew, or refund student memberships directly at the desk. |
 | **Financial Ledger, Manual Receipts & Reversals** | **Key** | Money | View sequential receipts (`RC-YYYY-XXXXXX`) and revenue totals, inspect/print receipts, issue manual receipts with justification, process refund/reversal receipts, filter, and export. |
 | **Operational Reports & Exports** | **Key** | Reports | Generate and export Circulation, Fines & Revenues, and Inventory reports to CSV, Excel, and PDF. |
@@ -129,10 +129,10 @@
 | 1 | Reader | ShelfHelp AI: describe a thesis topic. Show recommendations with reading order, shelf location and live availability. | |
 | 2 | Reader | Send a follow-up to narrow it. Rename a chat and switch between saved chats. | Chat history |
 | 3 | Reader | From the cards: Add to Cart (available book), Reserve (out-of-stock book). | |
-| 4 | Reader | Ask about a topic **not in the catalog** → **Suggest Book** opens prefilled → submit. Show status and vote grouping. | Suggestions portal |
+| 4 | Reader | Ask about a topic **not in the catalog** (or a weak partial match) → **Suggest Book** opens prefilled → submit. Show status and vote grouping. | Suggestions portal |
 | 5 | Admin | Acquisitions → Suggestions: reject one with a reason, add the approved title to a batch, export the PO, mark **Ordered**. | |
-| 6 | Admin | Receive the shipment: assign shelf location. Catalog entry and barcodes are created and students notified. | |
-| 7 | Reader | **Bell**: the suggested book is now in the catalog. Open its Book Detail. | |
+| 6 | Admin | Receive the shipment: leave shelf blank to show virtual shelf auto-assignment (or enter a custom shelf). Catalog entry and barcodes are created and students notified. | |
+| 7 | Reader | **Bell**: click the deep-linked notification that the suggested book is now in the catalog → opens straight to its Book Detail. | Deep-linked bell |
 
 ---
 
@@ -143,12 +143,12 @@
 | # | Side | What happens | Ride-along |
 | :-: | :-: | :--- | :--- |
 | 1 | Admin | Queues: overdue loans grouped by day/week, spot the near-lost loan, click **Remind All**. Student F's window receives it. | **Bell** |
-| 2 | Admin | Circulation: return F's damaged copy. Compare with checkout photos, assess overdue (fine cap) and damage fee, post to student debt. | |
+| 2 | Admin | Circulation: return F's damaged copy. Compare with checkout photos, assess overdue (fine cap) and damage fee, toggle **Defer Payment (Debt Hold)** and confirm. *(Optionally mention the scoped Clerical Condition Audit Correction modal.)* | Clerical correction (mention) |
 | 3 | Reader | Student F sees the **Debt Hold** banner. My Loans → Fines → pay online → Payment History → save the receipt as PNG. | Banners, receipts |
-| 4 | Admin | Money: find the receipt, inspect/print it, issue a linked **Reversal** receipt. | |
-| 5 | Admin | Circulation: **Mark Lost** on F's second loan. Replacement fee applied, F restricted. | Counter fine collection (mention) |
-| 6 | Reader | Student F sees **Account Restricted** and a checkout attempt is blocked. Pay the replacement fee online. | |
-| 7 | Admin | People → Student F: review loans/strikes, run the 3-point clearance checklist, click **Restore Account**. | Student directory, Set Inactive (mention) |
+| 4 | Admin | Money: find the receipt, inspect/print it, issue a linked **Reversal** receipt (check **Waive linked charge permanently** so Student F's balance stays clear for Step 6, and explain the restore-to-unpaid-debt vs. waive choice). | Manual receipts (mention) |
+| 5 | Admin | Circulation: **Mark Lost** on F's second loan. Replacement fee applied, Student F set to **Restricted**. | Counter fine collection (mention) |
+| 6 | Reader | Student F sees the **Account Restricted** banner and a checkout attempt is blocked. Pay the replacement fee online (Path B waives the frozen overdue fine; banner updates to **Pending Staff Restoration · 0 đ balance** and automatically notifies Admin). | Automatic Path B waiver |
+| 7 | Admin | Notice the red notification dot on **People** (or click the deep-linked **Ready to Restore** notification in the bell). Open Student F → verify the **2-point automated clearance checklist** (Lost Book Resolution + Fiscal Liability Zero-Balance), check **Staff Verification\***, enter a **Verification Note\***, and click **Restore Account**. | Ready-to-Restore queue, Set Inactive (mention) |
 
 ---
 
@@ -231,19 +231,21 @@ Anything that depends on time passing can't happen live, so pre-seed it with wid
 
 ## 4. Feature Ownership
 
-Each owner owns the **Reader and Admin halves** of their features and answers implementation questions on them.
+Each owner owns the **Reader and Admin halves** of their workflow's feature cluster and answers implementation questions on them.
 
 | Workflow / Owner | Features owned |
 | :--- | :--- |
-| **W1 — Owner 1** (Borrowing loop) | Catalog Discovery, Search, Filter & Sort · Book Detail & Shelf Location · Mobile ISBN Barcode Scanner · Multi-Item Borrowing Cart · Checkout & Payment Flow · My Loans Dashboard · Online Loan Renewal · Desk Handover & Barcode Scanner · Post-Return Ratings & Reviews |
-| **W2 — Owner 2** (Membership & queues) | Membership Plans & Tier Perks · Counter Membership Administration · Reservation Queue & Queue Position · Reservation Queue Oversight (admin) · Book Wishlist & Availability Alerts · Account Status & Warning Banners · Notification Center & Bell · Strike/ban mechanics |
-| **W3 — Owner 3** (AI, acquisitions & accounts) | ShelfHelp AI Research Assistant · Book Suggestions Portal · Suggestion Triage & Acquisition Batches · Shipment Receiving & Auto-Cataloging · Auth cluster: Sign-In/Lockout/Sign-Out, Registration & Email Verification, Password Recovery, Profile/Password/Avatar, Active Sessions |
-| **W4 — Owner 4** (Penalties & money) | Desk Return, Condition Check & Fines · Fines Ledger & Online Charge Payment · Payment History & Receipts · Mark Lost & Counter Fine Collection · Due/Overdue Monitoring & Bulk Reminders · Student Directory & Account Lifecycle · Financial Ledger, Manual Receipts & Reversals |
-| **W5 — Owner 5** (Back office) | Catalog Management & ISBN Lookup · Physical Copy Management & Barcode Printing · Bulk CSV Book Import · Inventory Audit History · Damage Assessment & Write-Off Slips · Executive Analytics Dashboard · Operational Reports & Exports |
+| **W1 — Owner 1** (Identity & borrowing loop) | Role-Based Sign-In, Lockout & Sign-Out · Student Self-Registration & Email Verification · Password Recovery · Personal Profile, Password & Avatar Editor · Active Session Management · Multi-Item Borrowing Cart · Checkout & Payment Flow · My Loans Dashboard · Online Loan Renewal · Desk Handover & Barcode Scanner · Post-Return Ratings & Reviews |
+| **W2 — Owner 2** (Membership, queues & alerts) | Membership Plans & Tier Perks · Counter Membership Administration · Reservation Queue & Queue Position · Reservation Queue Oversight (admin) · Strike & 30-day ban mechanics · Book Wishlist & Availability Alerts · Notification Center & Deep-Linked Bell |
+| **W3 — Owner 3** (Discovery, AI & acquisitions) | Catalog Discovery, Search, Filter & Sort · Book Detail & Physical Shelf Location · Mobile ISBN Barcode Scanner *(incl. not-in-catalog → Suggest Book)* · ShelfHelp AI Research Assistant · Book Suggestions Portal · Suggestion Triage & Acquisition Batches · Shipment Receiving & Auto-Cataloging |
+| **W4 — Owner 4** (Penalties, enforcement & money) | Due/Overdue Monitoring & Bulk Reminders · Desk Return, Condition Check, Clerical Audit Correction & Fines · Mark Lost & Counter Fine Collection · Fines Ledger & Online Charge Payment · Payment History & Downloadable Receipts · Account Status & Warning Banners *(Debt Hold, Restricted, Pending Restoration)* · Student Directory, Ready-to-Restore Queue & Account Lifecycle · Financial Ledger, Manual Receipts & Reversals |
+| **W5 — Owner 5** (Back office & technical overview) | Catalog Management & ISBN Lookup · Physical Copy Management, Virtual Shelf Auto-Assigner & Barcode Printing · Bulk CSV Book Import · Inventory Audit History · Damage Assessment & Write-Off Slips · Executive Analytics Dashboard · Operational Reports & Exports |
 
 **Tie-breaks**
 
-- The Circulation screen is split: Handover → Owner 1, Return and Mark Lost → Owner 4. Owner 1 narrates the clean return in W1, but Owner 4 answers deep questions about it.
-- Banners are shown in W4 (by Owner 4), but Owner 2 owns and explains them.
-- Notifications and strikes → Owner 2. Auth → Owner 3.
-- Intro → team leader. Tech overview → Owner 5, who should be able to explain the C4 diagrams, tech stack, Spec Kit use, and the API/database overview.
+- **Auth, Profile & Active Sessions** → Owner 1 (who demos Sign-In, Profile, and Active Sessions live in W1).
+- **Discovery, Book Detail & ISBN Scanner** → narrated in W1 by Owner 1 while building the checkout cart, but deep questions → Owner 3 (who owns the end-to-end Discover → AI → Suggest → Acquire funnel).
+- **Circulation screen** → split by phase: Handover → Owner 1; Return, Clerical Condition Correction & Mark Lost → Owner 4. Owner 1 narrates the clean return in W1, and Owner 4 answers deep questions on return/fine/condition mechanics.
+- **Account Status & Warning Banners** → Owner 4 (who triggers and demos Debt Hold, Account Restricted, and Pending Staff Restoration in W4).
+- **Notifications & Strikes** → Owner 2 (bell fires across W1–W5, deep links and strike/ban mechanics owned by Owner 2).
+- **Intro & Technical Overview** → Intro: team leader. Tech overview: Owner 5 (tech stack, C4 diagrams, Spec Kit, and API/database overview).

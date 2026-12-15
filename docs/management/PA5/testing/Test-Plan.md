@@ -2,8 +2,8 @@
 
 # Master Test Plan
 
-**Version:** 1.0  
-**Date:** 10/Dec/2026  
+**Version:** 1.1  
+**Date:** 15/Dec/2026  
 **Document Identifier:** SH-TP-PA5  
 **Course:** CS300 - CSC13002 - Introduction to Software Engineering | **Team:** HCD (Group 7) | **Process:** Scrum  
 
@@ -14,6 +14,7 @@
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
 | 10/Dec/2026 | 1.0 | PA5 Master Test Plan aligned with final implementation through migration `0031` (50 Edge Functions, 10 `pgTAP` suites / 166 assertions, 4 Playwright specs, local ports `55321`/`55324`) | Nguyễn Anh Khôi, Lê Văn Vĩ |
+| 15/Dec/2026 | 1.1 | Synced through migration `0036` (13 `pgTAP` suites / 210 assertions including `demo_seed_invariants_test.sql`, `restore_review_and_deeplinks_test.sql`, and `virtual_shelf_assigner_test.sql`) | Nguyễn Anh Khôi |
 
 ---
 
@@ -187,7 +188,7 @@ The listing below identifies the software, database, and supporting product elem
 2. **ShelfHelp API — Supabase Edge Functions (`src/supabase/functions/`):**
    - Shared middleware (`_shared/http.ts`, `_shared/auth.ts`, `_shared/ai.ts`, `_shared/inventory-rpc.ts`) and 50 stateless business command handlers across the 10 command families (Account & Sessions, Catalog & Inventory, Borrowing & Reservations, Money & Memberships, Circulation, Write-off, Acquisition, Notification, Assistant, and `job-email-outbox` alongside 11 pure-SQL `pg_cron` jobs).
 3. **PostgreSQL Database Schema, RLS, Triggers, and RPCs (`src/supabase/migrations/`):**
-   - Complete relational schema through `0031`: `profiles`, `books`, `copies`, `loan_requests`, `loan_items`, `reservations`, `reservation_strike_events`, `wishlists`, `cart_items`, `charges`, `payments`, `payment_idempotency_keys`, `receipts`, `notifications`, `inventory_transactions`, `writeoff_slips`, `writeoff_slip_copies`, `book_reviews`, `membership_plans`, `memberships`, `suggestion_groups`, `suggestions`, `batches`, `batch_lines`, `batch_activity`, `chats`, `chat_messages`, `chat_usage_log`, `email_outbox`, `audit_logs`, and `auth_login_attempts`.
+   - Complete relational schema through `0036`: `profiles`, `books`, `copies`, `loan_requests`, `loan_items`, `reservations`, `reservation_strike_events`, `wishlists`, `cart_items`, `charges`, `payments`, `payment_idempotency_keys`, `receipts`, `notifications`, `inventory_transactions`, `writeoff_slips`, `writeoff_slip_copies`, `book_reviews`, `membership_plans`, `memberships`, `suggestion_groups`, `suggestions`, `batches`, `batch_lines`, `batch_activity`, `chats`, `chat_messages`, `chat_usage_log`, `email_outbox`, `audit_logs`, and `auth_login_attempts`.
    - Declarative `CHECK` and `UNIQUE` constraints, append-only immutability triggers (`reject_mutation()`), counter synchronization triggers, Vietnamese full-text search functions (`immutable_unaccent`, `normalize_vi_exact`, `rpc_search_books`), `pgvector` HNSW index and `rpc_match_books`, and transactional `SECURITY DEFINER` RPCs (`rpc_confirm_handover_for_admin`, `rpc_process_return_with_evidence_for_admin`, `rpc_settle_counter_charge_for_admin`, `rpc_mark_loan_lost_for_admin`, `rpc_cancel_reservation_staff_for_user`, `rpc_send_loan_reminders_for_admin`, `rpc_renew_loan_for_user`, `rpc_pay_reader_charges_for_user`, `rpc_submit_book_review_for_user`).
 4. **Shared Domain Package (`src/shared/` — `@shelfhelp/shared`):**
    - Pure TypeScript domain rules, state enumerations, policy defaults, validation schemas, and standardized error reason codes.
@@ -273,7 +274,7 @@ Specific test cases, test data fixtures, and verification assertions are systema
 | Item | Description |
 | :--- | :--- |
 | **Technique Objective:** | Exercise PostgreSQL schema constraints, triggers, Row-Level Security (RLS) policies, and transactional `SECURITY DEFINER` stored procedures (RPCs) independent of the React UI to detect unauthorized data mutation, constraint bypass, or ledger corruption. |
-| **Technique:** | • Execute all 10 automated `pgTAP` test scripts (`rls_test.sql`, `circulation_test.sql`, `reader_loans_test.sql`, `assistant_test.sql`, `admin_complete_test.sql`, `audit_bugfixes_test.sql`, `reader_suggestions_test.sql`, `auth_lockout_test.sql`, `reader_reservations_test.sql`, `pa5_completion_test.sql` — 166 assertions total) against a freshly reset local Supabase PostgreSQL 15 instance.<br>• Seed valid and invalid fixture records and invoke each RPC (`rpc_confirm_handover_for_admin`, `rpc_process_return_with_evidence_for_admin`, `rpc_settle_counter_charge_for_admin`, `rpc_mark_loan_lost_for_admin`, `rpc_renew_loan_for_user`, `rpc_pay_reader_charges_for_user`, `rpc_submit_book_review_for_user`, `rpc_reserve_book`, `job_nightly_loans`, etc.) under simulated JWT claims.<br>• Attempt direct `UPDATE` and `DELETE` statements on immutable tables (`receipts`, `inventory_transactions`, `audit_logs`, `memberships`, `batch_activity`) to verify that `reject_mutation()` raises SQLSTATE `42501`. |
+| **Technique:** | • Execute all 13 automated `pgTAP` test scripts (`rls_test.sql`, `circulation_test.sql`, `reader_loans_test.sql`, `assistant_test.sql`, `admin_complete_test.sql`, `audit_bugfixes_test.sql`, `reader_suggestions_test.sql`, `auth_lockout_test.sql`, `reader_reservations_test.sql`, `pa5_completion_test.sql`, `demo_seed_invariants_test.sql`, `restore_review_and_deeplinks_test.sql`, `virtual_shelf_assigner_test.sql` — 210 assertions total) against a freshly reset local Supabase PostgreSQL 15 instance.<br>• Seed valid and invalid fixture records and invoke each RPC (`rpc_confirm_handover_for_admin`, `rpc_process_return_with_evidence_for_admin`, `rpc_settle_counter_charge_for_admin`, `rpc_mark_loan_lost_for_admin`, `rpc_renew_loan_for_user`, `rpc_pay_reader_charges_for_user`, `rpc_submit_book_review_for_user`, `rpc_reserve_book`, `assign_virtual_shelf_location`, `job_nightly_loans`, etc.) under simulated JWT claims.<br>• Attempt direct `UPDATE` and `DELETE` statements on immutable tables (`receipts`, `inventory_transactions`, `audit_logs`, `memberships`, `batch_activity`) to verify that `reject_mutation()` raises SQLSTATE `42501`. |
 | **Oracles:** | • Self-verifying `pgTAP` assertions (`lives_ok`, `throws_ok`, `results_eq`, `is_empty`, `has_function_privilege`).<br>• Database state inspection confirming that `available_copies`, `loan_items.status`, `charges`, and `receipts` update atomically in a single transaction. |
 | **Required Tools:** | • Supabase CLI (`supabase db reset`, `supabase test db`)<br>• Docker Desktop (PostgreSQL 15 container with `pgTAP` extension) |
 | **Success Criteria:** | • 100% of `pgTAP` test assertions pass in local and GitHub Actions CI runs.<br>• All migrations and `seed.sql` apply cleanly from an empty database without SQL errors.<br>• Zero unauthorized client write paths or mutable ledger rows exist. |
@@ -424,7 +425,7 @@ The team delivers a structured **Bug Report Log** documenting all defects discov
 
 The repository delivers an automated regression and smoke test suite executed on every Pull Request via `.github/workflows/ci.yml`:
 
-- **Database `pgTAP` Test Scripts (`src/supabase/tests/` — 10 files, 166 assertions):** `rls_test.sql` (23), `circulation_test.sql` (30), `reader_loans_test.sql` (13), `admin_complete_test.sql` (27), `assistant_test.sql` (18), `reader_suggestions_test.sql` (16), `audit_bugfixes_test.sql` (9), `auth_lockout_test.sql` (9), `reader_reservations_test.sql` (9), and `pa5_completion_test.sql` (12).
+- **Database `pgTAP` Test Scripts (`src/supabase/tests/` — 13 files, 210 assertions):** `rls_test.sql` (23), `circulation_test.sql` (30), `reader_loans_test.sql` (13), `admin_complete_test.sql` (27), `assistant_test.sql` (18), `reader_suggestions_test.sql` (16), `audit_bugfixes_test.sql` (9), `auth_lockout_test.sql` (9), `reader_reservations_test.sql` (9), `pa5_completion_test.sql` (12), `demo_seed_invariants_test.sql` (27), `restore_review_and_deeplinks_test.sql` (9), and `virtual_shelf_assigner_test.sql` (8).
 - **Edge Function Smoke Script (`.github/workflows/ci.yml`):** Automated `curl` and `jq` verification of Edge Runtime boot on port `55321`, `200 OK` success envelope, and `400 VALIDATION_FAILED` error contract.
 - **Playwright E2E Test Suite (`src/e2e/` — 4 specs):** `smoke.spec.ts` (app shell boot and signed-out login gate), `books.spec.ts` (catalog, book editor, copy management, and write-off flows), `reader-book.spec.ts` (student sign-in, catalog detail, wishlist toggling, and variant bottom sheet), and `assistant.spec.ts` (ShelfHelp AI Assistant chat, citation cards, and persistence).
 

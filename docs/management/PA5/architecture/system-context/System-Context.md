@@ -295,9 +295,9 @@ Feature and use-case traceability is maintained in the Level 2 container view an
 
 **Performed by:** Nguyễn Anh Khôi | **Reviewed by:** Lê Minh Thuận | **Edited by:** Nguyễn Anh Khôi
 
-This section summarizes the implemented system state in `src/` through migration `0031`; the repository source remains the authority.
+This section summarizes the implemented system state in `src/` through migration `0036`; the repository source remains the authority.
 
-| Element | Implemented in `src/` (through migration `0031`) |
+| Element | Implemented in `src/` (through migration `0036`) |
 | :--- | :--- |
 | **Web Application shell** | React 19.3.1 (`^19.2.8`) + Vite 8.3.5 (`^8.3.0`) SPA, role/status route guards, `React.lazy` / `Suspense` route-level code-splitting, top-level `ErrorBoundary`, `OfflineBanner`, app-wide 404, global reader status banners, `supabase-js` data access |
 | **Identity and sessions** | Registration and OTP verification, sign-in/out (`sign-in`), password reset, JWT with `app_metadata.role`, Supabase Auth rate limits + server-enforced UC-02 lockout (`auth_login_attempts`, `Retry-After`), selectable *"Keep me signed in"* storage, UC-32 Active Sessions (`list-sessions`, `revoke-session`, `revoke-other-sessions`) for both Reader and Admin |
@@ -306,7 +306,7 @@ This section summarizes the implemented system state in `src/` through migration
 | **Acquisitions and assistant** | Reader Suggestions (`UC-16`), Admin Acquisitions & batch receiving (`UC-24`/`UC-25`), ShelfHelp AI Assistant (`chat-send`, `_shared/ai.ts`, Google Gemini API, `chats`, `chat_messages`, `chat_usage_log`, HNSW `rpc_match_books`, inline `save-book` embedding sync, backfill script) |
 | **Scheduled work & Realtime** | 11 `pg_cron` jobs (`ttl-notifications`, `job-nightly-loans`, `job-due-notifications`, `job-hold-expiry`, `job-payment-expiry`, `job-membership-reminders`, `job-pickup-warnings`, `unverified-cleanup`, `ttl-cleanup`, `reconcile`, `imports-storage-cleanup`) with execution history in `cron.job_run_details`, `job-email-outbox` Edge Function, and `supabase_realtime` publication on `notifications`, `copies`, `reservations`, `loan_items` |
 | **External integrations** | ISBN lookup (Google Books / Open Library), local simulated payment, Google Gemini API via `_shared/ai.ts`, `email_outbox` + `job-email-outbox` (Resend / webhook / local sink) |
-| **Audit, testing, and operations** | Immutable `receipts`, `inventory_transactions`, `audit_logs`, `memberships`, `batch_activity`; 10 pgTAP suites (166 assertions in `src/supabase/tests/`); 4 Playwright E2E specs (`src/e2e/`); Supabase platform logs + `ErrorBoundary` |
+| **Audit, testing, and operations** | Immutable `receipts`, `inventory_transactions`, `audit_logs`, `memberships`, `batch_activity`; 13 pgTAP suites (210 assertions in `src/supabase/tests/`); 4 Playwright E2E specs (`src/e2e/`); Supabase platform logs + `ErrorBoundary` |
 
 ---
 

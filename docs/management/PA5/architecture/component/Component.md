@@ -1,7 +1,7 @@
 # ShelfHelp: Smart Library Management System
 # PA5 Software Architecture — C4 Level 3 (Component Diagrams)
 
-**Version:** 2.0 (PA5 final release)
+**Version:** 2.1 (PA5 final release)
 
 ---
 
@@ -11,6 +11,7 @@
 | :--- | :--- | :--- | :--- |
 | 28/Nov/2026 | 1.3 | PA4 submission baseline: Web App and API component diagrams, catalogues, 24 Edge Functions, UC-02/UC-32 alignment, and PA4 status | Nguyễn Anh Khôi |
 | 09/Dec/2026 | 2.0 | PA5 final release: applied PA5 scope cuts (`Changes.md`), added reader Payment History & PNG receipts, synced all 50 Edge Functions / 11 `pg_cron` jobs and API Mermaid diagrams through migration `0031`, updated UC-32 SQL RPCs, and refreshed §12 status | Nguyễn Anh Khôi |
+| 15/Dec/2026 | 2.1 | PA5 polish sync through migration `0036` (13 `pgTAP` suites / 210 assertions): deep-linked notifications (`notificationLinks.js`) & `account_restore_ready` Ready-to-Restore queue (`0035`), virtual shelf auto-assigner (`0036`), ShelfHelp AI soft-suggest (`0.70`) & prompt-only reply language, and scoped clerical condition correction modal | Nguyễn Anh Khôi |
 
 ---
 
@@ -49,7 +50,7 @@ A *component* is a group of related code with a clear responsibility inside its 
 
 ### 1.2 Scope
 
-The view documents the components inside the two core application containers for the features from PA1 through PA5 through migration `0031`. §12 records the completed PA5 implementation state, and the current code remains the authority on what runs. Some diagram elements group related functions conceptually rather than corresponding to a single module.
+The view documents the components inside the two core application containers for the features from PA1 through PA5 through migration `0036`. §12 records the completed PA5 implementation state, and the current code remains the authority on what runs. Some diagram elements group related functions conceptually rather than corresponding to a single module.
 
 The inline Mermaid diagrams and linked `.mmd` files are authoritative.
 
@@ -488,7 +489,7 @@ The **Panel** column names the diagram panel in which each component appears: *R
 
 **Performed by:** Nguyễn Anh Khôi | **Reviewed by:** Lê Văn Vĩ | **Edited by:** Nguyễn Anh Khôi
 
-The map lists all **50** business Edge Functions implemented in `src/supabase/functions/` (plus the 11 pure-SQL `pg_cron` jobs), grouped by family through migration `0031`.
+The map lists all **50** business Edge Functions implemented in `src/supabase/functions/` (plus the 11 pure-SQL `pg_cron` jobs), grouped by family through migration `0036`.
 
 | Family | Functions | Main data touched | Use cases |
 | :--- | :--- | :--- | :--- |
@@ -500,7 +501,7 @@ The map lists all **50** business Edge Functions implemented in `src/supabase/fu
 | **Write-off** | `save-writeoff-slip`, `complete-writeoff-slip`, `cancel-writeoff-slip` | `writeoff_slips`, `writeoff_slip_copies`, `copies`, `inventory_transactions` | UC-22 |
 | **Acquisition** | `submit-suggestion`, `withdraw-suggestion`, `reject-suggestion-group`, `add-suggestion-to-batch`, `save-batch`, `update-batch-line-qty`, `mark-batch-ordered`, `cancel-batch`, `receive-batch-line` | `suggestions`, `suggestion_groups`, `batches`, `batch_lines`, `batch_activity` | UC-16, UC-24, UC-25 |
 | **Notification** | `send-reminders` | `notifications`, `email_outbox` | UC-28, UC-30 |
-| **Assistant** | `chat-send` | `chats`, `chat_messages`, `chat_usage_log`, `books` + `books.embedding` (HNSW `rpc_match_books`, `rpc_search_books`, structured SQL filters/sorting via `@shelfhelp/shared/domain/assistant.ts`), server-only `loan_items` check | UC-17 |
+| **Assistant** | `chat-send` | `chats`, `chat_messages`, `chat_usage_log`, `books` + `books.embedding` (HNSW `rpc_match_books`, `rpc_search_books`, structured SQL filters/sorting, soft-suggest `0.70`, prompt-only reply language via `@shelfhelp/shared/domain/assistant.ts` & `_shared/ai.ts`), server-only `loan_items` check | UC-17 |
 | **Scheduled jobs** | Edge Function: `job-email-outbox`; Pure-SQL `pg_cron` jobs (`0023`, `0031`): `ttl-notifications`, `job-nightly-loans`, `job-due-notifications`, `job-hold-expiry`, `job-payment-expiry`, `job-membership-reminders`, `job-pickup-warnings`, `unverified-cleanup`, `ttl-cleanup`, `reconcile`, `imports-storage-cleanup` | `loan_items`, `charges`, `reservations`, `payments`, `notifications`, `email_outbox`, `chats`, `storage.objects` | UC-12, UC-14, UC-18, UC-28, UC-30 |
 
 ---
@@ -588,16 +589,16 @@ Shared TypeScript modules carry the cross-cutting contracts used by both the bro
 
 **Performed by:** Nguyễn Anh Khôi | **Reviewed by:** Lê Văn Vĩ | **Edited by:** Nguyễn Anh Khôi
 
-This section summarizes the implemented component state in `src/` through migration `0031`; the repository source remains the authority.
+This section summarizes the implemented component state in `src/` through migration `0036`; the repository source remains the authority.
 
-| Area | Implemented in `src/` (through migration `0031`) |
+| Area | Implemented in `src/` (through migration `0036`) |
 | :--- | :--- |
-| **Web Application features** | All Reader & Admin screens implemented: App Shell + `React.lazy`/`Suspense` route-level code-splitting, `ErrorBoundary`, `OfflineBanner`, 404, global reader status banners, Auth + UC-02 lockout, Catalog/Discovery, Cart/Checkout, Loans + Edit Review + Fine cap/auto-lost details + `loan_items` Realtime, Payment History & PNG receipts, Wishlist & Reservations, Suggestions, AI Assistant (`/assistant`), Notifications, Profile/Membership/Sessions, and all 10 Admin modules (Dashboard, Circulation, Books, Acquisitions, Queues, People, Money, Reports, Notifications, Profile/Sessions) |
+| **Web Application features** | All Reader & Admin screens implemented: App Shell + `React.lazy`/`Suspense` route-level code-splitting, `ErrorBoundary`, `OfflineBanner`, 404, global reader status banners, Auth + UC-02 lockout, Catalog/Discovery, Cart/Checkout, Loans + Edit Review + Fine cap/auto-lost details + `loan_items` Realtime, Payment History & PNG receipts, Wishlist & Reservations, Suggestions, AI Assistant (`/assistant`), deep-linked Notifications (`notificationLinks.js`), Profile/Membership/Sessions, and all 10 Admin modules (Dashboard, Circulation + clerical condition correction modal, Books, Acquisitions, Queues, People + Ready-to-Restore queue/dot, Money, Reports, Notifications, Profile/Sessions) with uniform inline validation & `--error-red*` styling |
 | **API components** | HTTP/CORS helpers, auth guard, request validation, 50 business command handlers, `job-email-outbox`, direct RPC execution, `lookup-isbn` over direct HTTP, `_shared/ai.ts` Google Gemini helper, inline embedding sync in `save-book` + backfill script |
 | **Commands** | All **50** business Edge Functions listed in §8 (plus `hello` and 4 `_shared/` modules) |
-| **Database** | Complete schema (`0001`–`0031`) including `audit_logs`, `email_outbox`, `membership_plans`, `memberships`, `suggestion_groups`, `suggestions`, `batches`, `batch_lines`, `batch_activity`, `chats`, `chat_messages`, `chat_usage_log`, `auth_login_attempts`, `payment_idempotency_keys`, HNSW `rpc_match_books`, wishlist availability trigger, Realtime publication (`notifications`, `copies`, `reservations`, `loan_items`), and `inventory_transactions` |
+| **Database** | Complete schema (`0001`–`0036`) including `audit_logs`, `email_outbox`, `membership_plans`, `memberships`, `suggestion_groups`, `suggestions`, `batches`, `batch_lines`, `batch_activity`, `chats`, `chat_messages`, `chat_usage_log`, `auth_login_attempts`, `payment_idempotency_keys`, HNSW `rpc_match_books`, wishlist availability trigger, `account_restore_ready` deep-linked notifications (`0035`), `assign_virtual_shelf_location` virtual shelf auto-assigner (`0036`), Realtime publication (`notifications`, `copies`, `reservations`, `loan_items`), and `inventory_transactions` |
 | **Scheduled work** | 11 pure-SQL `pg_cron` jobs (`ttl-notifications`, `job-nightly-loans`, `job-due-notifications`, `job-hold-expiry`, `job-payment-expiry`, `job-membership-reminders`, `job-pickup-warnings`, `unverified-cleanup`, `ttl-cleanup`, `reconcile`, `imports-storage-cleanup`) tracked in `cron.job_run_details` + `job-email-outbox` Edge Function |
-| **Shared code & testing** | `@shelfhelp/shared` types, reason codes, policy defaults, and domain rules (`auth`, `catalog`, `assistant`, `clock`, `memberships`, `reservations`, `suggestions`); **10 pgTAP suites (166 assertions)**; **4 Playwright E2E specs** (`smoke`, `books`, `reader-book`, `assistant`) |
+| **Shared code & testing** | `@shelfhelp/shared` types, reason codes, policy defaults, and domain rules (`auth`, `catalog`, `assistant`, `clock`, `memberships`, `reservations`, `suggestions`); **13 pgTAP suites (210 assertions)**; **4 Playwright E2E specs** (`smoke`, `books`, `reader-book`, `assistant`) |
 | **UC-02 hardening** | Supabase Auth rate limits, server-enforced failed-sign-in lockout (`auth_login_attempts`, `sign-in`, HTTP 429 + `Retry-After`), and selectable *"Keep me signed in"* storage (`localStorage` vs `sessionStorage`) |
 | **UC-32 & operations** | Server-side active-session inventory and revocation (`list-sessions`, `revoke-session`, `revoke-other-sessions` via `SECURITY DEFINER` SQL RPCs on `auth.sessions`) for both Reader and Admin; `ErrorBoundary` + Supabase platform logs |
 

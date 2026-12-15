@@ -239,7 +239,7 @@ Total planned effort was 85 hours. Work items focused on unified documentation f
 **Sprint 5 Execution Summary (PA5, 28/11 – 12/12/2026) — Code Complete (09/12/2026)**
 - Consolidated the runtime architecture onto platform-native Supabase services (`pg_cron` + `cron.job_run_details`, Supabase Auth rate limits, Supabase platform logs) and lightweight shared helpers (`@shelfhelp/shared`, `_shared/ai.ts`).
 - Completed all remaining Reader & Admin modules through migration `0031`: Memberships (`UC-05`), Profile/Avatar & Active Sessions (`UC-04`/`UC-32`), UC-02 server-side lockout (`auth_login_attempts`), Reader Suggestions (`UC-16`), ShelfHelp AI Assistant (`UC-17`, Google Gemini + `pgvector` HNSW), Notification Center (`UC-28`), Admin Acquisitions (`UC-24`/`UC-25`), Dashboard & Reports (`UC-27`), People (`UC-31`), Manual/Reversed Receipts (`UC-23`), UC-14 server enforcement & Queue Detail (`0030`), 11 `pg_cron` jobs + `job-email-outbox`, Realtime subscriptions (`notifications`, `copies`, `reservations`, `loan_items`), route-level `React.lazy`/`Suspense` code-splitting, `ErrorBoundary`, `OfflineBanner`, and global 404 (`0031`).
-- Verified 10 `pgTAP` suites (**166 / 166 assertions passing**), 4 Playwright E2E specs, and 0 lint/type errors; completing final PA5 Test Cases, Bug Report, Reflective Report, PDF exports, and live demo (**Final Release**).
+- Verified 10 `pgTAP` suites (**166 / 166 assertions passing** at `0031`, expanded to **13 `pgTAP` suites / 210 assertions** through final polish migration `0036`), 4 Playwright E2E specs, and 0 lint/type errors; completing final PA5 Test Cases, Bug Report, Reflective Report, PDF exports, and live demo (**Final Release**).
 
 #### 4.2.3 Releases
 
