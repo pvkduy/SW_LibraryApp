@@ -425,7 +425,8 @@ export function CataloguePage({ profile, mode = 'discover', embedded = false, on
   }
 
   const renderBookCard = (book) => {
-    const ratingVal = book.rating_avg ? Number(book.rating_avg).toFixed(1) : '4.8'
+    const hasRatings = Number(book.rating_count || 0) > 0 && Number(book.rating_avg || 0) > 0
+    const ratingVal = hasRatings ? Number(book.rating_avg).toFixed(1) : null
     const isOut = (book.available_copies ?? 0) <= 0
     const isSaved = wishlistIds.includes(book.id)
 
@@ -483,10 +484,16 @@ export function CataloguePage({ profile, mode = 'discover', embedded = false, on
           <h4 className="sh-book-title">{book.title}</h4>
           <p className="sh-book-author">{book.authors?.join(', ') || 'Unknown author'}</p>
           <div className="sh-book-meta">
-            <span className="sh-rating-inline">
-              <StarIcon size={12} />
-              {ratingVal}
-            </span>
+            {ratingVal ? (
+              <span className="sh-rating-inline">
+                <StarIcon size={12} />
+                {ratingVal}
+              </span>
+            ) : (
+              <span className="sh-rating-inline" style={{ color: '#8c8277', fontWeight: 500 }}>
+                No ratings
+              </span>
+            )}
             {book.collection === 'premium' && <span className="sh-badge-premium">Premium</span>}
           </div>
         </div>

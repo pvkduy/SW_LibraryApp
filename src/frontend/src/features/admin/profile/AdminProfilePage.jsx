@@ -242,14 +242,14 @@ export function AdminProfilePage({ user, profile, initialTab = 'profile', onProf
                 role="alert"
                 style={{
                   padding: '8px 12px', borderRadius: '8px', marginBottom: '12px', fontSize: '13px', fontWeight: 600,
-                  background: profileMsg.type === 'error' ? '#fee2e2' : '#dcfce7',
-                  color: profileMsg.type === 'error' ? '#991b1b' : '#166534',
+                  background: profileMsg.type === 'error' ? 'var(--error-red-bg-strong)' : '#dcfce7',
+                  color: profileMsg.type === 'error' ? 'var(--error-red-hover)' : '#166534',
                 }}
               >
                 {profileMsg.text}
               </div>
             )}
-            <form onSubmit={handleSaveProfile} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <form noValidate onSubmit={handleSaveProfile} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '13px', fontWeight: 600 }}>
                 Email (read-only)
                 <input
@@ -269,13 +269,21 @@ export function AdminProfilePage({ user, profile, initialTab = 'profile', onProf
                 />
               </label>
               <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '13px', fontWeight: 600 }}>
-                Full Name *
+                Full Name*
                 <input
                   type="text"
                   required
                   value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  style={{ padding: '8px 10px', borderRadius: '8px', border: '1px solid #d6cec3' }}
+                  onChange={(e) => {
+                    setFullName(e.target.value)
+                    if (profileMsg?.type === 'error') setProfileMsg(null)
+                  }}
+                  style={{
+                    padding: '8px 10px',
+                    borderRadius: '8px',
+                    border: profileMsg?.type === 'error' && !fullName.trim() ? '1px solid var(--error-red-border)' : '1px solid #d6cec3',
+                    backgroundColor: profileMsg?.type === 'error' && !fullName.trim() ? 'var(--error-red-bg)' : undefined,
+                  }}
                 />
               </label>
               <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '13px', fontWeight: 600 }}>
@@ -313,42 +321,66 @@ export function AdminProfilePage({ user, profile, initialTab = 'profile', onProf
                 role="alert"
                 style={{
                   padding: '8px 12px', borderRadius: '8px', marginBottom: '12px', fontSize: '13px', fontWeight: 600,
-                  background: passwordMsg.type === 'error' ? '#fee2e2' : '#dcfce7',
-                  color: passwordMsg.type === 'error' ? '#991b1b' : '#166534',
+                  background: passwordMsg.type === 'error' ? 'var(--error-red-bg-strong)' : '#dcfce7',
+                  color: passwordMsg.type === 'error' ? 'var(--error-red-hover)' : '#166534',
                 }}
               >
                 {passwordMsg.text}
               </div>
             )}
-            <form onSubmit={handleChangePassword} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <form noValidate onSubmit={handleChangePassword} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '13px', fontWeight: 600 }}>
-                Current Password *
+                Current Password*
                 <input
                   type="password"
                   required
                   value={passwords.current}
-                  onChange={(e) => setPasswords((p) => ({ ...p, current: e.target.value }))}
-                  style={{ padding: '8px 10px', borderRadius: '8px', border: '1px solid #d6cec3' }}
+                  onChange={(e) => {
+                    setPasswords((p) => ({ ...p, current: e.target.value }))
+                    if (passwordMsg?.type === 'error') setPasswordMsg(null)
+                  }}
+                  style={{
+                    padding: '8px 10px',
+                    borderRadius: '8px',
+                    border: passwordMsg?.type === 'error' && !passwords.current ? '1px solid var(--error-red-border)' : '1px solid #d6cec3',
+                    backgroundColor: passwordMsg?.type === 'error' && !passwords.current ? 'var(--error-red-bg)' : undefined,
+                  }}
                 />
               </label>
               <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '13px', fontWeight: 600 }}>
-                New Password *
+                New Password*
                 <input
                   type="password"
                   required
                   value={passwords.next}
-                  onChange={(e) => setPasswords((p) => ({ ...p, next: e.target.value }))}
-                  style={{ padding: '8px 10px', borderRadius: '8px', border: '1px solid #d6cec3' }}
+                  onChange={(e) => {
+                    setPasswords((p) => ({ ...p, next: e.target.value }))
+                    if (passwordMsg?.type === 'error') setPasswordMsg(null)
+                  }}
+                  style={{
+                    padding: '8px 10px',
+                    borderRadius: '8px',
+                    border: passwordMsg?.type === 'error' && !passwords.next ? '1px solid var(--error-red-border)' : '1px solid #d6cec3',
+                    backgroundColor: passwordMsg?.type === 'error' && !passwords.next ? 'var(--error-red-bg)' : undefined,
+                  }}
                 />
               </label>
               <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '13px', fontWeight: 600 }}>
-                Confirm New Password *
+                Confirm New Password*
                 <input
                   type="password"
                   required
                   value={passwords.confirm}
-                  onChange={(e) => setPasswords((p) => ({ ...p, confirm: e.target.value }))}
-                  style={{ padding: '8px 10px', borderRadius: '8px', border: '1px solid #d6cec3' }}
+                  onChange={(e) => {
+                    setPasswords((p) => ({ ...p, confirm: e.target.value }))
+                    if (passwordMsg?.type === 'error') setPasswordMsg(null)
+                  }}
+                  style={{
+                    padding: '8px 10px',
+                    borderRadius: '8px',
+                    border: passwordMsg?.type === 'error' && !passwords.confirm ? '1px solid var(--error-red-border)' : '1px solid #d6cec3',
+                    backgroundColor: passwordMsg?.type === 'error' && !passwords.confirm ? 'var(--error-red-bg)' : undefined,
+                  }}
                 />
               </label>
               <div>
@@ -376,7 +408,7 @@ export function AdminProfilePage({ user, profile, initialTab = 'profile', onProf
                 <button
                   type="button"
                   className="admin-btn-outline"
-                  style={{ borderColor: '#dc2626', color: '#b91c1c' }}
+                  style={{ borderColor: 'var(--error-red-soft-border)', color: 'var(--error-red)' }}
                   onClick={() => setConfirmDialog({ type: 'others', count: otherSessionsCount })}
                   disabled={revokingId === 'others'}
                 >
@@ -391,8 +423,8 @@ export function AdminProfilePage({ user, profile, initialTab = 'profile', onProf
               role="alert"
               style={{
                 padding: '8px 12px', borderRadius: '8px', marginBottom: '12px', fontSize: '13px', fontWeight: 600,
-                background: sessionMsg.type === 'error' ? '#fee2e2' : '#dcfce7',
-                color: sessionMsg.type === 'error' ? '#991b1b' : '#166534',
+                background: sessionMsg.type === 'error' ? 'var(--error-red-bg-strong)' : '#dcfce7',
+                color: sessionMsg.type === 'error' ? 'var(--error-red-hover)' : '#166534',
               }}
             >
               {sessionMsg.text}
@@ -412,12 +444,12 @@ export function AdminProfilePage({ user, profile, initialTab = 'profile', onProf
             <AdminTableSkeleton rows={3} padding="4px 0" label="Loading active sessions" />
           ) : sessionsError ? (
             /* EC-39 / UC-32 §2.2.6 fallback when session service is unavailable */
-            <div style={{ padding: '16px', borderRadius: '10px', background: '#fef2f2', border: '1px solid #fecaca' }}>
-              <div style={{ fontWeight: 700, color: '#991b1b', marginBottom: '6px' }}>Active sessions are temporarily unavailable. You can still sign out of this device.</div>
-              <div style={{ fontSize: '13px', color: '#7f1d1d', marginBottom: '12px' }}>{sessionsError}</div>
+            <div style={{ padding: '16px', borderRadius: '10px', background: 'var(--error-red-bg)', border: '1px solid var(--error-red-soft-border)' }}>
+              <div style={{ fontWeight: 700, color: 'var(--error-red-hover)', marginBottom: '6px' }}>Active sessions are temporarily unavailable. You can still sign out of this device.</div>
+              <div style={{ fontSize: '13px', color: 'var(--error-red-hover)', marginBottom: '12px' }}>{sessionsError}</div>
               <div style={{ display: 'flex', gap: '8px' }}>
                 <button type="button" className="admin-btn-outline" onClick={loadSessions}>Retry</button>
-                <button type="button" className="admin-btn-primary" style={{ backgroundColor: '#b91c1c' }} onClick={onLogout}>
+                <button type="button" className="admin-btn-primary" style={{ backgroundColor: 'var(--error-red)' }} onClick={onLogout}>
                   Sign Out This Device
                 </button>
               </div>
@@ -463,7 +495,7 @@ export function AdminProfilePage({ user, profile, initialTab = 'profile', onProf
                           type="button"
                           className="admin-btn-outline"
                           aria-label={`Sign out ${deviceName} signed in at ${formatDateTime(s.created_at)}`}
-                          style={{ borderColor: '#dc2626', color: '#b91c1c' }}
+                          style={{ borderColor: 'var(--error-red-soft-border)', color: 'var(--error-red)' }}
                           disabled={revokingId === s.id}
                           onClick={() => setConfirmDialog({ type: 'one', session: s })}
                         >
@@ -516,7 +548,7 @@ export function AdminProfilePage({ user, profile, initialTab = 'profile', onProf
               <button
                 type="button"
                 className="admin-btn-primary"
-                style={{ backgroundColor: '#b91c1c' }}
+                style={{ backgroundColor: 'var(--error-red)' }}
                 disabled={Boolean(revokingId)}
                 onClick={() => (
                   confirmDialog.type === 'others'

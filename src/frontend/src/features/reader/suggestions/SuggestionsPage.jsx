@@ -48,10 +48,11 @@ export function SuggestionsPage({
   user,
   profile,
   initialPrefill = null,
+  initialTab = 'new',
   onBack,
   onOpenBook,
 }) {
-  const [activeTab, setActiveTab] = useState('new') // 'new' | 'history'
+  const [activeTab, setActiveTab] = useState(initialTab) // 'new' | 'history'
   const suggCacheKey = user?.id ? `reader:suggestions:${user.id}` : ''
   const cachedSuggestions = getCachedView(suggCacheKey)
   const [suggestions, setSuggestions] = useState(() => cachedSuggestions || [])
@@ -77,6 +78,11 @@ export function SuggestionsPage({
   const [feedback, setFeedback] = useState(null)
   const [withdrawTarget, setWithdrawTarget] = useState(null)
   const [withdrawing, setWithdrawing] = useState(false)
+
+  // Sync tab when deep-linked (e.g. from Notifications -> My Suggestions)
+  useEffect(() => {
+    if (initialTab) setActiveTab(initialTab)
+  }, [initialTab])
 
   // Sync prefill if opened from ShelfHelp AI or Scan ISBN
   useEffect(() => {

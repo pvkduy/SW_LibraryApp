@@ -3,6 +3,7 @@ import { api } from '../../../lib/api'
 import { supabase } from '../../../lib/supabase'
 import { getCachedView, setCachedView } from '../../../lib/viewCache'
 import { IconBook } from './booksIcons'
+import { BooksFloatingToast } from './booksComponents'
 import { AdminFilterSelect, AdminSearchBar, AdminTablePagination, AdminTableToolbar, formatTableCount } from '../components/AdminTableControls'
 import { AdminBookCover } from '../components/AdminBookCover'
 import { AdminTableRowSkeleton } from '../components/AdminSkeletons'
@@ -46,11 +47,37 @@ export function CatalogTab({ focusBookId, onClearFocusBook, onOpenCopies }) {
   const [addCopiesBook, setAddCopiesBook] = useState(null)
   const [collectionSaving, setCollectionSaving] = useState(false)
   const [refreshToken, setRefreshToken] = useState(0)
+  const [expandedDesc, setExpandedDesc] = useState(false)
+  const [descOverflows, setDescOverflows] = useState(false)
+  const descRef = useRef(null)
 
   const selectedBook = useMemo(
     () => books.find((book) => book.id === selectedId) ?? null,
     [books, selectedId],
   )
+
+  const selectedDescText = selectedBook?.description || 'No description recorded yet.'
+
+  useEffect(() => {
+    setExpandedDesc(false)
+  }, [selectedBook?.id])
+
+  useEffect(() => {
+    const el = descRef.current
+    if (!el) return undefined
+    const measure = () => {
+      const lineHeight = parseFloat(window.getComputedStyle(el).lineHeight) || 19.5
+      setDescOverflows(el.scrollHeight > lineHeight * 3 + 2)
+    }
+    measure()
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(measure)
+      ro.observe(el)
+      return () => ro.disconnect()
+    }
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
+  }, [selectedDescText, expandedDesc, selectedBook?.id])
 
   useEffect(() => {
     const next = searchInput.trim()
@@ -253,13 +280,6 @@ export function CatalogTab({ focusBookId, onClearFocusBook, onOpenCopies }) {
         )}
       />
 
-      {feedback && (
-        <div className={`books-alert ${feedback.type === 'error' ? 'danger' : 'success'}`}>
-          <span>{feedback.message}</span>
-          <button type="button" onClick={() => setFeedback(null)}>✕</button>
-        </div>
-      )}
-
       <div className="admin-filter-row">
         <div className="admin-filter-row-group">
           <AdminFilterSelect
@@ -409,7 +429,36 @@ export function CatalogTab({ focusBookId, onClearFocusBook, onOpenCopies }) {
                   </div>
                   <h2>{selectedBook.title}</h2>
                   <div className="books-muted">{selectedBook.authors?.join(', ') || 'Unknown author'}</div>
-                  <p className="books-detail-desc">{selectedBook.description || 'No description recorded yet.'}</p>
+                  <p
+                    ref={descRef}
+                    className={`books-detail-desc ${expandedDesc ? '' : 'clamped'}`}
+                  >
+                    {selectedDescText}
+                  </p>
+                  {descOverflows && (
+                    <button
+                      type="button"
+                      className="books-desc-toggle"
+                      aria-expanded={expandedDesc}
+                      onClick={() => setExpandedDesc((prev) => !prev)}
+                    >
+                      <span>{expandedDesc ? 'View less' : 'View more'}</span>
+                      <svg
+                        width="13"
+                        height="13"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                        style={{ transform: expandedDesc ? 'rotate(180deg)' : 'none', transition: 'transform 0.16s ease' }}
+                      >
+                        <polyline points="6 9 12 15 18 9" />
+                      </svg>
+                    </button>
+                  )}
                 </div>
               </div>
 
@@ -500,6 +549,7 @@ export function CatalogTab({ focusBookId, onClearFocusBook, onOpenCopies }) {
           onSaved={handleAddCopiesSaved}
         />
       )}
+      <BooksFloatingToast feedback={feedback} onDismiss={() => setFeedback(null)} />
     </div>
   )
 }

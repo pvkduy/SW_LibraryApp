@@ -211,7 +211,9 @@ function BorrowingQuota({ membership, quota, profile, compact = false, loading =
           <p>
             <span>
               {blocked
-                ? (hasDebt ? 'Outstanding debt must be resolved' : 'Account is restricted')
+                ? (hasDebt
+                  ? 'Outstanding debt must be resolved'
+                  : 'Restricted — pending librarian verification')
                 : `Maximum loan period: ${maxLoanDays} days`}
             </span>
             <strong>

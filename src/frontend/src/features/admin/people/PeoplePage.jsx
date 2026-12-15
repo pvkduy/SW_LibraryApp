@@ -75,10 +75,11 @@ function formatVnd(amount) {
   return `${(Number(amount) || 0).toLocaleString('vi-VN')} đ`
 }
 
-export function PeoplePage({ initialStudentId = null }) {
+export function PeoplePage({ initialStudentId = null, initialStatusFilter = null }) {
   const cachedPeople = getCachedView('admin:people')
   const [students, setStudents] = useState(() => cachedPeople?.students || [])
   const [activeMembershipByUid, setActiveMembershipByUid] = useState(() => cachedPeople?.activeMembershipByUid || {})
+  const [unresolvedLostByUid, setUnresolvedLostByUid] = useState(() => cachedPeople?.unresolvedLostByUid || {})
   const [loading, setLoading] = useState(() => cachedPeople === undefined)
   const [errorMessage, setErrorMessage] = useState(null)
   const [feedback, setFeedback] = useState(null)
@@ -86,7 +87,7 @@ export function PeoplePage({ initialStudentId = null }) {
 
   // Filters & sorting
   const [search, setSearch] = useState('')
-  const [statusFilter, setStatusFilter] = useState('all')
+  const [statusFilter, setStatusFilter] = useState(initialStatusFilter || 'all')
   const [tierFilter, setTierFilter] = useState('all')
   const [debtFilter, setDebtFilter] = useState('all') // all | has_debt | clear
   const [strikesFilter, setStrikesFilter] = useState('all') // all | has_strikes | clear
@@ -115,7 +116,15 @@ export function PeoplePage({ initialStudentId = null }) {
   const [memberMethod, setMemberMethod] = useState('cash')
   const [memberNotes, setMemberNotes] = useState('')
   const [refundReasonCode, setRefundReasonCode] = useState('cancellation')
+  const [modalError, setModalError] = useState(null)
+  const [modalAttempted, setModalAttempted] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+
+  const closeModal = () => {
+    setModal(null)
+    setModalError(null)
+    setModalAttempted(false)
+  }
 
   useEffect(() => {
     if (!feedback) return undefined
@@ -129,7 +138,7 @@ export function PeoplePage({ initialStudentId = null }) {
     try {
       const currentNow = Date.now()
       const nowIso = new Date(currentNow).toISOString()
-      const [{ data: profData, error: profErr }, { data: memData, error: memErr }] = await Promise.all([
+      const [{ data: profData, error: profErr }, { data: memData, error: memErr }, { data: lostData, error: lostErr }] = await Promise.all([
         supabase
           .from('profiles')
           .select(
@@ -143,21 +152,33 @@ export function PeoplePage({ initialStudentId = null }) {
           .is('terminated_at', null)
           .gt('end_date', nowIso)
           .order('end_date', { ascending: false }),
+        supabase
+          .from('loan_items')
+          .select('uid')
+          .eq('status', 'lost')
+          .is('lost_resolved_at', null),
       ])
 
       if (profErr) throw profErr
       if (memErr) throw memErr
+      if (lostErr) throw lostErr
 
       const memMap = {}
       for (const m of memData || []) {
         if (!memMap[m.uid]) memMap[m.uid] = m
       }
 
+      const lostMap = {}
+      for (const row of lostData || []) {
+        lostMap[row.uid] = (lostMap[row.uid] || 0) + 1
+      }
+
       const nextStudents = profData || []
-      setCachedView('admin:people', { students: nextStudents, activeMembershipByUid: memMap })
+      setCachedView('admin:people', { students: nextStudents, activeMembershipByUid: memMap, unresolvedLostByUid: lostMap })
       setNowMs(currentNow)
       setStudents(nextStudents)
       setActiveMembershipByUid(memMap)
+      setUnresolvedLostByUid(lostMap)
     } catch (err) {
       setErrorMessage(err?.message || 'Unable to load student directory.')
     } finally {
@@ -253,7 +274,23 @@ export function PeoplePage({ initialStudentId = null }) {
     }
   }, [initialStudentId, loadStudentDetail])
 
+  useEffect(() => {
+    if (initialStatusFilter) {
+      setStatusFilter(initialStatusFilter)
+      setStudentPage(1)
+    }
+  }, [initialStatusFilter])
+
   // Directory KPI counts
+  const isReadyToRestore = useCallback(
+    (s) => s.status === 'restricted' && Number(s.debt_outstanding || 0) === 0 && !unresolvedLostByUid[s.id],
+    [unresolvedLostByUid],
+  )
+  const readyToRestoreStudents = useMemo(
+    () => students.filter(isReadyToRestore),
+    [students, isReadyToRestore],
+  )
+  const readyToRestoreCount = readyToRestoreStudents.length
   const activeCount = students.filter((s) => s.status === 'active').length
   const restrictedCount = students.filter((s) => s.status === 'restricted').length
   const inactiveCount = students.filter((s) => s.status === 'inactive').length
@@ -264,7 +301,11 @@ export function PeoplePage({ initialStudentId = null }) {
   const filteredStudents = useMemo(() => {
     const q = search.trim().toLowerCase()
     const list = students.filter((s) => {
-      if (statusFilter !== 'all' && s.status !== statusFilter) return false
+      if (statusFilter === 'ready_to_restore') {
+        if (!isReadyToRestore(s)) return false
+      } else if (statusFilter !== 'all' && s.status !== statusFilter) {
+        return false
+      }
       const isMember = Boolean(activeMembershipByUid[s.id])
       if (tierFilter === 'member' && !isMember) return false
       if (tierFilter === 'standard' && isMember) return false
@@ -306,7 +347,7 @@ export function PeoplePage({ initialStudentId = null }) {
       if (studentSort === 'id_asc') return String(a.student_id || '').localeCompare(String(b.student_id || ''))
       return String(a.full_name || '').localeCompare(String(b.full_name || ''))
     })
-  }, [students, activeMembershipByUid, search, statusFilter, tierFilter, debtFilter, strikesFilter, studentSort])
+  }, [students, activeMembershipByUid, isReadyToRestore, search, statusFilter, tierFilter, debtFilter, strikesFilter, studentSort])
 
   const studentTotalPages = Math.max(1, Math.ceil(filteredStudents.length / STUDENT_PAGE_SIZE))
   const safeStudentPage = Math.min(studentPage, studentTotalPages)
@@ -455,27 +496,39 @@ export function PeoplePage({ initialStudentId = null }) {
     e.preventDefault()
     if (!selectedStudent || !canDeactivate) return
     const trimmedNotes = reasonText.trim()
+    if (inactivePreset === 'Other' && !trimmedNotes) {
+      setModalAttempted(true)
+      setModalError('Please enter staff notes when "Other" is selected as the deactivation reason.')
+      return
+    }
     const combinedReason =
       inactivePreset === 'Other'
         ? trimmedNotes
         : trimmedNotes
           ? `${inactivePreset}: ${trimmedNotes}`
           : inactivePreset
-    if (!combinedReason) return
+    if (!combinedReason) {
+      setModalAttempted(true)
+      setModalError('Please select a deactivation reason before continuing.')
+      return
+    }
 
     setSubmitting(true)
+    setModalError(null)
     setFeedback(null)
     try {
       const res = await api.invoke('set-student-inactive', {
         student_id: selectedStudent.id,
         reason: combinedReason,
       })
-      setModal(null)
+      closeModal()
       setReasonText('')
       setFeedback({ type: 'success', message: res.message || 'Student account set to Inactive.' })
       await refreshAll(selectedStudent.id)
     } catch (err) {
-      setFeedback({ type: 'error', message: err.message || 'Unable to set student inactive.' })
+      const message = err.message || 'Unable to set student inactive.'
+      setModalError(message)
+      setFeedback({ type: 'error', message })
     } finally {
       setSubmitting(false)
     }
@@ -483,21 +536,39 @@ export function PeoplePage({ initialStudentId = null }) {
 
   const handleRestore = async (e) => {
     e.preventDefault()
-    if (!selectedStudent || !canRestore || !restoreAttested || !reasonText.trim()) return
+    if (!selectedStudent || !canRestore) return
+    const missingAttestation = !restoreAttested
+    const missingNote = !reasonText.trim()
+    if (missingAttestation || missingNote) {
+      setModalAttempted(true)
+      if (missingAttestation && missingNote) {
+        setModalError('Please confirm Staff Verification and enter a verification note before restoring this account.')
+      } else if (missingAttestation) {
+        setModalError('Please check Staff Verification before restoring this account.')
+      } else {
+        setModalError('Please enter a verification note before restoring this account.')
+      }
+      return
+    }
+
     setSubmitting(true)
+    setModalError(null)
     setFeedback(null)
     try {
       const res = await api.invoke('restore-student', {
         student_id: selectedStudent.id,
         note: reasonText.trim(),
       })
-      setModal(null)
+      closeModal()
       setReasonText('')
       setRestoreAttested(false)
       setFeedback({ type: 'success', message: res.message || 'Student account restored to Active.' })
+      window.dispatchEvent(new CustomEvent('shelfhelp:restore-queue-updated'))
       await refreshAll(selectedStudent.id)
     } catch (err) {
-      setFeedback({ type: 'error', message: err.message || 'Unable to restore student.' })
+      const message = err.message || 'Unable to restore student.'
+      setModalError(message)
+      setFeedback({ type: 'error', message })
     } finally {
       setSubmitting(false)
     }
@@ -507,6 +578,7 @@ export function PeoplePage({ initialStudentId = null }) {
     e.preventDefault()
     if (!selectedStudent) return
     setSubmitting(true)
+    setModalError(null)
     setFeedback(null)
     try {
       const res = await api.invoke('counter-membership', {
@@ -514,12 +586,14 @@ export function PeoplePage({ initialStudentId = null }) {
         method: memberMethod,
         notes: memberNotes.trim() || null,
       })
-      setModal(null)
+      closeModal()
       setMemberNotes('')
       setFeedback({ type: 'success', message: res.message || 'Counter membership activated.' })
       await refreshAll(selectedStudent.id)
     } catch (err) {
-      setFeedback({ type: 'error', message: err.message || 'Unable to register counter membership.' })
+      const message = err.message || 'Unable to register counter membership.'
+      setModalError(message)
+      setFeedback({ type: 'error', message })
     } finally {
       setSubmitting(false)
     }
@@ -527,8 +601,14 @@ export function PeoplePage({ initialStudentId = null }) {
 
   const handleRefundMembership = async (e) => {
     e.preventDefault()
-    if (!selectedStudent || !currentMembership?.receipt_id || !reasonText.trim()) return
+    if (!selectedStudent || !currentMembership?.receipt_id) return
+    if (!reasonText.trim()) {
+      setModalAttempted(true)
+      setModalError('Please enter a staff audit justification before terminating this membership.')
+      return
+    }
     setSubmitting(true)
+    setModalError(null)
     setFeedback(null)
     try {
       const res = await api.invoke('reverse-receipt', {
@@ -536,12 +616,14 @@ export function PeoplePage({ initialStudentId = null }) {
         reason_code: refundReasonCode,
         notes: reasonText.trim(),
       })
-      setModal(null)
+      closeModal()
       setReasonText('')
       setFeedback({ type: 'success', message: res.message || 'Membership refunded and terminated.' })
       await refreshAll(selectedStudent.id)
     } catch (err) {
-      setFeedback({ type: 'error', message: err.message || 'Unable to refund membership.' })
+      const message = err.message || 'Unable to refund membership.'
+      setModalError(message)
+      setFeedback({ type: 'error', message })
     } finally {
       setSubmitting(false)
     }
@@ -569,8 +651,8 @@ export function PeoplePage({ initialStudentId = null }) {
           style={{
             padding: '10px 14px',
             borderRadius: '8px',
-            background: '#fee2e2',
-            color: '#991b1b',
+            background: 'var(--error-red-bg-strong)',
+            color: 'var(--error-red-hover)',
             fontWeight: 600,
             fontSize: '13.5px',
             display: 'flex',
@@ -622,15 +704,59 @@ export function PeoplePage({ initialStudentId = null }) {
             <div className="admin-kpi-label">Restricted Accounts</div>
           </div>
           <div className="admin-kpi-bottom">
-            <div className="admin-kpi-value" style={{ color: restrictedCount > 0 ? '#dc2626' : '#241e19' }}>
+            <div className="admin-kpi-value" style={{ color: restrictedCount > 0 ? 'var(--error-red)' : '#241e19' }}>
               {restrictedCount.toLocaleString('vi-VN')}
             </div>
-            <span className="admin-kpi-sub">
-              {withDebtCount > 0 ? `${withDebtCount} with debt` : 'all clear'}
-            </span>
+            {readyToRestoreCount > 0 ? (
+              <button
+                type="button"
+                className="admin-kpi-action-sub"
+                onClick={() => { setStatusFilter('ready_to_restore'); setStudentPage(1) }}
+              >
+                <span className="admin-notification-dot" aria-hidden="true" />
+                {readyToRestoreCount} ready to restore
+              </button>
+            ) : (
+              <span className="admin-kpi-sub">
+                {withDebtCount > 0 ? `${withDebtCount} with debt` : 'all clear'}
+              </span>
+            )}
           </div>
         </div>
       </div>
+
+      {readyToRestoreCount > 0 && (
+        <div className="admin-restore-queue-banner" role="status">
+          <div className="admin-restore-queue-copy">
+            <span className="admin-notification-dot" aria-hidden="true" />
+            <span>
+              <strong>{readyToRestoreCount} {readyToRestoreCount === 1 ? 'restricted account is' : 'restricted accounts are'} ready to restore.</strong>{' '}
+              All fines and lost-book cases are settled — verify and restore access.
+            </span>
+          </div>
+          <div className="admin-restore-queue-actions">
+            {readyToRestoreStudents.slice(0, 3).map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                className="admin-restore-queue-chip"
+                onClick={() => handleSelectStudent(s.id)}
+              >
+                {s.full_name}
+              </button>
+            ))}
+            {statusFilter !== 'ready_to_restore' && (
+              <button
+                type="button"
+                className="admin-restore-queue-view"
+                onClick={() => { setStatusFilter('ready_to_restore'); setStudentPage(1) }}
+              >
+                View queue ({readyToRestoreCount})
+              </button>
+            )}
+          </div>
+        </div>
+      )}
 
       <AdminSearchBar
         value={search}
@@ -647,18 +773,20 @@ export function PeoplePage({ initialStudentId = null }) {
       <div className="admin-filter-row">
         <div className="admin-filter-tabs">
           {[
-            ['all', 'All', students.length],
-            ['active', 'Active', activeCount],
-            ['restricted', 'Restricted', restrictedCount],
-            ['inactive', 'Inactive', inactiveCount],
-            ['pending_verification', 'Pending', pendingCount],
-          ].map(([key, label, count]) => (
+            ['all', 'All', students.length, false],
+            ['ready_to_restore', 'Ready to Restore', readyToRestoreCount, readyToRestoreCount > 0],
+            ['active', 'Active', activeCount, false],
+            ['restricted', 'Restricted', restrictedCount, false],
+            ['inactive', 'Inactive', inactiveCount, false],
+            ['pending_verification', 'Pending', pendingCount, false],
+          ].map(([key, label, count, showDot]) => (
             <button
               key={key}
               type="button"
               className={`admin-pill-btn ${statusFilter === key ? 'active' : ''}`}
               onClick={() => { setStatusFilter(key); setStudentPage(1) }}
             >
+              {showDot && <span className="admin-notification-dot" aria-hidden="true" />}
               {label} <span className="admin-pill-count">{count}</span>
             </button>
           ))}
@@ -770,15 +898,15 @@ export function PeoplePage({ initialStudentId = null }) {
                         <td style={{ fontWeight: 700, fontVariantNumeric: 'tabular-nums', color: activeItems >= limit ? '#b45309' : '#241e19', whiteSpace: 'nowrap' }}>
                           {activeItems} / {limit}
                         </td>
-                        <td style={{ fontWeight: 700, fontVariantNumeric: 'tabular-nums', color: Number(s.debt_outstanding) > 0 ? '#b91c1c' : '#241e19', whiteSpace: 'nowrap' }}>
+                        <td style={{ fontWeight: 700, fontVariantNumeric: 'tabular-nums', color: Number(s.debt_outstanding) > 0 ? 'var(--error-red)' : '#241e19', whiteSpace: 'nowrap' }}>
                           {formatVnd(s.debt_outstanding)}
                         </td>
                         <td style={{ fontVariantNumeric: 'tabular-nums' }}>
-                          <div style={{ fontWeight: 700, color: rowBanned || strikes >= 3 ? '#b91c1c' : strikes > 0 ? '#92400e' : '#72685e' }}>
+                          <div style={{ fontWeight: 700, color: rowBanned || strikes >= 3 ? 'var(--error-red)' : strikes > 0 ? '#92400e' : '#72685e' }}>
                             {strikes}
                           </div>
                           {rowBanned && (
-                            <div style={{ fontSize: '12px', fontWeight: 600, color: '#b91c1c' }}>Banned</div>
+                            <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--error-red)' }}>Banned</div>
                           )}
                         </td>
                         <td>
@@ -864,7 +992,7 @@ export function PeoplePage({ initialStudentId = null }) {
                 <div className="admin-drawer-box">
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '8px' }}>
                     <span style={{ fontSize: '13.5px', fontWeight: 700, color: '#241e19' }}>Borrowing quota</span>
-                    <span style={{ fontSize: '12.5px', fontWeight: 700, fontVariantNumeric: 'tabular-nums', color: selectedStudent.status === 'restricted' ? '#b91c1c' : '#6e472a' }}>
+                    <span style={{ fontSize: '12.5px', fontWeight: 700, fontVariantNumeric: 'tabular-nums', color: selectedStudent.status === 'restricted' ? 'var(--error-red)' : '#6e472a' }}>
                       {quotaUsed} of {maxItems} on loan
                     </span>
                   </div>
@@ -935,6 +1063,8 @@ export function PeoplePage({ initialStudentId = null }) {
                       onClick={() => {
                         setMemberMethod('cash')
                         setMemberNotes('')
+                        setModalError(null)
+                        setModalAttempted(false)
                         setModal('membership')
                       }}
                     >
@@ -944,10 +1074,12 @@ export function PeoplePage({ initialStudentId = null }) {
                       <button
                         type="button"
                         className="admin-btn-outline"
-                        style={{ borderColor: '#f0b8b8', color: '#b91c1c' }}
+                        style={{ borderColor: 'var(--error-red-soft-border)', color: 'var(--error-red)' }}
                         onClick={() => {
                           setRefundReasonCode('cancellation')
                           setReasonText('')
+                          setModalError(null)
+                          setModalAttempted(false)
                           setModal('refund_membership')
                         }}
                       >
@@ -961,7 +1093,7 @@ export function PeoplePage({ initialStudentId = null }) {
                 <div className="people-stat-pair">
                   <div className="people-stat-tile">
                     <span className="people-stat-label">Current Debt</span>
-                    <span className="people-stat-val" style={{ color: unpaidDebtTotal > 0 ? '#b91c1c' : '#166534' }}>
+                    <span className="people-stat-val" style={{ color: unpaidDebtTotal > 0 ? 'var(--error-red)' : '#166534' }}>
                       {formatVnd(unpaidDebtTotal)}
                     </span>
                     <span style={{ fontSize: '12px', color: '#72685e' }}>
@@ -970,10 +1102,10 @@ export function PeoplePage({ initialStudentId = null }) {
                   </div>
                   <div className="people-stat-tile">
                     <span className="people-stat-label">Strikes</span>
-                    <span className="people-stat-val" style={{ color: isBanned || Number(selectedStudent.reservation_strikes || 0) >= 3 ? '#b91c1c' : '#241e19' }}>
+                    <span className="people-stat-val" style={{ color: isBanned || Number(selectedStudent.reservation_strikes || 0) >= 3 ? 'var(--error-red)' : '#241e19' }}>
                       {Number(selectedStudent.reservation_strikes || 0)}
                     </span>
-                    <span style={{ fontSize: '12px', color: isBanned ? '#b91c1c' : '#72685e', fontWeight: isBanned ? 600 : 400 }}>
+                    <span style={{ fontSize: '12px', color: isBanned ? 'var(--error-red)' : '#72685e', fontWeight: isBanned ? 600 : 400 }}>
                       {isBanned ? `Banned until ${formatDate(selectedStudent.reservation_ban_until)}` : 'No active ban'}
                     </span>
                   </div>
@@ -1030,7 +1162,7 @@ export function PeoplePage({ initialStudentId = null }) {
                         detail.charges.map((c) => (
                           <div key={c.id} className="people-activity-card">
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
-                              <strong style={{ color: '#b91c1c' }}>{formatVnd(c.amount)}</strong>
+                              <strong style={{ color: 'var(--error-red)' }}>{formatVnd(c.amount)}</strong>
                               <span className="admin-badge admin-badge-danger">{c.type}</span>
                             </div>
                             <div style={{ fontSize: '12px', color: '#52473f' }}>{c.notes || 'Unpaid balance'}</div>
@@ -1069,7 +1201,7 @@ export function PeoplePage({ initialStudentId = null }) {
                         timelineEvents.map((ev) => (
                           <div key={ev.id} className="people-activity-card">
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
-                              <strong style={{ color: ev.tone === 'danger' ? '#991b1b' : ev.tone === 'warn' ? '#92400e' : '#241e19' }}>
+                              <strong style={{ color: ev.tone === 'danger' ? 'var(--error-red-hover)' : ev.tone === 'warn' ? '#92400e' : '#241e19' }}>
                                 {ev.title}
                               </strong>
                               <span style={{ fontSize: '12px', color: '#8c827a', whiteSpace: 'nowrap' }}>
@@ -1087,6 +1219,12 @@ export function PeoplePage({ initialStudentId = null }) {
                 </div>
 
                 {/* Account Status Lifecycle Actions (open structured checklist modals) */}
+                {selectedStudent.status === 'restricted' && canRestore && (
+                  <div className="admin-drawer-restore-ready" role="status">
+                    <span className="admin-notification-dot" aria-hidden="true" />
+                    <span>All restoration criteria are met (0 đ debt, all lost cases resolved) — ready for verification.</span>
+                  </div>
+                )}
                 <div className="people-drawer-actions">
                   {(selectedStudent.status === 'restricted' || selectedStudent.status === 'inactive') && (
                     <button
@@ -1095,6 +1233,8 @@ export function PeoplePage({ initialStudentId = null }) {
                       onClick={() => {
                         setReasonText('')
                         setRestoreAttested(false)
+                        setModalError(null)
+                        setModalAttempted(false)
                         setModal('restore')
                       }}
                     >
@@ -1105,10 +1245,12 @@ export function PeoplePage({ initialStudentId = null }) {
                     <button
                       type="button"
                       className="admin-btn-outline"
-                      style={{ borderColor: '#f0b8b8', color: '#b91c1c' }}
+                      style={{ borderColor: 'var(--error-red-soft-border)', color: 'var(--error-red)' }}
                       onClick={() => {
                         setInactivePreset(DEACTIVATION_REASONS[0])
                         setReasonText('')
+                        setModalError(null)
+                        setModalAttempted(false)
                         setModal('inactive')
                       }}
                     >
@@ -1130,11 +1272,11 @@ export function PeoplePage({ initialStudentId = null }) {
           className="people-modal-backdrop"
           role="dialog"
           aria-modal="true"
-          onClick={() => !submitting && setModal(null)}
+          onClick={() => !submitting && closeModal()}
         >
           {/* Modal 1: Set Account Inactive */}
           {modal === 'inactive' && (
-            <form className="people-modal" onSubmit={handleSetInactive} onClick={(e) => e.stopPropagation()}>
+            <form className="people-modal" noValidate onSubmit={handleSetInactive} onClick={(e) => e.stopPropagation()}>
               <div className="people-modal-header">
                 <div>
                   <h2 className="people-modal-title">Set Account Inactive</h2>
@@ -1142,7 +1284,7 @@ export function PeoplePage({ initialStudentId = null }) {
                     Patron: <strong>{selectedStudent.full_name}</strong>{selectedStudent.student_id ? ` (${selectedStudent.student_id})` : ''}
                   </p>
                 </div>
-                <button type="button" className="admin-drawer-close" aria-label="Close" onClick={() => setModal(null)}>
+                <button type="button" className="admin-drawer-close" aria-label="Close" onClick={closeModal}>
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <line x1="18" y1="6" x2="6" y2="18" />
                     <line x1="6" y1="6" x2="18" y2="18" />
@@ -1220,11 +1362,14 @@ export function PeoplePage({ initialStudentId = null }) {
                   </div>
                   <div className="people-modal-panel-white">
                     <div className="people-modal-field">
-                      <label htmlFor="inactive-reason-select">Deactivation Reason *</label>
+                      <label htmlFor="inactive-reason-select">Deactivation Reason*</label>
                       <select
                         id="inactive-reason-select"
                         value={inactivePreset}
-                        onChange={(e) => setInactivePreset(e.target.value)}
+                        onChange={(e) => {
+                          setInactivePreset(e.target.value)
+                          setModalError(null)
+                        }}
                       >
                         {DEACTIVATION_REASONS.map((r) => (
                           <option key={r} value={r}>{r}</option>
@@ -1234,7 +1379,7 @@ export function PeoplePage({ initialStudentId = null }) {
                     <div className="people-modal-field">
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                         <label htmlFor="inactive-notes">
-                          Staff Notes {inactivePreset === 'Other' ? '*' : '(optional)'}
+                          Staff Notes{inactivePreset === 'Other' ? '*' : ' (optional)'}
                         </label>
                         <span style={{ fontSize: '12px', color: '#8c827a' }}>{reasonText.length} / 280</span>
                       </div>
@@ -1243,13 +1388,23 @@ export function PeoplePage({ initialStudentId = null }) {
                         rows={3}
                         maxLength={280}
                         required={inactivePreset === 'Other'}
+                        className={modalAttempted && inactivePreset === 'Other' && !reasonText.trim() ? 'is-invalid' : undefined}
                         placeholder="Add registrar notice reference, graduation clearance memo, or deactivation details…"
                         value={reasonText}
-                        onChange={(e) => setReasonText(e.target.value)}
+                        onChange={(e) => {
+                          setReasonText(e.target.value)
+                          if (modalError) setModalError(null)
+                        }}
                       />
                     </div>
                   </div>
                 </div>
+
+                {modalError && (
+                  <div className="admin-modal-error" role="alert">
+                    {modalError}
+                  </div>
+                )}
 
                 <div className="people-modal-step">
                   <div className="people-modal-step-head">
@@ -1273,14 +1428,14 @@ export function PeoplePage({ initialStudentId = null }) {
               </div>
 
               <div className="people-modal-footer">
-                <button type="button" className="admin-btn-outline" onClick={() => setModal(null)} disabled={submitting}>
+                <button type="button" className="admin-btn-outline" onClick={closeModal} disabled={submitting}>
                   Cancel
                 </button>
                 <button
                   type="submit"
                   className="admin-btn-primary"
-                  style={{ backgroundColor: canDeactivate ? '#8c3f23' : undefined }}
-                  disabled={submitting || !canDeactivate || (inactivePreset === 'Other' && !reasonText.trim())}
+                  style={{ backgroundColor: canDeactivate ? 'var(--error-red)' : undefined }}
+                  disabled={submitting || !canDeactivate}
                 >
                   {submitting ? 'Deactivating…' : 'Confirm Account Deactivation'}
                 </button>
@@ -1290,7 +1445,7 @@ export function PeoplePage({ initialStudentId = null }) {
 
           {/* Modal 2: Restore Restricted / Inactive Account */}
           {modal === 'restore' && (
-            <form className="people-modal" onSubmit={handleRestore} onClick={(e) => e.stopPropagation()}>
+            <form className="people-modal" noValidate onSubmit={handleRestore} onClick={(e) => e.stopPropagation()}>
               <div className="people-modal-header">
                 <div>
                   <h2 className="people-modal-title">
@@ -1300,7 +1455,7 @@ export function PeoplePage({ initialStudentId = null }) {
                     Patron: <strong>{selectedStudent.full_name}</strong>{selectedStudent.student_id ? ` (${selectedStudent.student_id})` : ''}
                   </p>
                 </div>
-                <button type="button" className="admin-drawer-close" aria-label="Close" onClick={() => setModal(null)}>
+                <button type="button" className="admin-drawer-close" aria-label="Close" onClick={closeModal}>
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <line x1="18" y1="6" x2="6" y2="18" />
                     <line x1="6" y1="6" x2="18" y2="18" />
@@ -1369,19 +1524,22 @@ export function PeoplePage({ initialStudentId = null }) {
                     </span>
                   </div>
                   <div className="people-modal-panel-white">
-                    <label className="people-attest-box">
+                    <label className={`people-attest-box${modalAttempted && !restoreAttested ? ' is-invalid' : ''}`}>
                       <input
                         type="checkbox"
                         checked={restoreAttested}
-                        onChange={(e) => setRestoreAttested(e.target.checked)}
+                        onChange={(e) => {
+                          setRestoreAttested(e.target.checked)
+                          if (modalError) setModalError(null)
+                        }}
                       />
                       <span>
-                        <strong>Staff Verification *</strong> — I confirm all restoration criteria have been verified and recorded for the audit trail.
+                        <strong>Staff Verification*</strong> — I confirm all restoration criteria have been verified and recorded for the audit trail.
                       </span>
                     </label>
                     <div className="people-modal-field">
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <label htmlFor="restore-note">Verification Note *</label>
+                        <label htmlFor="restore-note">Verification Note*</label>
                         <span style={{ fontSize: '12px', color: '#8c827a' }}>{reasonText.length} / 280</span>
                       </div>
                       <textarea
@@ -1389,11 +1547,20 @@ export function PeoplePage({ initialStudentId = null }) {
                         required
                         rows={3}
                         maxLength={280}
+                        className={modalAttempted && !reasonText.trim() ? 'is-invalid' : undefined}
                         placeholder="Confirm standing verified, receipt reference, or re-enrollment details…"
                         value={reasonText}
-                        onChange={(e) => setReasonText(e.target.value)}
+                        onChange={(e) => {
+                          setReasonText(e.target.value)
+                          if (modalError) setModalError(null)
+                        }}
                       />
                     </div>
+                    {modalError && (
+                      <div className="admin-modal-error" role="alert">
+                        {modalError}
+                      </div>
+                    )}
                   </div>
                 </div>
 
@@ -1425,13 +1592,13 @@ export function PeoplePage({ initialStudentId = null }) {
               </div>
 
               <div className="people-modal-footer">
-                <button type="button" className="admin-btn-outline" onClick={() => setModal(null)} disabled={submitting}>
+                <button type="button" className="admin-btn-outline" onClick={closeModal} disabled={submitting}>
                   Cancel
                 </button>
                 <button
                   type="submit"
                   className="admin-btn-primary"
-                  disabled={submitting || !canRestore || !restoreAttested || !reasonText.trim()}
+                  disabled={submitting || !canRestore}
                 >
                   {submitting ? 'Restoring…' : 'Restore Account'}
                 </button>
@@ -1532,7 +1699,7 @@ export function PeoplePage({ initialStudentId = null }) {
                       </div>
                       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
                         <div className="people-modal-field">
-                          <label htmlFor="member-method">Payment Method *</label>
+                          <label htmlFor="member-method">Payment Method*</label>
                           <select
                             id="member-method"
                             value={memberMethod}
@@ -1559,7 +1726,7 @@ export function PeoplePage({ initialStudentId = null }) {
                 </div>
 
                 <div className="people-modal-footer">
-                  <button type="button" className="admin-btn-outline" onClick={() => setModal(null)} disabled={submitting}>
+                  <button type="button" className="admin-btn-outline" onClick={closeModal} disabled={submitting}>
                     Cancel
                   </button>
                   <button type="submit" className="admin-btn-primary" disabled={submitting}>
@@ -1572,7 +1739,7 @@ export function PeoplePage({ initialStudentId = null }) {
 
           {/* Modal 4: Membership Refund & Termination */}
           {modal === 'refund_membership' && currentMembership && (
-            <form className="people-modal" onSubmit={handleRefundMembership} onClick={(e) => e.stopPropagation()}>
+            <form className="people-modal" noValidate onSubmit={handleRefundMembership} onClick={(e) => e.stopPropagation()}>
               <div className="people-modal-header">
                 <div>
                   <h2 className="people-modal-title">Membership Refund &amp; Termination</h2>
@@ -1580,7 +1747,7 @@ export function PeoplePage({ initialStudentId = null }) {
                     Patron: <strong>{selectedStudent.full_name}</strong>{selectedStudent.student_id ? ` (${selectedStudent.student_id})` : ''}
                   </p>
                 </div>
-                <button type="button" className="admin-drawer-close" aria-label="Close" onClick={() => setModal(null)}>
+                <button type="button" className="admin-drawer-close" aria-label="Close" onClick={closeModal}>
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <line x1="18" y1="6" x2="6" y2="18" />
                     <line x1="6" y1="6" x2="18" y2="18" />
@@ -1632,7 +1799,7 @@ export function PeoplePage({ initialStudentId = null }) {
                   <div className="people-modal-panel-white">
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
                       <div className="people-modal-field">
-                        <label htmlFor="refund-reason-code">Mandatory Reason *</label>
+                        <label htmlFor="refund-reason-code">Mandatory Reason*</label>
                         <select
                           id="refund-reason-code"
                           value={refundReasonCode}
@@ -1650,7 +1817,7 @@ export function PeoplePage({ initialStudentId = null }) {
                     </div>
                     <div className="people-modal-field">
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <label htmlFor="refund-notes">Staff Audit Justification *</label>
+                        <label htmlFor="refund-notes">Staff Audit Justification*</label>
                         <span style={{ fontSize: '12px', color: '#8c827a' }}>{reasonText.length} / 280</span>
                       </div>
                       <textarea
@@ -1658,11 +1825,20 @@ export function PeoplePage({ initialStudentId = null }) {
                         required
                         rows={3}
                         maxLength={280}
+                        className={modalAttempted && !reasonText.trim() ? 'is-invalid' : undefined}
                         placeholder="Explain why this membership is being refunded and terminated…"
                         value={reasonText}
-                        onChange={(e) => setReasonText(e.target.value)}
+                        onChange={(e) => {
+                          setReasonText(e.target.value)
+                          if (modalError) setModalError(null)
+                        }}
                       />
                     </div>
+                    {modalError && (
+                      <div className="admin-modal-error" role="alert">
+                        {modalError}
+                      </div>
+                    )}
                   </div>
                 </div>
 
@@ -1677,7 +1853,7 @@ export function PeoplePage({ initialStudentId = null }) {
                     <div style={{ fontSize: '12px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.4px', color: '#72685e' }}>
                       Total Disbursement Due to Patron
                     </div>
-                    <div className="people-modal-amount" style={{ color: '#b91c1c' }}>
+                    <div className="people-modal-amount" style={{ color: 'var(--error-red)' }}>
                       {formatVnd(currentMembership.price_paid)}
                     </div>
                     <div style={{ fontSize: '12px', color: '#72685e', lineHeight: 1.45 }}>
@@ -1688,14 +1864,14 @@ export function PeoplePage({ initialStudentId = null }) {
               </div>
 
               <div className="people-modal-footer">
-                <button type="button" className="admin-btn-outline" onClick={() => setModal(null)} disabled={submitting}>
+                <button type="button" className="admin-btn-outline" onClick={closeModal} disabled={submitting}>
                   Cancel
                 </button>
                 <button
                   type="submit"
                   className="admin-btn-primary"
-                  style={{ backgroundColor: '#b91c1c' }}
-                  disabled={submitting || !reasonText.trim()}
+                  style={{ backgroundColor: 'var(--error-red)' }}
+                  disabled={submitting}
                 >
                   {submitting ? 'Refunding…' : 'Confirm Membership Termination'}
                 </button>

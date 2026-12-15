@@ -16,7 +16,7 @@ import {
   embedText,
   extractHeuristicFilters,
   generateGroundedRecommendations,
-  isLikelyVietnamese,
+  resolvePromptLanguage,
   rewriteQueryAndExtractFilters,
   toPgVectorLiteral,
   type CandidateBookForPrompt,
@@ -42,6 +42,7 @@ import {
   normalizeAssistantYear,
   replaceBookIdsWithTitles,
   sanitizeReadingOrder,
+  shouldOfferBookSuggestion,
   shouldSuppressRedundantReadingOrder,
   sortAssistantCandidates,
   validateChatMessage,
@@ -207,7 +208,14 @@ Deno.serve(async (req: Request) => {
   }
 
   // Global per-student rate limit settings (20/hour, 100/day across all conversations — POL-15)
-  const { rate_per_hour, rate_per_day, top_k, max_recommendations, min_similarity } = DEFAULT_SETTINGS.chat
+  const {
+    rate_per_hour,
+    rate_per_day,
+    top_k,
+    max_recommendations,
+    min_similarity,
+    soft_suggest_threshold,
+  } = DEFAULT_SETTINGS.chat
 
   if (body.check_only === true) {
     const { data: rateCheck, error: rateErr } = await auth.supabaseAdmin.rpc('rpc_check_chat_rate_limit', {
@@ -238,7 +246,6 @@ Deno.serve(async (req: Request) => {
     return fail('VALIDATION_FAILED', msgValidation.error ?? 'Invalid message')
   }
   const userMessageText = msgValidation.value
-  const vi = isLikelyVietnamese(userMessageText)
 
   // Verify existing chat ownership if chat_id is supplied
   let chatId: string | null = typeof body.chat_id === 'string' && body.chat_id.trim() ? body.chat_id.trim() : null
@@ -365,6 +372,10 @@ Deno.serve(async (req: Request) => {
     }
   }
 
+  // Derive reply language strictly from the student's prompt (never from book metadata or book-language filters)
+  const replyLanguage = resolvePromptLanguage(userMessageText, history)
+  const vi = replyLanguage === 'Vietnamese'
+
   let totalPromptTokens = 0
   let totalCompletionTokens = 0
   let intent: QueryIntent = 'catalog_recommendation'
@@ -392,7 +403,7 @@ Deno.serve(async (req: Request) => {
 
   // Step 4: Layer 1 — Intent classification + query rewrite + filter extraction
   try {
-    const rewritten = await rewriteQueryAndExtractFilters(history, userMessageText)
+    const rewritten = await rewriteQueryAndExtractFilters(history, userMessageText, replyLanguage)
     totalPromptTokens += rewritten.promptTokens
     totalCompletionTokens += rewritten.completionTokens
     intent = rewritten.intent
@@ -474,6 +485,8 @@ Deno.serve(async (req: Request) => {
   let readingOrder = ''
   let degradedMode: 'llm_unavailable' | 'keyword_fallback' | null = null
   let noMatch = false
+  let partialMatch = false
+  let suggestAcquisition = false
   let suggestionPrefill: { title: string; reason: string } | null = null
   let finalBookIds: string[] = []
   let finalRecommendations: Array<{ book_id: string; reason: string; similarity: number | null }> = []
@@ -740,6 +753,7 @@ Deno.serve(async (req: Request) => {
           intent: intent === 'study_nudge' ? 'study_nudge' : 'catalog_recommendation',
           candidates: promptCandidates,
           maxRecommendations: effectiveMaxRecs,
+          replyLanguage,
           activeFilterSummary: activeFilterSummaryEn,
           previousRoster: lastAssistantRoster,
           priorReadingOrderGiven,
@@ -767,6 +781,7 @@ Deno.serve(async (req: Request) => {
           usageStatus = intent === 'study_nudge' ? 'study_nudge' : 'ok'
           assistantText = generated.reply
           readingOrder = generated.reading_order
+          partialMatch = generated.partial_match
           finalBookIds = validated.map((v) => v.book_id)
           finalRecommendations = validated.map((v) => ({
             book_id: v.book_id,
@@ -852,6 +867,17 @@ Deno.serve(async (req: Request) => {
       reason: replaceBookIdsWithTitles(r.reason, titleById),
     }))
 
+    suggestAcquisition = shouldOfferBookSuggestion({
+      noMatch,
+      hasExplicitTopic,
+      partialMatch,
+      recommendations: finalRecommendations,
+      softThreshold: soft_suggest_threshold,
+    })
+    if (suggestAcquisition && !suggestionPrefill) {
+      suggestionPrefill = buildSuggestionPrefill(standaloneQuery || userMessageText)
+    }
+
     const onLoanTitles = orderedLive
       .filter((b) => onLoanIdSet.has(String(b.id)))
       .map((b) => String(b.title ?? '').trim())
@@ -860,14 +886,7 @@ Deno.serve(async (req: Request) => {
     if (onLoanTitles.length > 0) {
       const titleList = onLoanTitles.map((t) => `"${t}"`).join(', ')
       const hasSupplements = orderedLive.length > onLoanTitles.length
-      let replyProse = assistantText
-      for (const b of orderedLive) {
-        if (typeof b.title === 'string' && b.title) {
-          replyProse = replyProse.replaceAll(b.title, '')
-        }
-      }
-      const replyIsVi = replyProse.trim() ? isLikelyVietnamese(replyProse) : vi
-      if (replyIsVi) {
+      if (vi) {
         loanAwarenessNote = hasSupplements
           ? `Mình thấy bạn đang mượn ${titleList} — đây là lựa chọn rất phù hợp cho mục tiêu của bạn! Các đầu sách còn lại bên dưới sẽ giúp bổ sung thêm góc nhìn và kiến thức.`
           : `Mình thấy bạn đang mượn ${titleList} — đây là lựa chọn rất phù hợp cho mục tiêu của bạn! Hãy cho mình biết nếu bạn muốn tìm thêm tài liệu bổ trợ theo hướng liên quan nhé.`
@@ -922,6 +941,7 @@ Deno.serve(async (req: Request) => {
     recommendations: finalRecommendations,
     degraded_mode: degradedMode,
     no_match: noMatch,
+    suggest_acquisition: suggestAcquisition,
     suggestion_prefill: suggestionPrefill,
   }
 

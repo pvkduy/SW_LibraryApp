@@ -266,7 +266,7 @@ export function ReservationsPage({
             <strong>{activeItems.length}</strong> of {MAX_ACTIVE_RESERVATIONS} active reservations
           </span>
           {Number(profile?.reservation_strikes || 0) > 0 && (
-            <span style={{ color: '#8f2d22', fontWeight: 600 }}>
+            <span style={{ color: 'var(--error-red)', fontWeight: 600 }}>
               {profile.reservation_strikes} / 3 strikes
             </span>
           )}
@@ -497,7 +497,7 @@ export function ReservationsPage({
               <button
                 type="button"
                 className="sh-btn-primary"
-                style={{ backgroundColor: '#8f2d22' }}
+                style={{ backgroundColor: 'var(--error-red)' }}
                 disabled={Boolean(cancellingId)}
                 onClick={handleConfirmCancel}
               >

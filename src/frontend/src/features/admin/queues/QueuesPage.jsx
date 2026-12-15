@@ -541,8 +541,8 @@ export function QueuesPage({ onOpenStudent }) {
           style={{
             padding: '10px 14px',
             borderRadius: '8px',
-            backgroundColor: '#fee2e2',
-            color: '#991b1b',
+            backgroundColor: 'var(--error-red-bg-strong)',
+            color: 'var(--error-red-hover)',
             fontWeight: 600,
             fontSize: '13.5px',
             display: 'flex',
@@ -604,7 +604,7 @@ export function QueuesPage({ onOpenStudent }) {
                 <div className="admin-kpi-label">Expiring &lt; 12h</div>
               </div>
               <div className="admin-kpi-bottom">
-                <div className="admin-kpi-value" style={{ color: expiringSoonCount > 0 ? '#dc2626' : '#241e19' }}>
+                <div className="admin-kpi-value" style={{ color: expiringSoonCount > 0 ? 'var(--error-red)' : '#241e19' }}>
                   {expiringSoonCount}
                 </div>
                 <span className="admin-kpi-sub">
@@ -731,13 +731,13 @@ export function QueuesPage({ onOpenStudent }) {
                             style={{
                               fontWeight: 700,
                               fontVariantNumeric: 'tabular-nums',
-                              color: group.waitingCount >= QUEUE_CAPACITY ? '#b91c1c' : '#241e19',
+                              color: group.waitingCount >= QUEUE_CAPACITY ? 'var(--error-red)' : '#241e19',
                             }}
                           >
                             {group.waitingCount} / {QUEUE_CAPACITY}
                           </div>
                           {group.waitingCount >= QUEUE_CAPACITY && (
-                            <div style={{ fontSize: '12px', color: '#b91c1c' }}>Full</div>
+                            <div style={{ fontSize: '12px', color: 'var(--error-red)' }}>Full</div>
                           )}
                         </td>
                         <td>
@@ -892,7 +892,7 @@ export function QueuesPage({ onOpenStudent }) {
                                 <span style={{ fontWeight: 700, color: '#6e472a' }}>Code: {res.pickup_code}</span>
                               )}
                               {countdown && (
-                                <span style={{ fontWeight: 700, color: countdown.urgent ? '#dc2626' : '#92400e' }}>
+                                <span style={{ fontWeight: 700, color: countdown.urgent ? 'var(--error-red)' : '#92400e' }}>
                                   {countdown.text}
                                 </span>
                               )}
@@ -914,7 +914,7 @@ export function QueuesPage({ onOpenStudent }) {
                           </div>
 
                           {res.status === 'cancelled' && (
-                            <div style={{ padding: '6px 8px', borderRadius: '6px', background: '#fee2e2', color: '#991b1b', fontSize: '12px' }}>
+                            <div style={{ padding: '6px 8px', borderRadius: '6px', background: 'var(--error-red-bg-strong)', color: 'var(--error-red-hover)', fontSize: '12px' }}>
                               <strong>Cancelled:</strong> {res.cancellation_reason || 'No reason recorded'}
                               {res.cancelled_at ? ` (${formatDateTime(res.cancelled_at)})` : ''}
                             </div>
@@ -935,7 +935,7 @@ export function QueuesPage({ onOpenStudent }) {
                     </div>
 
                     {cancelError && (
-                      <div style={{ marginBottom: '8px', padding: '8px 10px', borderRadius: '6px', background: '#fee2e2', color: '#991b1b', fontSize: '12px', fontWeight: 600 }}>
+                      <div style={{ marginBottom: '8px', padding: '8px 10px', borderRadius: '6px', background: 'var(--error-red-bg-strong)', color: 'var(--error-red-hover)', fontSize: '12px', fontWeight: 600 }}>
                         {cancelError}
                       </div>
                     )}
@@ -1092,7 +1092,7 @@ export function QueuesPage({ onOpenStudent }) {
                     <div
                       style={{
                         padding: '10px 14px',
-                        background: group.tone === 'danger' ? '#fef2f2' : '#faf7f2',
+                        background: group.tone === 'danger' ? 'var(--error-red-bg)' : '#faf7f2',
                         borderBottom: collapsed ? 'none' : '1px solid #ede6db',
                         display: 'flex',
                         justifyContent: 'space-between',
@@ -1114,7 +1114,7 @@ export function QueuesPage({ onOpenStudent }) {
                           cursor: 'pointer',
                           fontWeight: 700,
                           fontSize: '14px',
-                          color: group.tone === 'danger' ? '#991b1b' : '#241e19',
+                          color: group.tone === 'danger' ? 'var(--error-red-hover)' : '#241e19',
                           padding: 0,
                         }}
                       >
@@ -1170,11 +1170,11 @@ export function QueuesPage({ onOpenStudent }) {
                                 </div>
                               </td>
                               <td>
-                                <div style={{ fontWeight: 600, color: loan.overdueDays > 0 ? '#dc2626' : '#241e19' }}>
+                                <div style={{ fontWeight: 600, color: loan.overdueDays > 0 ? 'var(--error-red)' : '#241e19' }}>
                                   {loan.dueIso ? formatDate(loan.dueIso) : '—'}
                                 </div>
                                 {loan.overdueDays > 0 && (
-                                  <div style={{ fontSize: '12px', color: '#dc2626', fontWeight: 600 }}>
+                                  <div style={{ fontSize: '12px', color: 'var(--error-red)', fontWeight: 600 }}>
                                     {loan.overdueDays} day(s) overdue
                                     {loan.approachingLost && (
                                       <span className="admin-badge admin-badge-danger" style={{ marginLeft: '6px' }}>
@@ -1185,7 +1185,7 @@ export function QueuesPage({ onOpenStudent }) {
                                 )}
                               </td>
                               <td>
-                                <strong style={{ color: loan.accruedFine > 0 ? '#dc2626' : '#72685e' }}>
+                                <strong style={{ color: loan.accruedFine > 0 ? 'var(--error-red)' : '#72685e' }}>
                                   {loan.accruedFine.toLocaleString('vi-VN')}đ
                                 </strong>
                               </td>
@@ -1263,7 +1263,7 @@ export function QueuesPage({ onOpenStudent }) {
               <div style={{ marginTop: '4px' }}>
                 Ban status:{' '}
                 {strikeModalStudent.reservation_ban_until && new Date(strikeModalStudent.reservation_ban_until).getTime() > nowMs ? (
-                  <strong style={{ color: '#dc2626' }}>
+                  <strong style={{ color: 'var(--error-red)' }}>
                     Banned until {formatDate(strikeModalStudent.reservation_ban_until)}
                   </strong>
                 ) : (

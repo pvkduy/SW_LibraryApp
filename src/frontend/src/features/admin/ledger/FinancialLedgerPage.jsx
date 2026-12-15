@@ -173,7 +173,7 @@ function printReceiptWindow(rc, isReversed, reversalRec, creatorName) {
     td { padding: 9px 6px; border-bottom: 1px solid #ede6db; font-size: 14px; }
     td.label { color: #6e665e; width: 38%; }
     td.val { font-weight: 600; text-align: right; }
-    .amount { font-size: 22px; font-weight: 700; color: ${amount < 0 ? '#b3261e' : '#2e7d32'}; }
+    .amount { font-size: 22px; font-weight: 700; color: ${amount < 0 ? '#b91c1c' : '#2e7d32'}; }
     .footer { margin-top: 28px; font-size: 12px; color: #8c827a; border-top: 1px dashed #d6cec3; padding-top: 12px; }
     @media print { button { display: none; } }
   </style>
@@ -243,6 +243,8 @@ export function FinancialLedgerPage({ profile }) {
     notes: '',
     waive_charge: false,
   })
+  const [reverseError, setReverseError] = useState(null)
+  const [reverseAttempted, setReverseAttempted] = useState(false)
 
   // Issue Manual Receipt workspace state
   const [patronLookup, setPatronLookup] = useState('')
@@ -256,6 +258,8 @@ export function FinancialLedgerPage({ profile }) {
     reason: '',
     attested: false,
   })
+  const [manualError, setManualError] = useState(null)
+  const [manualAttempted, setManualAttempted] = useState(false)
   const [submitting, setSubmitting] = useState(false)
 
   useEffect(() => {
@@ -509,6 +513,8 @@ export function FinancialLedgerPage({ profile }) {
 
   const resetManualDraft = () => {
     setPatronLookup('')
+    setManualError(null)
+    setManualAttempted(false)
     setManualForm({
       uid: '',
       amount: '',
@@ -521,18 +527,21 @@ export function FinancialLedgerPage({ profile }) {
     })
   }
 
-  const canSubmitManual = Boolean(
-    manualForm.uid &&
-      Number(manualForm.amount) > 0 &&
-      manualForm.reason.trim().length >= 10 &&
-      manualForm.attested &&
-      !submitting,
-  )
-
   const handleCreateManualReceipt = async (e) => {
     e.preventDefault()
-    if (!canSubmitManual) return
+    if (submitting) return
+    const missing = []
+    if (!manualForm.uid) missing.push('a registered student')
+    if (!(Number(manualForm.amount) > 0)) missing.push('an amount collected greater than 0')
+    if (manualForm.reason.trim().length < 10) missing.push('a detailed justification (at least 10 characters)')
+    if (!manualForm.attested) missing.push('officer attestation confirmation')
+    if (missing.length > 0) {
+      setManualAttempted(true)
+      setManualError(`Please provide ${missing.join(', ')} before issuing this receipt.`)
+      return
+    }
     setSubmitting(true)
+    setManualError(null)
     setFeedback(null)
     try {
       const res = await api.invoke('create-manual-receipt', {
@@ -550,7 +559,9 @@ export function FinancialLedgerPage({ profile }) {
       await loadFinancialData()
       if (res.data?.receipt_id) setSelectedReceiptId(res.data.receipt_id)
     } catch (err) {
-      setFeedback({ type: 'error', message: err.message || 'Failed to create manual receipt.' })
+      const message = err.message || 'Failed to create manual receipt.'
+      setManualError(message)
+      setFeedback({ type: 'error', message })
     } finally {
       setSubmitting(false)
     }
@@ -558,8 +569,14 @@ export function FinancialLedgerPage({ profile }) {
 
   const handleReverseReceipt = async (e) => {
     e.preventDefault()
-    if (!selectedReceipt || !reverseForm.notes.trim()) return
+    if (!selectedReceipt || submitting) return
+    if (!reverseForm.notes.trim()) {
+      setReverseAttempted(true)
+      setReverseError('Please enter mandatory audit notes before reversing this receipt.')
+      return
+    }
     setSubmitting(true)
+    setReverseError(null)
     setFeedback(null)
     try {
       const res = await api.invoke('reverse-receipt', {
@@ -569,11 +586,15 @@ export function FinancialLedgerPage({ profile }) {
         waive_charge: reverseForm.waive_charge,
       })
       setShowReverseModal(false)
+      setReverseError(null)
+      setReverseAttempted(false)
       setReverseForm({ reason_code: 'entry_error', notes: '', waive_charge: false })
       setFeedback({ type: 'success', message: res.message || 'Reversal receipt issued.' })
       await loadFinancialData()
     } catch (err) {
-      setFeedback({ type: 'error', message: err.message || 'Failed to reverse receipt.' })
+      const message = err.message || 'Failed to reverse receipt.'
+      setReverseError(message)
+      setFeedback({ type: 'error', message })
     } finally {
       setSubmitting(false)
     }
@@ -606,8 +627,8 @@ export function FinancialLedgerPage({ profile }) {
           style={{
             padding: '10px 14px',
             borderRadius: '8px',
-            backgroundColor: '#fee2e2',
-            color: '#991b1b',
+            backgroundColor: 'var(--error-red-bg-strong)',
+            color: 'var(--error-red-hover)',
             fontWeight: 600,
             fontSize: '13.5px',
             display: 'flex',
@@ -637,7 +658,7 @@ export function FinancialLedgerPage({ profile }) {
             <div className="admin-kpi-label">Today&apos;s Cashflow</div>
           </div>
           <div className="admin-kpi-bottom">
-            <div className="admin-kpi-value" style={{ color: todayCashflow < 0 ? '#b91c1c' : '#241e19' }}>
+            <div className="admin-kpi-value" style={{ color: todayCashflow < 0 ? 'var(--error-red)' : '#241e19' }}>
               {todayCashflow < 0 ? `-${formatAbsVnd(todayCashflow)}` : formatAbsVnd(todayCashflow)}
             </div>
             <span className="admin-kpi-sub">
@@ -651,7 +672,7 @@ export function FinancialLedgerPage({ profile }) {
             <div className="admin-kpi-label">Net Revenue Collected</div>
           </div>
           <div className="admin-kpi-bottom">
-            <div className="admin-kpi-value" style={{ color: totalRevenue < 0 ? '#8c3f23' : '#2e6930' }}>
+            <div className="admin-kpi-value" style={{ color: totalRevenue < 0 ? 'var(--error-red)' : '#2e6930' }}>
               {totalRevenue < 0 ? `-${formatAbsVnd(totalRevenue)}` : formatAbsVnd(totalRevenue)}
             </div>
             <span className="admin-kpi-sub">{validReceiptsCount} valid</span>
@@ -711,7 +732,7 @@ export function FinancialLedgerPage({ profile }) {
         /* ===================================================================== */
         /* TAB 2: ISSUE MANUAL RECEIPT WORKSPACE                                 */
         /* ===================================================================== */
-        <form className="ledger-manual-layout" onSubmit={handleCreateManualReceipt}>
+        <form className="ledger-manual-layout" noValidate onSubmit={handleCreateManualReceipt}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
             {/* Step 1: Patron / Payer Identification */}
             <section className="ledger-manual-card">
@@ -734,12 +755,16 @@ export function FinancialLedgerPage({ profile }) {
                   />
                 </div>
                 <div className="people-modal-field">
-                  <label htmlFor="manual-patron-select">Select Registered Student *</label>
+                  <label htmlFor="manual-patron-select">Select Registered Student*</label>
                   <select
                     id="manual-patron-select"
                     required
+                    className={manualAttempted && !manualForm.uid ? 'is-invalid' : undefined}
                     value={manualForm.uid}
-                    onChange={(e) => setManualForm((f) => ({ ...f, uid: e.target.value }))}
+                    onChange={(e) => {
+                      setManualForm((f) => ({ ...f, uid: e.target.value }))
+                      if (manualError) setManualError(null)
+                    }}
                   >
                     <option value="">Choose student</option>
                     {matchingStudents.map((s) => (
@@ -790,15 +815,19 @@ export function FinancialLedgerPage({ profile }) {
               </div>
 
               <div className="people-modal-field">
-                <label htmlFor="manual-amount">Amount Collected (VND) *</label>
+                <label htmlFor="manual-amount">Amount Collected (VND)*</label>
                 <input
                   id="manual-amount"
                   type="text"
                   inputMode="numeric"
                   required
+                  className={manualAttempted && !(Number(manualForm.amount) > 0) ? 'is-invalid' : undefined}
                   placeholder="e.g. 50.000"
                   value={formatVndInput(manualForm.amount)}
-                  onChange={(e) => handleVndInputChange(e, (digits) => setManualForm((f) => ({ ...f, amount: digits })))}
+                  onChange={(e) => {
+                    handleVndInputChange(e, (digits) => setManualForm((f) => ({ ...f, amount: digits })))
+                    if (manualError) setManualError(null)
+                  }}
                   style={{ fontSize: '15px', fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}
                 />
               </div>
@@ -875,7 +904,7 @@ export function FinancialLedgerPage({ profile }) {
 
               <div className="people-modal-field">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <label htmlFor="manual-reason">Detailed Justification * (minimum 10 characters)</label>
+                  <label htmlFor="manual-reason">Detailed Justification* (minimum 10 characters)</label>
                   <span style={{ fontSize: '12px', color: '#8c827a' }}>{manualForm.reason.length} / 300</span>
                 </div>
                 <textarea
@@ -884,17 +913,24 @@ export function FinancialLedgerPage({ profile }) {
                   minLength={10}
                   maxLength={300}
                   rows={3}
+                  className={manualAttempted && manualForm.reason.trim().length < 10 ? 'is-invalid' : undefined}
                   placeholder="Explain why this manual receipt is being recorded (e.g. replacement binding charge settled at counter)…"
                   value={manualForm.reason}
-                  onChange={(e) => setManualForm((f) => ({ ...f, reason: e.target.value }))}
+                  onChange={(e) => {
+                    setManualForm((f) => ({ ...f, reason: e.target.value }))
+                    if (manualError) setManualError(null)
+                  }}
                 />
               </div>
 
-              <label className="people-attest-box">
+              <label className={`people-attest-box${manualAttempted && !manualForm.attested ? ' is-invalid' : ''}`}>
                 <input
                   type="checkbox"
                   checked={manualForm.attested}
-                  onChange={(e) => setManualForm((f) => ({ ...f, attested: e.target.checked }))}
+                  onChange={(e) => {
+                    setManualForm((f) => ({ ...f, attested: e.target.checked }))
+                    if (manualError) setManualError(null)
+                  }}
                 />
                 <span>
                   I, <strong>{issuingOfficerName}</strong>, confirm that this payment of{' '}
@@ -968,6 +1004,11 @@ export function FinancialLedgerPage({ profile }) {
               </div>
             </div>
 
+            {manualError && (
+              <div className="admin-modal-error" role="alert">
+                {manualError}
+              </div>
+            )}
             <button
               type="button"
               className="admin-btn-outline"
@@ -981,7 +1022,7 @@ export function FinancialLedgerPage({ profile }) {
               type="submit"
               className="admin-btn-primary"
               style={{ width: '100%', justifyContent: 'center', minHeight: '40px' }}
-              disabled={!canSubmitManual}
+              disabled={submitting}
             >
               {submitting ? 'Issuing Receipt…' : 'Issue & Commit Receipt'}
             </button>
@@ -1143,7 +1184,7 @@ export function FinancialLedgerPage({ profile }) {
                               </span>
                             )}
                             {linkedReversal && (
-                              <div style={{ fontSize: '12px', color: '#b91c1c', marginTop: '2px' }}>
+                              <div style={{ fontSize: '12px', color: 'var(--error-red)', marginTop: '2px' }}>
                                 Linked {linkedReversal.number}
                               </div>
                             )}
@@ -1168,7 +1209,7 @@ export function FinancialLedgerPage({ profile }) {
                           <td style={{ fontSize: '12.5px', color: '#52473f', whiteSpace: 'nowrap' }}>
                             {formatMethodLabel(rc.method)}
                           </td>
-                          <td style={{ fontWeight: 700, fontVariantNumeric: 'tabular-nums', color: isNegative ? '#b91c1c' : '#166534', whiteSpace: 'nowrap' }}>
+                          <td style={{ fontWeight: 700, fontVariantNumeric: 'tabular-nums', color: isNegative ? 'var(--error-red)' : '#166534', whiteSpace: 'nowrap' }}>
                             {formatSignedVnd(amount)}
                           </td>
                           <td>{renderStatusBadge(derivedStatus)}</td>
@@ -1241,7 +1282,7 @@ export function FinancialLedgerPage({ profile }) {
                       <strong style={{ fontSize: '13.5px', color: '#241e19' }}>
                         {formatChargeType(selectedReceipt.type)}
                       </strong>
-                      <strong style={{ fontSize: '13.5px', fontVariantNumeric: 'tabular-nums', color: Number(selectedReceipt.amount) < 0 ? '#b91c1c' : '#241e19' }}>
+                      <strong style={{ fontSize: '13.5px', fontVariantNumeric: 'tabular-nums', color: Number(selectedReceipt.amount) < 0 ? 'var(--error-red)' : '#241e19' }}>
                         {formatSignedVnd(selectedReceipt.amount)}
                       </strong>
                     </div>
@@ -1268,7 +1309,7 @@ export function FinancialLedgerPage({ profile }) {
                     </span>
                     <span
                       className="people-modal-amount"
-                      style={{ color: Number(selectedReceipt.amount) < 0 ? '#b91c1c' : '#166534' }}
+                      style={{ color: Number(selectedReceipt.amount) < 0 ? 'var(--error-red)' : '#166534' }}
                     >
                       {formatSignedVnd(selectedReceipt.amount)}
                     </span>
@@ -1295,8 +1336,8 @@ export function FinancialLedgerPage({ profile }) {
                 </div>
 
                 {reversalByOriginalId[selectedReceipt.id] && (
-                  <div style={{ padding: '10px 12px', borderRadius: '8px', background: '#fef2f2', border: '1px solid #fecaca', fontSize: '12px' }}>
-                    <div style={{ fontWeight: 700, color: '#991b1b', marginBottom: '4px' }}>
+                  <div style={{ padding: '10px 12px', borderRadius: '8px', background: 'var(--error-red-bg)', border: '1px solid var(--error-red-soft-border)', fontSize: '12px' }}>
+                    <div style={{ fontWeight: 700, color: 'var(--error-red-hover)', marginBottom: '4px' }}>
                       This receipt was already {reversalByOriginalId[selectedReceipt.id].reason_code === 'entry_error' ? 'voided' : 'reversed'} on{' '}
                       {formatDateTime(reversalByOriginalId[selectedReceipt.id].created_at)}:
                     </div>
@@ -1308,7 +1349,7 @@ export function FinancialLedgerPage({ profile }) {
                       {reversalByOriginalId[selectedReceipt.id].number}
                     </button>
                     {reversalByOriginalId[selectedReceipt.id].notes && (
-                      <div style={{ color: '#7f1d1d', marginTop: '3px' }}>
+                      <div style={{ color: 'var(--error-red-hover)', marginTop: '3px' }}>
                         {reversalByOriginalId[selectedReceipt.id].notes}
                       </div>
                     )}
@@ -1347,9 +1388,11 @@ export function FinancialLedgerPage({ profile }) {
                     <button
                       type="button"
                       className="admin-btn-primary"
-                      style={{ backgroundColor: '#b91c1c' }}
+                      style={{ backgroundColor: 'var(--error-red)' }}
                       onClick={() => {
                         setReverseForm({ reason_code: 'entry_error', notes: '', waive_charge: false })
+                        setReverseError(null)
+                        setReverseAttempted(false)
                         setShowReverseModal(true)
                       }}
                     >
@@ -1384,10 +1427,10 @@ export function FinancialLedgerPage({ profile }) {
           aria-label="Reverse Receipt"
           onClick={() => !submitting && setShowReverseModal(false)}
         >
-          <form className="people-modal" style={{ maxWidth: '500px' }} onSubmit={handleReverseReceipt} onClick={(e) => e.stopPropagation()}>
+          <form className="people-modal" style={{ maxWidth: '500px' }} noValidate onSubmit={handleReverseReceipt} onClick={(e) => e.stopPropagation()}>
             <div className="people-modal-header">
               <div>
-                <h2 className="people-modal-title" style={{ color: '#991b1b' }}>
+                <h2 className="people-modal-title" style={{ color: 'var(--error-red-hover)' }}>
                   Reverse / Refund {selectedReceipt.number}
                 </h2>
                 <p className="people-modal-sub">
@@ -1410,7 +1453,7 @@ export function FinancialLedgerPage({ profile }) {
               )}
 
               <div className="people-modal-field">
-                <label htmlFor="reverse-reason-code">Reversal Reason Code *</label>
+                <label htmlFor="reverse-reason-code">Reversal Reason Code*</label>
                 <select
                   id="reverse-reason-code"
                   value={reverseForm.reason_code}
@@ -1424,7 +1467,7 @@ export function FinancialLedgerPage({ profile }) {
 
               <div className="people-modal-field">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <label htmlFor="reverse-notes">Mandatory Audit Notes *</label>
+                  <label htmlFor="reverse-notes">Mandatory Audit Notes*</label>
                   <span style={{ fontSize: '12px', color: '#8c827a' }}>{reverseForm.notes.length} / 280</span>
                 </div>
                 <textarea
@@ -1432,11 +1475,21 @@ export function FinancialLedgerPage({ profile }) {
                   required
                   maxLength={280}
                   rows={3}
+                  className={reverseAttempted && !reverseForm.notes.trim() ? 'is-invalid' : undefined}
                   placeholder="Provide clear justification for reversing this receipt…"
                   value={reverseForm.notes}
-                  onChange={(e) => setReverseForm((f) => ({ ...f, notes: e.target.value }))}
+                  onChange={(e) => {
+                    setReverseForm((f) => ({ ...f, notes: e.target.value }))
+                    if (reverseError) setReverseError(null)
+                  }}
                 />
               </div>
+
+              {reverseError && (
+                <div className="admin-modal-error" role="alert">
+                  {reverseError}
+                </div>
+              )}
 
               {(selectedReceipt.charge_id || selectedReceipt.ref_type === 'charge') && (
                 <label className="people-attest-box">
@@ -1457,8 +1510,8 @@ export function FinancialLedgerPage({ profile }) {
               <button
                 type="submit"
                 className="admin-btn-primary"
-                style={{ backgroundColor: '#b91c1c' }}
-                disabled={submitting || !reverseForm.notes.trim()}
+                style={{ backgroundColor: 'var(--error-red)' }}
+                disabled={submitting}
               >
                 {submitting ? 'Reversing…' : 'Confirm Reversal'}
               </button>

@@ -3,6 +3,7 @@ import './reader.css'
 import '../catalog/catalog.css'
 import { supabase } from '../../../lib/supabase'
 import { formatDate, formatDateTime } from '../../../lib/dateFormat'
+import { getReaderNotificationLink } from '../../../lib/notificationLinks'
 import { formatVnd } from '../catalog/cartHelpers'
 import {
   BackArrowIcon,
@@ -27,6 +28,7 @@ export function ReaderLayout({
   onOpenCart,
   onOpenPaymentHistory,
   onOpenSuggestions,
+  onOpenNotification,
   onLogout,
   onNotificationsBack,
   children,
@@ -38,6 +40,7 @@ export function ReaderLayout({
   const [notificationFilter, setNotificationFilter] = useState('all')
   const [expiringMembership, setExpiringMembership] = useState(null)
   const [pickupEndingSoonCount, setPickupEndingSoonCount] = useState(0)
+  const [unresolvedLostCount, setUnresolvedLostCount] = useState(null)
   const [mountNow] = useState(() => Date.now())
   const [statusBubbleCollapsed, setStatusBubbleCollapsed] = useState(true)
   const [statusBubblePhase, setStatusBubblePhase] = useState('idle')
@@ -82,7 +85,7 @@ export function ReaderLayout({
     const in7DaysIso = new Date(Date.now() + 7 * 86400000).toISOString()
     const in12HoursIso = new Date(Date.now() + 12 * 3600000).toISOString()
 
-    Promise.all([
+    const checks = [
       supabase
         .from('memberships')
         .select('id, plan_name, start_date, end_date')
@@ -104,7 +107,19 @@ export function ReaderLayout({
         .eq('status', 'ready_for_pickup')
         .gt('hold_until', nowIso)
         .lte('hold_until', in12HoursIso),
-    ]).then(([memRes, loanPickupRes, resPickupRes]) => {
+    ]
+    if (profile.status === 'restricted') {
+      checks.push(
+        supabase
+          .from('loan_items')
+          .select('id', { count: 'exact', head: true })
+          .eq('uid', profile.id)
+          .eq('status', 'lost')
+          .is('lost_resolved_at', null),
+      )
+    }
+
+    Promise.all(checks).then(([memRes, loanPickupRes, resPickupRes, unresolvedLostRes]) => {
       if (!active) return
       const memRows = memRes.data || []
       const latest = memRows[0] || null
@@ -114,12 +129,17 @@ export function ReaderLayout({
         setExpiringMembership(null)
       }
       setPickupEndingSoonCount((loanPickupRes.count || 0) + (resPickupRes.count || 0))
+      if (profile.status === 'restricted') {
+        setUnresolvedLostCount(unresolvedLostRes?.count ?? 0)
+      } else {
+        setUnresolvedLostCount(0)
+      }
     }).catch(() => {
       // Non-critical global banner check; fail silently
     })
 
     return () => { active = false }
-  }, [profile?.id])
+  }, [profile?.id, profile?.status, profile?.debt_outstanding])
   const loadUnreadCount = useCallback(async () => {
     if (!profile?.id) return
     const [{ count }, { data, error }] = await Promise.all([
@@ -130,7 +150,7 @@ export function ReaderLayout({
         .is('read_at', null),
       supabase
         .from('notifications')
-        .select('id, title, body, read_at, created_at')
+        .select('id, type, title, body, ref_type, ref_id, read_at, created_at')
         .eq('uid', profile.id)
         .order('created_at', { ascending: false })
         .limit(5),
@@ -189,6 +209,9 @@ export function ReaderLayout({
     ? notifications.filter((item) => !item.read_at)
     : notifications
 
+  const isAwaitingRestoreReview =
+    profile?.status === 'restricted' && debt === 0 && unresolvedLostCount === 0
+
   const statusNotices = []
   // Serious account-wide restriction: show on browsing/saving tabs; skip Loans, Profile,
   // Notifications, and Reservations (when a reservation suspension banner is already shown)
@@ -196,14 +219,25 @@ export function ReaderLayout({
     profile?.status === 'restricted' &&
     (activeTab === 'books' || activeTab === 'wishlist' || (activeTab === 'reservations' && !reservationBanUntil))
   ) {
-    statusNotices.push({
-      id: 'restricted',
-      title: 'Account Restricted',
-      body: 'Your account is restricted. New borrowing is unavailable until the restriction is resolved.',
-      tone: 'danger',
-      icon: 'info',
-      action: { label: 'View My Loans', onClick: () => onSelectTab('loans') },
-    })
+    statusNotices.push(
+      isAwaitingRestoreReview
+        ? {
+            id: 'restricted-pending-review',
+            title: 'Pending Account Restoration',
+            body: 'All fines and lost-book cases are settled. Your account is awaiting librarian verification to restore borrowing access.',
+            tone: 'info',
+            icon: 'clock',
+            action: { label: 'View My Loans', onClick: () => onSelectTab('loans') },
+          }
+        : {
+            id: 'restricted',
+            title: 'Account Restricted',
+            body: 'Your account is restricted. Settle your lost-book case and unpaid fines to become eligible for restoration.',
+            tone: 'danger',
+            icon: 'info',
+            action: { label: 'View My Loans', onClick: () => onSelectTab('loans') },
+          },
+    )
   } else if (profile?.status !== 'restricted' && debt > 0 && activeTab === 'books') {
     // Contextual borrowing block: Discover only (My Loans & Profile already display debt inline)
     statusNotices.push({
@@ -363,18 +397,30 @@ export function ReaderLayout({
                       <span className="reader-notification-preview-empty">
                         {notificationFilter === 'unread' ? 'No unread notifications.' : 'You are all caught up!'}
                       </span>
-                    ) : visibleNotifications.map((item) => (
-                      <button
-                        type="button"
-                        key={item.id}
-                        className={item.read_at ? '' : 'unread'}
-                        onClick={() => !item.read_at && markRead(item.id)}
-                      >
-                        <span><strong>{item.title}</strong>{!item.read_at && <i aria-label="Unread" />}</span>
-                        <span>{item.body}</span>
-                        <time>{formatDateTime(item.created_at)}</time>
-                      </button>
-                    ))}
+                    ) : visibleNotifications.map((item) => {
+                      const link = getReaderNotificationLink(item)
+                      return (
+                        <button
+                          type="button"
+                          key={item.id}
+                          className={item.read_at ? '' : 'unread'}
+                          onClick={() => {
+                            if (!item.read_at) markRead(item.id)
+                            if (link && onOpenNotification) {
+                              setNotificationOpen(false)
+                              onOpenNotification(item)
+                            }
+                          }}
+                        >
+                          <span><strong>{item.title}</strong>{!item.read_at && <i aria-label="Unread" />}</span>
+                          <span>{item.body}</span>
+                          <span className="reader-notification-preview-meta">
+                            <time>{formatDateTime(item.created_at)}</time>
+                            {link && <span className="reader-notification-preview-cta">{link.label} →</span>}
+                          </span>
+                        </button>
+                      )
+                    })}
                   </div>
                 </div>
               )}

@@ -92,6 +92,9 @@ export function FineCheckoutPage({
       setResultData({
         total_paid: data.total_paid ?? totalAmount,
         remaining_debt: data.remaining_debt ?? 0,
+        account_status: data.account_status || profile?.status || 'active',
+        requires_staff_restore: Boolean(data.requires_staff_restore ?? data.account_status === 'restricted'),
+        ready_for_restore: Boolean(data.ready_for_restore),
         method: paymentMethod,
         charge_count: charges.length,
         receipt_numbers: receiptNumbers,
@@ -114,6 +117,8 @@ export function FineCheckoutPage({
         ? resultData.receipt_numbers.join(', ')
         : 'Issued'
     const debtCleared = Number(resultData.remaining_debt || 0) === 0
+    const pendingStaffRestore = Boolean(resultData.requires_staff_restore)
+    const readyForRestore = Boolean(resultData.ready_for_restore) || (pendingStaffRestore && debtCleared)
 
     return (
       <div className="sh-app-shell" style={{ background: '#ffffff' }}>
@@ -125,9 +130,13 @@ export function FineCheckoutPage({
             Transaction Completed
           </h1>
           <p style={{ margin: '0 0 22px', fontSize: '13.5px', color: '#6e665e', lineHeight: 1.5 }}>
-            {debtCleared
-              ? 'Your fine payment is complete. Debt hold has been removed and borrowing access is restored.'
-              : `Your payment has been recorded. Remaining balance: ${formatVnd(resultData.remaining_debt)}.`}
+            {readyForRestore
+              ? 'Your payment is complete and all balances are settled. Library staff have been notified to verify and restore your restricted account.'
+              : pendingStaffRestore
+                ? `Your payment has been recorded. Remaining balance: ${formatVnd(resultData.remaining_debt)}. Resolve all remaining charges and lost-book cases for staff restoration.`
+                : debtCleared
+                  ? 'Your fine payment is complete. Debt hold has been removed and borrowing access is restored.'
+                  : `Your payment has been recorded. Remaining balance: ${formatVnd(resultData.remaining_debt)}.`}
           </p>
 
           <div className="sh-receipt-card">
@@ -163,8 +172,12 @@ export function FineCheckoutPage({
             </div>
             <div className="sh-receipt-row">
               <span>Remaining Balance</span>
-              <strong style={{ color: debtCleared ? '#2e6930' : '#8c3f23' }}>
-                {debtCleared ? '0₫ (Debt Hold Cleared)' : formatVnd(resultData.remaining_debt)}
+              <strong style={{ color: readyForRestore ? '#92400e' : debtCleared ? '#2e6930' : 'var(--error-red)' }}>
+                {readyForRestore
+                  ? '0₫ (Pending Librarian Review)'
+                  : debtCleared
+                    ? '0₫ (Debt Hold Cleared)'
+                    : formatVnd(resultData.remaining_debt)}
               </strong>
             </div>
           </div>
@@ -216,9 +229,9 @@ export function FineCheckoutPage({
           <div
             role="alert"
             style={{
-              background: '#f9ece7',
-              border: '1px solid #dfb9aa',
-              color: '#8c3f23',
+              background: 'var(--error-red-bg-strong)',
+              border: '1px solid var(--error-red-soft-border)',
+              color: 'var(--error-red-hover)',
               borderRadius: '12px',
               padding: '11px 14px',
               fontSize: '13px',

@@ -74,6 +74,7 @@ export function LoansPage({ maxItems = 3, renewalsPerLoan = 1, renewalDays = 7, 
           due_date,
           returned_at,
           lost_at,
+          lost_resolved_at,
           renew_count,
           payment_deadline,
           pickup_deadline,
@@ -232,6 +233,8 @@ export function LoansPage({ maxItems = 3, renewalsPerLoan = 1, renewalDays = 7, 
   }).length
   const hasDebt = Number(profile?.debt_outstanding || 0) > 0
   const isRestricted = profile?.status === 'restricted'
+  const hasUnresolvedLost = loans.some((loan) => loan.status === 'lost' && !loan.lost_resolved_at)
+  const isPendingRestoreReview = isRestricted && !hasDebt && !hasUnresolvedLost
   const isQuotaBlocked = hasDebt || isRestricted
   const historyLoans = loans.filter((loan) => HISTORY_STATUSES.includes(loan.status))
   const dueSoonCount = activeLoans.filter((loan) => {
@@ -349,7 +352,11 @@ export function LoansPage({ maxItems = 3, renewalsPerLoan = 1, renewalDays = 7, 
               <p className="my-loans-quota-foot">
                 <span>
                   {isQuotaBlocked
-                    ? (hasDebt ? 'Outstanding debt must be resolved' : 'Account is restricted')
+                    ? (hasDebt
+                      ? 'Outstanding debt must be resolved'
+                      : isPendingRestoreReview
+                        ? 'All charges settled — pending librarian restoration'
+                        : 'Account is restricted')
                     : `${pendingLoans.length} pending payment or pickup`}
                 </span>
               </p>
@@ -424,7 +431,7 @@ export function LoansPage({ maxItems = 3, renewalsPerLoan = 1, renewalDays = 7, 
                           const estFine = Math.min(overdueDays * DAILY_FINE_RATE, cap)
                           const lostDate = getLostConversionDate(loan.due_date)
                           return (
-                            <div style={{ marginTop: '6px', fontSize: '12px', color: '#8c3f23', lineHeight: 1.45 }}>
+                            <div style={{ marginTop: '6px', fontSize: '12px', color: 'var(--error-red)', lineHeight: 1.45 }}>
                               <span>Est. fine: <strong>{formatVnd(estFine)}</strong> (cap: {formatVnd(cap)})</span>
                               {lostDate && (
                                 <span style={{ marginLeft: '8px' }}>

@@ -67,6 +67,8 @@ export interface LibrarySettings {
     max_recommendations: number
     /** Tuned after evaluation; 0.55 cosine is the starting value stated in §4.17. */
     min_similarity: number
+    /** When all returned matches fall below this similarity, also offer Suggest Book. */
+    soft_suggest_threshold: number
   }
 
   search: { fuzzy_threshold: number }
@@ -136,6 +138,7 @@ export const DEFAULT_SETTINGS: LibrarySettings = {
     top_k: 10,
     max_recommendations: 5,
     min_similarity: 0.55,
+    soft_suggest_threshold: 0.70,
   },
 
   search: { fuzzy_threshold: 0.3 },

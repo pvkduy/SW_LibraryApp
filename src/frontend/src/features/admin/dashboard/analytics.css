@@ -491,9 +491,9 @@
 }
 
 .anly-alert.error {
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  color: #991b1b;
+  background: var(--error-red-bg);
+  border: 1px solid var(--error-red-soft-border);
+  color: var(--error-red-hover);
 }
 
 .anly-alert.success {

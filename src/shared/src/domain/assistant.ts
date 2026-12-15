@@ -540,8 +540,8 @@ export function describeActiveAssistantFilters(
   if (filters.language) {
     parts.push(
       isVietnamese
-        ? `ngôn ngữ ${filters.language === 'Vietnamese' ? 'Tiếng Việt' : 'Tiếng Anh'}`
-        : `${filters.language} language`,
+        ? `sách ${filters.language === 'Vietnamese' ? 'Tiếng Việt' : 'Tiếng Anh'}`
+        : `${filters.language} books`,
     )
   }
   if (filters.category) {
@@ -737,6 +737,32 @@ export function sanitizeReadingOrder(
     return ''
   }
   return replaced
+}
+
+/**
+ * Determines whether ShelfHelp AI should surface the soft "Suggest a new book"
+ * prompt alongside closest catalog recommendations (when matches are weak or
+ * the requested specific title/subtopic is only partially covered).
+ */
+export function shouldOfferBookSuggestion(input: {
+  noMatch: boolean
+  hasExplicitTopic: boolean
+  partialMatch: boolean
+  recommendations: ReadonlyArray<{ similarity: number | null }>
+  softThreshold: number
+}): boolean {
+  if (input.noMatch || !input.hasExplicitTopic || input.recommendations.length === 0) {
+    return false
+  }
+  if (input.partialMatch) return true
+
+  const numericSims = input.recommendations
+    .map((r) => r.similarity)
+    .filter((s): s is number => typeof s === 'number' && Number.isFinite(s))
+
+  if (numericSims.length === 0) return false
+  const maxSim = Math.max(...numericSims)
+  return maxSim < input.softThreshold
 }
 
 /**

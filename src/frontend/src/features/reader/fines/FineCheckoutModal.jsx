@@ -46,7 +46,7 @@ export function FineCheckoutModal({ charges, onClose, onSuccess }) {
         </div>
 
         {error && (
-          <div style={{ padding: '10px', background: '#ffebee', color: '#c62828', borderRadius: '6px', fontSize: '13px', marginBottom: '14px' }}>
+          <div style={{ padding: '10px', background: 'var(--error-red-bg-strong)', border: '1px solid var(--error-red-soft-border)', color: 'var(--error-red-hover)', borderRadius: '6px', fontSize: '13px', marginBottom: '14px' }}>
             {error}
           </div>
         )}
@@ -59,7 +59,7 @@ export function FineCheckoutModal({ charges, onClose, onSuccess }) {
             {charges.map((c) => (
               <div key={c.id} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', padding: '4px 0', borderBottom: '1px dashed #f0eae1' }}>
                 <span>{chargeTitle(c)}</span>
-                <strong style={{ color: '#c62828' }}>{Number(c.amount).toLocaleString('vi-VN')} VND</strong>
+                <strong style={{ color: 'var(--error-red)' }}>{Number(c.amount).toLocaleString('vi-VN')} VND</strong>
               </div>
             ))}
           </div>
@@ -67,7 +67,7 @@ export function FineCheckoutModal({ charges, onClose, onSuccess }) {
 
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 0', borderTop: '1px solid #ede6db', borderBottom: '1px solid #ede6db', marginBottom: '16px' }}>
           <span style={{ fontSize: '15px', fontWeight: 600, color: '#241e19' }}>Total due:</span>
-          <span style={{ fontSize: '18px', fontWeight: 700, color: '#b3261e' }}>{totalAmount.toLocaleString('vi-VN')} VND</span>
+          <span style={{ fontSize: '18px', fontWeight: 700, color: 'var(--error-red)' }}>{totalAmount.toLocaleString('vi-VN')} VND</span>
         </div>
 
         <div style={{ marginBottom: '20px' }}>
@@ -110,7 +110,7 @@ export function FineCheckoutModal({ charges, onClose, onSuccess }) {
           <button
             type="button"
             className="auth-btn-primary"
-            style={{ width: 'auto', padding: '0 20px', marginTop: 0, height: '38px', fontSize: '14px', backgroundColor: '#b3261e' }}
+            style={{ width: 'auto', padding: '0 20px', marginTop: 0, height: '38px', fontSize: '14px', backgroundColor: 'var(--error-red)' }}
             onClick={handlePay}
             disabled={submitting}
           >

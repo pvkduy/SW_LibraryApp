@@ -3,6 +3,8 @@ import '../App.css'
 import '../features/auth/auth.css'
 import { ErrorBoundary } from '../components/ErrorBoundary.jsx'
 import { OfflineBanner } from '../components/OfflineBanner.jsx'
+import { supabase } from '../lib/supabase'
+import { resolveReaderNotificationLink } from '../lib/notificationLinks'
 import { useAuth } from '../features/auth/AuthContext.jsx'
 import { LoginPage } from '../features/auth/LoginPage.jsx'
 import { RegisterPage } from '../features/auth/RegisterPage.jsx'
@@ -174,6 +176,7 @@ function ReaderWorkspace({ user, profile, onRequestLogout, onRefreshProfile }) {
   const [assistantChatId, setAssistantChatId] = useState(null)
   const [assistantInitialPrompt, setAssistantInitialPrompt] = useState('')
   const [suggestionPrefill, setSuggestionPrefill] = useState({ title: '', author: '', isbn: '', reason: '' })
+  const [suggestionInitialTab, setSuggestionInitialTab] = useState('new')
 
   const openBook = (bookId, returnTo = 'main') => {
     setSelectedBookId(bookId)
@@ -201,18 +204,49 @@ function ReaderWorkspace({ user, profile, onRequestLogout, onRefreshProfile }) {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
-  const openSuggestions = (prefill = { title: '', author: '', isbn: '', reason: '' }) => {
+  const openSuggestions = (prefill = { title: '', author: '', isbn: '', reason: '' }, { tab = 'new' } = {}) => {
     setSuggestionPrefill({
       title: prefill?.title || '',
       author: prefill?.author || '',
       isbn: prefill?.isbn || '',
       reason: prefill?.reason || '',
     })
+    setSuggestionInitialTab(tab)
     setReaderScreen('suggestions')
     if (typeof window !== 'undefined' && window.location.pathname !== '/suggestions') {
       window.history.pushState({}, '', '/suggestions')
     }
     window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const openReaderNotification = async (notification) => {
+    const target = await resolveReaderNotificationLink(notification, supabase)
+    if (!target) return
+    if (target.kind === 'book' && target.bookId) {
+      openBook(target.bookId, 'main')
+      return
+    }
+    if (target.kind === 'suggestions') {
+      openSuggestions({ title: '', author: '', isbn: '', reason: '' }, { tab: target.tab || 'history' })
+      return
+    }
+    if (target.kind === 'reservations') {
+      openWishlistSection('reservations')
+      return
+    }
+    if (target.kind === 'loans') {
+      setLoansInitialTab(target.tab || 'active')
+      setFinesInitialTab(target.finesTab || 'unpaid')
+      openMainTab('loans')
+      return
+    }
+    if (target.kind === 'membership') {
+      openMembershipPlans()
+      return
+    }
+    if (target.kind === 'profile') {
+      openMainTab('profile')
+    }
   }
 
   const openMainTab = (tab) => {
@@ -334,6 +368,7 @@ function ReaderWorkspace({ user, profile, onRequestLogout, onRefreshProfile }) {
           user={user}
           profile={profile}
           initialPrefill={suggestionPrefill}
+          initialTab={suggestionInitialTab}
           onBack={() => openMainTab('books')}
           onOpenBook={(bookId) => openBook(bookId, 'suggestions')}
         />
@@ -464,6 +499,7 @@ function ReaderWorkspace({ user, profile, onRequestLogout, onRefreshProfile }) {
       onOpenCart={openCart}
       onOpenPaymentHistory={openPaymentHistory}
       onOpenSuggestions={() => openSuggestions({ title: '', author: '', isbn: '', reason: '' })}
+      onOpenNotification={openReaderNotification}
       onLogout={onRequestLogout}
       onNotificationsBack={closeNotifications}
     >
@@ -576,6 +612,7 @@ function ReaderWorkspace({ user, profile, onRequestLogout, onRefreshProfile }) {
             user={user}
             initialFilter={notificationFilter}
             onFilterChange={setNotificationFilter}
+            onOpenNotification={openReaderNotification}
           />
         </Suspense>
       )}
@@ -605,6 +642,7 @@ function App() {
   const [adminProfileTab, setAdminProfileTab] = useState(getInitialAdminProfileTab)
   const [booksInitialTab, setBooksInitialTab] = useState('catalog')
   const [focusStudentId, setFocusStudentId] = useState(null)
+  const [focusPeopleFilter, setFocusPeopleFilter] = useState(null)
   const [focusBatchId, setFocusBatchId] = useState(null)
 
   const navigate = (route, params = {}) => {
@@ -622,6 +660,7 @@ function App() {
     }
     if (page === 'people') {
       setFocusStudentId(options.studentId || null)
+      setFocusPeopleFilter(options.statusFilter || null)
     }
     if (page === 'acquisitions') {
       setFocusBatchId(options.batchId || null)
@@ -748,6 +787,8 @@ function App() {
                 <CirculationPage
                   profile={profile}
                   onOpenBooksHistory={() => navigateAdmin('books', { tab: 'history' })}
+                  onOpenBooksCopies={() => navigateAdmin('books', { tab: 'copies' })}
+                  onOpenMoney={() => navigateAdmin('money')}
                 />
               )}
               {adminPage === 'books' && (
@@ -761,10 +802,18 @@ function App() {
               {adminPage === 'queues' && (
                 <QueuesPage onOpenStudent={(studentId) => navigateAdmin('people', { studentId })} />
               )}
-              {adminPage === 'people' && <PeoplePage key={focusStudentId || 'people'} initialStudentId={focusStudentId} />}
+              {adminPage === 'people' && (
+                <PeoplePage
+                  key={`${focusStudentId || 'people'}:${focusPeopleFilter || 'all'}`}
+                  initialStudentId={focusStudentId}
+                  initialStatusFilter={focusPeopleFilter}
+                />
+              )}
               {adminPage === 'money' && <FinancialLedgerPage profile={profile} />}
               {adminPage === 'reports' && <ReportsPage profile={profile} />}
-              {adminPage === 'notifications' && <NotificationsPage user={user} profile={profile} />}
+              {adminPage === 'notifications' && (
+                <NotificationsPage user={user} profile={profile} onNavigate={navigateAdmin} />
+              )}
               {adminPage === 'profile' && (
                 <AdminProfilePage
                   user={user}

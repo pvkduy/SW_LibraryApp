@@ -419,7 +419,7 @@
 }
 
 .sh-book-cover-avail.out {
-  color: #8c3f23;
+  color: var(--error-red);
 }
 
 .sh-book-body {
@@ -565,7 +565,7 @@
   min-width: 17px;
   height: 17px;
   border-radius: 999px;
-  background: #8c3f23;
+  background: var(--error-red);
   color: #fff;
   font-size: 10.5px;
   font-weight: 700;
@@ -660,9 +660,9 @@
   padding: 11px 14px;
   margin-bottom: 14px;
   border-radius: 12px;
-  border: 1px solid #dfb9aa;
-  background: #f9ece7;
-  color: #8c3f23;
+  border: 1px solid var(--error-red-soft-border);
+  background: var(--error-red-bg-strong);
+  color: var(--error-red-hover);
   font-size: 13px;
   line-height: 1.4;
 }
@@ -681,7 +681,7 @@
 
 .sh-catalog-error-copy span {
   font-size: 12.5px;
-  color: #7c3820;
+  color: var(--error-red-hover);
 }
 
 .sh-catalog-error-retry {
@@ -689,7 +689,7 @@
   padding: 6px 12px;
   border: none;
   border-radius: 8px;
-  background: #8c3f23;
+  background: var(--error-red);
   color: #ffffff;
   font-size: 12.5px;
   font-weight: 700;
@@ -697,7 +697,7 @@
 }
 
 .sh-catalog-error-retry:hover {
-  background: #73321b;
+  background: var(--error-red-hover);
   opacity: 1;
 }
 
@@ -708,10 +708,10 @@
   gap: 12px;
   margin-bottom: 14px;
   padding: 16px 18px;
-  border: 1px solid #dfb9aa;
+  border: 1px solid var(--error-red-soft-border);
   border-radius: 14px;
-  background: #f9ece7;
-  color: #8c3f23;
+  background: var(--error-red-bg-strong);
+  color: var(--error-red-hover);
   box-sizing: border-box;
 }
 
@@ -720,7 +720,7 @@
   align-items: center;
   justify-content: center;
   flex: 0 0 auto;
-  color: #8c3f23;
+  color: var(--error-red);
 }
 
 .sh-debt-alert-copy {
@@ -732,14 +732,14 @@
   display: block;
   font-size: 14px;
   font-weight: 700;
-  color: #8c3f23;
+  color: var(--error-red-hover);
 }
 
 .sh-debt-alert-copy p {
   margin: 4px 0 0;
   font-size: 13px;
   line-height: 1.45;
-  color: #8c3f23;
+  color: var(--error-red-hover);
 }
 
 .sh-debt-alert-aside {
@@ -752,7 +752,7 @@
   display: block;
   font-size: 11px;
   font-weight: 600;
-  color: #8c3f23;
+  color: var(--error-red-hover);
   opacity: 0.8;
 }
 
@@ -760,11 +760,11 @@
   display: block;
   font-size: 16px;
   font-weight: 700;
-  color: #8c3f23;
+  color: var(--error-red-hover);
 }
 
 .sh-debt-alert-btn {
-  background: #8c3f23;
+  background: var(--error-red);
   color: #ffffff;
   border: none;
   border-radius: 9px;
@@ -874,9 +874,9 @@
 }
 
 .sh-floating-toast.is-error {
-  background: #f9ece7;
-  border: 1px solid #dfb9aa;
-  color: #8c3f23;
+  background: var(--error-red-bg-strong);
+  border: 1px solid var(--error-red-soft-border);
+  color: var(--error-red-hover);
 }
 
 .sh-floating-toast-copy {
@@ -902,7 +902,7 @@
 }
 
 .sh-floating-toast.is-error .sh-floating-toast-btn {
-  background: #8c3f23;
+  background: var(--error-red);
 }
 
 .sh-debt-alert.is-info {
@@ -966,14 +966,14 @@
   border: none;
   border-radius: 8px;
   background: transparent;
-  color: #8c3f23;
+  color: var(--error-red);
   cursor: pointer;
   flex-shrink: 0;
   transition: background-color 0.15s ease, transform 0.14s ease;
 }
 
 .sh-debt-alert-toggle:hover {
-  background: rgba(140, 63, 35, 0.1);
+  background: rgba(185, 28, 28, 0.1);
   opacity: 1;
 }
 
@@ -994,10 +994,10 @@
   align-items: center;
   gap: 8px;
   padding: 9px 14px;
-  border: 1px solid #dfb9aa;
+  border: 1px solid var(--error-red-soft-border);
   border-radius: 999px;
-  background: #f9ece7;
-  color: #8c3f23;
+  background: var(--error-red-bg-strong);
+  color: var(--error-red-hover);
   font-size: 13px;
   font-weight: 700;
   box-shadow: 0 6px 18px rgba(45, 28, 15, 0.15);
@@ -1008,7 +1008,7 @@
 }
 
 .sh-debt-alert-pill:hover {
-  background: #f4e1da;
+  background: var(--error-red-soft-border);
   transform: translateY(-1px);
   opacity: 1;
 }
@@ -1085,7 +1085,7 @@
   .sh-debt-alert-aside {
     width: 100%;
     padding-top: 8px;
-    border-top: 1px solid #e6c6b8;
+    border-top: 1px solid var(--error-red-soft-border);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -1136,8 +1136,8 @@
 }
 
 .sh-status-pill.unavailable {
-  background: #f9ece7;
-  color: #8c3f23;
+  background: var(--error-red-bg-strong);
+  color: var(--error-red);
 }
 
 .sh-stat-grid-3 {
@@ -1521,8 +1521,8 @@
 }
 
 .sh-cart-item.unavailable {
-  border-color: #dfb9aa;
-  background: #fdf6f3;
+  border-color: var(--error-red-soft-border);
+  background: var(--error-red-bg);
 }
 
 .sh-cart-thumb {

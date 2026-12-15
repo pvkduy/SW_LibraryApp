@@ -35,7 +35,7 @@ export class ErrorBoundary extends Component {
               ShelfHelp encountered an unexpected problem while displaying this view.
             </p>
             {this.state.errorMessage && (
-              <p style={{ fontSize: '12px', color: '#8c3f23', background: '#f9ece7', padding: '8px 12px', borderRadius: '8px' }}>
+              <p style={{ fontSize: '12px', color: 'var(--error-red-hover)', background: 'var(--error-red-bg-strong)', border: '1px solid var(--error-red-soft-border)', padding: '8px 12px', borderRadius: '8px' }}>
                 {this.state.errorMessage}
               </p>
             )}

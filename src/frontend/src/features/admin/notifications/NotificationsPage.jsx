@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../../../lib/supabase'
 import { getCachedView, setCachedView } from '../../../lib/viewCache'
 import { formatDate } from '../../../lib/dateFormat'
-import { IconBell, IconBooks, IconCalendar, IconQueues, IconCheck } from '../components/AdminIcons'
+import { getAdminNotificationLink, resolveAdminNotificationLink } from '../../../lib/notificationLinks'
+import { IconBell, IconBooks, IconCalendar, IconQueues, IconCheck, IconPeople } from '../components/AdminIcons'
 import { AdminTablePagination } from '../components/AdminTableControls'
 import { AdminTableSkeleton } from '../components/AdminSkeletons'
 import '../components/admin.css'
@@ -24,10 +25,23 @@ function relativeTime(value) {
 }
 
 function categoryFor(notification) {
-  if (notification.type === 'reservation_ready' || notification.type === 'reservation_cancelled') {
+  if (
+    notification.type === 'account_restore_ready' ||
+    notification.type === 'account_restored' ||
+    notification.type === 'account_inactive' ||
+    notification.ref_type === 'profile'
+  ) {
+    return { name: 'PEOPLE', icon: IconPeople }
+  }
+  if (
+    notification.type === 'suggestion_received' ||
+    notification.type === 'suggestion_in_batch' ||
+    notification.type === 'suggestion_rejected' ||
+    notification.ref_type === 'suggestion_group'
+  ) {
     return { name: 'ACQUISITIONS', icon: IconQueues }
   }
-  if (notification.type === 'reminder') {
+  if (notification.type === 'reservation_ready' || notification.type === 'reservation_cancelled' || notification.type === 'reminder') {
     return { name: 'QUEUE', icon: IconCalendar }
   }
   if (notification.type === 'return' || notification.type === 'handover' || notification.type === 'lost') {
@@ -36,7 +50,7 @@ function categoryFor(notification) {
   return { name: 'SYSTEM', icon: IconBell }
 }
 
-export function NotificationsPage({ user, profile }) {
+export function NotificationsPage({ user, profile, onNavigate }) {
   const uid = user?.id || profile?.id
   const [filter, setFilter] = useState('all')
   const [page, setPage] = useState(1)
@@ -64,7 +78,7 @@ export function NotificationsPage({ user, profile }) {
     const from = (page - 1) * PAGE_SIZE
     let query = supabase
       .from('notifications')
-      .select('id, type, title, body, read_at, created_at, ref_type', { count: 'exact' })
+      .select('id, type, title, body, read_at, created_at, ref_type, ref_id', { count: 'exact' })
       .eq('uid', uid)
       .order('created_at', { ascending: false })
       .range(from, from + PAGE_SIZE - 1)
@@ -172,13 +186,21 @@ export function NotificationsPage({ user, profile }) {
           const category = categoryFor(notification)
           const Icon = category.icon
           const unread = !notification.read_at
+          const link = getAdminNotificationLink(notification)
+          const handleOpen = async () => {
+            if (unread) markRead(notification.id)
+            if (link && onNavigate) {
+              const target = await resolveAdminNotificationLink(notification, supabase)
+              if (target) onNavigate(target.page, target.options)
+            }
+          }
           return (
             <button
               type="button"
               key={notification.id}
               className={`admin-notification-card ${unread ? 'unread' : ''}`}
-              onClick={() => unread && markRead(notification.id)}
-              aria-label={`${notification.title}. ${unread ? 'Unread. Mark as read.' : 'Read.'}`}
+              onClick={handleOpen}
+              aria-label={`${notification.title}. ${unread ? 'Unread.' : 'Read.'}${link ? ` ${link.label}.` : ''}`}
             >
               <span className="admin-notification-icon"><Icon size={17} /></span>
               <span className="admin-notification-copy">
@@ -189,9 +211,12 @@ export function NotificationsPage({ user, profile }) {
                 </span>
                 <strong className="admin-notification-title">{notification.title}</strong>
                 <span className="admin-notification-body">{notification.body}</span>
+                {link && (
+                  <span className="admin-notification-link-cta">{link.label} →</span>
+                )}
               </span>
               <span className="admin-notification-card-status">
-                {unread ? <><span className="admin-notification-dot" />Mark read</> : 'Read'}
+                {unread ? <span className="admin-notification-dot" aria-label="Unread" /> : null}
               </span>
             </button>
           )

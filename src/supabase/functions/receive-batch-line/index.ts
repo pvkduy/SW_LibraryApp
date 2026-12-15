@@ -52,6 +52,9 @@ Deno.serve(async (req: Request) => {
     return fail(code, rpcErr?.message || result?.error || 'Failed to receive batch line')
   }
 
+  const resolvedShelf = typeof result?.shelf_location === 'string' && result.shelf_location.trim()
+    ? result.shelf_location.trim()
+    : stagingLocation
   const promotedNote = Number(result?.promoted_reservations || 0) > 0
     ? ` Promoted ${result.promoted_reservations} waiting reservation(s).`
     : ''
@@ -59,6 +62,6 @@ Deno.serve(async (req: Request) => {
   return json({
     success: true,
     data: result,
-    message: `Received ${result?.copies_created ?? 0} copy/copies into catalog${stagingLocation ? ` at ${stagingLocation}` : ''}.${promotedNote}${closedNote}`,
+    message: `Received ${result?.copies_created ?? 0} copy/copies into catalog${resolvedShelf ? ` at ${resolvedShelf}` : ''}.${promotedNote}${closedNote}`,
   })
 })

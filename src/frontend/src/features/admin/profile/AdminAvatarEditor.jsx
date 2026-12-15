@@ -312,7 +312,7 @@ export function AdminAvatarEditor({ userId, profile, onUpdated, onNotify }) {
               <button
                 type="button"
                 className="admin-btn-outline"
-                style={{ borderColor: '#f0b8b8', color: '#b91c1c' }}
+                style={{ borderColor: 'var(--error-red-soft-border)', color: 'var(--error-red)' }}
                 disabled={removing}
                 onClick={handleRemoveAvatar}
               >
@@ -425,7 +425,7 @@ export function AdminAvatarEditor({ userId, profile, onUpdated, onNotify }) {
               </label>
 
               {cropError && (
-                <div style={{ width: '100%', padding: '9px 11px', borderRadius: '8px', background: '#fee2e2', color: '#991b1b', fontSize: '12.5px', fontWeight: 600 }}>
+                <div style={{ width: '100%', padding: '9px 11px', borderRadius: '8px', background: 'var(--error-red-bg-strong)', color: 'var(--error-red-hover)', fontSize: '12.5px', fontWeight: 600 }}>
                   {cropError}
                 </div>
               )}

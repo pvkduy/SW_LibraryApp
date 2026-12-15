@@ -108,7 +108,7 @@ export function AcquisitionsPage({ initialBatchId = null }) {
     category: 'General',
     collection: 'standard',
     replacement_price: 150000,
-    shelf_location: 'STAGING',
+    shelf_location: '',
   })
 
   // Modals
@@ -116,6 +116,9 @@ export function AcquisitionsPage({ initialBatchId = null }) {
   const [newBatchForm, setNewBatchForm] = useState({ name: '', expected_fulfillment_at: '' })
   const [cancelBatchModal, setCancelBatchModal] = useState(false)
   const [cancelBatchReason, setCancelBatchReason] = useState('')
+  const [modalError, setModalError] = useState(null)
+  const [modalAttempted, setModalAttempted] = useState(false)
+  const [inlineRejectError, setInlineRejectError] = useState(null)
   const [submitting, setSubmitting] = useState(false)
 
   const loadData = useCallback(async ({ showSkeleton = false } = {}) => {
@@ -381,10 +384,11 @@ export function AcquisitionsPage({ initialBatchId = null }) {
   const handleRejectGroupInline = async () => {
     if (!selectedGroup) return
     if (!inlineRejectReason.trim()) {
-      setFeedback({ type: 'error', message: 'Please enter a mandatory rejection justification before rejecting.' })
+      setInlineRejectError('Please enter a mandatory rejection justification before rejecting.')
       return
     }
     setSubmitting(true)
+    setInlineRejectError(null)
     setFeedback(null)
     try {
       const res = await api.invoke('reject-suggestion-group', {
@@ -392,10 +396,13 @@ export function AcquisitionsPage({ initialBatchId = null }) {
         reason: inlineRejectReason.trim(),
       })
       setInlineRejectReason('')
+      setInlineRejectError(null)
       setFeedback({ type: 'success', message: res.message || 'Suggestion group rejected and requesters notified.' })
       await loadData()
     } catch (err) {
-      setFeedback({ type: 'error', message: err.message || 'Unable to reject suggestion group.' })
+      const message = err.message || 'Unable to reject suggestion group.'
+      setInlineRejectError(message)
+      setFeedback({ type: 'error', message })
     } finally {
       setSubmitting(false)
     }
@@ -403,7 +410,13 @@ export function AcquisitionsPage({ initialBatchId = null }) {
 
   const handleCreateBatch = async (e) => {
     e.preventDefault()
+    if (!newBatchForm.name.trim()) {
+      setModalAttempted(true)
+      setModalError('Please enter a batch name before creating the draft batch.')
+      return
+    }
     setSubmitting(true)
+    setModalError(null)
     setFeedback(null)
     try {
       const res = await api.invoke('save-batch', {
@@ -413,6 +426,8 @@ export function AcquisitionsPage({ initialBatchId = null }) {
           : null,
       })
       setShowNewBatchModal(false)
+      setModalError(null)
+      setModalAttempted(false)
       setNewBatchForm({ name: '', expected_fulfillment_at: '' })
       setFeedback({ type: 'success', message: res.message || 'Draft batch created.' })
       await loadData()
@@ -423,7 +438,9 @@ export function AcquisitionsPage({ initialBatchId = null }) {
         setEditBatchName(res.data.name || '')
       }
     } catch (err) {
-      setFeedback({ type: 'error', message: err.message || 'Unable to create batch.' })
+      const message = err.message || 'Unable to create batch.'
+      setModalError(message)
+      setFeedback({ type: 'error', message })
     } finally {
       setSubmitting(false)
     }
@@ -481,7 +498,13 @@ export function AcquisitionsPage({ initialBatchId = null }) {
   const handleCancelBatch = async (e) => {
     e.preventDefault()
     if (!selectedBatch) return
+    if (!cancelBatchReason.trim()) {
+      setModalAttempted(true)
+      setModalError('Please enter a mandatory cancellation reason before cancelling this batch.')
+      return
+    }
     setSubmitting(true)
+    setModalError(null)
     setFeedback(null)
     try {
       const res = await api.invoke('cancel-batch', {
@@ -489,11 +512,15 @@ export function AcquisitionsPage({ initialBatchId = null }) {
         reason: cancelBatchReason.trim(),
       })
       setCancelBatchModal(false)
+      setModalError(null)
+      setModalAttempted(false)
       setCancelBatchReason('')
       setFeedback({ type: 'success', message: res.message || 'Batch cancelled and suggestions returned to queue.' })
       await loadData()
     } catch (err) {
-      setFeedback({ type: 'error', message: err.message || 'Unable to cancel batch.' })
+      const message = err.message || 'Unable to cancel batch.'
+      setModalError(message)
+      setFeedback({ type: 'error', message })
     } finally {
       setSubmitting(false)
     }
@@ -588,6 +615,8 @@ export function AcquisitionsPage({ initialBatchId = null }) {
 
   // UC-25 §2.2.1 (POL-12): Create catalog record first if title is not yet in catalog
   const openCreateBookModal = (line) => {
+    setModalError(null)
+    setModalAttempted(false)
     setCatalogLine(line)
     setCatalogBookForm({
       title: line.title || '',
@@ -596,14 +625,28 @@ export function AcquisitionsPage({ initialBatchId = null }) {
       category: 'General',
       collection: 'standard',
       replacement_price: 150000,
-      shelf_location: receiveForm.staging_location.trim() || 'STAGING',
+      shelf_location: receiveForm.staging_location.trim(),
     })
   }
 
   const handleCreateBookAndReceive = async (e) => {
     e.preventDefault()
     if (!catalogLine) return
+    const missingTitle = !catalogBookForm.title.trim()
+    const missingAuthors = !catalogBookForm.authors.split(',').map((a) => a.trim()).filter(Boolean).length
+    if (missingTitle || missingAuthors) {
+      setModalAttempted(true)
+      if (missingTitle && missingAuthors) {
+        setModalError('Please enter both the book title and at least one author.')
+      } else if (missingTitle) {
+        setModalError('Please enter a book title before saving.')
+      } else {
+        setModalError('Please enter at least one author before saving.')
+      }
+      return
+    }
     setSubmitting(true)
+    setModalError(null)
     setFeedback(null)
     try {
       const saved = await api.invoke('save-book', {
@@ -613,14 +656,18 @@ export function AcquisitionsPage({ initialBatchId = null }) {
         category: catalogBookForm.category.trim() || 'General',
         collection: catalogBookForm.collection,
         replacement_price: Number(catalogBookForm.replacement_price) || 150000,
-        shelf_location: catalogBookForm.shelf_location.trim() || 'STAGING',
+        shelf_location: catalogBookForm.shelf_location.trim() || null,
         status: 'active',
       })
       const createdBookId = saved?.book?.id || saved?.data?.id || saved?.id || null
       setCatalogLine(null)
+      setModalError(null)
+      setModalAttempted(false)
       await handleReceiveSelectedLine(null, createdBookId)
     } catch (err) {
-      setFeedback({ type: 'error', message: err.message || 'Unable to create catalog record.' })
+      const message = err.message || 'Unable to create catalog record.'
+      setModalError(message)
+      setFeedback({ type: 'error', message })
       setSubmitting(false)
     }
   }
@@ -699,7 +746,7 @@ export function AcquisitionsPage({ initialBatchId = null }) {
               <button
                 type="button"
                 className="acq-btn-danger-outline"
-                onClick={() => { setCancelBatchReason(''); setCancelBatchModal(true) }}
+                onClick={() => { setCancelBatchReason(''); setModalError(null); setModalAttempted(false); setCancelBatchModal(true) }}
               >
                 Cancel Batch
               </button>
@@ -889,7 +936,7 @@ export function AcquisitionsPage({ initialBatchId = null }) {
                       <div className="acq-feedback success" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '4px' }}>
                         <span>✓ Line Received ({selectedDetailLine.qty_expected} {selectedDetailLine.qty_expected === 1 ? 'copy' : 'copies'} activated)</span>
                         <span style={{ fontSize: '12px', fontWeight: 500 }}>
-                          Shelf: {selectedDetailLine.staging_location || 'STAGING'} · {formatDateTime(selectedDetailLine.received_at)}
+                          Shelf: {selectedDetailLine.staging_location || 'Auto-assigned'} · {formatDateTime(selectedDetailLine.received_at)}
                         </span>
                         {selectedDetailLine.discrepancy_note && (
                           <span style={{ fontSize: '12px', fontWeight: 500 }}>Note: {selectedDetailLine.discrepancy_note}</span>
@@ -908,12 +955,12 @@ export function AcquisitionsPage({ initialBatchId = null }) {
 
                           <label style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
                             <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--admin-text-muted)' }}>
-                              Shelf staging location (optional)
+                              Target shelf location (optional)
                             </span>
                             <input
                               type="text"
                               className="acq-input"
-                              placeholder="e.g., Shelf C-12 (Computer Science & Systems)"
+                              placeholder="Leave blank to auto-assign by category"
                               value={receiveForm.staging_location}
                               onChange={(e) => setReceiveForm((f) => ({ ...f, staging_location: e.target.value }))}
                             />
@@ -991,18 +1038,34 @@ export function AcquisitionsPage({ initialBatchId = null }) {
         {/* Uncataloged Book Editor Modal (UC-25 §2.2.1) */}
         {catalogLine && (
           <div className="acq-modal-backdrop" role="dialog" aria-modal="true">
-            <form className="acq-modal" onSubmit={handleCreateBookAndReceive}>
+            <form className="acq-modal" noValidate onSubmit={handleCreateBookAndReceive}>
               <h2>Customize Book Details &amp; Receive</h2>
               <p style={{ margin: 0, fontSize: '13px', color: '#62584f' }}>
                 Set the catalog metadata for <strong>{catalogLine.title}</strong>, then confirm receipt of {catalogLine.qty_expected} {catalogLine.qty_expected === 1 ? 'copy' : 'copies'}.
               </p>
               <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '12.5px', fontWeight: 600 }}>
-                Book Title *
-                <input className="acq-input" required value={catalogBookForm.title} onChange={(e) => setCatalogBookForm((f) => ({ ...f, title: e.target.value }))} />
+                Book Title*
+                <input
+                  className={`acq-input${modalAttempted && !catalogBookForm.title.trim() ? ' is-invalid' : ''}`}
+                  required
+                  value={catalogBookForm.title}
+                  onChange={(e) => {
+                    setCatalogBookForm((f) => ({ ...f, title: e.target.value }))
+                    if (modalError) setModalError(null)
+                  }}
+                />
               </label>
               <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '12.5px', fontWeight: 600 }}>
-                Authors (comma-separated) *
-                <input className="acq-input" required value={catalogBookForm.authors} onChange={(e) => setCatalogBookForm((f) => ({ ...f, authors: e.target.value }))} />
+                Authors (comma-separated)*
+                <input
+                  className={`acq-input${modalAttempted && !catalogBookForm.authors.trim() ? ' is-invalid' : ''}`}
+                  required
+                  value={catalogBookForm.authors}
+                  onChange={(e) => {
+                    setCatalogBookForm((f) => ({ ...f, authors: e.target.value }))
+                    if (modalError) setModalError(null)
+                  }}
+                />
               </label>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
                 <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '12.5px', fontWeight: 600 }}>
@@ -1034,8 +1097,24 @@ export function AcquisitionsPage({ initialBatchId = null }) {
                   />
                 </label>
               </div>
+              {modalError && (
+                <div className="admin-modal-error" role="alert">
+                  {modalError}
+                </div>
+              )}
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '4px' }}>
-                <button type="button" className="acq-btn-outline" disabled={submitting} onClick={() => setCatalogLine(null)}>Cancel</button>
+                <button
+                  type="button"
+                  className="acq-btn-outline"
+                  disabled={submitting}
+                  onClick={() => {
+                    setCatalogLine(null)
+                    setModalError(null)
+                    setModalAttempted(false)
+                  }}
+                >
+                  Cancel
+                </button>
                 <button type="submit" className="acq-btn-primary" disabled={submitting}>
                   {submitting ? 'Saving & Receiving…' : 'Save Book & Receive Line'}
                 </button>
@@ -1047,25 +1126,44 @@ export function AcquisitionsPage({ initialBatchId = null }) {
         {/* Cancel Batch Modal */}
         {cancelBatchModal && (
           <div className="acq-modal-backdrop" role="dialog" aria-modal="true">
-            <form className="acq-modal" onSubmit={handleCancelBatch}>
-              <h2 style={{ color: '#991b1b' }}>Cancel Acquisition Batch</h2>
+            <form className="acq-modal" noValidate onSubmit={handleCancelBatch}>
+              <h2 style={{ color: 'var(--error-red-hover)' }}>Cancel Acquisition Batch</h2>
               <p style={{ margin: 0, fontSize: '13px', color: '#52473f' }}>
                 Cancelling <strong>{selectedBatch.name}</strong> returns all linked suggestions back to Pending Review.
               </p>
               <label style={{ display: 'flex', flexDirection: 'column', gap: '5px', fontSize: '13px', fontWeight: 600 }}>
-                Mandatory Cancellation Reason *
+                Mandatory Cancellation Reason*
                 <textarea
                   required
                   rows={3}
-                  className="acq-textarea"
+                  className={`acq-textarea${modalAttempted && !cancelBatchReason.trim() ? ' is-invalid' : ''}`}
                   placeholder="Explain why this batch is being cancelled..."
                   value={cancelBatchReason}
-                  onChange={(e) => setCancelBatchReason(e.target.value)}
+                  onChange={(e) => {
+                    setCancelBatchReason(e.target.value)
+                    if (modalError) setModalError(null)
+                  }}
                 />
               </label>
+              {modalError && (
+                <div className="admin-modal-error" role="alert">
+                  {modalError}
+                </div>
+              )}
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
-                <button type="button" className="acq-btn-outline" onClick={() => setCancelBatchModal(false)} disabled={submitting}>Keep Batch</button>
-                <button type="submit" className="acq-btn-primary" style={{ background: '#b91c1c' }} disabled={submitting}>
+                <button
+                  type="button"
+                  className="acq-btn-outline"
+                  onClick={() => {
+                    setCancelBatchModal(false)
+                    setModalError(null)
+                    setModalAttempted(false)
+                  }}
+                  disabled={submitting}
+                >
+                  Keep Batch
+                </button>
+                <button type="submit" className="acq-btn-primary" style={{ background: 'var(--error-red)' }} disabled={submitting}>
                   {submitting ? 'Cancelling…' : 'Confirm Cancel Batch'}
                 </button>
               </div>
@@ -1289,7 +1387,7 @@ export function AcquisitionsPage({ initialBatchId = null }) {
                           No draft batch available yet.{' '}
                           <button
                             type="button"
-                            onClick={() => setShowNewBatchModal(true)}
+                            onClick={() => { setModalError(null); setModalAttempted(false); setShowNewBatchModal(true) }}
                             style={{ border: 'none', background: 'transparent', color: '#6e472a', fontWeight: 700, cursor: 'pointer', textDecoration: 'underline', padding: 0 }}
                           >
                             Create a Draft Batch
@@ -1367,20 +1465,28 @@ export function AcquisitionsPage({ initialBatchId = null }) {
                   {selectedGroup.status === 'pending' && (
                     <div className="acq-decision-box">
                       <div className="acq-box-head">
-                        <span>Rejection justification *</span>
+                        <span>Rejection justification*</span>
                       </div>
                       <textarea
                         rows={2}
-                        className="acq-textarea"
+                        className={`acq-textarea${inlineRejectError && !inlineRejectReason.trim() ? ' is-invalid' : ''}`}
                         placeholder="Enter mandatory justification (notifies all requesting students)..."
                         value={inlineRejectReason}
-                        onChange={(e) => setInlineRejectReason(e.target.value)}
+                        onChange={(e) => {
+                          setInlineRejectReason(e.target.value)
+                          if (inlineRejectError) setInlineRejectError(null)
+                        }}
                       />
+                      {inlineRejectError && (
+                        <div className="admin-modal-error" role="alert">
+                          {inlineRejectError}
+                        </div>
+                      )}
                       <button
                         type="button"
                         className="acq-btn-danger-outline"
                         style={{ width: '100%' }}
-                        disabled={submitting || !inlineRejectReason.trim()}
+                        disabled={submitting}
                         onClick={handleRejectGroupInline}
                       >
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -1410,7 +1516,7 @@ export function AcquisitionsPage({ initialBatchId = null }) {
             placeholder="Search acquisition batch by name or ref..."
             scanTitle="Scan batch ref or barcode"
             actions={(
-              <button type="button" className="admin-btn-outline" onClick={() => setShowNewBatchModal(true)}>
+              <button type="button" className="admin-btn-outline" onClick={() => { setModalError(null); setModalAttempted(false); setShowNewBatchModal(true) }}>
                 + Create Batch
               </button>
             )}
@@ -1699,7 +1805,7 @@ export function AcquisitionsPage({ initialBatchId = null }) {
                         type="button"
                         className="acq-btn-danger-outline"
                         style={{ height: '32px', fontSize: '12px' }}
-                        onClick={() => { setCancelBatchReason(''); setCancelBatchModal(true) }}
+                        onClick={() => { setCancelBatchReason(''); setModalError(null); setModalAttempted(false); setCancelBatchModal(true) }}
                       >
                         Cancel Batch
                       </button>
@@ -1715,20 +1821,23 @@ export function AcquisitionsPage({ initialBatchId = null }) {
       {/* Create New Draft Batch Modal */}
       {showNewBatchModal && (
         <div className="acq-modal-backdrop" role="dialog" aria-modal="true">
-          <form className="acq-modal" onSubmit={handleCreateBatch}>
+          <form className="acq-modal" noValidate onSubmit={handleCreateBatch}>
             <h2>Create New Acquisition Batch</h2>
             <p style={{ margin: 0, fontSize: '13px', color: '#62584f' }}>
               Create a named draft batch with an expected fulfillment date. Titles are added directly from student suggestions.
             </p>
             <label style={{ display: 'flex', flexDirection: 'column', gap: '5px', fontSize: '13px', fontWeight: 600 }}>
-              Batch Name *
+              Batch Name*
               <input
                 type="text"
-                className="acq-input"
+                className={`acq-input${modalAttempted && !newBatchForm.name.trim() ? ' is-invalid' : ''}`}
                 required
                 placeholder="e.g., Semester 2, 2026"
                 value={newBatchForm.name}
-                onChange={(e) => setNewBatchForm((f) => ({ ...f, name: e.target.value }))}
+                onChange={(e) => {
+                  setNewBatchForm((f) => ({ ...f, name: e.target.value }))
+                  if (modalError) setModalError(null)
+                }}
               />
             </label>
             <label style={{ display: 'flex', flexDirection: 'column', gap: '5px', fontSize: '13px', fontWeight: 600 }}>
@@ -1740,8 +1849,24 @@ export function AcquisitionsPage({ initialBatchId = null }) {
                 onChange={(e) => setNewBatchForm((f) => ({ ...f, expected_fulfillment_at: e.target.value }))}
               />
             </label>
+            {modalError && (
+              <div className="admin-modal-error" role="alert">
+                {modalError}
+              </div>
+            )}
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
-              <button type="button" className="acq-btn-outline" onClick={() => setShowNewBatchModal(false)} disabled={submitting}>Cancel</button>
+              <button
+                type="button"
+                className="acq-btn-outline"
+                onClick={() => {
+                  setShowNewBatchModal(false)
+                  setModalError(null)
+                  setModalAttempted(false)
+                }}
+                disabled={submitting}
+              >
+                Cancel
+              </button>
               <button type="submit" className="acq-btn-primary" disabled={submitting}>
                 {submitting ? 'Creating…' : 'Create Draft Batch'}
               </button>
@@ -1753,25 +1878,44 @@ export function AcquisitionsPage({ initialBatchId = null }) {
       {/* Cancel Batch Modal */}
       {cancelBatchModal && selectedBatch && (
         <div className="acq-modal-backdrop" role="dialog" aria-modal="true">
-          <form className="acq-modal" onSubmit={handleCancelBatch}>
-            <h2 style={{ color: '#991b1b' }}>Cancel Acquisition Batch</h2>
+          <form className="acq-modal" noValidate onSubmit={handleCancelBatch}>
+            <h2 style={{ color: 'var(--error-red-hover)' }}>Cancel Acquisition Batch</h2>
             <p style={{ margin: 0, fontSize: '13px', color: '#52473f' }}>
               Cancelling <strong>{selectedBatch.name}</strong> will return all linked suggestions back to Pending Review.
             </p>
             <label style={{ display: 'flex', flexDirection: 'column', gap: '5px', fontSize: '13px', fontWeight: 600 }}>
-              Mandatory Cancellation Reason *
+              Mandatory Cancellation Reason*
               <textarea
                 required
                 rows={3}
-                className="acq-textarea"
+                className={`acq-textarea${modalAttempted && !cancelBatchReason.trim() ? ' is-invalid' : ''}`}
                 placeholder="Explain why this acquisition batch is being cancelled..."
                 value={cancelBatchReason}
-                onChange={(e) => setCancelBatchReason(e.target.value)}
+                onChange={(e) => {
+                  setCancelBatchReason(e.target.value)
+                  if (modalError) setModalError(null)
+                }}
               />
             </label>
+            {modalError && (
+              <div className="admin-modal-error" role="alert">
+                {modalError}
+              </div>
+            )}
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
-              <button type="button" className="acq-btn-outline" onClick={() => setCancelBatchModal(false)} disabled={submitting}>Keep Batch</button>
-              <button type="submit" className="acq-btn-primary" style={{ background: '#b91c1c' }} disabled={submitting}>
+              <button
+                type="button"
+                className="acq-btn-outline"
+                onClick={() => {
+                  setCancelBatchModal(false)
+                  setModalError(null)
+                  setModalAttempted(false)
+                }}
+                disabled={submitting}
+              >
+                Keep Batch
+              </button>
+              <button type="submit" className="acq-btn-primary" style={{ background: 'var(--error-red)' }} disabled={submitting}>
                 {submitting ? 'Cancelling…' : 'Confirm Cancel Batch'}
               </button>
             </div>

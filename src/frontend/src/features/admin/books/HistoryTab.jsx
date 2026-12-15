@@ -5,6 +5,7 @@ import { getCachedView, setCachedView } from '../../../lib/viewCache'
 // Side-effect import: also keeps the module order stable for Vite's HMR.
 import './booksIcons'
 import { IconCalendar, IconHistory, IconRefresh } from './booksIcons'
+import { BooksFloatingToast } from './booksComponents'
 import { AdminExportModal, AdminSearchBar, AdminTablePagination, AdminTableToolbar, formatTableCount } from '../components/AdminTableControls'
 import { AdminBookCover } from '../components/AdminBookCover'
 import { AdminTableRowSkeleton } from '../components/AdminSkeletons'
@@ -236,13 +237,6 @@ export function HistoryTab({ onOpenWriteoff, onOpenCatalog, onOpenBatch }) {
         scanTitle="Scan copy barcode or ISBN"
       />
 
-      {feedback && (
-        <div className={`books-alert ${feedback.type === 'error' ? 'danger' : 'success'}`}>
-          <span>{feedback.message}</span>
-          <button type="button" onClick={() => setFeedback(null)}>✕</button>
-        </div>
-      )}
-
       <div className="admin-filter-row">
         <div className="admin-filter-row-group">
           <div className="admin-filter-tabs">
@@ -448,6 +442,7 @@ export function HistoryTab({ onOpenWriteoff, onOpenCatalog, onOpenBatch }) {
           onExportPdf={handleExportPdf}
         />
       )}
+      <BooksFloatingToast feedback={feedback} onDismiss={() => setFeedback(null)} />
     </div>
   )
 }

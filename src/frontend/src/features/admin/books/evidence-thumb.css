@@ -96,7 +96,7 @@
 }
 
 .books-evidence-remove:hover {
-  background: #b91c1c;
+  background: var(--error-red);
   transform: scale(1.06);
 }
 

@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import './admin.css'
 import { supabase } from '../../../lib/supabase'
 import { formatDateTime } from '../../../lib/dateFormat'
+import { getAdminNotificationLink, resolveAdminNotificationLink } from '../../../lib/notificationLinks'
 import { ShelfBookLogo } from '../../reader/catalog/CatalogIcons'
 import {
   IconDashboard,
@@ -60,6 +61,7 @@ export function AdminLayout({ activePage = 'circulation', onNavigate, user, prof
   const [notifFilter, setNotifFilter] = useState('all') // 'all' | 'unread'
   const [notifications, setNotifications] = useState([])
   const [unreadCount, setUnreadCount] = useState(0)
+  const [readyToRestoreCount, setReadyToRestoreCount] = useState(0)
   const [systemOnline, setSystemOnline] = useState(true)
   const [avatarEntry, setAvatarEntry] = useState({ path: '', url: '' })
   const notifRef = useRef(null)
@@ -104,11 +106,35 @@ export function AdminLayout({ activePage = 'circulation', onNavigate, user, prof
     const uid = user?.id || profile?.id
     if (!uid) return undefined
 
+    async function loadReadyToRestoreCount() {
+      const { data: candidates, error: candErr } = await supabase
+        .from('profiles')
+        .select('id')
+        .eq('role', 'student')
+        .eq('status', 'restricted')
+        .eq('debt_outstanding', 0)
+      if (candErr || !active) return
+      const candidateIds = (candidates || []).map((row) => row.id)
+      if (candidateIds.length === 0) {
+        setReadyToRestoreCount(0)
+        return
+      }
+      const { data: unresolvedLost, error: lostErr } = await supabase
+        .from('loan_items')
+        .select('uid')
+        .in('uid', candidateIds)
+        .eq('status', 'lost')
+        .is('lost_resolved_at', null)
+      if (lostErr || !active) return
+      const blockedUids = new Set((unresolvedLost || []).map((row) => row.uid))
+      setReadyToRestoreCount(candidateIds.filter((id) => !blockedUids.has(id)).length)
+    }
+
     async function loadNotificationsAndHealth() {
       const [{ data, error }, { count: unreadTotal }, { error: healthErr }] = await Promise.all([
         supabase
           .from('notifications')
-          .select('id, type, title, body, read_at, created_at')
+          .select('id, type, title, body, ref_type, ref_id, read_at, created_at')
           .eq('uid', uid)
           .order('created_at', { ascending: false })
           .limit(20),
@@ -131,17 +157,46 @@ export function AdminLayout({ activePage = 'circulation', onNavigate, user, prof
     }
 
     loadNotificationsAndHealth()
-    return () => { active = false }
+    loadReadyToRestoreCount()
+    const onRestoreQueueUpdated = () => { loadReadyToRestoreCount() }
+    window.addEventListener('shelfhelp:restore-queue-updated', onRestoreQueueUpdated)
+    return () => {
+      active = false
+      window.removeEventListener('shelfhelp:restore-queue-updated', onRestoreQueueUpdated)
+    }
   }, [user?.id, profile?.id, activePage])
 
   useEffect(() => {
     const uid = user?.id || profile?.id
     if (!uid) return undefined
+    const refreshReadyToRestore = async () => {
+      const { data: candidates, error: candErr } = await supabase
+        .from('profiles')
+        .select('id')
+        .eq('role', 'student')
+        .eq('status', 'restricted')
+        .eq('debt_outstanding', 0)
+      if (candErr) return
+      const candidateIds = (candidates || []).map((row) => row.id)
+      if (candidateIds.length === 0) {
+        setReadyToRestoreCount(0)
+        return
+      }
+      const { data: unresolvedLost, error: lostErr } = await supabase
+        .from('loan_items')
+        .select('uid')
+        .in('uid', candidateIds)
+        .eq('status', 'lost')
+        .is('lost_resolved_at', null)
+      if (lostErr) return
+      const blockedUids = new Set((unresolvedLost || []).map((row) => row.uid))
+      setReadyToRestoreCount(candidateIds.filter((id) => !blockedUids.has(id)).length)
+    }
     const refreshPreview = async () => {
       const [{ data, error }, { count: unreadTotal }] = await Promise.all([
         supabase
           .from('notifications')
-          .select('id, type, title, body, read_at, created_at')
+          .select('id, type, title, body, ref_type, ref_id, read_at, created_at')
           .eq('uid', uid)
           .order('created_at', { ascending: false })
           .limit(20),
@@ -153,6 +208,7 @@ export function AdminLayout({ activePage = 'circulation', onNavigate, user, prof
       ])
       if (!error && Array.isArray(data)) setNotifications(data)
       if (typeof unreadTotal === 'number') setUnreadCount(unreadTotal)
+      refreshReadyToRestore()
     }
     const channel = supabase
       .channel(`admin-notification-badge-${uid}`)
@@ -162,6 +218,11 @@ export function AdminLayout({ activePage = 'circulation', onNavigate, user, prof
         table: 'notifications',
         filter: `uid=eq.${uid}`,
       }, refreshPreview)
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'loan_items',
+      }, refreshReadyToRestore)
       .subscribe()
     return () => { supabase.removeChannel(channel) }
   }, [profile?.id, user?.id])
@@ -200,6 +261,15 @@ export function AdminLayout({ activePage = 'circulation', onNavigate, user, prof
   const openNotificationCenter = () => {
     setNotifOpen(false)
     onNavigate?.('notifications')
+  }
+
+  const handleOpenNotification = async (item) => {
+    if (!item.read_at) markRead(item.id)
+    const link = getAdminNotificationLink(item)
+    if (!link || !onNavigate) return
+    setNotifOpen(false)
+    const target = await resolveAdminNotificationLink(item, supabase)
+    if (target) onNavigate(target.page, target.options)
   }
 
   useEffect(() => {
@@ -261,17 +331,29 @@ export function AdminLayout({ activePage = 'circulation', onNavigate, user, prof
           {navItems.map((item) => {
             const Icon = item.icon
             const isActive = activePage === item.id
+            const showRestoreDot = item.id === 'people' && readyToRestoreCount > 0
+            const navTitle = showRestoreDot
+              ? `${item.label} (${readyToRestoreCount} ready to restore)`
+              : sidebarCollapsed
+                ? item.label
+                : undefined
             return (
               <button
                 key={item.id}
                 type="button"
                 className={`admin-nav-item ${isActive ? 'active' : ''}`}
-                title={sidebarCollapsed ? item.label : undefined}
-                aria-label={item.label}
+                title={navTitle}
+                aria-label={showRestoreDot ? `${item.label}, ${readyToRestoreCount} ready to restore` : item.label}
                 onClick={() => onNavigate && onNavigate(item.id)}
               >
                 <Icon size={15} />
                 <span>{item.label}</span>
+                {showRestoreDot && (
+                  <span
+                    className="admin-notification-dot admin-nav-dot"
+                    aria-hidden="true"
+                  />
+                )}
               </button>
             )
           })}
@@ -282,7 +364,7 @@ export function AdminLayout({ activePage = 'circulation', onNavigate, user, prof
             <span className="admin-system-status-label">{systemOnline ? 'System Online' : 'System Offline'}</span>
             <span
               className="admin-status-dot"
-              style={{ backgroundColor: systemOnline ? '#16a34a' : '#dc2626' }}
+              style={{ backgroundColor: systemOnline ? '#16a34a' : 'var(--error-red)' }}
             />
           </div>
           <button
@@ -381,34 +463,48 @@ export function AdminLayout({ activePage = 'circulation', onNavigate, user, prof
                     </div>
                   ) : (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                      {visibleNotifications.slice(0, 5).map((item) => (
-                        <div
-                          key={item.id}
-                          style={{
-                            padding: '8px 10px',
-                            borderRadius: '6px',
-                            border: '1px solid #ede6db',
-                            background: item.read_at ? '#ffffff' : '#faf6f0',
-                          }}
-                        >
-                          <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px', alignItems: 'flex-start' }}>
-                            <strong style={{ fontSize: '12px', color: '#241e19' }}>{item.title}</strong>
-                            {!item.read_at && (
-                              <button
-                                type="button"
-                                onClick={() => markRead(item.id)}
-                                style={{ border: 'none', background: 'transparent', color: '#6e472a', fontSize: '12px', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' }}
-                              >
-                                Mark read
-                              </button>
-                            )}
-                          </div>
-                          <div style={{ fontSize: '12px', color: '#72685e', marginTop: '3px' }}>{item.body}</div>
-                          <div style={{ fontSize: '12px', color: '#9d9388', marginTop: '4px' }}>
-                            {formatDateTime(item.created_at)}
-                          </div>
-                        </div>
-                      ))}
+                      {visibleNotifications.slice(0, 5).map((item) => {
+                        const link = getAdminNotificationLink(item)
+                        return (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => handleOpenNotification(item)}
+                            className="admin-notif-dropdown-item is-linkable"
+                            style={{
+                              width: '100%',
+                              textAlign: 'left',
+                              font: 'inherit',
+                              padding: '8px 10px',
+                              borderRadius: '6px',
+                              border: '1px solid #ede6db',
+                              background: item.read_at ? '#ffffff' : '#faf6f0',
+                              cursor: 'pointer',
+                            }}
+                          >
+                            <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px', alignItems: 'center' }}>
+                              <strong style={{ fontSize: '12px', color: '#241e19' }}>{item.title}</strong>
+                              {!item.read_at && (
+                                <span
+                                  className="admin-notification-dot"
+                                  aria-label="Unread"
+                                />
+                              )}
+                            </div>
+                            <div style={{ fontSize: '12px', color: '#72685e', marginTop: '3px' }}>{item.body}</div>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', marginTop: '5px' }}>
+                              <span style={{ fontSize: '11.5px', color: '#9d9388' }}>
+                                {formatDateTime(item.created_at)}
+                              </span>
+                              {link && (
+                                <span style={{ fontSize: '11.5px', fontWeight: 700, color: '#6e472a', whiteSpace: 'nowrap' }}>
+                                  {link.label} →
+                                </span>
+                              )}
+                            </div>
+                          </button>
+                        )
+                      })}
                     </div>
                   )}
                 </div>

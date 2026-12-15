@@ -100,7 +100,9 @@ export function CheckoutFlowPage({ profile, user, onBack, onBackToCatalog, onGoT
       setErrorMsg(
         debtOutstanding > 0
           ? `Debt Hold Active: Please settle your outstanding balance (${formatVnd(debtOutstanding)}) before checking out.`
-          : 'Your account is currently restricted. Borrowing is disabled.',
+          : profile?.status === 'restricted'
+            ? 'Your account is restricted and awaiting librarian restoration. Borrowing is temporarily disabled.'
+            : 'Your account is currently inactive. Borrowing is disabled.',
       )
       return
     }
@@ -369,7 +371,7 @@ export function CheckoutFlowPage({ profile, user, onBack, onBackToCatalog, onGoT
             ]}
           >
             {errorMsg && (
-              <p style={{ color: '#a63d28', fontSize: '13px', margin: '0 0 8px' }}>{errorMsg}</p>
+              <p style={{ color: 'var(--error-red)', fontSize: '13px', margin: '0 0 8px' }}>{errorMsg}</p>
             )}
           </AuthErrorModal>
         </main>
@@ -419,9 +421,9 @@ export function CheckoutFlowPage({ profile, user, onBack, onBackToCatalog, onGoT
         {errorMsg && (
           <div
             style={{
-              background: '#f9ece7',
-              border: '1px solid #dfb9aa',
-              color: '#8c3f23',
+              background: 'var(--error-red-bg-strong)',
+              border: '1px solid var(--error-red-soft-border)',
+              color: 'var(--error-red-hover)',
               borderRadius: '12px',
               padding: '11px 14px',
               fontSize: '13px',
@@ -449,11 +451,19 @@ export function CheckoutFlowPage({ profile, user, onBack, onBackToCatalog, onGoT
                   )}
                 </span>
                 <div className="sh-debt-alert-copy">
-                  <strong>{debtOutstanding > 0 ? 'Account under Debt Hold' : 'Account Restricted'}</strong>
+                  <strong>
+                    {debtOutstanding > 0
+                      ? 'Account under Debt Hold'
+                      : profile?.status === 'restricted'
+                        ? 'Pending Account Restoration'
+                        : 'Account Restricted'}
+                  </strong>
                   <p>
                     {debtOutstanding > 0
                       ? `You have outstanding fines totaling ${formatVnd(debtOutstanding)}. Settle your library charges before requesting new books.`
-                      : 'Borrowing is unavailable until the restriction is resolved.'}
+                      : profile?.status === 'restricted'
+                        ? 'Your fines are settled. Borrowing will reopen once library staff verify and restore your account.'
+                        : 'Borrowing is unavailable until the restriction is resolved.'}
                   </p>
                 </div>
                 {debtOutstanding > 0 && onGoToFines && (
@@ -545,16 +555,16 @@ export function CheckoutFlowPage({ profile, user, onBack, onBackToCatalog, onGoT
 
                         {blocked && (
                           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginBottom: '6px' }}>
-                            <span style={{ fontSize: '12px', fontWeight: 700, color: '#8c3f23' }}>
+                            <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--error-red)' }}>
                               ⚠ {lineErr || 'No longer available'}
                             </span>
                             <button
                               type="button"
                               onClick={() => removeFromCart(item.book_id)}
                               style={{
-                                background: '#f9ece7',
-                                border: '1px solid #dfb9aa',
-                                color: '#8c3f23',
+                                background: 'var(--error-red-bg-strong)',
+                                border: '1px solid var(--error-red-soft-border)',
+                                color: 'var(--error-red)',
                                 borderRadius: '6px',
                                 padding: '2px 8px',
                                 fontSize: '11px',

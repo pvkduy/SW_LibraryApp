@@ -157,11 +157,22 @@
   font-size: 11.5px;
 }
 
-.reader-notification-copy > span:last-child {
+.reader-notification-copy > span:nth-child(2) {
   margin-top: 5px;
   color: #6e665e;
   font-size: 13px;
   line-height: 1.45;
+}
+
+.reader-notification-link-cta {
+  margin-top: 7px;
+  color: #6e472a;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.reader-notification-card.is-linkable:hover {
+  border-color: #c8b29b;
 }
 
 .reader-notification-dot {
@@ -227,6 +238,6 @@
 }
 
 .reader-notifications-error {
-  background: #f9ece7;
-  color: #8c3f23;
+  background: var(--error-red-bg-strong);
+  color: var(--error-red-hover);
 }

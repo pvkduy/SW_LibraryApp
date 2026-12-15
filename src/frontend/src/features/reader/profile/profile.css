@@ -412,16 +412,16 @@
 }
 
 .profile-danger-button {
-  border: 1px solid #8c3f23;
-  background: #8c3f23;
+  border: 1px solid var(--error-red);
+  background: var(--error-red);
   color: #fff;
 }
 
 .profile-danger-outline-button {
   width: 100%;
-  border: 1.5px solid #dfb9aa;
+  border: 1.5px solid var(--error-red-soft-border);
   background: #fff;
-  color: #8c3f23;
+  color: var(--error-red);
 }
 
 .profile-quota-count {
@@ -485,10 +485,10 @@
   gap: 10px;
   margin-bottom: 14px;
   padding: 16px 18px;
-  border: 1px solid #dfb9aa;
+  border: 1px solid var(--error-red-soft-border);
   border-radius: 14px;
-  background: #f9ece7;
-  color: #8c3f23;
+  background: var(--error-red-bg-strong);
+  color: var(--error-red);
 }
 
 .profile-debt-alert-icon {
@@ -508,29 +508,29 @@
 }
 
 .profile-quota-card.blocked h2 {
-  color: #8c3f23;
+  color: var(--error-red);
 }
 
 .profile-quota-blocked {
   padding: 3px 9px;
-  border: 1px solid #dfb9aa;
+  border: 1px solid var(--error-red-soft-border);
   border-radius: 999px;
-  background: #f9ece7;
-  color: #8c3f23;
+  background: var(--error-red-bg-strong);
+  color: var(--error-red);
   font-size: 11.5px;
   font-weight: 700;
 }
 
 .profile-quota-card.blocked .profile-quota-track {
-  background: #edd6cc;
+  background: var(--error-red-soft-border);
 }
 
 .profile-quota-card.blocked .profile-quota-track span {
-  background: #8c3f23;
+  background: var(--error-red);
 }
 
 .profile-quota-card.blocked p strong {
-  color: #8c3f23;
+  color: var(--error-red);
 }
 
 .profile-security-card {
@@ -589,10 +589,10 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border: 1.5px solid #dfb9aa;
+  border: 1.5px solid var(--error-red-soft-border);
   border-radius: 12px;
   background: #fff;
-  color: #8c3f23;
+  color: var(--error-red);
   font: inherit;
   font-size: 14px;
   font-weight: 700;
@@ -788,9 +788,9 @@
 }
 
 .profile-message.error {
-  border: 1px solid #dfb9aa;
-  background: #f9ece7;
-  color: #8c3f23;
+  border: 1px solid var(--error-red-soft-border);
+  background: var(--error-red-bg-strong);
+  color: var(--error-red);
 }
 
 .profile-message.success {
@@ -1691,10 +1691,10 @@
 
 .profile-session-row > button {
   padding: 7px 12px;
-  border: 1px solid #dfb9aa;
+  border: 1px solid var(--error-red-soft-border);
   border-radius: 9px;
   background: #fff;
-  color: #8c3f23;
+  color: var(--error-red);
   font: inherit;
   font-size: 12px;
   font-weight: 700;
@@ -1755,8 +1755,8 @@
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: #f9ece7;
-  color: #8c3f23;
+  background: var(--error-red-bg-strong);
+  color: var(--error-red);
 }
 
 .profile-modal-card h2 {

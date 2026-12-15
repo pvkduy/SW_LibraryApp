@@ -69,7 +69,7 @@
 
 .books-btn-danger {
   color: var(--admin-danger);
-  border-color: #fca5a5;
+  border-color: var(--error-red-soft-border);
 }
 
 .books-btn-danger:hover {
@@ -101,7 +101,7 @@
 .books-alert.danger {
   background-color: var(--admin-danger-bg);
   color: var(--admin-danger);
-  border: 1px solid #dfb9aa;
+  border: 1px solid var(--error-red-soft-border);
 }
 
 .books-alert.success {
@@ -292,7 +292,7 @@
   color: var(--admin-text-muted);
 }
 
-.books-copies-cell.tone-danger { color: #991b1b; }
+.books-copies-cell.tone-danger { color: var(--error-red); }
 .books-copies-cell.tone-warn { color: #92400e; }
 .books-copies-cell.tone-success { color: #166534; }
 
@@ -380,7 +380,7 @@
 
 .books-badge.tone-danger {
   background-color: var(--admin-danger-bg);
-  color: #991b1b;
+  color: var(--error-red);
 }
 
 .books-badge.tone-muted {
@@ -913,6 +913,32 @@
   font-size: 13px;
   line-height: 1.5;
   color: var(--admin-text-muted);
+}
+
+.books-detail-desc.clamped {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.books-desc-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 5px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--admin-primary);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.books-desc-toggle:hover {
+  text-decoration: underline;
 }
 
 .books-detail-id {
@@ -1614,7 +1640,7 @@
   margin: 0;
   padding-left: 18px;
   font-size: 12px;
-  color: #991b1b;
+  color: var(--error-red);
 }
 
 .books-import-result {
@@ -1958,9 +1984,9 @@
   margin-top: 4px;
   padding: 1px 7px 1px 5px;
   border-radius: 9999px;
-  background: #f9ece7;
-  color: #8c3f23;
-  box-shadow: inset 0 0 0 1px #dfb9aa;
+  background: var(--error-red-bg-strong);
+  color: var(--error-red);
+  box-shadow: inset 0 0 0 1px var(--error-red-soft-border);
   font-size: 12px;
   font-weight: 700;
 }
@@ -2344,7 +2370,7 @@
   margin-top: 2px;
   font-size: 12px;
   font-weight: 600;
-  color: #b91c1c;
+  color: var(--error-red);
 }
 
 .books-staged-quote {
@@ -2390,8 +2416,8 @@
 }
 
 .books-staged-remove:hover {
-  background: #fef2f2;
-  color: #b91c1c;
+  background: var(--error-red-bg);
+  color: var(--error-red);
 }
 
 .books-staged-remove-inline {
@@ -2884,7 +2910,7 @@
 .books-badge.tone-success { box-shadow: inset 0 0 0 1px #c6e6cc; }
 .books-badge.tone-info { box-shadow: inset 0 0 0 1px #bae6fd; }
 .books-badge.tone-warn { box-shadow: inset 0 0 0 1px #eccfa8; }
-.books-badge.tone-danger { box-shadow: inset 0 0 0 1px #dfb9aa; }
+.books-badge.tone-danger { box-shadow: inset 0 0 0 1px var(--error-red-soft-border); }
 .books-badge.tone-muted { box-shadow: inset 0 0 0 1px #e5e7eb; }
 .books-badge.tone-neutral { box-shadow: inset 0 0 0 1px #e9e1d6; }
 
@@ -2966,9 +2992,64 @@
 }
 
 .books-note.danger {
-  background: #f9ece7;
-  border: 1px solid #dfb9aa;
-  color: #8c3f23;
+  background: var(--error-red-bg-strong);
+  border: 1px solid var(--error-red-soft-border);
+  color: var(--error-red-hover);
+}
+
+/* Archival finalized / cancelled record strip inside Write-Off slip drawer */
+.books-slip-status-strip {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid #e6ddd2;
+  background: #faf7f2;
+  color: #52473f;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.books-slip-status-strip.is-cancelled {
+  border-color: var(--error-red-soft-border);
+  background: #fdf6f4;
+  color: var(--error-red-hover);
+}
+
+.books-slip-status-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: #efe7dc;
+  color: #6e472a;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.books-slip-status-strip.is-cancelled .books-slip-status-icon {
+  background: var(--error-red-bg-strong);
+  color: var(--error-red);
+}
+
+.books-slip-status-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.books-slip-status-copy strong {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #241e19;
+}
+
+.books-slip-status-strip.is-cancelled .books-slip-status-copy strong {
+  color: #7c2d12;
 }
 
 .books-avatar {

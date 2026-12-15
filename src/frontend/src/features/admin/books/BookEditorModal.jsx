@@ -300,7 +300,7 @@ export function BookEditorModal({ book, onClose, onSaved }) {
           </div>
         )}
 
-        <form id="book-editor-form" className="books-modal-body" onSubmit={handleSubmit}>
+        <form id="book-editor-form" className="books-modal-body" noValidate onSubmit={handleSubmit}>
           {activeTab === 'metadata' && (
             <>
               <div className="books-lookup-row">
@@ -325,8 +325,17 @@ export function BookEditorModal({ book, onClose, onSaved }) {
 
               <div className="books-form-grid">
                 <div className="books-field span-2">
-                  <label htmlFor="book-title">Title *</label>
-                  <input id="book-title" value={form.title} onChange={(event) => setField('title', event.target.value)} required />
+                  <label htmlFor="book-title">Title*</label>
+                  <input
+                    id="book-title"
+                    className={feedback?.type === 'error' && !form.title.trim() ? 'is-invalid' : undefined}
+                    value={form.title}
+                    onChange={(event) => {
+                      setField('title', event.target.value)
+                      if (feedback?.type === 'error') setFeedback(null)
+                    }}
+                    required
+                  />
                 </div>
                 <div className="books-field span-2">
                   <label htmlFor="book-authors">Authors</label>
@@ -362,7 +371,7 @@ export function BookEditorModal({ book, onClose, onSaved }) {
                 </div>
                 <div className="books-field">
                   <label htmlFor="book-shelf">Default shelf location</label>
-                  <input id="book-shelf" value={form.shelf_location} onChange={(event) => setField('shelf_location', event.target.value)} placeholder="e.g. CS-A1" />
+                  <input id="book-shelf" value={form.shelf_location} onChange={(event) => setField('shelf_location', event.target.value)} placeholder="Auto-assigned by category if blank" />
                 </div>
                 <div className="books-field span-2">
                   <label htmlFor="book-description">Description</label>

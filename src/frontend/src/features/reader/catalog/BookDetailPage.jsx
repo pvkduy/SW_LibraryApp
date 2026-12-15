@@ -242,10 +242,13 @@ export function BookDetailPage({
   const blockInfo = useMemo(() => {
     if (!book) return null
     if (profile?.status === 'restricted') {
+      const hasUnpaidDebt = Number(profile?.debt_outstanding || 0) > 0
       return {
         kind: 'restricted',
-        title: 'Account Restricted',
-        reason: 'Account restricted — settle unresolved fees first.',
+        title: hasUnpaidDebt ? 'Account Restricted' : 'Pending Account Restoration',
+        reason: hasUnpaidDebt
+          ? 'Account restricted — settle unresolved fees first.'
+          : 'All fines settled — awaiting librarian verification to restore borrowing.',
         infoOnly: false,
       }
     }
@@ -564,7 +567,11 @@ export function BookDetailPage({
                 </p>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px' }}>
                   <StarIcon size={15} />
-                  <strong>{book.rating_avg ? Number(book.rating_avg).toFixed(1) : '—'}</strong>
+                  <strong>
+                    {Number(book.rating_count ?? reviews.length) > 0 && Number(book.rating_avg || 0) > 0
+                      ? Number(book.rating_avg).toFixed(1)
+                      : '—'}
+                  </strong>
                   <span style={{ color: '#82786e' }}>({book.rating_count ?? reviews.length})</span>
                   {book.collection === 'premium' && (
                     <span
@@ -592,7 +599,7 @@ export function BookDetailPage({
                       width: '9px',
                       height: '9px',
                       borderRadius: '50%',
-                      backgroundColor: onShelfCount > 0 ? '#2e6930' : '#8c3f23',
+                      backgroundColor: onShelfCount > 0 ? '#2e6930' : 'var(--error-red)',
                       flexShrink: 0,
                     }}
                   />
@@ -832,7 +839,11 @@ export function BookDetailPage({
               </div>
               <div className="sh-review-summary">
                 <div className="sh-review-score">
-                  <strong>{book.rating_avg ? Number(book.rating_avg).toFixed(1) : '—'}</strong>
+                  <strong>
+                    {Number(book.rating_count ?? reviews.length) > 0 && Number(book.rating_avg || 0) > 0
+                      ? Number(book.rating_avg).toFixed(1)
+                      : '—'}
+                  </strong>
                   <div style={{ display: 'flex', justifyContent: 'center', gap: '2px', margin: '4px 0' }}>
                     {[1, 2, 3, 4, 5].map((s) => (
                       <StarIcon key={s} size={11} />

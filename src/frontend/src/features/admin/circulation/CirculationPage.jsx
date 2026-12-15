@@ -82,7 +82,7 @@ function renderStatusBadge(status) {
   return <span className={`admin-badge ${entry.cls}`}>{entry.label}</span>
 }
 
-export function CirculationPage({ profile, onOpenBooksHistory }) {
+export function CirculationPage({ profile, onOpenBooksHistory, onOpenBooksCopies, onOpenMoney }) {
   const [mainTab, setMainTab] = useState('handover-return') // 'handover-return' | 'counter-payments'
   const [drawerMode, setDrawerMode] = useState('handover') // 'handover' | 'return'
   const [returnWorkstationOpen, setReturnWorkstationOpen] = useState(false)
@@ -139,10 +139,11 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
   const [returnPaymentMethod, setReturnPaymentMethod] = useState('cash') // 'cash' | 'transfer'
   const [returnAmountCollected, setReturnAmountCollected] = useState('')
 
-  // Audited Condition Correction state (UC-21 §3.1 / FR-COND-01)
+  // Audited Condition Correction modal state (UC-21 §3.1 / FR-COND-01)
   const [showCorrectCondition, setShowCorrectCondition] = useState(false)
   const [correctConditionValue, setCorrectConditionValue] = useState('good')
   const [correctConditionReason, setCorrectConditionReason] = useState('')
+  const [correctConditionAttested, setCorrectConditionAttested] = useState(false)
   const [correctConditionError, setCorrectConditionError] = useState('')
 
   // Mark as Lost modal (FR-CIRC-05)
@@ -420,6 +421,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
     setReturnAmountCollected('')
     setShowCorrectCondition(false)
     setCorrectConditionReason('')
+    setCorrectConditionAttested(false)
     setCorrectConditionError('')
   }
 
@@ -857,6 +859,10 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
   // Handle Audited Condition Correction (UC-21 §3.1 / FR-COND-01)
   const handleCorrectReturnCondition = async () => {
     if (!selectedItem || selectedItem.status !== 'returned') return
+    if (!correctConditionAttested) {
+      setCorrectConditionError('Confirm that this is a clerical audit correction before saving.')
+      return
+    }
     if (!correctConditionReason.trim()) {
       setCorrectConditionError('Enter a mandatory reason for this audited condition correction.')
       return
@@ -882,6 +888,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
       })
       setShowCorrectCondition(false)
       setCorrectConditionReason('')
+      setCorrectConditionAttested(false)
       await loadData()
     } catch (err) {
       setCorrectConditionError(err.message)
@@ -915,6 +922,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
       })
       setShowLostModal(false)
       setLostReason('')
+      window.dispatchEvent(new CustomEvent('shelfhelp:restore-queue-updated'))
       await loadData()
     } catch (err) {
       setLostError(err.message)
@@ -952,6 +960,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
       })
       setPaymentAmountCollected('')
       setPaymentNotes('')
+      window.dispatchEvent(new CustomEvent('shelfhelp:restore-queue-updated'))
       await loadData()
     } catch (err) {
       setActionFeedback({ type: 'error', message: err.message })
@@ -1036,7 +1045,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
             <div className="admin-kpi-label">Overdue Alerts</div>
           </div>
           <div className="admin-kpi-bottom">
-            <div className="admin-kpi-value" style={{ color: overdueCount > 0 ? '#dc2626' : '#241e19' }}>
+            <div className="admin-kpi-value" style={{ color: overdueCount > 0 ? 'var(--error-red)' : '#241e19' }}>
               {overdueCount}
             </div>
             <span className="admin-kpi-sub">
@@ -1083,8 +1092,8 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
           style={{
             padding: '10px 14px',
             borderRadius: '8px',
-            backgroundColor: (loadError || actionFeedback?.type === 'error') ? '#fee2e2' : '#dcfce7',
-            color: (loadError || actionFeedback?.type === 'error') ? '#991b1b' : '#166534',
+            backgroundColor: (loadError || actionFeedback?.type === 'error') ? 'var(--error-red-bg-strong)' : '#dcfce7',
+            color: (loadError || actionFeedback?.type === 'error') ? 'var(--error-red-hover)' : '#166534',
             fontWeight: 600,
             fontSize: '14px',
             display: 'flex',
@@ -1301,12 +1310,12 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                             </span>
                           )}
                           {item.status === 'overdue' && (
-                            <span style={{ color: '#dc2626', fontSize: '12px', fontWeight: 600 }}>
+                            <span style={{ color: 'var(--error-red)', fontSize: '12px', fontWeight: 600 }}>
                               Late: {itemDue ? formatDate(itemDue) : 'Overdue'}
                             </span>
                           )}
                           {item.status === 'lost' && (
-                            <span style={{ color: '#dc2626', fontSize: '12px', fontWeight: 600 }}>
+                            <span style={{ color: 'var(--error-red)', fontSize: '12px', fontWeight: 600 }}>
                               Lost: {item.lost_at ? formatDate(item.lost_at) : 'Declared'}
                             </span>
                           )}
@@ -1323,7 +1332,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                         </td>
 
                         <td>
-                          <span style={{ color: getItemOutstanding(item) > 0 ? '#dc2626' : '#72685e', fontWeight: 600 }}>
+                          <span style={{ color: getItemOutstanding(item) > 0 ? 'var(--error-red)' : '#72685e', fontWeight: 600 }}>
                             {getItemOutstanding(item).toLocaleString('vi-VN')}đ
                           </span>
                         </td>
@@ -1424,7 +1433,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                       <div style={{ fontSize: '12px', color: '#72685e', display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
                         <span>{selectedItem.profiles?.student_id || 'No student ID'}</span>
                         <span>·</span>
-                        <span style={{ fontWeight: 600, color: selectedItem.profiles?.status === 'active' ? '#166534' : '#dc2626', textTransform: 'capitalize' }}>
+                        <span style={{ fontWeight: 600, color: selectedItem.profiles?.status === 'active' ? '#166534' : 'var(--error-red)', textTransform: 'capitalize' }}>
                           {selectedItem.profiles?.status || 'Unknown'}
                         </span>
                         {selectedItem.loan_requests?.pickup_code && (
@@ -1438,7 +1447,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
 
                     {/* UC-20 §2.2.1 & §2.2.2 Blocking Warnings */}
                     {handoverPatronBlockedDebt && (
-                      <div style={{ padding: '10px', borderRadius: '6px', background: '#fee2e2', color: '#991b1b', fontSize: '12px', fontWeight: 600 }}>
+                      <div style={{ padding: '10px', borderRadius: '6px', background: 'var(--error-red-bg-strong)', color: 'var(--error-red-hover)', fontSize: '12px', fontWeight: 600 }}>
                         <div>
                           Outstanding debt: {Number(selectedItem.profiles.debt_outstanding).toLocaleString('vi-VN')}đ. Settle outstanding charges first.
                         </div>
@@ -1456,12 +1465,12 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                       </div>
                     )}
                     {handoverPatronInactive && (
-                      <div style={{ padding: '10px', borderRadius: '6px', background: '#fee2e2', color: '#991b1b', fontSize: '12px', fontWeight: 600 }}>
+                      <div style={{ padding: '10px', borderRadius: '6px', background: 'var(--error-red-bg-strong)', color: 'var(--error-red-hover)', fontSize: '12px', fontWeight: 600 }}>
                         Account status is {selectedItem.profiles.status}. Handover is blocked until account is restored to active.
                       </div>
                     )}
                     {isPickupExpired && (
-                      <div style={{ padding: '10px', borderRadius: '6px', background: '#fee2e2', color: '#991b1b', fontSize: '12px', fontWeight: 600 }}>
+                      <div style={{ padding: '10px', borderRadius: '6px', background: 'var(--error-red-bg-strong)', color: 'var(--error-red-hover)', fontSize: '12px', fontWeight: 600 }}>
                         Pickup deadline passed ({formatDateTime(selectedItem.pickup_deadline)}). Request has expired.
                       </div>
                     )}
@@ -1474,7 +1483,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                         <span
                           style={{
                             fontWeight: 700,
-                            color: handoverPatronBlockedDebt ? '#dc2626' : '#166534',
+                            color: handoverPatronBlockedDebt ? 'var(--error-red)' : '#166534',
                           }}
                         >
                           {handoverPatronBlockedDebt
@@ -1544,7 +1553,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                             />
                           </div>
                           {handoverBarcodeMismatch && (
-                            <div style={{ marginTop: '5px', color: '#dc2626', fontSize: '12px', fontWeight: 600 }}>
+                            <div style={{ marginTop: '5px', color: 'var(--error-red)', fontSize: '12px', fontWeight: 600 }}>
                               Scanned copy {handoverScanBarcode.trim()} does not match staged copy {selectedItem.copies.barcode} for this title.
                             </div>
                           )}
@@ -1604,7 +1613,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                             Change: {(Number(handoverFeeCollected || 0) - handoverFeeRequired).toLocaleString('vi-VN')}đ
                           </div>
                         ) : (
-                          <div style={{ marginTop: '4px', fontSize: '12px', color: '#dc2626', fontWeight: 600 }}>
+                          <div style={{ marginTop: '4px', fontSize: '12px', color: 'var(--error-red)', fontWeight: 600 }}>
                             Collected amount must be at least {handoverFeeRequired.toLocaleString('vi-VN')}đ.
                           </div>
                         )}
@@ -1786,79 +1795,6 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                       ) : (
                         <div style={{ fontSize: '12px', color: '#9d9388' }}>No return evidence photos attached.</div>
                       )}
-
-                      {/* UC-21 §3.1 / FR-COND-01 Audited Condition Correction */}
-                      <div style={{ marginTop: '10px', paddingTop: '8px', borderTop: '1px solid #ede6db' }}>
-                        {!showCorrectCondition ? (
-                          <button
-                            type="button"
-                            className="admin-btn-outline"
-                            style={{ width: '100%', justifyContent: 'center', fontSize: '12px' }}
-                            onClick={() => {
-                              setCorrectConditionValue(selectedItem.condition_in || 'good')
-                              setCorrectConditionReason('')
-                              setCorrectConditionError('')
-                              setShowCorrectCondition(true)
-                            }}
-                          >
-                            Correct Recorded Condition
-                          </button>
-                        ) : (
-                          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                            <div style={{ fontSize: '12px', color: '#92400e', background: '#fef3c7', padding: '6px 8px', borderRadius: '6px' }}>
-                              Audited correction (logged to <code>audit_logs</code>). Loan remains <strong>Returned</strong> and existing charges are not auto-modified.
-                            </div>
-                            <label className="admin-damage-tier-control">
-                              <span>Corrected condition</span>
-                              <select
-                                value={correctConditionValue}
-                                onChange={(e) => setCorrectConditionValue(e.target.value)}
-                              >
-                                <option value="good">Good</option>
-                                <option value="fair">Fair</option>
-                                <option value="poor">Poor</option>
-                                <option value="damaged">Damaged</option>
-                              </select>
-                            </label>
-                            <label className="admin-condition-label" htmlFor="correct-condition-reason">
-                              Mandatory correction reason *
-                            </label>
-                            <textarea
-                              id="correct-condition-reason"
-                              rows="2"
-                              className="admin-return-condition-notes"
-                              placeholder="Explain why the recorded return condition is being corrected..."
-                              value={correctConditionReason}
-                              onChange={(e) => setCorrectConditionReason(e.target.value)}
-                            />
-                            {correctConditionError && (
-                              <div style={{ fontSize: '12px', color: '#dc2626', fontWeight: 600 }}>
-                                {correctConditionError}
-                              </div>
-                            )}
-                            <div style={{ display: 'flex', gap: '6px' }}>
-                              <button
-                                type="button"
-                                className="admin-btn-outline"
-                                style={{ flex: 1, justifyContent: 'center', fontSize: '12px' }}
-                                disabled={actionLoading}
-                                onClick={() => setShowCorrectCondition(false)}
-                              >
-                                Cancel
-                              </button>
-                              <button
-                                type="button"
-                                className="admin-btn-primary"
-                                style={{ flex: 1, justifyContent: 'center', fontSize: '12px' }}
-                                disabled={actionLoading}
-                                onClick={handleCorrectReturnCondition}
-                              >
-                                {actionLoading ? 'Saving...' : 'Save Audit Correction'}
-                              </button>
-                            </div>
-                          </div>
-                        )}
-                      </div>
                     </div>
 
                     <div className="admin-drawer-box">
@@ -1889,6 +1825,23 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                     >
                       <IconReturn size={14} /> Process Another Return
                     </button>
+
+                    {/* UC-21 §3.1 / FR-COND-01 Secondary Clerical Audit Correction Trigger */}
+                    <div className="admin-audit-footer-link-wrap">
+                      <button
+                        type="button"
+                        className="admin-audit-footer-link"
+                        onClick={() => {
+                          setCorrectConditionValue(selectedItem.condition_in || 'good')
+                          setCorrectConditionReason('')
+                          setCorrectConditionAttested(false)
+                          setCorrectConditionError('')
+                          setShowCorrectCondition(true)
+                        }}
+                      >
+                        Record clerical condition correction…
+                      </button>
+                    </div>
                   </>
                 )}
 
@@ -1949,7 +1902,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                           </div>
                           <div className="admin-context-dates" style={{ marginTop: '8px' }}>
                             <span>Replacement Value: <strong>{replacementPrice.toLocaleString('vi-VN')}đ</strong></span>
-                            <span style={{ color: returnOverdueDays > 0 ? '#dc2626' : '#166534', fontWeight: 600 }}>
+                            <span style={{ color: returnOverdueDays > 0 ? 'var(--error-red)' : '#166534', fontWeight: 600 }}>
                               {returnOverdueDays > 0 ? `${returnOverdueDays} ${returnOverdueDays === 1 ? 'day' : 'days'} overdue` : '0 days — On time'}
                             </span>
                           </div>
@@ -2069,11 +2022,10 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
 
                       {requiresDamageDecision && (
                         <div style={{ marginTop: '8px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                          <div style={{ display: 'flex', gap: '6px' }}>
+                          <div className="admin-drawer-toggle-row">
                             <button
                               type="button"
                               className={`admin-pill-btn ${returnDamageMode === 'tier' ? 'active' : ''}`}
-                              style={{ fontSize: '12px', padding: '3px 8px' }}
                               onClick={() => setReturnDamageMode('tier')}
                             >
                               Standard Tier
@@ -2081,7 +2033,6 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                             <button
                               type="button"
                               className={`admin-pill-btn ${returnDamageMode === 'custom' ? 'active' : ''}`}
-                              style={{ fontSize: '12px', padding: '3px 8px' }}
                               onClick={() => setReturnDamageMode('custom')}
                             >
                               Custom Amount
@@ -2223,11 +2174,10 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
 
                       {totalReturnDueNow > 0 && (
                         <div style={{ marginTop: '8px', paddingTop: '8px', borderTop: '1px solid #ede6db', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                          <div style={{ display: 'flex', gap: '6px' }}>
+                          <div className="admin-drawer-toggle-row">
                             <button
                               type="button"
                               className={`admin-pill-btn ${returnSettleNow ? 'active' : ''}`}
-                              style={{ flex: 1, justifyContent: 'center', fontSize: '12px' }}
                               onClick={() => {
                                 setReturnSettleNow(true)
                                 if (Number(returnAmountCollected || 0) < totalReturnDueNow) {
@@ -2240,7 +2190,6 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                             <button
                               type="button"
                               className={`admin-pill-btn ${!returnSettleNow ? 'active' : ''}`}
-                              style={{ flex: 1, justifyContent: 'center', fontSize: '12px' }}
                               onClick={() => setReturnSettleNow(false)}
                             >
                               Defer Payment (Debt Hold)
@@ -2257,11 +2206,10 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                                 <div className="admin-condition-label" style={{ marginBottom: '4px' }}>
                                   Counter Payment Method
                                 </div>
-                                <div style={{ display: 'flex', gap: '6px' }}>
+                                <div className="admin-drawer-toggle-row">
                                   <button
                                     type="button"
                                     className={`admin-pill-btn ${returnPaymentMethod === 'cash' ? 'active' : ''}`}
-                                    style={{ flex: 1, justifyContent: 'center', fontSize: '12px', padding: '4px 8px' }}
                                     onClick={() => setReturnPaymentMethod('cash')}
                                   >
                                     Cash
@@ -2269,7 +2217,6 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                                   <button
                                     type="button"
                                     className={`admin-pill-btn ${returnPaymentMethod === 'transfer' ? 'active' : ''}`}
-                                    style={{ flex: 1, justifyContent: 'center', fontSize: '12px', padding: '4px 8px' }}
                                     onClick={() => {
                                       setReturnPaymentMethod('transfer')
                                       setReturnAmountCollected(String(totalReturnDueNow))
@@ -2319,7 +2266,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                                       Change: {(Number(returnAmountCollected || 0) - totalReturnDueNow).toLocaleString('vi-VN')}đ
                                     </div>
                                   ) : (
-                                    <div style={{ fontSize: '12px', color: '#dc2626', fontWeight: 600 }}>
+                                    <div style={{ fontSize: '12px', color: 'var(--error-red)', fontWeight: 600 }}>
                                       Enter at least {totalReturnDueNow.toLocaleString('vi-VN')}đ to settle now.
                                     </div>
                                   )}
@@ -2358,9 +2305,9 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                           style={{
                             width: '100%',
                             justifyContent: 'center',
-                            borderColor: '#dc2626',
-                            color: '#dc2626',
-                            background: '#fff5f5',
+                            borderColor: 'var(--error-red-soft-border)',
+                            color: 'var(--error-red)',
+                            background: 'var(--error-red-bg)',
                           }}
                           onClick={() => {
                             setLostReason('')
@@ -2455,7 +2402,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                         </td>
 
                         <td>
-                          <div style={{ fontWeight: 600, color: chg.type === 'overdue_fine' ? '#dc2626' : '#241e19', textTransform: 'capitalize' }}>
+                          <div style={{ fontWeight: 600, color: chg.type === 'overdue_fine' ? 'var(--error-red)' : '#241e19', textTransform: 'capitalize' }}>
                             {chg.type.replaceAll('_', ' ')}
                           </div>
                           <div style={{ fontSize: '12px', color: '#72685e' }}>{chg.notes || 'Counter charge'}</div>
@@ -2479,7 +2426,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                         </td>
 
                         <td>
-                          <span style={{ fontWeight: 700, color: chg.type === 'overdue_fine' ? '#dc2626' : '#241e19' }}>
+                          <span style={{ fontWeight: 700, color: chg.type === 'overdue_fine' ? 'var(--error-red)' : '#241e19' }}>
                             {Number(chg.amount).toLocaleString('vi-VN')}đ
                           </span>
                         </td>
@@ -2627,6 +2574,156 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
         </>
       )}
 
+      {/* Clerical Audit Condition Correction Modal (UC-21 §3.1 / FR-COND-01) */}
+      {showCorrectCondition && selectedItem && selectedItem.status === 'returned' && (
+        <div
+          className="people-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Clerical Condition Audit Correction"
+          onClick={() => !actionLoading && setShowCorrectCondition(false)}
+        >
+          <div className="people-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="people-modal-header">
+              <div>
+                <h2 className="people-modal-title">Clerical Condition Audit Correction</h2>
+                <p className="people-modal-sub">
+                  {selectedItem.books?.title || 'Book'} {selectedItem.copies?.barcode ? `(${selectedItem.copies.barcode})` : ''}
+                </p>
+              </div>
+              <button
+                type="button"
+                className="admin-drawer-close"
+                aria-label="Close"
+                onClick={() => !actionLoading && setShowCorrectCondition(false)}
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
+            </div>
+
+            <div className="people-modal-body">
+              <div className="people-safeguard-box">
+                <strong>Clerical log correction only:</strong> Updates the recorded return condition and writes an entry to{' '}
+                <code>audit_logs</code>. It does <strong>not</strong> alter copy shelf status, create damage fees, or penalize the student.
+                {(onOpenBooksCopies || onOpenMoney) && (
+                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '8px' }}>
+                    {onOpenBooksCopies && (
+                      <button
+                        type="button"
+                        className="admin-btn-outline"
+                        style={{ fontSize: '12px', padding: '4px 10px' }}
+                        onClick={() => {
+                          setShowCorrectCondition(false)
+                          onOpenBooksCopies()
+                        }}
+                      >
+                        Update Copy Status in Books →
+                      </button>
+                    )}
+                    {onOpenMoney && (
+                      <button
+                        type="button"
+                        className="admin-btn-outline"
+                        style={{ fontSize: '12px', padding: '4px 10px' }}
+                        onClick={() => {
+                          setShowCorrectCondition(false)
+                          onOpenMoney()
+                        }}
+                      >
+                        Adjust Charges in Money →
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              <div className="people-modal-panel-white">
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12.5px', color: '#52473f', marginBottom: '4px' }}>
+                  <span>Recorded condition at return:</span>
+                  <strong style={{ textTransform: 'capitalize' }}>{selectedItem.condition_in || 'good'}</strong>
+                </div>
+
+                <div className="people-modal-field">
+                  <label htmlFor="modal-correct-condition">Corrected condition*</label>
+                  <select
+                    id="modal-correct-condition"
+                    className={correctConditionError && correctConditionValue === (selectedItem.condition_in || 'good') ? 'is-invalid' : undefined}
+                    value={correctConditionValue}
+                    onChange={(e) => {
+                      setCorrectConditionValue(e.target.value)
+                      if (correctConditionError) setCorrectConditionError('')
+                    }}
+                  >
+                    <option value="good">Good</option>
+                    <option value="fair">Fair</option>
+                    <option value="poor">Poor</option>
+                    <option value="damaged">Damaged</option>
+                  </select>
+                </div>
+
+                <div className="people-modal-field">
+                  <label htmlFor="correct-condition-reason">Mandatory audit reason*</label>
+                  <textarea
+                    id="correct-condition-reason"
+                    rows="3"
+                    maxLength={280}
+                    className={correctConditionError && !correctConditionReason.trim() ? 'is-invalid' : undefined}
+                    placeholder="Explain the clerical entry mistake being corrected..."
+                    value={correctConditionReason}
+                    onChange={(e) => {
+                      setCorrectConditionReason(e.target.value)
+                      if (correctConditionError) setCorrectConditionError('')
+                    }}
+                  />
+                </div>
+
+                <label className={`people-attest-box${correctConditionError && !correctConditionAttested ? ' is-invalid' : ''}`}>
+                  <input
+                    type="checkbox"
+                    checked={correctConditionAttested}
+                    onChange={(e) => {
+                      setCorrectConditionAttested(e.target.checked)
+                      if (correctConditionError) setCorrectConditionError('')
+                    }}
+                  />
+                  <span>
+                    <strong>Audit Attestation*</strong> — I confirm this is a clerical log correction only and does not replace copy-status or billing workflows.
+                  </span>
+                </label>
+
+                {correctConditionError && (
+                  <div className="admin-modal-error" role="alert">
+                    {correctConditionError}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="people-modal-footer">
+              <button
+                type="button"
+                className="admin-btn-outline"
+                disabled={actionLoading}
+                onClick={() => setShowCorrectCondition(false)}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="admin-btn-primary"
+                disabled={actionLoading}
+                onClick={handleCorrectReturnCondition}
+              >
+                {actionLoading ? 'Saving…' : 'Save Audit Correction'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Mark as Lost Confirmation Modal (FR-CIRC-05) */}
       {showLostModal && selectedItem && (
         <div
@@ -2655,14 +2752,14 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
             }}
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 style={{ margin: '0 0 8px', fontSize: '18px', color: '#dc2626' }}>
+            <h3 style={{ margin: '0 0 8px', fontSize: '18px', color: 'var(--error-red-hover)' }}>
               Mark Loan &amp; Copy as Lost
             </h3>
             <p style={{ margin: '0 0 12px', fontSize: '13px', color: '#52473f' }}>
               Declaring <strong>{selectedItem.books?.title}</strong> ({selectedItem.copies?.barcode}) as lost for{' '}
               <strong>{selectedItem.profiles?.full_name}</strong> will apply these consequences:
             </p>
-            <ul style={{ margin: '0 0 14px', paddingLeft: '18px', fontSize: '13px', color: '#7f1d1d', lineHeight: 1.5 }}>
+            <ul style={{ margin: '0 0 14px', paddingLeft: '18px', fontSize: '13px', color: 'var(--error-red-hover)', lineHeight: 1.5 }}>
               <li>Loan item &amp; physical copy status will transition to <strong>Lost</strong>.</li>
               <li>Student account will be set to <strong>Restricted</strong>.</li>
               <li>
@@ -2672,25 +2769,29 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
             </ul>
 
             {lostError && (
-              <div style={{ marginBottom: '10px', padding: '8px 10px', borderRadius: '6px', background: '#fee2e2', color: '#991b1b', fontSize: '12px', fontWeight: 600 }}>
+              <div className="admin-modal-error" role="alert" style={{ marginBottom: '10px' }}>
                 {lostError}
               </div>
             )}
 
             <label htmlFor="mark-lost-reason" style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '6px' }}>
-              Mandatory reason *
+              Mandatory reason*
             </label>
             <textarea
               id="mark-lost-reason"
               rows="3"
               placeholder="e.g. Patron reported book lost during transit..."
               value={lostReason}
-              onChange={(e) => setLostReason(e.target.value)}
+              onChange={(e) => {
+                setLostReason(e.target.value)
+                if (lostError) setLostError('')
+              }}
               style={{
                 width: '100%',
                 padding: '8px',
                 borderRadius: '6px',
-                border: '1px solid #dcd3c5',
+                border: lostError && !lostReason.trim() ? '1px solid var(--error-red-border)' : '1px solid #dcd3c5',
+                backgroundColor: lostError && !lostReason.trim() ? 'var(--error-red-bg)' : undefined,
                 fontSize: '13px',
                 boxSizing: 'border-box',
                 fontFamily: 'inherit',
@@ -2712,7 +2813,7 @@ export function CirculationPage({ profile, onOpenBooksHistory }) {
                 disabled={actionLoading}
                 onClick={handleConfirmMarkLost}
                 style={{
-                  background: '#dc2626',
+                  background: 'var(--error-red)',
                   color: '#ffffff',
                   border: 'none',
                   borderRadius: '6px',

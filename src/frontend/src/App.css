@@ -37,7 +37,7 @@ button {
 }
 
 .app .error {
-  color: #c0392b;
+  color: var(--error-red);
 }
 
 .app ul {

@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react'
 import { api } from '../../../lib/api'
 import { IconDownload } from './booksIcons'
+import { BooksFloatingToast } from './booksComponents'
 import {
   IMPORT_TEMPLATE,
   buildImportPreview,
@@ -211,13 +212,6 @@ export function ImportTab({ onImported }) {
           <span>Rows whose ISBN already exists in the catalog add copies to the existing title.</span>
         </div>
 
-        {feedback && (
-          <div className={`books-alert ${feedback.type === 'error' ? 'danger' : 'success'}`}>
-            <span>{feedback.message}</span>
-            <button type="button" onClick={() => setFeedback(null)}>✕</button>
-          </div>
-        )}
-
         {preview && preview.errors.length > 0 && (
           <div className="books-table-scroll">
             <table className="admin-table books-table import-errors-table">
@@ -327,6 +321,7 @@ export function ImportTab({ onImported }) {
       >
         {busy ? 'Importing…' : 'Confirm Import'}
       </button>
+      <BooksFloatingToast feedback={feedback} onDismiss={() => setFeedback(null)} />
     </div>
   )
 }

@@ -120,9 +120,9 @@
 }
 
 .acq-feedback.error {
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  color: #991b1b;
+  background: var(--error-red-bg);
+  border: 1px solid var(--error-red-soft-border);
+  color: var(--error-red-hover);
 }
 
 /* Search & Action Strip */
@@ -233,10 +233,10 @@
 .acq-btn-danger-outline {
   min-height: 38px;
   padding: 8px 14px;
-  border: 1px solid #f0b8b8;
+  border: 1px solid var(--error-red-soft-border);
   border-radius: 9px;
   background: #ffffff;
-  color: #b91c1c;
+  color: var(--error-red);
   font-size: 13px;
   font-weight: 600;
   line-height: 1.3;
@@ -255,8 +255,8 @@
 }
 
 .acq-btn-danger-outline:hover:not(:disabled) {
-  background: #fef2f2;
-  border-color: #dc2626;
+  background: var(--error-red-bg);
+  border-color: var(--error-red-border);
 }
 
 .acq-btn-danger-outline:disabled {

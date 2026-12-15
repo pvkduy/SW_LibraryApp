@@ -34,7 +34,7 @@ export function AuthConfirmModal({
           <button
             type="button"
             className="auth-btn-primary"
-            style={{ marginTop: 0, flex: 1, height: '42px', fontSize: '14px', backgroundColor: '#c85a3e' }}
+            style={{ marginTop: 0, flex: 1, height: '42px', fontSize: '14px', backgroundColor: 'var(--error-red)' }}
             onClick={onConfirm}
           >
             {confirmText}

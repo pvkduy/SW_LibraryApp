@@ -786,7 +786,7 @@ export function AssistantPage({
                           </div>
                         </div>
                         {renameError && (
-                          <span style={{ color: '#8c3f23', fontSize: '11px' }}>{renameError}</span>
+                          <span style={{ color: 'var(--error-red)', fontSize: '11px' }}>{renameError}</span>
                         )}
                       </form>
                     ) : (
@@ -929,10 +929,12 @@ export function AssistantPage({
                         </div>
                       )}
 
-                      {!isStreaming && meta.no_match && (
+                      {!isStreaming && (meta.no_match || meta.suggest_acquisition) && (
                         <div className="sh-ai-suggest-box sh-ai-extras-in">
                           <span style={{ fontSize: '12.5px', color: '#5b5046' }}>
-                            Want the library to acquire books on this topic?
+                            {meta.no_match
+                              ? 'Want the library to acquire books on this topic?'
+                              : 'These are the closest matches in our catalog — didn’t find the exact book you need?'}
                           </span>
                           <button
                             type="button"

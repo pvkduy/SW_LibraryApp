@@ -68,7 +68,12 @@ export function FinesPage({
   const [selectedReceipt, setSelectedReceipt] = useState(null)
   const [inlineCheckoutCharges, setInlineCheckoutCharges] = useState(null)
   const [activeTab, setActiveTab] = useState(initialTab) // unpaid | history
+  const [unresolvedLostCount, setUnresolvedLostCount] = useState(0)
   const finesTabsSlider = useSlidingIndicator(activeTab, `${charges.length}:${receipts.length}`)
+
+  useEffect(() => {
+    setActiveTab(initialTab)
+  }, [initialTab])
 
   const loadData = async ({ silent = false } = {}) => {
     if (!silent && getCachedView(cacheKey) === undefined) setLoading(true)
@@ -76,7 +81,7 @@ export function FinesPage({
       const { data: { user: authUser } } = await supabase.auth.getUser()
       if (!authUser) return
 
-      const [{ data: chData }, { data: rcData }] = await Promise.all([
+      const [{ data: chData }, { data: rcData }, { count: lostCount }] = await Promise.all([
         supabase
           .from('charges')
           .select(`
@@ -122,6 +127,12 @@ export function FinesPage({
           .select('*')
           .eq('uid', authUser.id)
           .order('created_at', { ascending: false }),
+        supabase
+          .from('loan_items')
+          .select('id', { count: 'exact', head: true })
+          .eq('uid', authUser.id)
+          .eq('status', 'lost')
+          .is('lost_resolved_at', null),
       ])
 
       const nextCharges = chData || []
@@ -129,6 +140,7 @@ export function FinesPage({
       setCachedView(`reader:fines:${authUser.id}`, { charges: nextCharges, receipts: nextReceipts })
       setCharges(nextCharges)
       setReceipts(nextReceipts)
+      setUnresolvedLostCount(lostCount || 0)
     } catch (err) {
       console.error('Error loading fines:', err)
     } finally {
@@ -210,8 +222,8 @@ export function FinesPage({
         </div>
       )}
 
-      {/* Unified Debt Hold Banner (matches Profile, no Pay button) */}
-      {totalUnpaid > 0 && (
+      {/* Unified Debt Hold / Pending Restoration Banner */}
+      {totalUnpaid > 0 ? (
         <section className="sh-debt-alert" role="alert">
           <span className="sh-debt-alert-icon" aria-hidden="true">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -220,15 +232,43 @@ export function FinesPage({
             </svg>
           </span>
           <div className="sh-debt-alert-copy">
-            <strong>Account under Debt Hold</strong>
-            <p>Pay fines to remove debt hold and restore access to services.</p>
+            <strong>{profile?.status === 'restricted' ? 'Account Restricted' : 'Account under Debt Hold'}</strong>
+            <p>
+              {profile?.status === 'restricted'
+                ? 'Settle your unpaid charges and lost-book cases to become eligible for account restoration.'
+                : 'Pay fines to remove debt hold and restore access to services.'}
+            </p>
           </div>
           <div className="sh-debt-alert-aside">
             <span>Total due</span>
             <strong>{formatVnd(totalUnpaid)}</strong>
           </div>
         </section>
-      )}
+      ) : profile?.status === 'restricted' && !loading ? (
+        <section
+          className={`sh-debt-alert ${unresolvedLostCount === 0 ? 'is-info' : ''}`}
+          role="status"
+        >
+          <span className="sh-debt-alert-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v6l4 2" />
+            </svg>
+          </span>
+          <div className="sh-debt-alert-copy">
+            <strong>
+              {unresolvedLostCount === 0
+                ? 'All Charges Settled · Pending Librarian Review'
+                : 'Account Restricted'}
+            </strong>
+            <p>
+              {unresolvedLostCount === 0
+                ? 'Your balance is 0₫ and all lost-book cases are resolved. Library staff have been notified to verify and restore your account.'
+                : 'You still have an unresolved lost-book case. Return the book or settle its replacement fee at the desk.'}
+            </p>
+          </div>
+        </section>
+      ) : null}
 
       <div className="reader-tabs has-ink" role="tablist" ref={finesTabsSlider.containerRef}>
         <span className="reader-tab-ink" ref={finesTabsSlider.indicatorRef} aria-hidden="true" />

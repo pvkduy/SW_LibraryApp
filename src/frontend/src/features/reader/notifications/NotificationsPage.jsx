@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../../../lib/supabase'
 import { getCachedView, setCachedView } from '../../../lib/viewCache'
+import { getReaderNotificationLink } from '../../../lib/notificationLinks'
 import { BellIcon } from '../catalog/CatalogIcons'
 import { NotificationsSkeleton } from '../components/ReaderSkeletons'
 import './notifications.css'
@@ -20,7 +21,7 @@ function relativeTime(value) {
   return `${days}d ago`
 }
 
-export function ReaderNotificationsPage({ user, initialFilter = 'all', onFilterChange }) {
+export function ReaderNotificationsPage({ user, initialFilter = 'all', onFilterChange, onOpenNotification }) {
   const [filter, setFilter] = useState(initialFilter)
   const [page, setPage] = useState(1)
   const cacheKey = user?.id ? `reader:notifications:${user.id}:${filter}:${page}` : ''
@@ -47,7 +48,7 @@ export function ReaderNotificationsPage({ user, initialFilter = 'all', onFilterC
     const from = (page - 1) * PAGE_SIZE
     let query = supabase
       .from('notifications')
-      .select('id, type, title, body, read_at, created_at', { count: 'exact' })
+      .select('id, type, title, body, ref_type, ref_id, read_at, created_at', { count: 'exact' })
       .eq('uid', user.id)
       .order('created_at', { ascending: false })
       .range(from, from + PAGE_SIZE - 1)
@@ -135,21 +136,28 @@ export function ReaderNotificationsPage({ user, initialFilter = 'all', onFilterC
           error ? null : (
             <div className="reader-notifications-empty"><BellIcon size={28} /><strong>{filter === 'unread' ? 'You have no unread notifications.' : 'You are all caught up!'}</strong><span>No notifications to show.</span></div>
           )
-        ) : notifications.map((item) => (
-          <button
-            type="button"
-            key={item.id}
-            className={`reader-notification-card ${item.read_at ? '' : 'unread'}`}
-            onClick={() => !item.read_at && markRead(item.id)}
-          >
-            <span className="reader-notification-icon"><BellIcon size={18} /></span>
-            <span className="reader-notification-copy">
-              <span><strong>{item.title}</strong><time>{relativeTime(item.created_at)}</time></span>
-              <span>{item.body}</span>
-            </span>
-            {!item.read_at && <span className="reader-notification-dot" aria-label="Unread" />}
-          </button>
-        ))}
+        ) : notifications.map((item) => {
+          const link = getReaderNotificationLink(item)
+          return (
+            <button
+              type="button"
+              key={item.id}
+              className={`reader-notification-card ${item.read_at ? '' : 'unread'} ${link ? 'is-linkable' : ''}`}
+              onClick={() => {
+                if (!item.read_at) markRead(item.id)
+                if (link && onOpenNotification) onOpenNotification(item)
+              }}
+            >
+              <span className="reader-notification-icon"><BellIcon size={18} /></span>
+              <span className="reader-notification-copy">
+                <span><strong>{item.title}</strong><time>{relativeTime(item.created_at)}</time></span>
+                <span>{item.body}</span>
+                {link && <span className="reader-notification-link-cta">{link.label} →</span>}
+              </span>
+              {!item.read_at && <span className="reader-notification-dot" aria-label="Unread" />}
+            </button>
+          )
+        })}
       </div>
       {notifications.length > 0 && (
         <div className="reader-notifications-pagination">

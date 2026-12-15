@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '../../../lib/api'
+import { BooksFloatingToast } from './booksComponents'
 import { AdminFilterSelect, AdminSearchBar, AdminTablePagination, AdminTableToolbar, formatTableCount } from '../components/AdminTableControls'
 import { AdminBookCover } from '../components/AdminBookCover'
 import { AdminTableRowSkeleton } from '../components/AdminSkeletons'
@@ -47,6 +48,7 @@ export function CopiesTab({ focusBookId, onClearFocus }) {
   const [feedback, setFeedback] = useState(null)
   const [targetStatus, setTargetStatus] = useState('available')
   const [reason, setReason] = useState('')
+  const [reasonError, setReasonError] = useState('')
   const [destinationShelf, setDestinationShelf] = useState('')
   const [saving, setSaving] = useState(false)
   const [history, setHistory] = useState([])
@@ -161,9 +163,11 @@ export function CopiesTab({ focusBookId, onClearFocus }) {
     if (!selected) {
       setHistory([])
       setReason('')
+      setReasonError('')
       return
     }
     setReason('')
+    setReasonError('')
     setDestinationShelf(selected.shelf_location ?? '')
     if (selected.status === 'lost') setTargetStatus('found')
     else if (['available', 'damaged', 'under_repair'].includes(selected.status)) setTargetStatus(selected.status)
@@ -234,9 +238,11 @@ export function CopiesTab({ focusBookId, onClearFocus }) {
   const handleStatusSave = async () => {
     if (!selected) return
     if (!reason.trim()) {
+      setReasonError('Please enter a mandatory reason for this status change.')
       toast('A mandatory reason is required for a status change.', 'error')
       return
     }
+    setReasonError('')
     if (isNoOpTarget(selected, targetStatus) && !shelfChanged) {
       setFeedback({ type: 'error', message: `Copy ${selected.barcode} is ${currentStatusLabel(selected.status)} — pick a different status to change it.` })
       return
@@ -293,13 +299,6 @@ export function CopiesTab({ focusBookId, onClearFocus }) {
         ariaLabel="Look up copies by barcode, title or ISBN"
         scanTitle="Scan copy barcode or ISBN"
       />
-
-      {feedback && (
-        <div className={`books-alert ${feedback.type === 'error' ? 'danger' : 'success'}`}>
-          <span>{feedback.message}</span>
-          <button type="button" onClick={() => setFeedback(null)}>✕</button>
-        </div>
-      )}
 
       <div className="admin-filter-row">
         <div className="admin-filter-row-group">
@@ -497,15 +496,24 @@ export function CopiesTab({ focusBookId, onClearFocus }) {
               </div>
 
               <div className="books-field">
-                <label htmlFor="status-reason">Mandatory reason for status change *</label>
+                <label htmlFor="status-reason">Mandatory reason for status change*</label>
                 <textarea
                   id="status-reason"
                   rows="3"
+                  className={reasonError && !reason.trim() ? 'is-invalid' : undefined}
                   value={reason}
-                  onChange={(event) => setReason(event.target.value)}
+                  onChange={(event) => {
+                    setReason(event.target.value)
+                    if (reasonError) setReasonError('')
+                  }}
                   placeholder="Describe the inspection finding and the action taken…"
                 />
                 <div className="books-hint">{reason.length}/280 characters</div>
+                {reasonError && (
+                  <div className="admin-modal-error" role="alert" style={{ marginTop: '6px' }}>
+                    {reasonError}
+                  </div>
+                )}
               </div>
 
               <div className="books-detail-actions-stacked">
@@ -514,6 +522,7 @@ export function CopiesTab({ focusBookId, onClearFocus }) {
                   className="admin-btn-outline"
                   onClick={() => {
                     setReason('')
+                    setReasonError('')
                     setTargetStatus(selected.status === 'lost' ? 'found' : selected.status)
                     setDestinationShelf(copyShelf(selected, selected.books))
                   }}
@@ -559,6 +568,7 @@ export function CopiesTab({ focusBookId, onClearFocus }) {
           </aside>
         )}
       </div>
+      <BooksFloatingToast feedback={feedback} onDismiss={() => setFeedback(null)} />
     </div>
   )
 }

@@ -23,6 +23,7 @@ import {
   IconPrinter,
   IconSearch,
 } from './booksIcons'
+import { BooksFloatingToast } from './booksComponents'
 import { EvidenceThumb } from './EvidenceThumb'
 import { AdminSearchBar, AdminTablePagination, AdminTableToolbar, formatTableCount } from '../components/AdminTableControls'
 import { AdminDrawerSkeleton, AdminTableSkeleton } from '../components/AdminSkeletons'
@@ -849,22 +850,30 @@ export function WriteoffsTab({ focusSlipId, onClearFocusSlip, onOpenCopies }) {
                 </div>
 
               {isCompleted && (
-                <div className="books-note success" role="status">
-                  <IconLock size={15} aria-hidden="true" />
-                  <span>
-                    <strong>Immutable:</strong> completed on {formatDateTime(selectedSlip.completed_at)}. Edit and delete controls
-                    are disabled.
+                <div className="books-slip-status-strip is-finalized" role="status">
+                  <span className="books-slip-status-icon" aria-hidden="true">
+                    <IconLock size={14} />
                   </span>
+                  <div className="books-slip-status-copy">
+                    <strong>Finalized record</strong>
+                    <span>
+                      Completed on {formatDateTime(selectedSlip.completed_at)}. Locked for archival compliance — print or export below.
+                    </span>
+                  </div>
                 </div>
               )}
 
               {isCancelled && (
-                <div className="books-note danger" role="status">
-                  <IconClose size={15} aria-hidden="true" />
-                  <span>
-                    <strong>Cancelled:</strong> {selectedSlip.cancellation_reason || 'No cancellation reason recorded'}
-                    {' '}(on {formatDateTime(selectedSlip.cancelled_at)}).
+                <div className="books-slip-status-strip is-cancelled" role="status">
+                  <span className="books-slip-status-icon" aria-hidden="true">
+                    <IconClose size={14} />
                   </span>
+                  <div className="books-slip-status-copy">
+                    <strong>Cancelled slip</strong>
+                    <span>
+                      {selectedSlip.cancellation_reason || 'No cancellation reason recorded'} · Cancelled on {formatDateTime(selectedSlip.cancelled_at)}.
+                    </span>
+                  </div>
                 </div>
               )}
 
@@ -1347,27 +1356,7 @@ export function WriteoffsTab({ focusSlipId, onClearFocusSlip, onOpenCopies }) {
         />
       )}
 
-      {feedback && (
-        <div className="admin-floating-toast-wrap" role="status" aria-live="polite">
-          <div className={`admin-floating-toast ${feedback.type === 'error' ? 'is-error' : 'is-success'}`}>
-            <span className="admin-floating-toast-copy">
-              {feedback.type === 'error' ? <IconAlert size={15} aria-hidden="true" /> : <IconCheckCircle size={15} aria-hidden="true" />}
-              <span>{feedback.message}</span>
-            </span>
-            <button
-              type="button"
-              className="admin-floating-toast-close"
-              aria-label="Dismiss notification"
-              onClick={() => setFeedback(null)}
-            >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <line x1="18" y1="6" x2="6" y2="18" />
-                <line x1="6" y1="6" x2="18" y2="18" />
-              </svg>
-            </button>
-          </div>
-        </div>
-      )}
+      <BooksFloatingToast feedback={feedback} onDismiss={() => setFeedback(null)} />
     </div>
   )
 }

@@ -315,7 +315,7 @@ export function DashboardPage() {
                 <span className="anly-kpi-label">Overdue Count</span>
               </div>
               <div className="anly-kpi-bottom">
-                <span className="anly-kpi-value" style={{ color: overdueCount > 0 ? '#b91c1c' : '#241e19' }}>
+                <span className="anly-kpi-value" style={{ color: overdueCount > 0 ? 'var(--error-red)' : '#241e19' }}>
                   {overdueCount.toLocaleString('vi-VN')}
                 </span>
                 <span className="anly-kpi-sub">{overdueSharePct}% of loans</span>
@@ -328,7 +328,7 @@ export function DashboardPage() {
                 <span className="anly-kpi-label">Fines Collected</span>
               </div>
               <div className="anly-kpi-bottom">
-                <span className="anly-kpi-value" style={{ color: finesCollected < 0 ? '#b91c1c' : '#241e19' }}>
+                <span className="anly-kpi-value" style={{ color: finesCollected < 0 ? 'var(--error-red)' : '#241e19' }}>
                   {formatVnd(finesCollected)}
                 </span>
                 <span className="anly-kpi-sub">{formatRevenueShare(finesCollected)}</span>
@@ -341,7 +341,7 @@ export function DashboardPage() {
                 <span className="anly-kpi-label">Membership Revenue</span>
               </div>
               <div className="anly-kpi-bottom">
-                <span className="anly-kpi-value" style={{ color: membershipRevenue < 0 ? '#b91c1c' : '#241e19' }}>
+                <span className="anly-kpi-value" style={{ color: membershipRevenue < 0 ? 'var(--error-red)' : '#241e19' }}>
                   {formatVnd(membershipRevenue)}
                 </span>
                 <span className="anly-kpi-sub">{formatRevenueShare(membershipRevenue)}</span>
@@ -354,7 +354,7 @@ export function DashboardPage() {
                 <span className="anly-kpi-label">Premium Loan Revenue</span>
               </div>
               <div className="anly-kpi-bottom">
-                <span className="anly-kpi-value" style={{ color: premiumRevenue < 0 ? '#b91c1c' : '#241e19' }}>
+                <span className="anly-kpi-value" style={{ color: premiumRevenue < 0 ? 'var(--error-red)' : '#241e19' }}>
                   {formatVnd(premiumRevenue)}
                 </span>
                 <span className="anly-kpi-sub">{formatRevenueShare(premiumRevenue)}</span>
