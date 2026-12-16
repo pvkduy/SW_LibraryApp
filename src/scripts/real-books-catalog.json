@@ -47,7 +47,7 @@
     "source": "open_library"
   },
   {
-    "title": "Advances in Computers, Volume 49 (Advances in Computers)",
+    "title": "Advances in Computers, Volume 49",
     "authors": [
       "Marvin V. Zelkowitz",
       "Marshall C. Yovits"
@@ -71,7 +71,7 @@
     "source": "open_library"
   },
   {
-    "title": "Numerical methods for engineers",
+    "title": "Numerical Methods for Engineers",
     "authors": [
       "Steven C. Chapra",
       "Raymond P. Canale"
@@ -95,7 +95,7 @@
     "source": "open_library"
   },
   {
-    "title": "Classical and object-oriented software engineering",
+    "title": "Classical and Object-Oriented Software Engineering",
     "authors": [
       "Stephen R. Schach"
     ],
@@ -118,7 +118,7 @@
     "source": "open_library"
   },
   {
-    "title": "The art of doing science and engineering",
+    "title": "The Art of Doing Science and Engineering",
     "authors": [
       "Richard Hamming",
       "Bret Victor"
@@ -142,7 +142,7 @@
     "source": "open_library"
   },
   {
-    "title": "Object-oriented software construction",
+    "title": "Object-Oriented Software Construction",
     "authors": [
       "Bertrand Meyer"
     ],
@@ -257,7 +257,7 @@
     "source": "open_library"
   },
   {
-    "title": "Verification of computer codes in computational science and engineering",
+    "title": "Verification of Computer Codes in Computational Science and Engineering",
     "authors": [
       "Patrick M. Knupp",
       "Patrick Knupp",
@@ -282,7 +282,7 @@
     "source": "open_library"
   },
   {
-    "title": "Data structures and algorithms in C++",
+    "title": "Data Structures and Algorithms in C++",
     "authors": [
       "Adam Drozdek"
     ],
@@ -305,7 +305,7 @@
     "source": "open_library"
   },
   {
-    "title": "Data structures and algorithms in Java",
+    "title": "Data Structures and Algorithms in Java",
     "authors": [
       "Michael T. Goodrich",
       "Roberto Tamassia"
@@ -352,7 +352,7 @@
     "source": "open_library"
   },
   {
-    "title": "Beginning programming for dummies",
+    "title": "Beginning Programming for Dummies",
     "authors": [
       "Wallace Wang",
       "Olivier Engler"
@@ -423,7 +423,7 @@
     "source": "open_library"
   },
   {
-    "title": "Computer science",
+    "title": "Computer Science",
     "authors": [
       "J. Glenn Brookshear",
       "Brookshear"
@@ -544,301 +544,7 @@
     "source": "open_library"
   },
   {
-    "title": "Giáo trình Cấu trúc dữ liệu và Giải thuật",
-    "authors": [
-      "Đỗ Xuân Lôi"
-    ],
-    "isbn13": "9786049101014",
-    "publisher": "NXB Đại học Quốc gia Hà Nội",
-    "year": 2020,
-    "pages": 344,
-    "language": "Vietnamese",
-    "category": "Computer Science",
-    "field": "Thuật toán & Cấu trúc dữ liệu",
-    "keywords": [
-      "cấu trúc dữ liệu",
-      "giải thuật",
-      "lập trình",
-      "tối ưu"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Từ điển tin học Anh - Việt 2016",
-    "authors": [
-      "Đông Yên"
-    ],
-    "isbn13": "9781537189550",
-    "publisher": "Nhà xuất bản Tổng hợp TP.HCM",
-    "year": 2016,
-    "pages": 776,
-    "language": "Vietnamese",
-    "category": "Computer Science",
-    "field": "Công nghệ Thông tin",
-    "keywords": [
-      "điễn",
-      "tin",
-      "học",
-      "anh",
-      "việt"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Giáo trình Nhập môn Lập trình C++",
-    "authors": [
-      "Phạm Văn Ất"
-    ],
-    "isbn13": "9786049101021",
-    "publisher": "NXB Bách Khoa Hà Nội",
-    "year": 2021,
-    "pages": 412,
-    "language": "Vietnamese",
-    "category": "Computer Science",
-    "field": "Lập trình cơ bản",
-    "keywords": [
-      "lập trình",
-      "c++",
-      "hướng đối tượng",
-      "phần mềm"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Giáo trình Cơ sở dữ liệu quan hệ",
-    "authors": [
-      "Nguyễn Bá Tường"
-    ],
-    "isbn13": "9786049101038",
-    "publisher": "NXB Đại học Quốc gia TP.HCM",
-    "year": 2020,
-    "pages": 320,
-    "language": "Vietnamese",
-    "category": "Computer Science",
-    "field": "Cơ sở dữ liệu",
-    "keywords": [
-      "cơ sở dữ liệu",
-      "sql",
-      "thiết kế",
-      "truy vấn"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Giáo trình Hệ điều hành máy tính",
-    "authors": [
-      "Trần Hạnh Nhi",
-      "Lê Khắc Nhiên Ân"
-    ],
-    "isbn13": "9786049101045",
-    "publisher": "NXB Đại học Quốc gia TP.HCM",
-    "year": 2019,
-    "pages": 368,
-    "language": "Vietnamese",
-    "category": "Computer Science",
-    "field": "Hệ điều hành",
-    "keywords": [
-      "hệ điều hành",
-      "tiến trình",
-      "bộ nhớ",
-      "lập lịch"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Nửa thế kỷ công nghệ thông tin Việt Nam",
-    "authors": [
-      "Lê Thắng Thái"
-    ],
-    "isbn13": "9786047760305",
-    "publisher": "Nhà xuất bản Thế giới",
-    "year": 2019,
-    "pages": 642,
-    "language": "Vietnamese",
-    "category": "Computer Science",
-    "field": "Công nghệ Thông tin",
-    "keywords": [
-      "nửa",
-      "công",
-      "nghệ",
-      "thông",
-      "tin"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Sách trắng công nghệ thông tin và truyền thông Việt Nam 2020",
-    "authors": [
-      "Vietnam. Bộ thông tin và truyền thông"
-    ],
-    "isbn13": "9786048051044",
-    "publisher": "Nhà xuất bản Thông tin và truyền thông",
-    "year": 2021,
-    "pages": 91,
-    "language": "Vietnamese",
-    "category": "Computer Science",
-    "field": "Công nghệ Thông tin",
-    "keywords": [
-      "sách",
-      "trắng",
-      "công",
-      "nghệ",
-      "thông"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Sách trắng công nghệ thông tin và truyền thông Việt Nam 2019",
-    "authors": [
-      "Vietnam. Bộ thông tin và truyền thông"
-    ],
-    "isbn13": "9786048043353",
-    "publisher": "Nhà xuất bản Thông tin và truyền thông",
-    "year": 2019,
-    "pages": 85,
-    "language": "Vietnamese",
-    "category": "Computer Science",
-    "field": "Công nghệ Thông tin",
-    "keywords": [
-      "sách",
-      "trắng",
-      "công",
-      "nghệ",
-      "thông"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Sách trắng công nghệ thông tin và truyền thông Việt Nam 2018",
-    "authors": [
-      "Vietnam. Bộ thông tin và truyền thông"
-    ],
-    "isbn13": "9786048034009",
-    "publisher": "Nhà xuất bản Thông tin và truyền thông",
-    "year": 2019,
-    "pages": 77,
-    "language": "Vietnamese",
-    "category": "Computer Science",
-    "field": "Công nghệ Thông tin",
-    "keywords": [
-      "sách",
-      "trắng",
-      "công",
-      "nghệ",
-      "thông"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Ứng dụng công nghệ thông tin trong sản xuất kinh doanh",
-    "authors": [
-      "Vietnam. Tổng cục thống kê"
-    ],
-    "isbn13": "9786047511730",
-    "publisher": "Nhà xuất bản Thống kê",
-    "year": 2019,
-    "pages": 191,
-    "language": "Vietnamese",
-    "category": "Computer Science",
-    "field": "Công nghệ Thông tin",
-    "keywords": [
-      "ứng",
-      "dụng",
-      "công",
-      "nghệ",
-      "thông"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Việt Nam thời chuyển đổi số",
-    "authors": [
-      "Hiệp hội phần mè̂m và dịch vụ công nghệ thông tin Việt Nam"
-    ],
-    "isbn13": "9786047761975",
-    "publisher": "Nhà xuất bản Thế giới",
-    "year": 2019,
-    "pages": 520,
-    "language": "Vietnamese",
-    "category": "Computer Science",
-    "field": "Công nghệ Thông tin",
-    "keywords": [
-      "việt",
-      "nam",
-      "thời",
-      "chuyển",
-      "đổi"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Giáo trình Mạng máy tính và Giao thức",
-    "authors": [
-      "Nguyễn Thúc Hải"
-    ],
-    "isbn13": "9786049101052",
-    "publisher": "NXB Giáo dục Việt Nam",
-    "year": 2021,
-    "pages": 392,
-    "language": "Vietnamese",
-    "category": "Computer Science",
-    "field": "Mạng máy tính",
-    "keywords": [
-      "mạng máy tính",
-      "giao thức",
-      "tcp/ip",
-      "định tuyến"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Nhập môn Trí tuệ nhân tạo và Học máy",
-    "authors": [
-      "Từ Minh Phương"
-    ],
-    "isbn13": "9786049101069",
-    "publisher": "NXB Thông tin và Truyền thông",
-    "year": 2022,
-    "pages": 356,
-    "language": "Vietnamese",
-    "category": "Computer Science",
-    "field": "Trí tuệ nhân tạo",
-    "keywords": [
-      "trí tuệ nhân tạo",
-      "học máy",
-      "dữ liệu",
-      "mô hình"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Quantum cosmology",
+    "title": "Quantum Cosmology",
     "authors": [
       "Li Zhi Fang",
       "Remo Ruffini"
@@ -885,7 +591,7 @@
     "source": "open_library"
   },
   {
-    "title": "Planck scale effects in astrophysics and cosmology",
+    "title": "Planck Scale Effects in Astrophysics and Cosmology",
     "authors": [
       "Giovanni Amelino-Camelia",
       "Jurek Kowalski-Glikman"
@@ -933,7 +639,7 @@
     "source": "open_library"
   },
   {
-    "title": "Theoretical and Observational Cosmology (NATO Science Series C: (closed))",
+    "title": "Theoretical and Observational Cosmology",
     "authors": [
       "Marc Lachièze-Rey"
     ],
@@ -956,7 +662,7 @@
     "source": "open_library"
   },
   {
-    "title": "Elements of Newtonian mechanics",
+    "title": "Elements of Newtonian Mechanics",
     "authors": [
       "J. M. Knudsen",
       "Jens M. Knudsen",
@@ -1004,7 +710,7 @@
     "source": "open_library"
   },
   {
-    "title": "Krylov solvers for linear algebraic systems",
+    "title": "Krylov Solvers for Linear Algebraic Systems",
     "authors": [
       "Charles George Broyden",
       "Maria Teresa Vespucci"
@@ -1028,7 +734,7 @@
     "source": "open_library"
   },
   {
-    "title": "Differential equations, dynamical systems, and an introduction to chaos",
+    "title": "Differential Equations, Dynamical Systems, and an Introduction to Chaos",
     "authors": [
       "Morris W. Hirsch",
       "Morris W. Hirsch",
@@ -1053,7 +759,7 @@
     "source": "open_library"
   },
   {
-    "title": "Convolution operators and factorization of almost periodic matrix functions",
+    "title": "Convolution Operators and Factorization of Almost Periodic Matrix Functions",
     "authors": [
       "Albrecht Böttcher",
       "Yuri I. Karlovich",
@@ -1078,7 +784,7 @@
     "source": "open_library"
   },
   {
-    "title": "Physics for scientists and engineers with modern physics",
+    "title": "Physics for Scientists and Engineers with Modern Physics",
     "authors": [
       "Douglas C. Giancoli"
     ],
@@ -1101,7 +807,7 @@
     "source": "open_library"
   },
   {
-    "title": "Quantum gravity, quantum cosmology, and Lorentzian geometries",
+    "title": "Quantum Gravity, Quantum Cosmology, and Lorentzian Geometries",
     "authors": [
       "Giampiero Esposito"
     ],
@@ -1124,7 +830,7 @@
     "source": "open_library"
   },
   {
-    "title": "Quantum cosmology and baby universes",
+    "title": "Quantum Cosmology and Baby Universes",
     "authors": [
       "Jerusalem Winter School for Theoretical Physics. (7th 1989-1990 Jerusalem)",
       "S. Coleman",
@@ -1149,7 +855,7 @@
     "source": "open_library"
   },
   {
-    "title": "Relativistic cosmology",
+    "title": "Relativistic Cosmology",
     "authors": [
       "George F. R. Ellis"
     ],
@@ -1172,7 +878,7 @@
     "source": "open_library"
   },
   {
-    "title": "Lost in math",
+    "title": "Lost in Math",
     "authors": [
       "Sabine Hossenfelder"
     ],
@@ -1218,7 +924,7 @@
     "source": "open_library"
   },
   {
-    "title": "Relativistic astrophysics and cosmology",
+    "title": "Relativistic Astrophysics and Cosmology",
     "authors": [
       "Peter Höyng"
     ],
@@ -1333,298 +1039,6 @@
     "source": "open_library"
   },
   {
-    "title": "Giáo trình Giải tích hàm một biến và nhiều biến",
-    "authors": [
-      "Nguyễn Đình Trí",
-      "Tạ Văn Đĩnh"
-    ],
-    "isbn13": "9786049102011",
-    "publisher": "NXB Giáo dục Việt Nam",
-    "year": 2020,
-    "pages": 428,
-    "language": "Vietnamese",
-    "category": "Science",
-    "field": "Toán giải tích",
-    "keywords": [
-      "giải tích",
-      "toán học",
-      "vi phân",
-      "tích phân"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Giáo trình Đại số tuyến tính ứng dụng",
-    "authors": [
-      "Nguyễn Hữu Việt Hưng"
-    ],
-    "isbn13": "9786049102028",
-    "publisher": "NXB Đại học Quốc gia Hà Nội",
-    "year": 2021,
-    "pages": 312,
-    "language": "Vietnamese",
-    "category": "Science",
-    "field": "Đại số tuyến tính",
-    "keywords": [
-      "đại số tuyến tính",
-      "ma trận",
-      "không gian vector",
-      "toán học"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Tâm bệnh học",
-    "authors": [
-      "Toàn Phạm"
-    ],
-    "isbn13": "9781450777834",
-    "publisher": "Toàn Phạm",
-    "year": 2011,
-    "pages": 404,
-    "language": "Vietnamese",
-    "category": "Science",
-    "field": "Toán học & Vật lý",
-    "keywords": [
-      "tâm",
-      "bệnh",
-      "học",
-      "psychiatry",
-      "mental"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Giáo trình Xác suất và Thống kê toán học",
-    "authors": [
-      "Đào Hữu Hồ"
-    ],
-    "isbn13": "9786049102035",
-    "publisher": "NXB Đại học Quốc gia Hà Nội",
-    "year": 2019,
-    "pages": 296,
-    "language": "Vietnamese",
-    "category": "Science",
-    "field": "Xác suất & Thống kê",
-    "keywords": [
-      "xác suất",
-      "thống kê",
-      "phân phối",
-      "kiểm định"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Vật lý đại cương: Cơ học và Nhiệt học",
-    "authors": [
-      "Lương Duyên Bình"
-    ],
-    "isbn13": "9786049102042",
-    "publisher": "NXB Giáo dục Việt Nam",
-    "year": 2020,
-    "pages": 360,
-    "language": "Vietnamese",
-    "category": "Science",
-    "field": "Vật lý đại cương",
-    "keywords": [
-      "vật lý",
-      "cơ học",
-      "nhiệt động lực học",
-      "đại cương"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Vật lý đại cương: Điện học và Quang học",
-    "authors": [
-      "Lương Duyên Bình",
-      "Dư Trí Công"
-    ],
-    "isbn13": "9786049102059",
-    "publisher": "NXB Giáo dục Việt Nam",
-    "year": 2020,
-    "pages": 384,
-    "language": "Vietnamese",
-    "category": "Science",
-    "field": "Vật lý đại cương",
-    "keywords": [
-      "vật lý",
-      "điện từ học",
-      "quang học",
-      "sóng"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Cơ học lượng tử cơ sở",
-    "authors": [
-      "Đào Vọng Đức"
-    ],
-    "isbn13": "9786049102066",
-    "publisher": "NXB Đại học Quốc gia Hà Nội",
-    "year": 2018,
-    "pages": 304,
-    "language": "Vietnamese",
-    "category": "Science",
-    "field": "Vật lý lượng tử",
-    "keywords": [
-      "lượng tử",
-      "vật lý",
-      "hàm sóng",
-      "nguyên tử"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Nhập môn Phương pháp tính và Tối ưu số",
-    "authors": [
-      "Tạ Văn Đĩnh"
-    ],
-    "isbn13": "9786049102073",
-    "publisher": "NXB Giáo dục Việt Nam",
-    "year": 2019,
-    "pages": 272,
-    "language": "Vietnamese",
-    "category": "Science",
-    "field": "Toán ứng dụng",
-    "keywords": [
-      "phương pháp tính",
-      "giải số",
-      "nội suy",
-      "toán học"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Thiên văn học phổ thông và Hệ Mặt Trời",
-    "authors": [
-      "Nguyễn Quang Riệu"
-    ],
-    "isbn13": "9786049102080",
-    "publisher": "NXB Trẻ",
-    "year": 2018,
-    "pages": 264,
-    "language": "Vietnamese",
-    "category": "Science",
-    "field": "Thiên văn học",
-    "keywords": [
-      "thiên văn",
-      "vũ trụ",
-      "hành tinh",
-      "vật lý thiên văn"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Toán rời rạc ứng dụng trong tin học",
-    "authors": [
-      "Nguyễn Đức Nghĩa",
-      "Nguyễn Tô Thành"
-    ],
-    "isbn13": "9786049102097",
-    "publisher": "NXB Đại học Quốc gia Hà Nội",
-    "year": 2021,
-    "pages": 336,
-    "language": "Vietnamese",
-    "category": "Science",
-    "field": "Toán rời rạc",
-    "keywords": [
-      "toán rời rạc",
-      "đồ thị",
-      "tổ hợp",
-      "logic"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Phương trình vi phân và Hệ động lực",
-    "authors": [
-      "Phạm Phu"
-    ],
-    "isbn13": "9786049102103",
-    "publisher": "NXB Giáo dục Việt Nam",
-    "year": 2019,
-    "pages": 288,
-    "language": "Vietnamese",
-    "category": "Science",
-    "field": "Toán giải tích",
-    "keywords": [
-      "vi phân",
-      "hệ động lực",
-      "toán học",
-      "mô hình"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Vũ Trụ Từ Hư Không",
-    "authors": [
-      "Dong Dong Yen"
-    ],
-    "isbn13": "9781981985289",
-    "publisher": "CreateSpace Independent Publishing Platform",
-    "year": 2017,
-    "pages": 244,
-    "language": "Vietnamese",
-    "category": "Science",
-    "field": "Toán học & Vật lý",
-    "keywords": [
-      "trụ",
-      "không",
-      "toán học",
-      "vật lý",
-      "thống kê"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Cuốn Sách Lớn đầu tiên của tớ",
-    "authors": [
-      "Catherine D. Hughes"
-    ],
-    "isbn13": "9786042011853",
-    "publisher": "Nhà xuất bản Tổng hợp TP.HCM",
-    "year": 2015,
-    "pages": 127,
-    "language": "Vietnamese",
-    "category": "Science",
-    "field": "Toán học & Vật lý",
-    "keywords": [
-      "cuốn",
-      "sách",
-      "lớn",
-      "đầu",
-      "tiên"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
     "title": "The Psychology of Everyday Things",
     "authors": [
       "Donald A. Norman"
@@ -1648,7 +1062,7 @@
     "source": "open_library"
   },
   {
-    "title": "The psychology of decision making",
+    "title": "The Psychology of Decision Making",
     "authors": [
       "Lee Roy Beach",
       "Lee R. (Roy) Beach",
@@ -1721,7 +1135,7 @@
     "source": "open_library"
   },
   {
-    "title": "Resource-allocation behavior",
+    "title": "Resource-Allocation Behavior",
     "authors": [
       "Harvey J. Langholtz",
       "Antoinette T. Marty",
@@ -1885,7 +1299,7 @@
     "source": "open_library"
   },
   {
-    "title": "A course in behavioral economics",
+    "title": "A Course in Behavioral Economics",
     "authors": [
       "Erik Angner"
     ],
@@ -1908,7 +1322,7 @@
     "source": "open_library"
   },
   {
-    "title": "Handbook of behavioral economics",
+    "title": "Handbook of Behavioral Economics",
     "authors": [
       "Benjamin Gilad",
       "Stanley Kaish"
@@ -1932,7 +1346,7 @@
     "source": "open_library"
   },
   {
-    "title": "Psychological foundations of marketing",
+    "title": "Psychological Foundations of Marketing",
     "authors": [
       "Allan J. Kimmel"
     ],
@@ -2003,7 +1417,7 @@
     "source": "open_library"
   },
   {
-    "title": "Behavioral finance and investor types",
+    "title": "Behavioral Finance and Investor Types",
     "authors": [
       "Michael M. Pompian"
     ],
@@ -2026,30 +1440,7 @@
     "source": "open_library"
   },
   {
-    "title": "Why smart people make big money mistakes--and how to correct them",
-    "authors": [
-      "Gary Belsky"
-    ],
-    "isbn13": "9780684844930",
-    "publisher": "Simon & Schuster",
-    "year": 1999,
-    "pages": 220,
-    "language": "English",
-    "category": "Non-Fiction",
-    "field": "Personal Finance",
-    "keywords": [
-      "why",
-      "smart",
-      "people",
-      "make",
-      "big"
-    ],
-    "description": "",
-    "cover_path": "https://covers.openlibrary.org/b/id/6797994-L.jpg",
-    "source": "open_library"
-  },
-  {
-    "title": "Modern developments in behavioral economics",
+    "title": "Modern Developments in Behavioral Economics",
     "authors": [
       "J. Malcolm Dowling",
       "John Malcolm Dowling",
@@ -2097,7 +1488,7 @@
     "source": "open_library"
   },
   {
-    "title": "Handbook of consumer psychology",
+    "title": "Handbook of Consumer Psychology",
     "authors": [
       "Paul M. Herr",
       "Frank R. Kardes"
@@ -2233,193 +1624,6 @@
     ],
     "description": "",
     "cover_path": "https://covers.openlibrary.org/b/id/10726123-L.jpg",
-    "source": "open_library"
-  },
-  {
-    "title": "Kinh tế Việt Nam năm 2012",
-    "authors": [
-      "Kế Tuấn Nguyễn",
-      "Trường đại học kinh tế quốc dân Hà Nội"
-    ],
-    "isbn13": "9786049274596",
-    "publisher": "Nhà xuất bản Đại học kinh tế quốc dân",
-    "year": 2013,
-    "pages": 263,
-    "language": "Vietnamese",
-    "category": "Non-Fiction",
-    "field": "Kinh tế & Lịch sử",
-    "keywords": [
-      "kinh",
-      "việt",
-      "nam",
-      "năm",
-      "2012"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Cư dân Faifo-Hội An trong lịch sử",
-    "authors": [
-      "Chí Trung Nguyễn"
-    ],
-    "isbn13": "9786046200581",
-    "publisher": "Nhà xuất bản Đại học quốc gia Hà Nội",
-    "year": 2010,
-    "pages": 379,
-    "language": "Vietnamese",
-    "category": "Non-Fiction",
-    "field": "Kinh tế & Lịch sử",
-    "keywords": [
-      "dân",
-      "faifo",
-      "hội",
-      "lịch",
-      "social"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Lịch sử Việt Nam",
-    "authors": [
-      "Ngọc Liễn Tạ"
-    ],
-    "isbn13": "9786049021688",
-    "publisher": "Khoa học xã hội",
-    "year": 2007,
-    "pages": 264,
-    "language": "Vietnamese",
-    "category": "Non-Fiction",
-    "field": "Kinh tế & Lịch sử",
-    "keywords": [
-      "lịch",
-      "việt",
-      "nam",
-      "history",
-      "kinh tế"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Tâm lý xã hội",
-    "authors": [
-      "Vũ, Dũng (Professor of psychology)"
-    ],
-    "isbn13": "9786049004315",
-    "publisher": "Nhà xuất bản Từ điển bách khoa",
-    "year": 2011,
-    "pages": 258,
-    "language": "Vietnamese",
-    "category": "Non-Fiction",
-    "field": "Kinh tế & Lịch sử",
-    "keywords": [
-      "tâm",
-      "hội",
-      "social",
-      "psychology",
-      "kinh tế"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Giáo Trình Nguyên Mẫu Tâm lý Học",
-    "authors": [
-      "Philippe Ngo"
-    ],
-    "isbn13": "9781087968087",
-    "publisher": "Anh, Nhan",
-    "year": 2023,
-    "pages": 264,
-    "language": "Vietnamese",
-    "category": "Non-Fiction",
-    "field": "Kinh tế & Lịch sử",
-    "keywords": [
-      "nguyên",
-      "mẫu",
-      "tâm",
-      "học",
-      "kinh tế"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Quốc hội với việc định hình cơ chế mới về quản trị nước",
-    "authors": [
-      "Viện nghiên cứu lập pháp (Vietnam)",
-      "Rosa-Luxemburg-Stiftung"
-    ],
-    "isbn13": "9786048651879",
-    "publisher": "Nhà xuất bản Hồng Đức",
-    "year": 2015,
-    "pages": 340,
-    "language": "Vietnamese",
-    "category": "Non-Fiction",
-    "field": "Kinh tế & Lịch sử",
-    "keywords": [
-      "quốc",
-      "hội",
-      "việc",
-      "định",
-      "hình"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Lãnh đạo doanh nghiệp Việt Nam",
-    "authors": [
-      "Quân Lê"
-    ],
-    "isbn13": "9786046226826",
-    "publisher": "Nhà xuất bản Đại học quốc gia Hà Nội",
-    "year": 2015,
-    "pages": 467,
-    "language": "Vietnamese",
-    "category": "Non-Fiction",
-    "field": "Kinh tế & Lịch sử",
-    "keywords": [
-      "lãnh",
-      "đạo",
-      "doanh",
-      "nghiệp",
-      "việt"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Tôn tử binh pháp",
-    "authors": [
-      "Gerald A. Michaelson",
-      "Steven Michaelson"
-    ],
-    "isbn13": "9786048676766",
-    "publisher": "Nhà xuất bản Hồng Đức",
-    "year": 2016,
-    "pages": 235,
-    "language": "Vietnamese",
-    "category": "Non-Fiction",
-    "field": "Kinh tế & Lịch sử",
-    "keywords": [
-      "tôn",
-      "binh",
-      "pháp",
-      "military",
-      "art"
-    ],
-    "description": "",
-    "cover_path": null,
     "source": "open_library"
   },
   {
@@ -3116,75 +2320,6 @@
     "source": "open_library"
   },
   {
-    "title": "Còn chút gì để nhớ",
-    "authors": [
-      "Nhật Ánh Nguyễn"
-    ],
-    "isbn13": "9786041004832",
-    "publisher": "Nhà xuất bản Trẻ",
-    "year": 2013,
-    "pages": 209,
-    "language": "Vietnamese",
-    "category": "Fiction",
-    "field": "Văn học & Tiểu thuyết",
-    "keywords": [
-      "còn",
-      "chút",
-      "nhớ",
-      "vietnamese",
-      "fiction"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Hình-ảnh người Việt đất Việt trong tranh Nguyễn Nhật Tân",
-    "authors": [
-      "Hữu Nghĩa Nguyễn"
-    ],
-    "isbn13": "9781896960982",
-    "publisher": "Làng Văn",
-    "year": 2005,
-    "pages": 351,
-    "language": "Vietnamese",
-    "category": "Fiction",
-    "field": "Văn học & Tiểu thuyết",
-    "keywords": [
-      "hình",
-      "ảnh",
-      "người",
-      "việt",
-      "đất"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Người Quảng đi ăn mì Quảng",
-    "authors": [
-      "Nhật Ánh Nguyễn"
-    ],
-    "isbn13": "9786041016743",
-    "publisher": "Nhà xuất bản Trẻ",
-    "year": 2012,
-    "pages": 202,
-    "language": "Vietnamese",
-    "category": "Fiction",
-    "field": "Văn học & Tiểu thuyết",
-    "keywords": [
-      "người",
-      "quảng",
-      "tiểu thuyết",
-      "văn học",
-      "truyện ngắn"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
     "title": "Biology",
     "authors": [
       "Sylvia S. Mader"
@@ -3208,7 +2343,7 @@
     "source": "open_library"
   },
   {
-    "title": "Introductory plant biology",
+    "title": "Introductory Plant Biology",
     "authors": [
       "Kingsley R. Stern"
     ],
@@ -3231,7 +2366,7 @@
     "source": "open_library"
   },
   {
-    "title": "Why evolution is true",
+    "title": "Why Evolution Is True",
     "authors": [
       "Jerry A. Coyne"
     ],
@@ -3324,7 +2459,7 @@
     "source": "open_library"
   },
   {
-    "title": "Darwin's dangerous idea",
+    "title": "Darwin's Dangerous Idea",
     "authors": [
       "Daniel C. Dennett"
     ],
@@ -3347,7 +2482,7 @@
     "source": "open_library"
   },
   {
-    "title": "Metapopulation biology",
+    "title": "Metapopulation Biology",
     "authors": [
       "Ilkka Hanski",
       "Michael E. Gilpin"
@@ -3371,7 +2506,7 @@
     "source": "open_library"
   },
   {
-    "title": "Darwin's radio",
+    "title": "Darwin's Radio",
     "authors": [
       "Greg Bear"
     ],
@@ -3441,7 +2576,7 @@
     "source": "open_library"
   },
   {
-    "title": "From DNA to diversity",
+    "title": "From DNA to Diversity",
     "authors": [
       "Sean B. Carroll",
       "Jennifer K. Grenier",
@@ -3512,7 +2647,7 @@
     "source": "open_library"
   },
   {
-    "title": "The symbiotic planet",
+    "title": "The Symbiotic Planet",
     "authors": [
       "Lynn Margulis"
     ],
@@ -3535,7 +2670,7 @@
     "source": "open_library"
   },
   {
-    "title": "Our green and living world",
+    "title": "Our Green and Living World",
     "authors": [
       "Edward S. Ayensu",
       "Vernon H. Heywood",
@@ -3560,7 +2695,7 @@
     "source": "open_library"
   },
   {
-    "title": "Campbell biology",
+    "title": "Campbell Biology",
     "authors": [
       "Lisa A. Urry",
       "Michael L. Cain",
@@ -3582,259 +2717,6 @@
     ],
     "description": "",
     "cover_path": "https://covers.openlibrary.org/b/id/14421251-L.jpg",
-    "source": "open_library"
-  },
-  {
-    "title": "Giáo trình Sinh học đại cương",
-    "authors": [
-      "Nguyễn Như Hiền"
-    ],
-    "isbn13": "9786049103018",
-    "publisher": "NXB Giáo dục Việt Nam",
-    "year": 2020,
-    "pages": 376,
-    "language": "Vietnamese",
-    "category": "Natural Sciences",
-    "field": "Sinh học đại cương",
-    "keywords": [
-      "sinh học",
-      "tế bào",
-      "di truyền",
-      "sinh lý"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Sinh thái học đại cương và Hệ sinh thái",
-    "authors": [
-      "Vũ Trung Tạng"
-    ],
-    "isbn13": "9786049103025",
-    "publisher": "NXB Giáo dục Việt Nam",
-    "year": 2019,
-    "pages": 328,
-    "language": "Vietnamese",
-    "category": "Natural Sciences",
-    "field": "Sinh thái học",
-    "keywords": [
-      "sinh thái",
-      "môi trường",
-      "quần thể",
-      "đa dạng sinh học"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Từ điển sinh học học sinh",
-    "authors": [
-      "Thị Dung Huỳnh",
-      "Vũ Nguyễn"
-    ],
-    "isbn13": "9786049002700",
-    "publisher": "Nhà xuất bản Từ điển bách khoa",
-    "year": 2010,
-    "pages": 550,
-    "language": "Vietnamese",
-    "category": "Natural Sciences",
-    "field": "Sinh học & Môi trường",
-    "keywords": [
-      "điển",
-      "sinh",
-      "học",
-      "biology",
-      "dictionaries"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Bảo tồn đa dạng sinh học biển Việt Nam",
-    "authors": [
-      "Ngọc Thanh Đặng"
-    ],
-    "isbn13": "9786049130014",
-    "publisher": "Nhà xuất bản Khoa học tự nhiên và công nghệ",
-    "year": 2009,
-    "pages": 256,
-    "language": "Vietnamese",
-    "category": "Natural Sciences",
-    "field": "Sinh học & Môi trường",
-    "keywords": [
-      "bảo",
-      "tồn",
-      "dạng",
-      "sinh",
-      "học"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Đa dạng sinh học và đặc trưng sinh thái Vườn quốc gia Bidoup - Núi Bà",
-    "authors": [
-      "Đăng Hội Nguyễn",
-      "Trung tâm nhiệt đới Việt-Nga"
-    ],
-    "isbn13": "9786049130489",
-    "publisher": "Nhà xuất bản Khoa học tự nhiên và công nghệ",
-    "year": 2011,
-    "pages": 347,
-    "language": "Vietnamese",
-    "category": "Natural Sciences",
-    "field": "Sinh học & Môi trường",
-    "keywords": [
-      "dạng",
-      "sinh",
-      "học",
-      "đặc",
-      "trưng"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Tài nguyên thực vật Việt Nam",
-    "authors": [
-      "Đình Mỡi Lã"
-    ],
-    "isbn13": "9786049131141",
-    "publisher": "Nhà xuất bản Khoa học tự nhiên và công nghệ",
-    "year": 2013,
-    "pages": 198,
-    "language": "Vietnamese",
-    "category": "Natural Sciences",
-    "field": "Sinh học & Môi trường",
-    "keywords": [
-      "tài",
-      "nguyên",
-      "thực",
-      "vật",
-      "việt"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Gia đình thực vật",
-    "authors": [
-      "Trác Việt",
-      "Hương Bùi"
-    ],
-    "isbn13": "9786045637760",
-    "publisher": "Nhà xuất bản Phụ Nữ",
-    "year": 2016,
-    "pages": 127,
-    "language": "Vietnamese",
-    "category": "Natural Sciences",
-    "field": "Sinh học & Môi trường",
-    "keywords": [
-      "gia",
-      "đình",
-      "thực",
-      "vật",
-      "plants"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Địa chất đại cương và Tài nguyên Trái Đất",
-    "authors": [
-      "Tống Duy Thanh"
-    ],
-    "isbn13": "9786049103032",
-    "publisher": "NXB Đại học Quốc gia Hà Nội",
-    "year": 2018,
-    "pages": 312,
-    "language": "Vietnamese",
-    "category": "Natural Sciences",
-    "field": "Địa chất học",
-    "keywords": [
-      "địa chất",
-      "trái đất",
-      "thạch học",
-      "tự nhiên"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Di truyền học phân tử và Ứng dụng",
-    "authors": [
-      "Phan Cự Nhân"
-    ],
-    "isbn13": "9786049103049",
-    "publisher": "NXB Giáo dục Việt Nam",
-    "year": 2020,
-    "pages": 340,
-    "language": "Vietnamese",
-    "category": "Natural Sciences",
-    "field": "Di truyền học",
-    "keywords": [
-      "di truyền",
-      "phân tử",
-      "adn",
-      "sinh học"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Động vật nguy hiểm",
-    "authors": [
-      "Trác Việt",
-      "Hương Thảo"
-    ],
-    "isbn13": "9786045637692",
-    "publisher": "Nhà Xuất Bản Phụ Nữ",
-    "year": 2016,
-    "pages": 127,
-    "language": "Vietnamese",
-    "category": "Natural Sciences",
-    "field": "Sinh học & Môi trường",
-    "keywords": [
-      "động",
-      "vật",
-      "nguy",
-      "hiểm",
-      "animals"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Động vật nuôi",
-    "authors": [
-      "Émilie Beaumont"
-    ],
-    "isbn13": "9786048804770",
-    "publisher": "Nhà xuất bản Dân Trí",
-    "year": 2012,
-    "pages": 264,
-    "language": "Vietnamese",
-    "category": "Natural Sciences",
-    "field": "Sinh học & Môi trường",
-    "keywords": [
-      "động",
-      "vật",
-      "nuôi",
-      "juvenile",
-      "literature"
-    ],
-    "description": "",
-    "cover_path": null,
     "source": "open_library"
   },
   {
@@ -3861,7 +2743,7 @@
     "source": "open_library"
   },
   {
-    "title": "Letters from the avant-garde",
+    "title": "Letters from the Avant-Garde",
     "authors": [
       "Ellen Lupton",
       "Elaine Lustig Cohen"
@@ -3885,7 +2767,7 @@
     "source": "open_library"
   },
   {
-    "title": "AIGA professional practices in graphic design",
+    "title": "AIGA Professional Practices in Graphic Design",
     "authors": [
       "Tad Crawford",
       "AIGA"
@@ -3933,7 +2815,7 @@
     "source": "open_library"
   },
   {
-    "title": "Modern typography",
+    "title": "Modern Typography",
     "authors": [
       "Robin Kinross"
     ],
@@ -3979,7 +2861,7 @@
     "source": "open_library"
   },
   {
-    "title": "LA's early moderns",
+    "title": "LA's Early Moderns",
     "authors": [
       "Victoria Dailey",
       "Natalie Shivers",
@@ -4053,7 +2935,7 @@
     "source": "open_library"
   },
   {
-    "title": "Graphic design rules",
+    "title": "Graphic Design Rules",
     "authors": [
       "Sean Adams",
       "Peter Dawson",
@@ -4078,7 +2960,7 @@
     "source": "open_library"
   },
   {
-    "title": "Graphic designer's production handbook",
+    "title": "Graphic Designer's Production Handbook",
     "authors": [
       "Sanders, Norman",
       "Norman Sanders",
@@ -4103,7 +2985,7 @@
     "source": "open_library"
   },
   {
-    "title": "Graphic design 20th century",
+    "title": "Graphic Design 20th Century",
     "authors": [
       "Alston W. Purvis"
     ],
@@ -4126,7 +3008,7 @@
     "source": "open_library"
   },
   {
-    "title": "Typography sketchbooks",
+    "title": "Typography Sketchbooks",
     "authors": [
       "Steven Heller"
     ],
@@ -4238,216 +3120,6 @@
     ],
     "description": "",
     "cover_path": "https://covers.openlibrary.org/b/id/13093199-L.jpg",
-    "source": "open_library"
-  },
-  {
-    "title": "Kiến trúc sư",
-    "authors": [
-      "Thị Lơ Trần",
-      "Minh Thuý Đặng"
-    ],
-    "isbn13": "9786045417355",
-    "publisher": "Nhà xuất bản Tổng hợp TP.HCM",
-    "year": 2015,
-    "pages": 264,
-    "language": "Vietnamese",
-    "category": "Arts",
-    "field": "Kiến trúc & Nghệ thuật",
-    "keywords": [
-      "kiến",
-      "trúc",
-      "juvenile",
-      "literature",
-      "architects"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Kiến trúc sinh khí hậu",
-    "authors": [
-      "Đức Nguyên Phạm"
-    ],
-    "isbn13": "9786048202798",
-    "publisher": "Nhà xuất bản Xây dựng",
-    "year": 2015,
-    "pages": 264,
-    "language": "Vietnamese",
-    "category": "Arts",
-    "field": "Kiến trúc & Nghệ thuật",
-    "keywords": [
-      "kiến",
-      "trúc",
-      "sinh",
-      "khí",
-      "hậu"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Kiến trúc Thăng Long - Hà Nội",
-    "authors": [
-      "Văn Lân Lê",
-      "Hùng Trần"
-    ],
-    "isbn13": "9786045542576",
-    "publisher": "Nhà xuất bản Hà Nội",
-    "year": 2019,
-    "pages": 483,
-    "language": "Vietnamese",
-    "category": "Arts",
-    "field": "Kiến trúc & Nghệ thuật",
-    "keywords": [
-      "kiến",
-      "trúc",
-      "thăng",
-      "long",
-      "nội"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Phát triển kiến trúc bền vững, kiến trúc xanh ở Việt Nam",
-    "authors": [
-      "Đức Nguyên Phạm"
-    ],
-    "isbn13": "9786049085505",
-    "publisher": "Nhà xuất bản Tri thức",
-    "year": 2012,
-    "pages": 215,
-    "language": "Vietnamese",
-    "category": "Arts",
-    "field": "Kiến trúc & Nghệ thuật",
-    "keywords": [
-      "phát",
-      "triển",
-      "kiến",
-      "trúc",
-      "bền"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Tìm hiểu lịch sử kiến trúc Việt Nam",
-    "authors": [
-      "Huy Quỳnh Ngô"
-    ],
-    "isbn13": "9786048204112",
-    "publisher": "Nhà xuất bản Xây dựng",
-    "year": 2016,
-    "pages": 279,
-    "language": "Vietnamese",
-    "category": "Arts",
-    "field": "Kiến trúc & Nghệ thuật",
-    "keywords": [
-      "tìm",
-      "hiểu",
-      "lịch",
-      "kiến",
-      "trúc"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Kiến trúc chùa với bia đá và chuông đồng",
-    "authors": [
-      "Quang Trứ Chu"
-    ],
-    "isbn13": "9786045900239",
-    "publisher": "Nhà xuất bản Lao động",
-    "year": 2010,
-    "pages": 147,
-    "language": "Vietnamese",
-    "category": "Arts",
-    "field": "Kiến trúc & Nghệ thuật",
-    "keywords": [
-      "kiến",
-      "trúc",
-      "chùa",
-      "bia",
-      "chuông"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Biểu tượng và không gian kiến trúc - đô thị",
-    "authors": [
-      "Thanh Sơn Lê"
-    ],
-    "isbn13": "9786048228392",
-    "publisher": "Nhà xuất bản Xây dựng",
-    "year": 2019,
-    "pages": 132,
-    "language": "Vietnamese",
-    "category": "Arts",
-    "field": "Kiến trúc & Nghệ thuật",
-    "keywords": [
-      "biểu",
-      "tượng",
-      "không",
-      "gian",
-      "kiến"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Mỹ thuật thời Mạc",
-    "authors": [
-      "Tiến Cảnh Nguyễn",
-      "Du Chi Nguyễn"
-    ],
-    "isbn13": "9786043058482",
-    "publisher": "Nhà xuất bản Mỹ thuật",
-    "year": 2021,
-    "pages": 256,
-    "language": "Vietnamese",
-    "category": "Arts",
-    "field": "Kiến trúc & Nghệ thuật",
-    "keywords": [
-      "thuật",
-      "thời",
-      "mạc",
-      "vietnamese",
-      "art"
-    ],
-    "description": "",
-    "cover_path": null,
-    "source": "open_library"
-  },
-  {
-    "title": "Mỹ thuật Nguyễn",
-    "authors": [
-      "Hữu Thông Nguyễn"
-    ],
-    "isbn13": "9786045898499",
-    "publisher": "Nhà xuất bản Tổng hợp",
-    "year": 2019,
-    "pages": 291,
-    "language": "Vietnamese",
-    "category": "Arts",
-    "field": "Kiến trúc & Nghệ thuật",
-    "keywords": [
-      "thuật",
-      "nguyễn",
-      "vietnamese",
-      "arts",
-      "art"
-    ],
-    "description": "",
-    "cover_path": null,
     "source": "open_library"
   }
 ]

@@ -27,9 +27,9 @@ const REAL_CATALOG_PATH = path.join(__dirname, 'real-books-catalog.json')
 const BEGIN_MARKER = '-- =============================================================================\n-- BEGIN GENERATED BOOK SEED (SCRUM-81) — DO NOT EDIT MANUALLY\n-- Regenerate with: node src/scripts/seed-books.mjs\n-- ============================================================================='
 const END_MARKER = '-- =============================================================================\n-- END GENERATED BOOK SEED (SCRUM-81)\n-- ============================================================================='
 
-const EXISTING_BOOK_COUNT = 9
-const TARGET_TOTAL_BOOKS = 200
-const GENERATED_BOOK_COUNT = TARGET_TOTAL_BOOKS - EXISTING_BOOK_COUNT // 191
+const EXISTING_BOOK_COUNT = 6
+const TARGET_TOTAL_BOOKS = 139
+const GENERATED_BOOK_COUNT = TARGET_TOTAL_BOOKS - EXISTING_BOOK_COUNT // 133
 const ADMIN_ACTOR_ID = '22222222-2222-2222-2222-222222222222'
 
 const EXISTING_ISBN13 = new Set([
@@ -65,6 +65,71 @@ function createRng(seed) {
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296
   }
+}
+
+const MINOR_TITLE_WORDS = new Set([
+  'a', 'an', 'the', 'and', 'but', 'or', 'nor', 'for', 'yet', 'so',
+  'as', 'at', 'by', 'in', 'of', 'off', 'on', 'per', 'to', 'up', 'via',
+  'with', 'from', 'into', 'onto', 'over', 'under',
+])
+
+const PRESERVE_UPPER_TOKENS = new Set([
+  'C++', 'DNA', 'AIGA', 'NATO', 'ALA', 'SQL', 'AI', 'UX', 'UI',
+  'API', 'HTTP', 'TCP', 'LLM', 'NLP', 'CRISPR', 'UML',
+])
+
+function capitalizeTitleSegment(seg, forceCap) {
+  if (!seg) return seg
+  const m = seg.match(/^([("'\[]*)(.*?)([)"'\],.;:!?]*)$/)
+  if (!m) return seg
+  const [, pre, core, post] = m
+  if (!core) return seg
+
+  const possMatch = core.match(/^(.+?)('s|’s)$/i)
+  if (possMatch) {
+    return pre + capitalizeTitleSegment(possMatch[1], true) + possMatch[2].toLowerCase() + post
+  }
+  if (/^\d+(st|nd|rd|th)$/i.test(core)) {
+    return pre + core.toLowerCase() + post
+  }
+  if (
+    PRESERVE_UPPER_TOKENS.has(core.toUpperCase())
+    || (core.length >= 2 && core === core.toUpperCase() && /[A-Z]/.test(core))
+  ) {
+    return pre + core.toUpperCase() + post
+  }
+  const lower = core.toLowerCase()
+  if (!forceCap && MINOR_TITLE_WORDS.has(lower)) {
+    return pre + lower + post
+  }
+  return pre + lower.charAt(0).toUpperCase() + lower.slice(1) + post
+}
+
+function normalizeBookTitle(raw, language) {
+  let t = String(raw || '').trim().replace(/\s+/g, ' ').replace(/\s*--\s*/g, ' - ')
+  if (language === 'Vietnamese') {
+    if (t.length > 0 && t[0] === t[0].toLowerCase() && t[0] !== t[0].toUpperCase()) {
+      t = t[0].toUpperCase() + t.slice(1)
+    }
+    return t
+  }
+  t = t.replace(/\s*\(NATO Science Series C:\s*\(closed\)\)/i, '')
+  t = t.replace(/\s*\(Advances in Computers\)$/i, '')
+  const tokens = t.split(' ')
+  return tokens
+    .map((tok, idx) => {
+      if (tok === '-' || tok === '—' || tok === '–') return tok
+      const prev = idx > 0 ? tokens[idx - 1] : ''
+      const isFirst = idx === 0
+      const isLast = idx === tokens.length - 1
+      const afterSep = prev === '-' || prev === '—' || prev === '–' || /[:(\[]$/.test(prev) || /^[(\[]/.test(tok)
+      const forceCap = isFirst || isLast || afterSep
+      if (tok.includes('-') && !/^\d+-\d+$/.test(tok)) {
+        return tok.split('-').map((part, pIdx) => capitalizeTitleSegment(part, forceCap || pIdx > 0)).join('-')
+      }
+      return capitalizeTitleSegment(tok, forceCap)
+    })
+    .join(' ')
 }
 
 function stripDiacritics(input) {
@@ -493,13 +558,13 @@ function generateCatalog() {
 
   for (const spec of CATEGORY_SPECS) {
     const combined = realCatalog
-      ? realCatalog.filter((entry) => entry.category === spec.category)
+      ? realCatalog.filter((entry) => entry.category === spec.category && entry.cover_path && String(entry.cover_path).trim())
       : [
           ...spec.enTitles.map(([title, field, keywords]) => ({ title, field, keywords, language: 'English' })),
           ...spec.viTitles.map(([title, field, keywords]) => ({ title, field, keywords, language: 'Vietnamese' })),
         ]
 
-    if (combined.length !== spec.targetCount) {
+    if (!realCatalog && combined.length !== spec.targetCount) {
       throw new Error(
         `Category "${spec.category}" has ${combined.length} entries, expected ${spec.targetCount}`,
       )
@@ -562,9 +627,11 @@ function generateCatalog() {
       // Stagger added_at across the past 360 days
       const daysAgo = 2 + Math.floor((globalIndex * 1.85) % 355)
 
+      const normalizedTitle = normalizeBookTitle(entry.title, entry.language)
+
       const book = {
         seq: globalIndex,
-        title: entry.title,
+        title: normalizedTitle,
         authors,
         isbn10,
         isbn13,
@@ -594,7 +661,7 @@ function generateCatalog() {
 
       books.push(book)
       usedIsbns.add(isbn13)
-      usedTitles.add(entry.title.toLowerCase())
+      usedTitles.add(normalizedTitle.toLowerCase())
     }
   }
 
@@ -605,7 +672,7 @@ function generateCatalog() {
   // Pick 14 active books to have 0 available copies (for Reader "Reserve Copy" testing)
   const activeBooks = books.filter((b) => b.status === 'active')
   const outOfStockSeqs = new Set()
-  for (let idx = 4; idx < activeBooks.length && outOfStockSeqs.size < 14; idx += 13) {
+  for (let idx = 4; idx < activeBooks.length && outOfStockSeqs.size < 14; idx += 9) {
     outOfStockSeqs.add(activeBooks[idx].seq)
   }
 
@@ -652,6 +719,10 @@ function generateCatalog() {
         // Guarantee at least 1 available copy on normal active titles
         status = 'available'
         condition = rng() < 0.85 ? 'good' : 'fair'
+      } else if (barcode === 'BK-20006' && c > 0) {
+        // Keep BK-20006 deterministically damaged for src/e2e/books.spec.ts
+        status = 'damaged'
+        condition = 'damaged'
       } else {
         const roll = rng()
         if (roll < 0.68) {
@@ -714,6 +785,9 @@ function validateCatalog({ books, copies }) {
   const seenBarcodes = new Set()
 
   for (const b of books) {
+    if (!b.cover_path || !String(b.cover_path).trim()) {
+      errors.push(`Missing cover_path: ${b.title} (${b.isbn13})`)
+    }
     if (!validateIsbn13(b.isbn13)) errors.push(`Invalid ISBN-13 checksum: ${b.isbn13} (${b.title})`)
     if (seenIsbn.has(b.isbn13)) errors.push(`Duplicate ISBN-13: ${b.isbn13}`)
     seenIsbn.add(b.isbn13)
@@ -778,7 +852,7 @@ function sqlTextArray(arr) {
 function renderSqlBlock({ books, copies }) {
   const lines = []
   lines.push(BEGIN_MARKER)
-  lines.push('-- 191 real books (+ 9 existing fixtures = 200 total titles, SRS §10.6)')
+  lines.push(`-- ${books.length} real books with verified covers (+ ${EXISTING_BOOK_COUNT} existing fixtures = ${books.length + EXISTING_BOOK_COUNT} total titles, SRS §10.6)`)
   lines.push('insert into public.books (')
   lines.push('  title, authors, isbn10, isbn13, publisher, year, pages, language, category, field,')
   lines.push('  description, toc, keywords, collection, replacement_price, shelf_location, cover_path, status,')
