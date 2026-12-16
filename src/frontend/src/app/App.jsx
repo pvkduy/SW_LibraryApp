@@ -41,6 +41,7 @@ const AdminProfilePage = lazy(() => import('../features/admin/profile/AdminProfi
 const LoansPage = lazy(() => import('../features/reader/loans/LoansPage.jsx').then((m) => ({ default: m.LoansPage })))
 const FinesPage = lazy(() => import('../features/reader/fines/FinesPage.jsx').then((m) => ({ default: m.FinesPage })))
 const FineCheckoutPage = lazy(() => import('../features/reader/fines/FineCheckoutPage.jsx').then((m) => ({ default: m.FineCheckoutPage })))
+const RenewalCheckoutPage = lazy(() => import('../features/reader/loans/RenewalCheckoutPage.jsx').then((m) => ({ default: m.RenewalCheckoutPage })))
 const PaymentHistoryPage = lazy(() => import('../features/reader/payments/PaymentHistoryPage.jsx').then((m) => ({ default: m.PaymentHistoryPage })))
 const ReservationsPage = lazy(() => import('../features/reader/reservations/ReservationsPage.jsx').then((m) => ({ default: m.ReservationsPage })))
 const ReservationQueueDetailPage = lazy(() => import('../features/reader/reservations/ReservationsPage.jsx').then((m) => ({ default: m.ReservationQueueDetailPage })))
@@ -165,6 +166,7 @@ function ReaderWorkspace({ user, profile, onRequestLogout, onRefreshProfile }) {
   const [queueDetailBook, setQueueDetailBook] = useState(null)
   const [queueReturnScreen, setQueueReturnScreen] = useState('main')
   const [pendingFineCharges, setPendingFineCharges] = useState([])
+  const [pendingRenewal, setPendingRenewal] = useState(null)
   const [notificationFilter, setNotificationFilter] = useState('all')
   const [notificationReturn, setNotificationReturn] = useState({
     tab: 'books',
@@ -337,6 +339,12 @@ function ReaderWorkspace({ user, profile, onRequestLogout, onRefreshProfile }) {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
+  const openRenewalCheckout = (renewal) => {
+    setPendingRenewal(renewal || null)
+    setReaderScreen('renewal-checkout')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
   const openPaymentHistory = () => {
     setReaderScreen('payment-history')
     window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -471,6 +479,37 @@ function ReaderWorkspace({ user, profile, onRequestLogout, onRefreshProfile }) {
     )
   }
 
+  if (readerScreen === 'renewal-checkout') {
+    return (
+      <Suspense fallback={<ReaderScreenFallback><LoansSkeleton count={2} /></ReaderScreenFallback>}>
+        <RenewalCheckoutPage
+          renewal={pendingRenewal}
+          profile={profile}
+          user={user}
+          onBack={() => {
+            setPendingRenewal(null)
+            setLoansInitialTab('active')
+            setReaderTab('loans')
+            setReaderScreen('main')
+            window.scrollTo({ top: 0, behavior: 'smooth' })
+          }}
+          onProfileRefresh={onRefreshProfile}
+          onBackToLoans={() => {
+            setPendingRenewal(null)
+            setLoansInitialTab('active')
+            setReaderTab('loans')
+            setReaderScreen('main')
+            window.scrollTo({ top: 0, behavior: 'smooth' })
+          }}
+          onViewPaymentHistory={() => {
+            setPendingRenewal(null)
+            openPaymentHistory()
+          }}
+        />
+      </Suspense>
+    )
+  }
+
   if (readerScreen === 'checkout') {
     return (
       <Suspense fallback={<ReaderScreenFallback><LoansSkeleton count={2} /></ReaderScreenFallback>}>
@@ -588,6 +627,7 @@ function ReaderWorkspace({ user, profile, onRequestLogout, onRefreshProfile }) {
               user={user}
               onProfileRefresh={onRefreshProfile}
               onStartFineCheckout={openFineCheckout}
+              onStartRenewalCheckout={openRenewalCheckout}
             />
           </Suspense>
         </div>

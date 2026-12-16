@@ -39,7 +39,7 @@ function getDaysRemaining(dueDate, now) {
   return Math.ceil((due.getTime() - today.getTime()) / 86400000)
 }
 
-export function LoansPage({ maxItems = 3, renewalsPerLoan = 1, renewalDays = 7, onProfileRefresh, profile, user, initialTab = 'active', finesInitialTab = 'unpaid', onTabChange, onFinesTabChange, onStartFineCheckout }) {
+export function LoansPage({ maxItems = 3, renewalsPerLoan = 1, renewalDays = 7, onProfileRefresh, profile, user, initialTab = 'active', finesInitialTab = 'unpaid', onTabChange, onFinesTabChange, onStartFineCheckout, onStartRenewalCheckout }) {
   const uid = user?.id || profile?.id || null
   const cacheKey = uid ? `reader:loans:${uid}` : ''
   const cachedLoans = getCachedView(cacheKey)
@@ -173,8 +173,10 @@ export function LoansPage({ maxItems = 3, renewalsPerLoan = 1, renewalDays = 7, 
       await loadLoans()
     } catch (err) {
       if (err.reason === 'PAYMENT_REQUIRED' && err.details) {
+        const matchedLoan = loans.find((item) => item.id === loanItemId) || null
         setPaidRenewalPrompt({
           loanItemId,
+          loan: matchedLoan,
           renewalFee: Number(err.details.renewal_fee || 5000),
           durationDays: Number(err.details.duration_days || renewalDays),
           idempotencyKey: crypto.randomUUID(),
@@ -185,6 +187,17 @@ export function LoansPage({ maxItems = 3, renewalsPerLoan = 1, renewalDays = 7, 
     } finally {
       setRenewingId(null)
     }
+  }
+
+  const handleProceedPaidRenewal = () => {
+    if (!paidRenewalPrompt) return
+    if (onStartRenewalCheckout) {
+      const payload = paidRenewalPrompt
+      setPaidRenewalPrompt(null)
+      onStartRenewalCheckout(payload)
+      return
+    }
+    handleConfirmPaidRenewal()
   }
 
   const handleConfirmPaidRenewal = async () => {
@@ -265,7 +278,7 @@ export function LoansPage({ maxItems = 3, renewalsPerLoan = 1, renewalDays = 7, 
           <div style={{ flex: '1 1 220px' }}>
             <strong>Premium renewal fee required</strong>
             <small>
-              Pay {formatVnd(paidRenewalPrompt.renewalFee)} (Mobile Banking) to extend this Premium loan by {paidRenewalPrompt.durationDays} days.
+              Pay {formatVnd(paidRenewalPrompt.renewalFee)} to extend this Premium loan by {paidRenewalPrompt.durationDays} days.
             </small>
           </div>
           <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
@@ -273,7 +286,7 @@ export function LoansPage({ maxItems = 3, renewalsPerLoan = 1, renewalDays = 7, 
               type="button"
               className="sh-btn-primary"
               disabled={renewingId === paidRenewalPrompt.loanItemId}
-              onClick={handleConfirmPaidRenewal}
+              onClick={handleProceedPaidRenewal}
               style={{ padding: '7px 14px', fontSize: '12.5px' }}
             >
               {renewingId === paidRenewalPrompt.loanItemId ? 'Processing…' : `Pay ${formatVnd(paidRenewalPrompt.renewalFee)} & Renew`}
