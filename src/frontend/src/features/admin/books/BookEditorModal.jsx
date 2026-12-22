@@ -31,6 +31,86 @@ const EMPTY_BOOK = {
   cover_path: '',
 }
 
+async function fetchJsonWithSignal(url, signal, timeoutMs = 4500) {
+  const controller = new AbortController()
+  const onAbort = () => controller.abort()
+  if (signal) {
+    if (signal.aborted) return null
+    signal.addEventListener('abort', onAbort, { once: true })
+  }
+  const timer = setTimeout(() => controller.abort(), timeoutMs)
+  try {
+    const res = await fetch(url, { signal: controller.signal })
+    if (!res.ok) return null
+    return await res.json()
+  } catch {
+    return null
+  } finally {
+    clearTimeout(timer)
+    if (signal) signal.removeEventListener('abort', onAbort)
+  }
+}
+
+async function lookupCoverFromPublicApis({ isbn, title, authors, signal }) {
+  const cleanIsbn = String(isbn || '').replace(/[^0-9Xx]/g, '').toUpperCase()
+  const cleanTitle = String(title || '').trim()
+  const primaryAuthor = String(authors || '').split(',')[0]?.trim() || ''
+
+  // 1. ISBN-based lookup (Open Library Search -> Google Books)
+  if (cleanIsbn.length === 13 || cleanIsbn.length === 10) {
+    const olByIsbn = await fetchJsonWithSignal(
+      `https://openlibrary.org/search.json?isbn=${encodeURIComponent(cleanIsbn)}&limit=3&fields=cover_i`,
+      signal,
+    )
+    const olCoverId = olByIsbn?.docs?.find((d) => d?.cover_i)?.cover_i
+    if (olCoverId) {
+      return { url: `https://covers.openlibrary.org/b/id/${olCoverId}-L.jpg`, source: 'Open Library' }
+    }
+
+    const gbByIsbn = await fetchJsonWithSignal(
+      `https://www.googleapis.com/books/v1/volumes?q=isbn:${encodeURIComponent(cleanIsbn)}&maxResults=3`,
+      signal,
+    )
+    const gbThumb = gbByIsbn?.items?.find((item) => item?.volumeInfo?.imageLinks?.thumbnail)?.volumeInfo?.imageLinks?.thumbnail
+    if (gbThumb) {
+      return { url: gbThumb.replace(/^http:\/\//i, 'https://'), source: 'Google Books' }
+    }
+  }
+
+  // 2. Title (+ optional author) lookup
+  if (cleanTitle.length >= 3) {
+    const olParams = new URLSearchParams({
+      title: cleanTitle,
+      limit: '5',
+      fields: 'cover_i,title',
+    })
+    if (primaryAuthor) olParams.set('author', primaryAuthor)
+
+    const olByTitle = await fetchJsonWithSignal(
+      `https://openlibrary.org/search.json?${olParams.toString()}`,
+      signal,
+    )
+    const olCoverId = olByTitle?.docs?.find((d) => d?.cover_i)?.cover_i
+    if (olCoverId) {
+      return { url: `https://covers.openlibrary.org/b/id/${olCoverId}-L.jpg`, source: 'Open Library' }
+    }
+
+    const gbQuery = primaryAuthor
+      ? `intitle:${cleanTitle} inauthor:${primaryAuthor}`
+      : `intitle:${cleanTitle}`
+    const gbByTitle = await fetchJsonWithSignal(
+      `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(gbQuery)}&maxResults=5`,
+      signal,
+    )
+    const gbThumb = gbByTitle?.items?.find((item) => item?.volumeInfo?.imageLinks?.thumbnail)?.volumeInfo?.imageLinks?.thumbnail
+    if (gbThumb) {
+      return { url: gbThumb.replace(/^http:\/\//i, 'https://'), source: 'Google Books' }
+    }
+  }
+
+  return null
+}
+
 function bookToForm(book) {
   if (!book) return { ...EMPTY_BOOK }
   return {
@@ -65,6 +145,9 @@ export function BookEditorModal({ book, onClose, onSaved }) {
   const [feedback, setFeedback] = useState(null)
   const [saving, setSaving] = useState(false)
   const [coverFile, setCoverFile] = useState(null)
+  const [coverLookupState, setCoverLookupState] = useState('idle')
+  const [coverLookupHint, setCoverLookupHint] = useState('')
+  const coverManuallyClearedRef = useRef(false)
   const [copies, setCopies] = useState({ count: 1, condition: 'good', shelf_location: '', source_type: 'purchase_outside_batch' })
   const fileRef = useRef(null)
   const [activeTab, setActiveTab] = useState('metadata')
@@ -79,8 +162,48 @@ export function BookEditorModal({ book, onClose, onSaved }) {
     setConflict(null)
     setFeedback(null)
     setCoverFile(null)
+    setCoverLookupState('idle')
+    setCoverLookupHint('')
+    coverManuallyClearedRef.current = false
     setActiveTab('metadata')
   }, [book])
+
+  // Auto-lookup cover image when adding a new book (debounced on ISBN / title / author)
+  useEffect(() => {
+    if (editing || coverFile || form.cover_path.trim() || coverManuallyClearedRef.current) {
+      return undefined
+    }
+    const candidateIsbn = form.isbn13.trim() || form.isbn10.trim()
+    const cleanIsbnDigits = candidateIsbn.replace(/[^0-9Xx]/g, '')
+    const hasValidIsbn = cleanIsbnDigits.length === 13 || cleanIsbnDigits.length === 10
+    const hasTitle = form.title.trim().length >= 3
+    if (!hasValidIsbn && !hasTitle) return undefined
+
+    const controller = new AbortController()
+    const timer = setTimeout(async () => {
+      setCoverLookupState('loading')
+      setCoverLookupHint('')
+      const result = await lookupCoverFromPublicApis({
+        isbn: candidateIsbn,
+        title: form.title,
+        authors: form.authors,
+        signal: controller.signal,
+      })
+      if (controller.signal.aborted) return
+      if (result?.url) {
+        setForm((current) => (current.cover_path.trim() ? current : { ...current, cover_path: result.url }))
+        setCoverLookupState('found')
+        setCoverLookupHint(`Auto-found cover from ${result.source}.`)
+      } else {
+        setCoverLookupState('idle')
+      }
+    }, 800)
+
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
+    }
+  }, [editing, coverFile, form.cover_path, form.isbn13, form.isbn10, form.title, form.authors])
 
   const coverBlobUrl = useMemo(
     () => (coverFile ? URL.createObjectURL(coverFile) : null),
@@ -97,6 +220,35 @@ export function BookEditorModal({ book, onClose, onSaved }) {
   const setField = (field, value) => {
     setForm((current) => ({ ...current, [field]: value }))
     if (field === 'isbn13' || field === 'isbn10') setLookupIsbn(value)
+    if (field === 'title' || field === 'isbn13' || field === 'isbn10') {
+      coverManuallyClearedRef.current = false
+    }
+  }
+
+  const handleCoverLookup = async () => {
+    const candidateIsbn = form.isbn13.trim() || form.isbn10.trim() || lookupIsbn.trim()
+    const cleanTitle = form.title.trim()
+    if (!candidateIsbn && cleanTitle.length < 3) {
+      setCoverLookupHint('Enter a book title or ISBN first to look up a cover.')
+      return
+    }
+    coverManuallyClearedRef.current = false
+    setCoverLookupState('loading')
+    setCoverLookupHint('')
+    const result = await lookupCoverFromPublicApis({
+      isbn: candidateIsbn,
+      title: cleanTitle,
+      authors: form.authors,
+    })
+    if (result?.url) {
+      setCoverFile(null)
+      setForm((current) => ({ ...current, cover_path: result.url }))
+      setCoverLookupState('found')
+      setCoverLookupHint(`Cover found via ${result.source}.`)
+    } else {
+      setCoverLookupState('not_found')
+      setCoverLookupHint('No cover image found for this title/ISBN. You can upload one manually.')
+    }
   }
 
   const handleLookup = async () => {
@@ -130,6 +282,26 @@ export function BookEditorModal({ book, onClose, onSaved }) {
         cover_path: data.cover_url || current.cover_path,
       }))
       setLookupState('done')
+
+      if (!data.cover_url && !coverFile) {
+        setCoverLookupState('loading')
+        lookupCoverFromPublicApis({
+          isbn: typedIsbn13 || typedIsbn10 || data.isbn13 || data.isbn10 || isbn,
+          title: data.title || form.title,
+          authors: Array.isArray(data.authors) ? data.authors.join(', ') : form.authors,
+        }).then((coverResult) => {
+          if (coverResult?.url) {
+            setForm((current) => (current.cover_path.trim() ? current : { ...current, cover_path: coverResult.url }))
+            setCoverLookupState('found')
+            setCoverLookupHint(`Auto-found cover from ${coverResult.source}.`)
+          } else {
+            setCoverLookupState('idle')
+          }
+        })
+      } else if (data.cover_url) {
+        setCoverLookupState('found')
+        setCoverLookupHint('Cover loaded from metadata lookup.')
+      }
 
       if (data.source === 'catalog_db' && data.existing_book_id && data.existing_book_id !== resolvedBookId) {
         setConflict({
@@ -278,7 +450,9 @@ export function BookEditorModal({ book, onClose, onSaved }) {
               Initial copies
             </button>
           )}
-          <button type="button" className={activeTab === 'cover' ? 'active' : ''} onClick={() => setActiveTab('cover')}>Cover</button>
+          <button type="button" className={activeTab === 'cover' ? 'active' : ''} onClick={() => setActiveTab('cover')}>
+            Cover{coverPreview ? ' ✓' : coverLookupState === 'loading' ? ' …' : ''}
+          </button>
         </div>
 
         {feedback && (
@@ -472,12 +646,35 @@ export function BookEditorModal({ book, onClose, onSaved }) {
                 <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={handleCover} hidden />
                 <div className="books-inline">
                   <button type="button" className="admin-btn-outline" onClick={() => fileRef.current?.click()}>Choose file</button>
+                  <button
+                    type="button"
+                    className="admin-btn-outline"
+                    onClick={handleCoverLookup}
+                    disabled={coverLookupState === 'loading'}
+                  >
+                    {coverLookupState === 'loading' ? 'Looking up cover…' : 'Lookup cover'}
+                  </button>
                   {coverFile && <span className="books-muted">{coverFile.name}</span>}
                 </div>
+                {coverLookupHint && (
+                  <div className={`books-hint ${coverLookupState === 'not_found' ? 'warn' : ''}`} style={{ marginTop: 8 }}>
+                    {coverLookupHint}
+                  </div>
+                )}
                 <div className="books-field" style={{ marginTop: 12 }}>
                   <label htmlFor="cover-path">Or use an image URL / stored path</label>
                   <input id="cover-path" value={form.cover_path} onChange={(event) => setField('cover_path', event.target.value)} />
-                  <button type="button" className="books-link" onClick={() => { setCoverFile(null); setField('cover_path', '') }}>
+                  <button
+                    type="button"
+                    className="books-link"
+                    onClick={() => {
+                      coverManuallyClearedRef.current = true
+                      setCoverFile(null)
+                      setCoverLookupHint('')
+                      setCoverLookupState('idle')
+                      setField('cover_path', '')
+                    }}
+                  >
                     Remove cover
                   </button>
                 </div>

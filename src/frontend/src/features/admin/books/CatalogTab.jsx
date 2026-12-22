@@ -46,6 +46,7 @@ export function CatalogTab({ focusBookId, onClearFocusBook, onOpenCopies }) {
   const [editorBook, setEditorBook] = useState(undefined)
   const [addCopiesBook, setAddCopiesBook] = useState(null)
   const [collectionSaving, setCollectionSaving] = useState(false)
+  const [pendingTierChange, setPendingTierChange] = useState(null)
   const [refreshToken, setRefreshToken] = useState(0)
   const [expandedDesc, setExpandedDesc] = useState(false)
   const [descOverflows, setDescOverflows] = useState(false)
@@ -60,6 +61,7 @@ export function CatalogTab({ focusBookId, onClearFocusBook, onOpenCopies }) {
 
   useEffect(() => {
     setExpandedDesc(false)
+    setPendingTierChange(null)
   }, [selectedBook?.id])
 
   useEffect(() => {
@@ -228,13 +230,18 @@ export function CatalogTab({ focusBookId, onClearFocusBook, onOpenCopies }) {
     refresh()
   }
 
-  const handleCollection = async (value) => {
-    if (!selectedBook) return
+  const handleCollection = async (targetBook, value) => {
+    if (!targetBook || targetBook.collection === value) return
     setCollectionSaving(true)
     setFeedback(null)
     try {
-      await api.invoke('set-books-collection', { book_ids: [selectedBook.id], collection: value })
-      setBooks((current) => current.map((book) => book.id === selectedBook.id ? { ...book, collection: value } : book))
+      await api.invoke('set-books-collection', { book_ids: [targetBook.id], collection: value })
+      setBooks((current) => current.map((book) => book.id === targetBook.id ? { ...book, collection: value } : book))
+      setPendingTierChange(null)
+      setFeedback({
+        type: 'success',
+        message: `Collection tier for “${targetBook.title}” changed to ${statusLabel(value)}. Existing loans keep their stored fee.`,
+      })
     } catch (error) {
       setFeedback({ type: 'error', message: error.message })
     } finally {
@@ -487,7 +494,10 @@ export function CatalogTab({ focusBookId, onClearFocusBook, onOpenCopies }) {
                       type="button"
                       className={`books-collection-card ${selectedBook.collection === collection.value ? 'active' : ''}`}
                       disabled={collectionSaving}
-                      onClick={() => handleCollection(collection.value)}
+                      onClick={() => {
+                        if (collection.value === selectedBook.collection) return
+                        setPendingTierChange({ book: selectedBook, targetCollection: collection.value })
+                      }}
                     >
                       <span className="radio-dot" />
                       <span>
@@ -548,6 +558,79 @@ export function CatalogTab({ focusBookId, onClearFocusBook, onOpenCopies }) {
           onClose={() => setAddCopiesBook(null)}
           onSaved={handleAddCopiesSaved}
         />
+      )}
+      {pendingTierChange && (
+        <div
+          className="books-modal-backdrop"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget && !collectionSaving) {
+              setPendingTierChange(null)
+            }
+          }}
+        >
+          <div
+            className="books-modal"
+            style={{ maxWidth: 440 }}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Confirm collection tier change"
+          >
+            <div className="books-modal-head">
+              <div>
+                <div className="books-eyebrow">Collection tier</div>
+                <h2>Confirm tier change</h2>
+              </div>
+              <button
+                type="button"
+                className="admin-drawer-close"
+                aria-label="Close"
+                disabled={collectionSaving}
+                onClick={() => setPendingTierChange(null)}
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
+            </div>
+            <div className="books-modal-body">
+              <p style={{ margin: 0, fontSize: '13.5px', lineHeight: 1.5, color: 'var(--admin-text-main)' }}>
+                Change collection tier for <strong>{pendingTierChange.book.title}</strong>?
+              </p>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '12px' }}>
+                <span className={`books-badge ${pendingTierChange.book.collection}`}>
+                  {statusLabel(pendingTierChange.book.collection)}
+                </span>
+                <span style={{ color: 'var(--admin-text-muted)', fontSize: '13px' }}>→</span>
+                <span className={`books-badge ${pendingTierChange.targetCollection}`}>
+                  {statusLabel(pendingTierChange.targetCollection)}
+                </span>
+              </div>
+              <p className="books-muted" style={{ margin: '12px 0 0', fontSize: '12.5px', lineHeight: 1.5 }}>
+                {COLLECTIONS.find((c) => c.value === pendingTierChange.targetCollection)?.hint}. Existing active loans keep their stored fee.
+              </p>
+            </div>
+            <div className="books-modal-actions">
+              <button
+                type="button"
+                className="admin-btn-outline books-btn-ghost"
+                disabled={collectionSaving}
+                onClick={() => setPendingTierChange(null)}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="admin-btn-primary"
+                disabled={collectionSaving}
+                onClick={() => handleCollection(pendingTierChange.book, pendingTierChange.targetCollection)}
+              >
+                {collectionSaving ? 'Updating…' : 'Confirm change'}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
       <BooksFloatingToast feedback={feedback} onDismiss={() => setFeedback(null)} />
     </div>

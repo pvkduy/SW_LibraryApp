@@ -46,6 +46,25 @@ async function fetchJson(url: string, timeoutMs = 4000): Promise<any | null> {
   }
 }
 
+async function verifyImageUrl(url: string, timeoutMs = 3000): Promise<boolean> {
+  try {
+    const res = await fetch(url, { method: 'HEAD', redirect: 'follow', signal: AbortSignal.timeout(timeoutMs) })
+    if (!res.ok) return false
+    const ct = (res.headers.get('content-type') || '').toLowerCase()
+    const len = Number(res.headers.get('content-length') || '0')
+    if (!ct.startsWith('image/')) return false
+    if (len > 0 && len < 800) return false
+    return true
+  } catch {
+    return false
+  }
+}
+
+async function resolveFallbackCover(isbn: string): Promise<string | null> {
+  const candidate = `https://covers.openlibrary.org/b/isbn/${encodeURIComponent(isbn)}-L.jpg?default=false`
+  return (await verifyImageUrl(candidate)) ? candidate : null
+}
+
 function googleBooksResult(payload: any): IsbnMetadata | null {
   const info = payload?.items?.[0]?.volumeInfo
   if (!info || typeof info.title !== 'string') return null
@@ -99,7 +118,11 @@ function openLibraryResult(payload: any): IsbnMetadata | null {
     language: null,
     category: subjects[0] ?? null,
     description: typeof entry.notes === 'string' ? entry.notes : null,
-    cover_url: typeof entry.cover?.medium === 'string' ? entry.cover.medium : null,
+    cover_url: typeof entry.cover?.large === 'string'
+      ? entry.cover.large
+      : typeof entry.cover?.medium === 'string'
+        ? entry.cover.medium
+        : null,
     source: 'open_library',
   }
 }
@@ -157,10 +180,12 @@ Deno.serve(async (req: Request) => {
     `https://www.googleapis.com/books/v1/volumes?q=isbn:${encodeURIComponent(isbn)}&maxResults=1`,
   ))
   if (google) {
+    const coverUrl = google.cover_url || await resolveFallbackCover(isbn)
     return json({
       success: true,
       data: {
         ...google,
+        cover_url: coverUrl,
         isbn13: isbn.length === 13 ? isbn : (google.isbn13 ?? null),
         isbn10: isbn.length === 10 ? isbn : (google.isbn10 ?? null),
       },
@@ -172,10 +197,12 @@ Deno.serve(async (req: Request) => {
     `https://openlibrary.org/api/books?bibkeys=ISBN:${encodeURIComponent(isbn)}&format=json&jscmd=data`,
   ))
   if (openLibrary) {
+    const coverUrl = openLibrary.cover_url || await resolveFallbackCover(isbn)
     return json({
       success: true,
       data: {
         ...openLibrary,
+        cover_url: coverUrl,
         isbn13: isbn.length === 13 ? isbn : (openLibrary.isbn13 ?? null),
         isbn10: isbn.length === 10 ? isbn : (openLibrary.isbn10 ?? null),
       },
