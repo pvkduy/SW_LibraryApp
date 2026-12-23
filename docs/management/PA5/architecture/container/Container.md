@@ -1,7 +1,7 @@
 # ShelfHelp: Smart Library Management System
 # PA5 Software Architecture — C4 Level 2 (Container Diagram)
 
-**Version:** 2.0 (PA5 final release)
+**Version:** 2.1 (PA5 final release)
 
 ---
 
@@ -11,6 +11,7 @@
 | :--- | :--- | :--- | :--- |
 | 28/Nov/2026 | 1.3 | PA4 submission baseline: container diagrams, protocols, UC-02/UC-32 auth flows, and PA4 implementation status | Nguyễn Anh Khôi |
 | 09/Dec/2026 | 2.0 | PA5 final release: applied PA5 scope cuts (`Changes.md`), synced completed PA5 status through migration `0031`, updated UC-32 SQL RPCs, Realtime tables (`notifications`, `copies`, `reservations`, `loan_items`), and `memberships`/`batch_activity` immutability | Nguyễn Anh Khôi |
+| 23/Dec/2026 | 2.1 | Final PA5 consistency sweep through migration `0036`: added browser-side bibliographic cover lookup edge (`Web Application → Bibliographic Metadata Services`), synced `0036` scope note, and updated E2E count to 5 Playwright specs | Nguyễn Anh Khôi |
 
 ---
 
@@ -20,7 +21,7 @@
 - [2. Relationship to the Level 1 view](#2-relationship-to-the-level-1-view)
 - [3. Container diagram](#3-container-diagram)
   - [3.1 Core containers and managed services](#31-core-containers-and-managed-services)
-  - [3.2 ShelfHelp API outbound integrations](#32-shelfhelp-api-outbound-integrations)
+  - [3.2 ShelfHelp outbound integrations](#32-shelfhelp-outbound-integrations)
 - [4. Container catalogue](#4-container-catalogue)
 - [5. Runtime interactions](#5-runtime-interactions)
 - [6. Deployment and environments](#6-deployment-and-environments)
@@ -49,7 +50,7 @@ This document is the **C4 Level 2 (Container) view** of ShelfHelp. It opens the 
 
 ### 1.2 Scope
 
-The view documents the containers behind every feature from PA1 through PA5: identity and membership, catalog and discovery, cart and checkout, desk circulation, inventory and write-offs, money and receipts, reservations, acquisitions, notifications, reporting, and the AI assistant. §9 records the completed PA5 implementation state through migration `0031`.
+The view documents the containers behind every feature from PA1 through PA5: identity and membership, catalog and discovery, cart and checkout, desk circulation, inventory and write-offs, money and receipts, reservations, acquisitions, notifications, reporting, and the AI assistant. §9 records the completed PA5 implementation state through migration `0036`.
 
 ### 1.3 References
 
@@ -88,8 +89,8 @@ TypeScript library is not a container; it is compiled into the Web Application a
 
 The view is drawn as two panels. Panel 1 shows the containers inside ShelfHelp and the managed
 services they call, with every internal and platform relationship. Panel 2 shows the edges that leave
-ShelfHelp towards external systems: the API's outbound integrations and the verification and reset
-email that Supabase Auth sends. Panel 1 omits those edges to keep the internal layout readable. Read
+ShelfHelp towards external systems: the API's outbound integrations, the Web Application's direct
+cover-lookup requests, and the verification and reset email that Supabase Auth sends. Panel 1 omits those edges to keep the internal layout readable. Read
 together, the two panels cover the same elements and relationships.
 
 ### 3.1 Core containers and managed services
@@ -124,28 +125,14 @@ C4Container
 
     Rel(webapp, api, "Invokes commands", "HTTPS, JWT")
     Rel(webapp, db, "Reads/writes own data", "PostgREST, RLS")
-    Rel(api, db, "(API → db) Calls RPCs", "PostgREST, service role")
-    Rel(db, api, "(db → API) Runs cron jobs", "pg_net")
+    Rel(api, db, "Calls RPCs", "PostgREST, service role")
+    Rel(db, api, "Runs cron jobs", "pg_net")
 
     Rel(webapp, storage, "Uploads/downloads files", "HTTPS, signed URLs")
     Rel(webapp, auth, "Signs up/in, resets password", "HTTPS, PKCE")
     Rel(webapp, realtime, "Subscribes to changes", "WebSocket, RLS")
     Rel(api, auth, "Verifies JWT, manages users & sessions", "HTTPS")
     Rel(realtime, db, "Reads change stream", "logical replication")
-
-    UpdateRelStyle(student, webapp, $offsetX="10", $offsetY="-60")
-    UpdateRelStyle(librarian, webapp, $offsetX="80", $offsetY="-60")
-
-    UpdateRelStyle(webapp, api, $offsetX="-45", $offsetY="-35")
-    UpdateRelStyle(webapp, db, $offsetX="130", $offsetY="20")
-    UpdateRelStyle(api, db, $offsetX="-55", $offsetY="-75")
-    UpdateRelStyle(db, api, $offsetX="-65", $offsetY="-35")
-
-    UpdateRelStyle(webapp, storage, $offsetX="-150")
-    UpdateRelStyle(webapp, auth, $offsetX="-15", $offsetY="20")
-    UpdateRelStyle(webapp, realtime, $offsetX="-200", $offsetY="-150")
-    UpdateRelStyle(api, auth, $offsetX="10", $offsetY="-30")
-    UpdateRelStyle(realtime, db, $offsetX="10", $offsetY="-40")
 ```
 </details>
 
@@ -162,7 +149,7 @@ Panel 1 contains:
   to the database in both directions (transactional RPCs, and `pg_cron` job triggers via `pg_net`); the
   API to Auth; and Realtime reading the database change stream.
 
-### 3.2 ShelfHelp API outbound integrations
+### 3.2 ShelfHelp outbound integrations
 
 <details>
 <summary>Mermaid source — Panel 2</summary>
@@ -170,30 +157,29 @@ Panel 1 contains:
 ```mermaid
 %%{init: {"c4": {"c4ShapeMargin": 45, "diagramMarginX": 20, "diagramMarginY": 20}}}%%
 C4Container
-    title Container diagram — ShelfHelp API Integrations
+    title Container diagram — ShelfHelp Outbound Integrations
     UpdateLayoutConfig($c4ShapeInRow="4", $c4BoundaryInRow="1")
 
     Container_Ext(auth, "Supabase Auth", "Managed identity service, JWT, PKCE", "Registration, email verification, sign-in/out, password reset and JWT issuance with app_metadata.role.")
     Container(api, "ShelfHelp API", "Supabase Edge Functions, Deno, TypeScript", "One stateless function per business command. Validates input, authenticates and authorizes the caller, runs shared domain rules and commits the command in one PostgreSQL transaction.")
+    Container(webapp, "ShelfHelp Web Application", "React 19.3.1, Vite 8.3.5", "Reader Mode and Admin Mode single-page application.")
 
     System_Boundary(external, "External services") {
         System_Ext(email, "Email Delivery Provider", "SMTP relay or transactional email API")
         System_Ext(payment, "Payment Provider (simulator)", "Local simulated payment and refund endpoint")
         System_Ext(ai, "AI Provider", "Embedding and LLM APIs for grounded recommendations")
-        System_Ext(isbn, "Bibliographic Metadata Services", "Google Books and Open Library ISBN APIs")
+        System_Ext(isbn, "Bibliographic Metadata Services", "Google Books and Open Library ISBN & cover APIs")
     }
 
     Rel(auth, email, "Verification/reset email", "SMTP")
     Rel(api, email, "Notification email", "HTTPS/SMTP")
     Rel(api, payment, "Payments/refunds", "HTTPS")
     Rel(api, ai, "Embeddings/answers", "HTTPS")
-    Rel(api, isbn, "ISBN lookup", "HTTPS")
-
-    UpdateRelStyle(auth, email, $offsetX="5", $offsetY="-10")
-    UpdateRelStyle(api, email, $offsetX="5", $offsetY="30")
-    UpdateRelStyle(api, payment, $offsetX="5", $offsetY="-25")
-    UpdateRelStyle(api, ai, $offsetX="40", $offsetY="40")
-    UpdateRelStyle(api, isbn, $offsetX="-30", $offsetY="-30")
+    Rel(api, isbn, "ISBN & cover lookup", "HTTPS")
+    Rel(webapp, isbn, "Cover lookup", "HTTPS")
+    
+    UpdateRelStyle(api, ai, $offsetX="-90", $offsetY="00")
+    UpdateRelStyle(api, payment, $offsetX="20", $offsetY="00")
 ```
 </details>
 
@@ -208,7 +194,8 @@ Panel 2 contains every edge from ShelfHelp to an external system:
 | ShelfHelp API → Email Delivery Provider | HTTPS/SMTP | Notification email dispatched from the application email outbox. |
 | ShelfHelp API → Payment Provider (simulator) | HTTPS | Simulated payments and refunds via thin shared provider helper. |
 | ShelfHelp API → AI Provider | HTTPS | Query embeddings and grounded answer generation. |
-| ShelfHelp API → Bibliographic Metadata Services | HTTPS | ISBN metadata lookup during cataloguing and import. |
+| ShelfHelp API → Bibliographic Metadata Services | HTTPS | ISBN metadata lookup and `covers.openlibrary.org` cover fallback during cataloguing and import. |
+| ShelfHelp Web Application → Bibliographic Metadata Services | HTTPS | Direct public-API cover image lookup (Open Library & Google Books) in the Admin book editor when adding/editing titles without a local cover. |
 
 Source: `mermaid/container-part1.mmd` and
 `mermaid/container-part2.mmd`.
@@ -239,6 +226,7 @@ Source: `mermaid/container-part1.mmd` and
 - **Supabase Auth:** Handles OTP verification, sign-in/out, and password reset via **HTTPS POST** (PKCE flow). Student registration is validated and initiated through the `register-student` Edge Function using the Auth Admin API; direct public sign-up is disabled. Persists only the revocable refresh token in `localStorage` when *"Keep me signed in"* is selected (or `sessionStorage` otherwise), never storing the password (`UC-02`). Active-session listing and revocation (`UC-32`) route through **ShelfHelp API**.
 - **Supabase Storage:** Uploads avatars and evidence images and downloads public cover assets via **HTTPS** using signed URLs or public endpoints.
 - **Supabase Realtime:** Subscribes to live book availability counters, personal notifications, and loan-item status changes via persistent **WebSocket (WSS)** connections under RLS filtering.
+- **Bibliographic Metadata Services:** Queries public Open Library and Google Books APIs over **HTTPS** from the Admin book editor (`BookEditorModal`) for automatic/manual cover image lookup when no cover is uploaded or returned by `lookup-isbn`.
 
 ---
 
@@ -302,7 +290,7 @@ Source: `mermaid/container-part1.mmd` and
 
 ### 4.5 External systems
 
-The email provider, payment simulator, AI provider, and bibliographic services sit outside ShelfHelp and are reached via thin shared provider helpers (such as `_shared/ai.ts`) in the API. Their role is shown by the diagram arrows; the
+The email provider, payment simulator, AI provider, and bibliographic services sit outside ShelfHelp and are reached via thin shared provider helpers (such as `_shared/ai.ts`) in the API—plus direct public-API cover image lookups from the Admin book editor in the Web Application. Their role is shown by the diagram arrows; the
 Level 1 view describes their integration and failure behaviour in
 §3.7.
 
@@ -426,14 +414,14 @@ This section summarizes the implemented container state in `src/` through migrat
 
 | Container or service | Implemented in `src/` (through migration `0036`) |
 | :--- | :--- |
-| **Web Application** | Full Reader Mode (Discover, Book Detail, Scan, Cart/Checkout, Loans/Fines/Payment History + PNG receipts, Edit Review, Wishlist & Reservations, Suggestions, AI Assistant, Notifications, Profile/Membership/Sessions, global status banners) and full Admin Mode (Dashboard, Circulation, Books, Acquisitions, Queues, People, Money, Reports, Notifications, Profile/Sessions), `React.lazy` / `Suspense` code-splitting, `ErrorBoundary`, `OfflineBanner`, and 404 view |
+| **Web Application** | Full Reader Mode (Discover, Book Detail, Scan, Cart/Checkout, Loans/Paid Renewal Checkout/Fines/Payment History + PNG receipts, Edit Review, Wishlist & Reservations, Suggestions, AI Assistant, Notifications, Profile/Membership/Sessions, global status banners) and full Admin Mode (Dashboard, Circulation, Books with public-API cover lookup & tier-change confirmation, Acquisitions, Queues, People, Money, Reports, Notifications, Profile/Sessions), `React.lazy` / `Suspense` code-splitting, `ErrorBoundary`, `OfflineBanner`, and 404 view |
 | **ShelfHelp API** | 50 business Edge Functions (+ `hello` and 4 `_shared/` modules: `ai.ts`, `auth.ts`, `http.ts`, `inventory-rpc.ts`), including UC-02 `sign-in`/lockout, UC-32 session management, acquisitions/batches, manual & reversed receipts, memberships, `chat-send`, and `job-email-outbox` |
 | **PostgreSQL Database** | Complete schema through `0036` (`profiles`, `books`, `copies`, `inventory_transactions`, `loan_requests`, `loan_items`, `reservations`, `reservation_strike_events`, `wishlists`, `cart_items`, `book_reviews`, `charges`, `payments`, `payment_idempotency_keys`, `receipts`, `writeoff_slips`, `notifications`, `audit_logs`, `email_outbox`, `membership_plans`, `memberships`, `chats`, `chat_messages`, `chat_usage_log`, `suggestion_groups`, `suggestions`, `batches`, `batch_lines`, `batch_activity`, `auth_login_attempts`), HNSW `rpc_match_books`, `account_restore_ready` deep links (`0035`), `assign_virtual_shelf_location` (`0036`), RLS, immutable triggers, and `service_role`-only mutation RPCs |
 | **Supabase Auth** | Registration (`register-student`), OTP verification, `sign-in` with Supabase Auth rate limits and server-enforced UC-02 lockout (`Retry-After`), password reset, JWT with `app_metadata.role`, selectable *"Keep me signed in"* storage, and UC-32 session listing/revocation via `SECURITY DEFINER` SQL RPCs |
 | **Supabase Storage** | Buckets for `covers`, `avatars` (owner RLS policies in `0021`), `evidence`, and `imports` + scheduled 7-day `imports-storage-cleanup` job |
 | **Supabase Realtime** | `supabase_realtime` publication enabled for `notifications`, `copies`, `reservations`, and `loan_items` with active frontend subscriptions |
 | **Scheduled work** | 11 `pg_cron` pure-SQL jobs (`ttl-notifications`, `job-nightly-loans`, `job-due-notifications`, `job-hold-expiry`, `job-payment-expiry`, `job-membership-reminders`, `job-pickup-warnings`, `unverified-cleanup`, `ttl-cleanup`, `reconcile`, `imports-storage-cleanup`) with run history in `cron.job_run_details` + `job-email-outbox` Edge Function |
-| **External integrations & ops** | ISBN lookup (Google Books / Open Library), local simulated payment, Google Gemini API (`_shared/ai.ts`) with inline `save-book` embedding sync and backfill script, `email_outbox` + `job-email-outbox`; 13 pgTAP suites (210 assertions) and 4 Playwright E2E specs |
+| **External integrations & ops** | ISBN & cover lookup (Google Books / Open Library via `lookup-isbn` with `covers.openlibrary.org` fallback and Admin browser cover lookup), local simulated payment, Google Gemini API (`_shared/ai.ts`) with inline `save-book` embedding sync and backfill script, `email_outbox` + `job-email-outbox`; 13 pgTAP suites (210 assertions) and 5 Playwright E2E specs |
 
 ---
 

@@ -44,25 +44,8 @@ C4Component
     Rel(dataAccess, storage, "(Data → Supabase Storage) <br/>Files", "HTTPS, signed URLs")
     Rel(dataAccess, realtime, "Subscribes", "WebSocket, RLS")
 
-    UpdateRelStyle(student, appShell, $offsetX="-30", $offsetY="-50")
-
-    UpdateRelStyle(appShell, dataAccess, $offsetX="10", $offsetY="0")
-    UpdateRelStyle(appShell, authProfile, $offsetX="-40", $offsetY="10")
-    UpdateRelStyle(appShell, catalogDiscovery, $offsetX="-30", $offsetY="10")
-    UpdateRelStyle(appShell, cartCheckout, $offsetX="-80", $offsetY="20")
-    UpdateRelStyle(appShell, myLibrary, $offsetX="30", $offsetY="15")
-    UpdateRelStyle(appShell, notificationsAssistant, $offsetX="-70", $offsetY="50")
-
-    UpdateRelStyle(catalogDiscovery, dataAccess, $offsetX="50", $offsetY="-20")
-    UpdateRelStyle(cartCheckout, dataAccess, $offsetX="-40", $offsetY="-15")
-    UpdateRelStyle(myLibrary, dataAccess, $offsetX="-40", $offsetY="-20")
-    UpdateRelStyle(notificationsAssistant, dataAccess, $offsetX="0", $offsetY="0")
-    UpdateRelStyle(authProfile, dataAccess, $offsetX="-45", $offsetY="-40")
-
-    UpdateRelStyle(dataAccess, auth, $offsetX="-90", $offsetY="300")
-    UpdateRelStyle(dataAccess, db, $offsetX="20", $offsetY="-30")
-    UpdateRelStyle(dataAccess, api, $offsetX="-200", $offsetY="160")
-    UpdateRelStyle(dataAccess, storage, $offsetX="20", $offsetY="300")
-    UpdateRelStyle(dataAccess, realtime, $offsetX="60", $offsetY="150")
+    UpdateRelStyle(notificationsAssistant, dataAccess, $offsetX="6", $offsetY="0")
+    UpdateRelStyle(dataAccess, storage, $offsetX="0", $offsetY="50")
+    UpdateRelStyle(dataAccess, realtime, $offsetX="-30", $offsetY="0")
 
     UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")

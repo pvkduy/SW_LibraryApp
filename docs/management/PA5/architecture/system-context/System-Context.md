@@ -1,7 +1,7 @@
 # ShelfHelp: Smart Library Management System
 # PA5 Software Architecture — Technology Stack and System Context (C4 Level 1)
 
-**Version:** 2.0 (PA5 final release)
+**Version:** 2.1 (PA5 final release)
 
 ---
 
@@ -11,6 +11,7 @@
 | :--- | :--- | :--- | :--- |
 | 28/Nov/2026 | 1.3 | PA4 submission baseline: tech stack, C4 Level 1 diagram, UC-02/UC-32 alignment, and PA4 implementation status | Nguyễn Anh Khôi |
 | 09/Dec/2026 | 2.0 | PA5 final release: applied PA5 scope cuts (`Changes.md`), synced completed PA5 status through migration `0031`, updated UC-32 to `SECURITY DEFINER` SQL RPCs, and added `memberships` & `batch_activity` immutability | Nguyễn Anh Khôi |
+| 23/Dec/2026 | 2.1 | Final PA5 consistency sweep through migration `0036`: noted browser/API bibliographic cover lookup, dedicated paid-renewal checkout flow, and 5 Playwright E2E specs | Nguyễn Anh Khôi |
 
 ---
 
@@ -180,7 +181,7 @@ The local configuration defines these bucket settings; evidence and certain staf
 | Payment provider (simulator) | Membership, Premium fee, fine, damage, and loss payments; refunds | Local deterministic payment simulator (thin provider helper) |
 | Embedding API (Google Gemini API) | Vectors for books and queries (English/Vietnamese, 1536-dim) | Assistant falls back to keyword retrieval (`rpc_search_books`) |
 | LLM API (Google Gemini API) | Intent classification, query rewrite, and grounded answer | Assistant shows the retrieved book list without synthesis |
-| Google Books, Open Library | ISBN metadata during cataloguing and import | Manual entry fallback |
+| Google Books, Open Library | ISBN metadata and cover image lookup during cataloguing and import | Manual entry / manual cover upload fallback |
 ### 3.8 Hosting, CI/CD, and testing
 
 - **Hosting & Environments:** The SPA is deployed to a static host and global CDN over HTTPS; the backend is hosted on Supabase. Environments span local Docker stacks, automated CI, and cloud deployment (detailed in Container view §6).
@@ -227,14 +228,6 @@ C4Context
     Rel(shelfhelp, payment, "Payments, refunds", "HTTPS")
     Rel(shelfhelp, ai, "Embeddings, answers", "HTTPS")
     Rel(shelfhelp, isbn, "ISBN metadata lookup", "HTTPS")
-
-    UpdateRelStyle(student, shelfhelp, $offsetX="-50", $offsetY="-40")
-    UpdateRelStyle(shelfhelp, payment, $offsetX="10")
-    UpdateRelStyle(librarian, shelfhelp, $offsetX="-30", $offsetY="-34")
-    UpdateRelStyle(shelfhelp, supabase, $offsetX="-90", $offsetY="-10")
-    UpdateRelStyle(shelfhelp, email, $offsetX="-40", $offsetY="130")
-    UpdateRelStyle(supabase, email, $offsetX="-135")
-    UpdateRelStyle(shelfhelp, isbn, $offsetX="10", $offsetY="150")
 ```
 </details>
 
@@ -269,7 +262,7 @@ Staff accounts cannot borrow; a staff member who is also a student uses a separa
 | **Email Delivery Provider** | Delivery of verification, reset, and notification email | Supabase Auth sends verification and reset mail; the application dispatches notification email from its outbox. |
 | **Payment Provider (simulator)** | Online payment and refunds | Payments and refunds use the local payment simulator via a thin shared provider helper; no card data is processed. |
 | **AI Provider** | Embeddings and grounded answer generation | Embedding and LLM calls with data minimisation and server-side validation of retrieved book IDs. |
-| **Bibliographic Metadata Services** | ISBN metadata (title, authors, publisher, year, description) | Used only during cataloguing and import; failure falls back to manual entry |
+| **Bibliographic Metadata Services** | ISBN metadata and cover images (title, authors, publisher, year, description, cover URL) | Used during cataloguing, cover lookup, and import; failure falls back to manual entry / manual cover upload |
 
 **Supporting services.** Static hosting and the CI toolchain are operational dependencies rather than business systems, and are summarized in §3.8.
 
@@ -305,8 +298,8 @@ This section summarizes the implemented system state in `src/` through migration
 | **Reservations, wishlist, and fines** | Reservation queues (`UC-14`/`UC-29`), wishlist CRUD + availability notifications (with 24h dedup), reader fines & fine-cap/auto-lost display, Payment History + PNG receipts, review create & edit (`UC-15`), automated strike/hold expiry & reminder schedules |
 | **Acquisitions and assistant** | Reader Suggestions (`UC-16`), Admin Acquisitions & batch receiving (`UC-24`/`UC-25`), ShelfHelp AI Assistant (`chat-send`, `_shared/ai.ts`, Google Gemini API, `chats`, `chat_messages`, `chat_usage_log`, HNSW `rpc_match_books`, inline `save-book` embedding sync, backfill script) |
 | **Scheduled work & Realtime** | 11 `pg_cron` jobs (`ttl-notifications`, `job-nightly-loans`, `job-due-notifications`, `job-hold-expiry`, `job-payment-expiry`, `job-membership-reminders`, `job-pickup-warnings`, `unverified-cleanup`, `ttl-cleanup`, `reconcile`, `imports-storage-cleanup`) with execution history in `cron.job_run_details`, `job-email-outbox` Edge Function, and `supabase_realtime` publication on `notifications`, `copies`, `reservations`, `loan_items` |
-| **External integrations** | ISBN lookup (Google Books / Open Library), local simulated payment, Google Gemini API via `_shared/ai.ts`, `email_outbox` + `job-email-outbox` (Resend / webhook / local sink) |
-| **Audit, testing, and operations** | Immutable `receipts`, `inventory_transactions`, `audit_logs`, `memberships`, `batch_activity`; 13 pgTAP suites (210 assertions in `src/supabase/tests/`); 4 Playwright E2E specs (`src/e2e/`); Supabase platform logs + `ErrorBoundary` |
+| **External integrations** | ISBN & cover lookup (Google Books / Open Library via `lookup-isbn` and browser cover lookup), local simulated payment, Google Gemini API via `_shared/ai.ts`, `email_outbox` + `job-email-outbox` (Resend / webhook / local sink) |
+| **Audit, testing, and operations** | Immutable `receipts`, `inventory_transactions`, `audit_logs`, `memberships`, `batch_activity`; 13 pgTAP suites (210 assertions in `src/supabase/tests/`); 5 Playwright E2E specs (`src/e2e/`); Supabase platform logs + `ErrorBoundary` |
 
 ---
 

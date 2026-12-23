@@ -1,7 +1,7 @@
 # ShelfHelp: Smart Library Management System
 # PA5 Software Architecture — Deployment View (C4 Deployment)
 
-**Version:** 2.0 (PA5 final release)
+**Version:** 2.1 (PA5 final release)
 
 ---
 
@@ -11,6 +11,7 @@
 | :--- | :--- | :--- | :--- |
 | 28/Nov/2026 | 1.3 | PA4 submission baseline: Vercel/Supabase (`ap-northeast-2`) topology, node catalogue, UC-02/UC-32 auth notes, and PA4 status | Nguyễn Anh Khôi |
 | 09/Dec/2026 | 2.0 | PA5 final release: applied PA5 scope cuts (`Changes.md`), locked Google Gemini API, aligned local ports (`55321–55324`), added `chats` RLS writes, updated UC-32 SQL RPCs, and refreshed §4.5 topology status through migration `0031` | Nguyễn Anh Khôi |
+| 23/Dec/2026 | 2.1 | Final PA5 consistency sweep through migration `0036`: added browser-to-bibliographic cover lookup edge (`Web Application → Bibliographic Metadata Services`), synced `0036` scope note, and updated E2E count to 5 Playwright specs | Nguyễn Anh Khôi |
 
 ---
 
@@ -44,7 +45,7 @@ This document specifies the final PA5 **Deployment Architecture** for ShelfHelp.
 
 ### 1.2 Scope
 
-The deployment architecture maps the containers of every feature from PA1 through PA5 onto the infrastructure that runs them; §4.5 records the completed PA5 implementation state through migration `0031`.
+The deployment architecture maps the containers of every feature from PA1 through PA5 onto the infrastructure that runs them; §4.5 records the completed PA5 implementation state through migration `0036`.
 
 1. **Production cloud topology:** Vercel serves the static SPA from its global CDN; Supabase Edge Functions, database, Auth, Storage and Realtime all run in AWS `ap-northeast-2` (Seoul).
 2. **Local development topology:** Containerized local development stack orchestrated via Docker Desktop and the Supabase CLI.
@@ -90,87 +91,80 @@ The table below maps every runtime element of the production topology to the inf
 <summary>Mermaid source</summary>
 
 ```mermaid
-%%{init: {"c4": {"c4ShapeMargin": 70, "width": 200, "c4ShapePadding": 12, "diagramMarginX": 20, "diagramMarginY": 20}}}%%
-C4Deployment
-    title Deployment diagram — ShelfHelp: Smart Library Management System (Production)
-    UpdateLayoutConfig($c4ShapeInRow="2", $c4BoundaryInRow="2")
+---
+title: "Deployment diagram: ShelfHelp Smart Library Management System (Production)"
+config:
+  layout: dagre
+  flowchart:
+    nodeSpacing: 50
+    rankSpacing: 100
+    curve: basis
+  theme: base
+  themeVariables:
+    clusterBkg: "#ffffff"
+    clusterBorder: "#80808c"
+    lineColor: "#44445a"
+    edgeLabelBackground: "#f4f4f6"
+    tertiaryColor: "#f4f4f6"
+---
+flowchart LR
+    subgraph client["Web Browser [laptop, desktop or smartphone]"]
+        webapp["<b>ShelfHelp Web Application</b><br/>[React 19.3.1, Vite 8.3.5]<br/>SPA with Reader and Admin modes"]
+    end
 
-    Deployment_Node(cdn, "Static Hosting & Edge CDN", "Vercel, global Anycast CDN") {
-        Container(spa_assets, "Static Web Assets", "HTML, JS, CSS, WebP", "Pre-built, minified SPA bundle")
-    }
+    subgraph cdn["Static Hosting and Edge CDN [Vercel]"]
+        assets["<b>Static Web Assets</b><br/>[HTML, JS, CSS, WebP]<br/>Minified SPA bundle"]
+    end
 
-    Deployment_Node(browser, "Web Browser", "Laptop, desktop or smartphone; evergreen browser") {
-        Container(webapp, "ShelfHelp Web Application", "React 19.3.1, Vite 8.3.5", "Client-side SPA; renders Reader Mode and Admin Mode")
-    }
+    subgraph supa["Supabase Managed Platform [AWS ap-northeast-2]"]
+        auth["<b>Supabase Auth</b><br/>[GoTrue, JWT, PKCE]<br/>Identity, OTP, sessions, roles"]
+        storage["<b>Supabase Storage</b><br/>[S3-compatible]<br/>Covers, avatars, evidence, CSVs"]
+        api["<b>ShelfHelp API</b><br/>[Edge Functions: Deno V8, TypeScript]<br/>Commands and scheduled jobs"]
+        realtime["<b>Supabase Realtime</b><br/>[Phoenix Channels, WebSocket]<br/>Availability, notifications, loans"]
+        db[("<b>PostgreSQL 15 on Linux</b><br/>Tables, RLS, triggers,<br/>ledgers, RPCs, pg_cron")]
+    end
 
-    Deployment_Node(supabase_platform, "Supabase Managed Platform", "AWS ap-northeast-2") {
-        Deployment_Node(db_node, "Managed Database Server", "PostgreSQL 15 on Linux") {
-            ContainerDb(db, "PostgreSQL Database", "Supabase Postgres 15", "System of record: tables, RLS, triggers, immutable ledgers, atomic RPCs, pg_cron")
-        }
-        Deployment_Node(edge_cluster, "Edge Functions Runtime", "Deno V8 isolates, ap-northeast-2") {
-            Container(api, "ShelfHelp API", "Deno, TypeScript", "Stateless business command handlers and scheduled job runners")
-        }
-        Deployment_Node(managed_node, "Managed Platform Services", "Not team-owned") {
-            Container_Ext(realtime, "Supabase Realtime", "Elixir / Phoenix Channels, WebSocket", "Live availability counters, notifications and loan updates under RLS")
-            Container_Ext(auth, "Supabase Auth", "GoTrue, JWT, PKCE", "Identity, OTP email verification, sessions and role-bearing JWTs")
-            Container_Ext(storage, "Supabase Storage", "Node.js, S3-compatible, bucket policies", "Covers, avatars, write-off evidence and CSV imports")
-        }
-    }
+    subgraph ext["External Services"]
+        email["<b>Email Provider</b><br/>Resend, Brevo or SendGrid"]
+        payment["<b>Payment Simulator</b><br/>Payments and refunds"]
+        ai["<b>AI Provider</b><br/>Embeddings and LLM"]
+        isbn["<b>Bibliographic Services</b><br/>Google Books, Open Library"]
+    end
 
-    Deployment_Node(external, "External Services", "Third-party cloud APIs") {
-        System_Ext(payment, "Payment Provider Simulator", "Local simulated payment and refund endpoint")
-        System_Ext(ai, "AI Provider", "Cloud embedding and LLM APIs for grounded research assistant recommendations")
-        System_Ext(isbn, "Bibliographic Metadata Services", "Google Books and Open Library ISBN APIs")
-        System_Ext(email, "Email Delivery Provider", "SMTP relay / API (Resend, Brevo or SendGrid)")
-    }
+    webapp -->|"Fetches SPA bundle<br/>HTTPS"| assets
+    webapp -->|"Sign in<br/>PKCE"| auth
+    webapp -->|"Files<br/>signed URLs"| storage
+    webapp -->|"Commands<br/>HTTPS, JWT"| api
+    webapp -->|"Live updates<br/>WSS, RLS"| realtime
+    webapp -->|"Reads, own profile and cart<br/>PostgREST, RLS"| db
+    webapp -->|"Cover lookup"| isbn
 
-    Rel(browser, cdn, "Fetches static SPA bundle", "HTTPS")
+    auth -->|"Verification and reset email<br/>SMTP"| email
+    api -->|"Notifications"| email
+    api -->|"Verifies JWT, creates users"| auth
+    api -->|"RPCs, service role"| db
+    db -->|"pg_cron jobs via pg_net"| api
+    realtime -->|"Reads change stream<br/>logical replication"| db
 
-    Rel(webapp, api, "Invokes transactional commands", "HTTPS, JWT")
-    Rel(webapp, db, "Reads; writes own profile & cart", "PostgREST HTTPS, RLS")
-    Rel(webapp, managed_node, "Auth, files, live updates", "PKCE (auth), signed URLs (files), WSS + RLS (live)")
+    api -->|"Payments, refunds"| payment
+    api -->|"Embeddings, RAG"| ai
+    api -->|"ISBN and cover lookup"| isbn
 
-    Rel(api, db, "Calls transactional RPCs", "PostgREST HTTPS, service role")
-    Rel(db, api, "pg_cron triggers <br/> scheduled jobs <br/>", "HTTPS via pg_net")
-    Rel(api, auth, "Verifies JWT, creates users", "HTTPS")
-    Rel(realtime, db, "Reads change stream", "logical replication")
-
-    Rel(api, payment, "Processes simulated payments & refunds", "HTTPS")
-    Rel(api, ai, "Generates embeddings & RAG synthesis", "HTTPS")
-    Rel(api, isbn, "ISBN lookup", "HTTPS")
-    Rel(api, email, "Notification email", "HTTPS/SMTP")
-    Rel(auth, email, "Verification/reset email", "SMTP")
-
-    UpdateRelStyle(browser, cdn, $offsetX="-70", $offsetY="-40")
-
-    UpdateRelStyle(webapp, api, $offsetX="0", $offsetY="-100")
-    UpdateRelStyle(webapp, db, $offsetX="-90", $offsetY="-100")
-    UpdateRelStyle(webapp, managed_node, $offsetX="-70", $offsetY="300")
-
-    UpdateRelStyle(api, db, $offsetX="-70", $offsetY="-40")
-    UpdateRelStyle(db, api, $offsetX="-40", $offsetY="25")
-    UpdateRelStyle(api, auth, $offsetX="50")
-    UpdateRelStyle(realtime, db, $offsetX="-125", $offsetY="-20")
-
-    UpdateRelStyle(api, payment, $offsetX="-125", $offsetY="-40")
-    UpdateRelStyle(api, ai, $offsetX="-10", $offsetY="-20")
-    UpdateRelStyle(api, isbn, $offsetX="70", $offsetY="60")
-    UpdateRelStyle(api, email, $offsetX="-20")
-    UpdateRelStyle(auth, email, $offsetY="10")
+    classDef own fill:#eef0ff,stroke:#5b5fd6,color:#1a1a3a
+    classDef managed fill:#f2f2f4,stroke:#80808c,color:#1a1a2a
+    classDef external fill:#e4e4e8,stroke:#80808c,color:#1a1a2a
+    class webapp,assets,api,db own
+    class auth,storage,realtime managed
+    class payment,ai,isbn,email external
 ```
 
 </details>
 
 ![Diagram](mermaid/deployment.png)
 
-*Deployment diagram: the Web Browser and the Vercel CDN, the Supabase Managed Platform in AWS ap-northeast-2 holding the PostgreSQL database, the Edge Functions runtime and the managed Auth, Storage and Realtime services, and the external Payment, AI, Bibliographic and Email providers*
+*Deployment diagram: the Web Browser and Vercel Edge CDN, the Supabase Managed Platform in AWS `ap-northeast-2` (PostgreSQL, Edge Functions, Auth, Storage, Realtime), and external Email, Payment, AI, and Bibliographic services. Blue nodes indicate team-owned containers; light grey nodes indicate Supabase managed services; darker grey nodes indicate external third-party services.*
 
-One relationship is drawn as a single aggregated edge to a platform boundary: the Web Application's
-traffic to Supabase Auth, Storage and Realtime, labelled **PKCE (auth), signed URLs (files), WSS + RLS
-(live)**. The arrow points at the *Managed Platform Services* boundary rather than at any one service.
-Drawing the three client-to-service edges individually produces a dense crossing cluster that makes the
-diagram unreadable at page width, so the aggregation is deliberate. The Web Application's edges to the
-database and to the ShelfHelp API remain separate arrows.
+Every client-to-platform and API-to-external relationship is drawn explicitly (`PKCE` for Auth, signed URLs for Storage, `WSS + RLS` for Realtime, `PostgREST + RLS` for direct database reads/writes, `HTTPS + JWT` for API commands, and `HTTPS` for direct cover lookup).
 
 Source: `mermaid/deployment.mmd`.
 
@@ -195,10 +189,11 @@ The client hardware executes the compiled single-page application in browser mem
 - **Static Hosting & CDN (Vercel):** Inbound download of static HTML/JS/CSS assets via **HTTPS (port 443)**.
 - **PostgreSQL Database:** Catalog search and row reads, plus direct writes to personal `cart_items`, `notifications` (`read_at` on own rows), `chats` (`title` update / delete on own rows), and `profiles` contact fields via **PostgREST over HTTPS** under Row Level Security.
 - **ShelfHelp API:** Invocation of business mutation commands over **HTTPS POST** with the caller's JWT bearer token.
-- **Supabase Auth, Storage and Realtime** (one aggregated edge in the diagram, see §3):
+- **Supabase Auth, Storage and Realtime:**
   - **Supabase Auth:** Registration, OTP verification, and JWT session refresh over **HTTPS / PKCE**.
   - **Supabase Storage:** Upload of avatars and evidence photos and retrieval of book covers via **HTTPS** with signed URLs.
   - **Supabase Realtime:** Ingestion of live availability counters and personal loan notifications via persistent **WebSocket (WSS, port 443)**.
+- **Bibliographic Metadata Services:** Outbound **HTTPS** requests to public Open Library and Google Books endpoints from the Admin book editor for automatic and manual cover image lookup (and direct browser display of verified `covers.openlibrary.org` cover URLs).
 
 ---
 
@@ -277,7 +272,7 @@ These three services are managed platform services, not team-owned containers (`
 | **Email Delivery Provider** | Resend, Brevo, or SendGrid cloud infrastructure | **SMTP (port 587) / HTTPS REST API** | Relays transactional verification OTPs, password reset links, and loan overdue reminder emails. Supabase Auth and the Edge Function email outbox queue connect via TLS-encrypted SMTP/HTTPS. |
 | **Payment Provider (simulator)** | Cloud Web Service | **HTTPS REST API** | Simulates online student payments for membership purchases, fees, and fine settlements via a shared provider helper. |
 | **AI Provider** | Google Gemini API (`gemini-embedding-001`, `gemini-3.5-flash-lite`) | **HTTPS REST API** | Generates semantic vector embeddings for book descriptions and powers grounded conversational recommendations with citations for the research assistant (`_shared/ai.ts`). |
-| **Bibliographic Metadata Services** | Public Web APIs (Google Books, Open Library) | **HTTPS REST API** | Public bibliographic endpoints queried by the cataloguing module during staff ISBN barcode lookup and batch import. |
+| **Bibliographic Metadata Services** | Public Web APIs (Google Books, Open Library) | **HTTPS REST API** | Public bibliographic endpoints queried by `lookup-isbn` (metadata + `covers.openlibrary.org` cover fallback) and directly by the Admin book editor in the browser for automatic/manual cover image lookup. |
 
 ### 4.5 Implementation status of the topology
 
@@ -291,8 +286,8 @@ This table summarizes the deployed topology components implemented in `src/` thr
 | **Auth Service Node** | Registration (`register-student`), OTP verification, Supabase Auth rate limits, UC-02 server-enforced lockout & selectable session persistence, password reset, JWT issuance, and UC-32 session listing/revocation |
 | **Storage Service Node** | Buckets for `covers`, `avatars` (owner RLS in `0021`), `evidence`, and `imports` + scheduled 7-day `imports-storage-cleanup` job |
 | **Realtime Cluster Node** | `supabase_realtime` publication and frontend subscriptions for `notifications`, `copies`, `reservations`, and `loan_items` |
-| **External integrations** | ISBN lookup (Google Books / Open Library), local simulated payment, Google Gemini API (`_shared/ai.ts`), `email_outbox` + `job-email-outbox` |
-| **Supporting services & testing** | CI pipeline (`.github/workflows/ci.yml` on port `55321`), static hosting, 13 pgTAP suites (210 assertions), 4 Playwright E2E specs (`src/e2e/`), `ErrorBoundary`, and Supabase platform logs |
+| **External integrations** | ISBN & cover lookup (Google Books / Open Library via `lookup-isbn` and browser cover lookup), local simulated payment, Google Gemini API (`_shared/ai.ts`), `email_outbox` + `job-email-outbox` |
+| **Supporting services & testing** | CI pipeline (`.github/workflows/ci.yml` on port `55321`), static hosting, 13 pgTAP suites (210 assertions), 5 Playwright E2E specs (`src/e2e/`), `ErrorBoundary`, and Supabase platform logs |
 
 ---
 

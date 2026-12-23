@@ -24,8 +24,8 @@ C4Container
 
     Rel(webapp, api, "Invokes commands", "HTTPS, JWT")
     Rel(webapp, db, "Reads/writes own data", "PostgREST, RLS")
-    Rel(api, db, "(API → db) Calls RPCs", "PostgREST, service role")
-    Rel(db, api, "(db → API) Runs cron jobs", "pg_net")
+    Rel(api, db, "Calls RPCs", "PostgREST, service role")
+    Rel(db, api, "Runs cron jobs", "pg_net")
 
     Rel(webapp, storage, "Uploads/downloads files", "HTTPS, signed URLs")
     Rel(webapp, auth, "Signs up/in, resets password", "HTTPS, PKCE")
@@ -33,16 +33,4 @@ C4Container
     Rel(api, auth, "Verifies JWT, manages users & sessions", "HTTPS")
     Rel(realtime, db, "Reads change stream", "logical replication")
 
-    UpdateRelStyle(student, webapp, $offsetX="10", $offsetY="-60")
-    UpdateRelStyle(librarian, webapp, $offsetX="80", $offsetY="-60")
 
-    UpdateRelStyle(webapp, api, $offsetX="-45", $offsetY="-35")
-    UpdateRelStyle(webapp, db, $offsetX="130", $offsetY="20")
-    UpdateRelStyle(api, db, $offsetX="-55", $offsetY="-75")
-    UpdateRelStyle(db, api, $offsetX="-65", $offsetY="-35")
-
-    UpdateRelStyle(webapp, storage, $offsetX="-150")
-    UpdateRelStyle(webapp, auth, $offsetX="-15", $offsetY="20")
-    UpdateRelStyle(webapp, realtime, $offsetX="-200", $offsetY="-150")
-    UpdateRelStyle(api, auth, $offsetX="10", $offsetY="-30")
-    UpdateRelStyle(realtime, db, $offsetX="10", $offsetY="-40")

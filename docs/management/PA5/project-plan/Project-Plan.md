@@ -252,6 +252,9 @@ Total planned effort was 85 hours. Work items focused on unified documentation f
 
 #### 4.2.4 Project Schedule
 
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 %%{init: {"gantt": {"fontSize": 11, "barHeight": 24, "barGap": 6, "leftPadding": 70, "sectionFontSize": 12}}}%%
 gantt
@@ -288,6 +291,9 @@ gantt
     Final Report & Live System Demo   :active, s5d, 2026-12-08, 2026-12-12
     Final Build Milestone             :milestone, b4, 2026-12-12, 0d
 ```
+</details>
+
+![ShelfHelp Master Schedule](gantt.png)
 
 #### 4.2.5 Project Resourcing
 

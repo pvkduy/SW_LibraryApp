@@ -1,7 +1,7 @@
 # ShelfHelp: Smart Library Management System
 # PA5 Software Architecture — C4 Level 3 (Component Diagrams)
 
-**Version:** 2.1 (PA5 final release)
+**Version:** 2.2 (PA5 final release)
 
 ---
 
@@ -12,6 +12,7 @@
 | 28/Nov/2026 | 1.3 | PA4 submission baseline: Web App and API component diagrams, catalogues, 24 Edge Functions, UC-02/UC-32 alignment, and PA4 status | Nguyễn Anh Khôi |
 | 09/Dec/2026 | 2.0 | PA5 final release: applied PA5 scope cuts (`Changes.md`), added reader Payment History & PNG receipts, synced all 50 Edge Functions / 11 `pg_cron` jobs and API Mermaid diagrams through migration `0031`, updated UC-32 SQL RPCs, and refreshed §12 status | Nguyễn Anh Khôi |
 | 15/Dec/2026 | 2.1 | PA5 polish sync through migration `0036` (13 `pgTAP` suites / 210 assertions): deep-linked notifications (`notificationLinks.js`) & `account_restore_ready` Ready-to-Restore queue (`0035`), virtual shelf auto-assigner (`0036`), ShelfHelp AI soft-suggest (`0.70`) & prompt-only reply language, and scoped clerical condition correction modal | Nguyễn Anh Khôi |
+| 23/Dec/2026 | 2.2 | Final PA5 consistency sweep: added `RenewalCheckoutPage` under My Library, added browser-side cover lookup (`Admin Catalog & Inventory → Bibliographic Metadata Services`) and tier-change confirmation modal, noted `lookup-isbn` cover fallback, and updated Playwright suite count to 5 specs | Nguyễn Anh Khôi |
 
 ---
 
@@ -137,26 +138,9 @@ C4Component
     Rel(dataAccess, storage, "(Data → Supabase Storage) <br/>Files", "HTTPS, signed URLs")
     Rel(dataAccess, realtime, "Subscribes", "WebSocket, RLS")
 
-    UpdateRelStyle(student, appShell, $offsetX="-30", $offsetY="-50")
-
-    UpdateRelStyle(appShell, dataAccess, $offsetX="10", $offsetY="0")
-    UpdateRelStyle(appShell, authProfile, $offsetX="-40", $offsetY="10")
-    UpdateRelStyle(appShell, catalogDiscovery, $offsetX="-30", $offsetY="10")
-    UpdateRelStyle(appShell, cartCheckout, $offsetX="-80", $offsetY="20")
-    UpdateRelStyle(appShell, myLibrary, $offsetX="30", $offsetY="15")
-    UpdateRelStyle(appShell, notificationsAssistant, $offsetX="-70", $offsetY="50")
-
-    UpdateRelStyle(catalogDiscovery, dataAccess, $offsetX="50", $offsetY="-20")
-    UpdateRelStyle(cartCheckout, dataAccess, $offsetX="-40", $offsetY="-15")
-    UpdateRelStyle(myLibrary, dataAccess, $offsetX="-40", $offsetY="-20")
-    UpdateRelStyle(notificationsAssistant, dataAccess, $offsetX="0", $offsetY="0")
-    UpdateRelStyle(authProfile, dataAccess, $offsetX="-45", $offsetY="-40")
-
-    UpdateRelStyle(dataAccess, auth, $offsetX="-90", $offsetY="300")
-    UpdateRelStyle(dataAccess, db, $offsetX="20", $offsetY="-30")
-    UpdateRelStyle(dataAccess, api, $offsetX="-200", $offsetY="160")
-    UpdateRelStyle(dataAccess, storage, $offsetX="20", $offsetY="300")
-    UpdateRelStyle(dataAccess, realtime, $offsetX="60", $offsetY="150")
+    UpdateRelStyle(notificationsAssistant, dataAccess, $offsetX="6", $offsetY="0")
+    UpdateRelStyle(dataAccess, storage, $offsetX="0", $offsetY="50")
+    UpdateRelStyle(dataAccess, realtime, $offsetX="-30", $offsetY="0")
 
     UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")
 ```
@@ -181,7 +165,7 @@ C4Component
     Container_Boundary(spa, "ShelfHelp Web Application") {
         Component(adminCirculation, "Admin Circulation & Queues", "React", "Desk handover, returns, due/overdue groups, reservation queues and reminders.")
         Component(appShell, "App Shell & Access Guard", "React state, browser history", "Bootstraps the application, selects the Reader or Admin shell and enforces session, role and account-status guards.")
-        Component(adminCatalog, "Admin Catalog & Inventory", "React", "Books, copies, ISBN lookup, bulk import, inventory history and write-off slips.")
+        Component(adminCatalog, "Admin Catalog & Inventory", "React", "Books, copies, ISBN & cover lookup, bulk import, inventory history and write-off slips.")
 
         Component(adminMoney, "Admin Money & Reporting", "React", "Receipts and reversals, dashboard KPIs and report exports.")
         Component(dataAccess, "Data Access & Realtime Client", "supabase-js", "PostgREST reads, Realtime subscriptions, Storage uploads and Edge Function invocation with the JWT and standard error envelope.")
@@ -198,6 +182,8 @@ C4Component
         Container_Ext(realtime, "Supabase Realtime", "Managed change-data service", "Live counters, notifications and own loan changes.")
     }
 
+    System_Ext(isbn, "Bibliographic Metadata Services", "Google Books and Open Library cover lookup APIs.")
+
     Rel(librarian, appShell, "Uses Admin Mode", "HTTPS")
 
     Rel(appShell, dataAccess, "Session state")
@@ -209,6 +195,7 @@ C4Component
 
     Rel(adminCirculation, dataAccess, "Queries/commands")
     Rel(adminCatalog, dataAccess, "Queries/commands")
+    Rel(adminCatalog, isbn, "Cover lookup", "HTTPS")
     Rel(adminMoney, dataAccess, "Queries/commands")
     Rel(adminAcquisitions, dataAccess, "Queries/commands")
     Rel(authProfile, dataAccess, "Auth & sessions")
@@ -219,26 +206,8 @@ C4Component
     Rel(dataAccess, storage, "(Data → Storage) <br/>Files", "HTTPS, signed URLs")
     Rel(dataAccess, realtime, "Subscribes", "WebSocket, RLS")
 
-    UpdateRelStyle(librarian, appShell, $offsetX="-20", $offsetY="-50")
-
-    UpdateRelStyle(appShell, dataAccess, $offsetX="10", $offsetY="0")
-    UpdateRelStyle(appShell, adminCirculation, $offsetX="-20", $offsetY="10")
-    UpdateRelStyle(appShell, adminCatalog, $offsetX="-20", $offsetY="10")
-    UpdateRelStyle(appShell, adminMoney, $offsetX="-80", $offsetY="20")
-    UpdateRelStyle(appShell, adminAcquisitions, $offsetX="-30", $offsetY="-20")
-    UpdateRelStyle(appShell, authProfile, $offsetX="-165", $offsetY="65")
-
-    UpdateRelStyle(adminCirculation, dataAccess, $offsetX="-35", $offsetY="-30")
-    UpdateRelStyle(adminCatalog, dataAccess, $offsetX="60", $offsetY="-20")
-    UpdateRelStyle(adminMoney, dataAccess, $offsetX="-50", $offsetY="10")
-    UpdateRelStyle(adminAcquisitions, dataAccess, $offsetX="-50", $offsetY="10")
-    UpdateRelStyle(authProfile, dataAccess, $offsetX="-18", $offsetY="10")
-
-    UpdateRelStyle(dataAccess, auth, $offsetX="-90", $offsetY="300")
-    UpdateRelStyle(dataAccess, db, $offsetX="20", $offsetY="-30")
-    UpdateRelStyle(dataAccess, api, $offsetX="-200", $offsetY="160")
-    UpdateRelStyle(dataAccess, storage, $offsetX="20", $offsetY="300")
-    UpdateRelStyle(dataAccess, realtime, $offsetX="60", $offsetY="150")
+    UpdateRelStyle(dataAccess, storage, $offsetX="0", $offsetY="50")
+    UpdateRelStyle(dataAccess, realtime, $offsetX="-30", $offsetY="0")
 
     UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")
 ```
@@ -266,10 +235,10 @@ The **Panel** column names the diagram panel in which each component appears: *R
 | **Authentication & Profile** | Both | Self-registration and email OTP verification (students), password login/logout, password reset, personal profile and avatar cropping. UC-02 server lockout/countdown and optional *"Keep me signed in"* refresh-token persistence (never storing passwords), plus UC-32 own active-session inventory and remote revocation (`/profile/sessions`, `/admin/profile/sessions`). | Rendered by **App Shell** in both modes; invokes auth and avatar actions via **Data Access Client** to **Supabase Auth** and **Storage**. For session management it calls **ShelfHelp API** for `list-sessions`, `revoke-session`, and `revoke-other-sessions`. | `src/frontend/src/features/auth/` | UC-01–UC-04, UC-32 |
 | **Catalog & Discovery** | Reader | Catalog browsing, diacritic-insensitive search, genre/department filtering, book detail view, ISBN camera barcode scanning, reading wishlist, and community review display. | Rendered by **App Shell**; queries catalog and book reviews via **Data Access Client** (PostgREST); issues wishlist mutations via API (`toggle-wishlist`). | `src/frontend/src/features/reader/` | UC-06–UC-08, UC-15 |
 | **Cart & Checkout** | Reader | Borrowing cart persistence in `cart_items` table (own rows under RLS), copy availability check, checkout review, pickup window confirmation (48 hours), and simulated payment for fees. | Rendered by **App Shell**; sends checkout and payment commands through **Data Access Client** to ShelfHelp API functions (`checkout-cart`, `complete-simulated-payment`). | `src/frontend/src/features/reader/catalog/` | UC-09, UC-10 |
-| **My Library** | Reader | Active loans display, self-service & fee-bearing loan renewal, review create/edit, reservation queue tracking/cancellation, outstanding fines/charges ledger with cap & auto-lost details, unified Payment History & Receipt Details (merging own `receipts` with `loan_requests`/`payments`, conditional pickup QR display, and client-side PNG receipt export), and membership tier upgrade. | Rendered by **App Shell**; queries own rows (`loan_items`, `loan_requests`, `payments`, `charges`, `receipts`) under RLS and invokes loan renewal, reservation cancellation, and fee payment via **Data Access Client** to API (`cancel-reservation`, `renew-loan`, `pay-reader-charges`, `purchase-membership`). | `src/frontend/src/features/reader/loans/`, `fines/`, `payments/`, `reservations/`, `membership/`, `profile/` | UC-05, UC-11–UC-14, UC-18 |
+| **My Library** | Reader | Active loans display, self-service & fee-bearing loan renewal (with dedicated `RenewalCheckoutPage` payment method selection & receipt confirmation for non-member Premium renewals), review create/edit, reservation queue tracking/cancellation, outstanding fines/charges ledger with cap & auto-lost details, unified Payment History & Receipt Details (merging own `receipts` with `loan_requests`/`payments`, conditional pickup QR display, and client-side PNG receipt export), and membership tier upgrade. | Rendered by **App Shell**; queries own rows (`loan_items`, `loan_requests`, `payments`, `charges`, `receipts`) under RLS and invokes loan renewal, reservation cancellation, and fee payment via **Data Access Client** to API (`cancel-reservation`, `renew-loan`, `pay-reader-charges`, `purchase-membership`). | `src/frontend/src/features/reader/loans/`, `fines/`, `payments/`, `reservations/`, `membership/`, `profile/` | UC-05, UC-11–UC-14, UC-18 |
 | **Notifications & Assistant** | Reader | In-app notification centre, book acquisition suggestions submission, and grounded conversational AI assistant with natural-language structured filtering/sorting, `Premium` collection badges, and citation links. | Rendered by **App Shell**; listens to real-time notification events and sends suggestion/assistant requests via **Data Access Client** to API (`chat-send`, `submit-suggestion`, `withdraw-suggestion`). | `src/frontend/src/features/reader/notifications/`, `suggestions/`, `assistant/` | UC-16, UC-17, UC-28 |
 | **Admin Circulation & Queues** | Admin | Circulation desk pickup handover, book returns with condition grading and damage tier fee assessment, due/overdue loans monitoring, and reservation queue management. | Rendered by **App Shell**; sends physical circulation commands via **Data Access Client** to ShelfHelp API (`handover-items`, `return-loan`, `correct-return-condition`, `record-counter-payment`). | `src/frontend/src/features/admin/circulation/`, `queues/` | UC-20, UC-21, UC-29, UC-30 |
-| **Admin Catalog & Inventory** | Admin | Book cataloguing, physical copy barcode generation and tracking, bulk CSV import, inventory condition history, and write-off slip creation with photo evidence. | Rendered by **App Shell**; uploads evidence to Storage and issues catalog management commands via **Data Access Client** to API and PostgREST. | `src/frontend/src/features/admin/books/` | UC-07, UC-19, UC-22, UC-26 |
+| **Admin Catalog & Inventory** | Admin | Book cataloguing (with automatic/manual public-API cover lookup via Open Library & Google Books and collection tier-change confirmation modal), physical copy barcode generation and tracking, bulk CSV import, inventory condition history, and write-off slip creation with photo evidence. | Rendered by **App Shell**; uploads evidence to Storage, queries public Open Library / Google Books APIs for cover lookup, and issues catalog management commands via **Data Access Client** to API and PostgREST. | `src/frontend/src/features/admin/books/` | UC-07, UC-19, UC-22, UC-26 |
 | **Admin Money & Reporting** | Admin | Financial ledger inspection, receipt generation, manual receipts, counter payments recording, payment reversals, KPI summary cards, and Excel/CSV/PDF report exports. | Rendered by **App Shell**; invokes counter payment, manual receipt, and reversal commands, and fetches aggregate statistics via **Data Access Client** (`get_dashboard_kpis`, `get_rankings`). | `src/frontend/src/features/admin/ledger/`, `dashboard/`, `reports/` | UC-13, UC-23, UC-27 |
 | **Admin Acquisitions & Students** | Admin | Student suggestion triage, batch purchasing order management, shipment check-in, student account status controls, counter memberships, staff notifications, and staff profile/sessions. | Rendered by **App Shell**; invokes batch lifecycle and student account modification commands via **Data Access Client** to ShelfHelp API. | `src/frontend/src/features/admin/acquisitions/`, `people/`, `notifications/`, `profile/` | UC-24, UC-25, UC-28, UC-31, UC-32 |
 | **Data Access & Realtime Client** | Both | Gateway wrapping `supabase-js`; handles session-aware PostgREST reads, Realtime change subscriptions, Storage file transfers, and HTTPS Edge Function command invocations with standard error envelopes. | Collaborates with all feature components as their interface to external containers: **PostgreSQL Database** (PostgREST under RLS), **ShelfHelp API** (commands), **Supabase Auth**, **Supabase Storage**, and **Supabase Realtime**. | `src/frontend/src/lib/` | All |
@@ -364,24 +333,7 @@ C4Component
     Rel(adapters, isbn, "ISBN", "HTTPS")
 
     UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")
-    UpdateRelStyle(commandHandlers, authGuard, $offsetX="0", $offsetY="-30")
-    UpdateRelStyle(commandHandlers, validation, $offsetX="-10", $offsetY="-15")
-    UpdateRelStyle(commandHandlers, httpHelpers, $offsetX="-10", $offsetY="-15")
-    UpdateRelStyle(commandHandlers, domainRules, $offsetX="-60", $offsetY="-10")
-    UpdateRelStyle(commandHandlers, commandGateway, $offsetX="10", $offsetY="0")
-    UpdateRelStyle(commandHandlers, adapters, $offsetX="10", $offsetY="0")
-
-    UpdateRelStyle(authGuard, auth, $offsetX="10", $offsetY="0")
-    UpdateRelStyle(commandHandlers, auth, $offsetX="-65", $offsetY="-195")
-    UpdateRelStyle(authGuard, db, $offsetX="10", $offsetY="-25")
-    UpdateRelStyle(commandGateway, db, $offsetX="-40", $offsetY="50")
-
-    UpdateRelStyle(webapp, commandHandlers, $offsetX="0", $offsetY="-250")
-    
-    UpdateRelStyle(adapters, email, $offsetX="-140", $offsetY="50")
-    UpdateRelStyle(adapters, payment, $offsetX="40", $offsetY="0")
-    UpdateRelStyle(adapters, ai, $offsetX="10", $offsetY="0")
-    UpdateRelStyle(adapters, isbn, $offsetX="0", $offsetY="0")
+    UpdateRelStyle(commandGateway, db, $offsetX="0", $offsetY="-50")
 ```
 </details>
 
@@ -426,15 +378,7 @@ C4Component
 
     Rel(adapters, email, "Email", "HTTPS/SMTP")
 
-    UpdateRelStyle(db, jobHandlers, $offsetX="-15", $offsetY="-50")
-    UpdateRelStyle(jobHandlers, commandGateway, $offsetX="-45", $offsetY="-15")
-    UpdateRelStyle(jobHandlers, jobLogger, $offsetX="-40", $offsetY="-15")
-    UpdateRelStyle(jobHandlers, httpHelpers, $offsetX="-10", $offsetY="-10")
-    UpdateRelStyle(jobHandlers, domainRules, $offsetX="10", $offsetY="0")
-    UpdateRelStyle(jobHandlers, adapters, $offsetX="0", $offsetY="0")
-    UpdateRelStyle(commandGateway, db, $offsetX="15", $offsetY="40")
-    UpdateRelStyle(jobLogger, db, $offsetX="0", $offsetY="-60")
-    UpdateRelStyle(adapters, email, $offsetX="85", $offsetY="-10")
+
 
     UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")
 ```
@@ -593,12 +537,12 @@ This section summarizes the implemented component state in `src/` through migrat
 
 | Area | Implemented in `src/` (through migration `0036`) |
 | :--- | :--- |
-| **Web Application features** | All Reader & Admin screens implemented: App Shell + `React.lazy`/`Suspense` route-level code-splitting, `ErrorBoundary`, `OfflineBanner`, 404, global reader status banners, Auth + UC-02 lockout, Catalog/Discovery, Cart/Checkout, Loans + Edit Review + Fine cap/auto-lost details + `loan_items` Realtime, Payment History & PNG receipts, Wishlist & Reservations, Suggestions, AI Assistant (`/assistant`), deep-linked Notifications (`notificationLinks.js`), Profile/Membership/Sessions, and all 10 Admin modules (Dashboard, Circulation + clerical condition correction modal, Books, Acquisitions, Queues, People + Ready-to-Restore queue/dot, Money, Reports, Notifications, Profile/Sessions) with uniform inline validation & `--error-red*` styling |
-| **API components** | HTTP/CORS helpers, auth guard, request validation, 50 business command handlers, `job-email-outbox`, direct RPC execution, `lookup-isbn` over direct HTTP, `_shared/ai.ts` Google Gemini helper, inline embedding sync in `save-book` + backfill script |
+| **Web Application features** | All Reader & Admin screens implemented: App Shell + `React.lazy`/`Suspense` route-level code-splitting, `ErrorBoundary`, `OfflineBanner`, 404, global reader status banners, Auth + UC-02 lockout, Catalog/Discovery, Cart/Checkout, Loans + Paid Renewal Checkout (`RenewalCheckoutPage`) + Edit Review + Fine cap/auto-lost details + `loan_items` Realtime, Payment History & PNG receipts, Wishlist & Reservations, Suggestions, AI Assistant (`/assistant`), deep-linked Notifications (`notificationLinks.js`), Profile/Membership/Sessions, and all 10 Admin modules (Dashboard, Circulation + clerical condition correction modal, Books + public-API cover lookup & tier-change confirmation modal, Acquisitions, Queues, People + Ready-to-Restore queue/dot, Money, Reports, Notifications, Profile/Sessions) with uniform inline validation & `--error-red*` styling |
+| **API components** | HTTP/CORS helpers, auth guard, request validation, 50 business command handlers, `job-email-outbox`, direct RPC execution, `lookup-isbn` over direct HTTP (local DB first, Google Books / Open Library + `covers.openlibrary.org` cover fallback), `_shared/ai.ts` Google Gemini helper, inline embedding sync in `save-book` + backfill script |
 | **Commands** | All **50** business Edge Functions listed in §8 (plus `hello` and 4 `_shared/` modules) |
 | **Database** | Complete schema (`0001`–`0036`) including `audit_logs`, `email_outbox`, `membership_plans`, `memberships`, `suggestion_groups`, `suggestions`, `batches`, `batch_lines`, `batch_activity`, `chats`, `chat_messages`, `chat_usage_log`, `auth_login_attempts`, `payment_idempotency_keys`, HNSW `rpc_match_books`, wishlist availability trigger, `account_restore_ready` deep-linked notifications (`0035`), `assign_virtual_shelf_location` virtual shelf auto-assigner (`0036`), Realtime publication (`notifications`, `copies`, `reservations`, `loan_items`), and `inventory_transactions` |
 | **Scheduled work** | 11 pure-SQL `pg_cron` jobs (`ttl-notifications`, `job-nightly-loans`, `job-due-notifications`, `job-hold-expiry`, `job-payment-expiry`, `job-membership-reminders`, `job-pickup-warnings`, `unverified-cleanup`, `ttl-cleanup`, `reconcile`, `imports-storage-cleanup`) tracked in `cron.job_run_details` + `job-email-outbox` Edge Function |
-| **Shared code & testing** | `@shelfhelp/shared` types, reason codes, policy defaults, and domain rules (`auth`, `catalog`, `assistant`, `clock`, `memberships`, `reservations`, `suggestions`); **13 pgTAP suites (210 assertions)**; **4 Playwright E2E specs** (`smoke`, `books`, `reader-book`, `assistant`) |
+| **Shared code & testing** | `@shelfhelp/shared` types, reason codes, policy defaults, and domain rules (`auth`, `catalog`, `assistant`, `clock`, `memberships`, `reservations`, `suggestions`); **13 pgTAP suites (210 assertions)**; **5 Playwright E2E specs** (`smoke`, `books`, `reader-book`, `assistant`, `uc06-catalog`) |
 | **UC-02 hardening** | Supabase Auth rate limits, server-enforced failed-sign-in lockout (`auth_login_attempts`, `sign-in`, HTTP 429 + `Retry-After`), and selectable *"Keep me signed in"* storage (`localStorage` vs `sessionStorage`) |
 | **UC-32 & operations** | Server-side active-session inventory and revocation (`list-sessions`, `revoke-session`, `revoke-other-sessions` via `SECURITY DEFINER` SQL RPCs on `auth.sessions`) for both Reader and Admin; `ErrorBoundary` + Supabase platform logs |
 

@@ -45,21 +45,4 @@ C4Component
     Rel(adapters, isbn, "ISBN", "HTTPS")
 
     UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")
-    UpdateRelStyle(commandHandlers, authGuard, $offsetX="0", $offsetY="-30")
-    UpdateRelStyle(commandHandlers, validation, $offsetX="-10", $offsetY="-15")
-    UpdateRelStyle(commandHandlers, httpHelpers, $offsetX="-10", $offsetY="-15")
-    UpdateRelStyle(commandHandlers, domainRules, $offsetX="-60", $offsetY="-10")
-    UpdateRelStyle(commandHandlers, commandGateway, $offsetX="10", $offsetY="0")
-    UpdateRelStyle(commandHandlers, adapters, $offsetX="10", $offsetY="0")
-
-    UpdateRelStyle(authGuard, auth, $offsetX="10", $offsetY="0")
-    UpdateRelStyle(commandHandlers, auth, $offsetX="-65", $offsetY="-195")
-    UpdateRelStyle(authGuard, db, $offsetX="10", $offsetY="-25")
-    UpdateRelStyle(commandGateway, db, $offsetX="-40", $offsetY="50")
-
-    UpdateRelStyle(webapp, commandHandlers, $offsetX="0", $offsetY="-250")
-    
-    UpdateRelStyle(adapters, email, $offsetX="-140", $offsetY="50")
-    UpdateRelStyle(adapters, payment, $offsetX="40", $offsetY="0")
-    UpdateRelStyle(adapters, ai, $offsetX="10", $offsetY="0")
-    UpdateRelStyle(adapters, isbn, $offsetX="0", $offsetY="0")
+    UpdateRelStyle(commandGateway, db, $offsetX="0", $offsetY="-50")

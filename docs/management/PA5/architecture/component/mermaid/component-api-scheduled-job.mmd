@@ -29,14 +29,6 @@ C4Component
 
     Rel(adapters, email, "Email", "HTTPS/SMTP")
 
-    UpdateRelStyle(db, jobHandlers, $offsetX="-15", $offsetY="-50")
-    UpdateRelStyle(jobHandlers, commandGateway, $offsetX="-45", $offsetY="-15")
-    UpdateRelStyle(jobHandlers, jobLogger, $offsetX="-40", $offsetY="-15")
-    UpdateRelStyle(jobHandlers, httpHelpers, $offsetX="-10", $offsetY="-10")
-    UpdateRelStyle(jobHandlers, domainRules, $offsetX="10", $offsetY="0")
-    UpdateRelStyle(jobHandlers, adapters, $offsetX="0", $offsetY="0")
-    UpdateRelStyle(commandGateway, db, $offsetX="15", $offsetY="40")
-    UpdateRelStyle(jobLogger, db, $offsetX="0", $offsetY="-60")
-    UpdateRelStyle(adapters, email, $offsetX="85", $offsetY="-10")
+
 
     UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")

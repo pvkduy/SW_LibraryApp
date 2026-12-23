@@ -37,7 +37,7 @@ const files = [
     md: resolve(pa5Dir, 'project-plan/Project-Plan.md'),
     pdf: resolve(pa5Dir, 'project-plan/Project-Plan.pdf'),
     base: resolve(pa5Dir, 'project-plan'),
-    hideDetails: false,
+    hideDetails: true,
   },
   {
     md: resolve(pa5Dir, 'testing/Test-Plan.md'),
