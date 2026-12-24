@@ -1,0 +1,280 @@
+================================================================================
+ShelfHelp — Git Commit History: 24125103 — Nguyễn Minh Phú
+Course: CS300 - CSC13002 - Introduction to Software Engineering | Team: HCD (Group 7)
+Repository: https://github.com/pvkduy/SW_LibraryApp | Branch: main | HEAD: bde4260
+Git Email:   iamray13072006@gmail.com
+Git Aliases: nmphu1307
+Commits:     19 total (15 non-merge) | 2026-10-16 to 2026-12-16
+================================================================================
+
+commit 7b92e6cd8b66a2a34e26188335db7b4315ba7841
+Author: nmphu1307 <iamray13072006@gmail.com>
+Date:   2026-12-16 22:59:38 +0700
+
+    add checkout page
+    
+    after renew premium book with non-mem account, go to the checkout page to paid money
+
+ src/frontend/src/app/App.jsx                       |  40 +++
+ .../src/features/reader/loans/LoansPage.jsx        |  19 +-
+ .../features/reader/loans/RenewalCheckoutPage.jsx  | 309 +++++++++++++++++++++
+ 3 files changed, 365 insertions(+), 3 deletions(-)
+
+commit 5a7390dd7fe2964937d560e3681c9b98074a5bb0
+Merge: aae4567 a161f3f
+Author: nmphu1307 <iamray13072006@gmail.com>
+Date:   2026-12-15 10:02:19 +0700
+
+    Merge branch 'main' of https://github.com/pvkduy/SW_LibraryApp
+
+commit aae4567239dcaf66804f64652e1425070413d52d
+Author: nmphu1307 <iamray13072006@gmail.com>
+Date:   2026-12-15 10:02:16 +0700
+
+    fix
+
+ .../src/features/admin/books/EvidenceThumb.jsx     |   1 +
+ src/frontend/src/features/admin/books/books.css    | 176 +------------------
+ .../src/features/admin/books/evidence-thumb.css    | 175 +++++++++++++++++++
+ .../src/features/reader/catalog/BookDetailPage.jsx |  11 +-
+ .../src/features/reader/catalog/CataloguePage.jsx  |   4 +-
+ .../migrations/0034_fix_paid_renewal_claim.sql     | 193 +++++++++++++++++++++
+ 6 files changed, 381 insertions(+), 179 deletions(-)
+
+commit 36380702e91d5e2daaa9b2d60724e1ab78df3618
+Author: nmphu1307 <iamray13072006@gmail.com>
+Date:   2026-12-12 18:21:52 +0700
+
+    ai-usage + reflection
+
+ docs/management/PA5/ai-usage-reports/24125103.md   | 176 +++++++++++++++++++++
+ docs/management/PA5/ai-usage-reports/24125103.pdf  | Bin 0 -> 468380 bytes
+ docs/management/PA5/reflective-report/24125103.md  | 142 +++++++++++++++++
+ docs/management/PA5/reflective-report/24125103.pdf | Bin 0 -> 248227 bytes
+ 4 files changed, 318 insertions(+)
+
+commit 28c2e1cb5fc901f609880e11c27ecb71b7f12fb7
+Author: nmphu1307 <iamray13072006@gmail.com>
+Date:   2026-12-08 18:24:24 +0700
+
+    add SCRUM-91
+
+ src/frontend/src/features/auth/AuthContext.jsx     |  30 +-
+ src/frontend/src/features/auth/LoginPage.jsx       | 136 +++++++--
+ .../src/features/auth/ResetPasswordPage.jsx        |   2 +
+ src/frontend/src/features/auth/auth.css            |  47 +++
+ src/frontend/src/lib/api.js                        |   1 +
+ src/frontend/src/lib/supabase.js                   |  86 ++++++
+ src/supabase/functions/_shared/http.ts             |  16 +-
+ src/supabase/functions/clear-auth-lockout/index.ts |  41 +++
+ src/supabase/functions/sign-in/index.ts            | 224 +++++++++++++++
+ src/supabase/migrations/0029_auth_lockout_uc02.sql | 318 +++++++++++++++++++++
+ src/supabase/tests/auth_lockout_test.sql           | 111 +++++++
+ 11 files changed, 978 insertions(+), 34 deletions(-)
+
+commit dff0e41ca58ebf7973e68b1fbdd34c6c5054c637
+Author: nmphu1307 <iamray13072006@gmail.com>
+Date:   2026-11-28 21:24:41 +0700
+
+    update
+
+ docs/management/PA4/BookCatalog - demo.txt | 1 -
+ docs/management/PA4/demo_link.txt          | 1 +
+ 2 files changed, 1 insertion(+), 1 deletion(-)
+
+commit 25454f4aff8f3d1d4bb675c33409d6918b1c7bde
+Author: nmphu1307 <iamray13072006@gmail.com>
+Date:   2026-11-28 20:55:32 +0700
+
+    Create BookCatalog - demo.txt
+
+ docs/management/PA4/BookCatalog - demo.txt | 1 +
+ 1 file changed, 1 insertion(+)
+
+commit c68e72b7b6c9d6138dddafec5272ef3c605ef01a
+Author: nmphu1307 <iamray13072006@gmail.com>
+Date:   2026-11-28 20:02:24 +0700
+
+    Create 24125103.md
+
+ docs/management/PA4/ai-usage-reports/24125103.md | 119 +++++++++++++++++++++++
+ 1 file changed, 119 insertions(+)
+
+commit fe1857720630e5f65d01372a5fcfa63f0f6209f5
+Merge: 6b35e3c 62933c4
+Author: nmphu1307 <iamray13072006@gmail.com>
+Date:   2026-11-28 12:37:23 +0700
+
+    Merge branch 'main' of https://github.com/pvkduy/SW_LibraryApp
+
+commit 6b35e3cda455aad0271ed6cc6d970479f8496cfb
+Author: nmphu1307 <iamray13072006@gmail.com>
+Date:   2026-11-28 12:37:20 +0700
+
+    update PA04
+
+ src/frontend/src/app/App.jsx                       |   3 +
+ .../src/features/reader/catalog/BookDetailPage.jsx | 133 +++++--
+ .../src/features/reader/catalog/CartProvider.jsx   |  27 +-
+ .../src/features/reader/catalog/CataloguePage.jsx  | 377 ++++++++++++++++---
+ .../features/reader/catalog/CheckoutFlowPage.jsx   | 157 ++++++--
+ .../src/features/reader/catalog/ScanIsbnPage.jsx   | 164 ++++++---
+ src/supabase/config.toml                           |   4 +-
+ src/supabase/functions/toggle-wishlist/index.ts    |   2 +-
+ .../migrations/0014_uc_alignment_fixes.sql         | 406 +++++++++++++++++++++
+ 9 files changed, 1109 insertions(+), 164 deletions(-)
+
+commit 7cd610ff5a878cbfe58cb3e6dfb12f54b151ec1f
+Merge: a5a8bfd 8e1eced
+Author: nmphu1307 <iamray13072006@gmail.com>
+Date:   2026-11-27 22:52:00 +0700
+
+    Merge branch 'main' of https://github.com/pvkduy/SW_LibraryApp
+
+commit a5a8bfdf3e4430b7bbc98e8aa1edd50ec75e8f69
+Author: nmphu1307 <iamray13072006@gmail.com>
+Date:   2026-11-27 22:50:53 +0700
+
+    seed book
+
+ package.json               |    2 +
+ src/scripts/seed-books.mjs |  934 +++++++++++++++++++++++++++++
+ src/supabase/seed.sql      | 1400 ++++++++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 2336 insertions(+)
+
+commit 7b9a3ef4135bfac16ff690732d5ee620e21bf3c2
+Author: nmphu1307 <iamray13072006@gmail.com>
+Date:   2026-11-25 15:40:56 +0700
+
+    BookCatalog
+
+ src/frontend/src/app/App.jsx                       |  254 ++-
+ .../src/features/admin/books/AdminBooksPage.jsx    | 1746 ++++++++++++++++++++
+ .../features/admin/books/StageWriteoffModal.jsx    |  341 ++++
+ .../src/features/admin/books/adminBooks.css        |  484 ++++++
+ .../src/features/reader/catalog/BookDetailPage.jsx |  725 ++++++++
+ .../src/features/reader/catalog/CartProvider.jsx   |  260 +++
+ .../src/features/reader/catalog/CatalogIcons.jsx   |  203 +++
+ .../src/features/reader/catalog/CataloguePage.jsx  |  543 ++++++
+ .../features/reader/catalog/CheckoutFlowPage.jsx   |  677 ++++++++
+ .../src/features/reader/catalog/ScanIsbnPage.jsx   |  317 ++++
+ .../src/features/reader/catalog/cartHelpers.js     |  130 ++
+ .../src/features/reader/catalog/catalog.css        | 1278 ++++++++++++++
+ .../src/features/reader/catalog/useCart.js         |   11 +
+ .../features/reader/components/ReaderLayout.jsx    |  159 +-
+ src/shared/src/domain/catalog.ts                   |  121 ++
+ src/shared/src/index.ts                            |    1 +
+ src/supabase/functions/checkout-cart/index.ts      |   66 +
+ .../functions/complete-simulated-payment/index.ts  |   57 +
+ .../0005_catalog_wishlist_cart_checkout.sql        | 1268 ++++++++++++++
+ src/supabase/seed.sql                              |  182 ++
+ 20 files changed, 8696 insertions(+), 127 deletions(-)
+
+commit 5e2726c4544c6760c8c8f00f06de504cf6391b90
+Merge: ea77a59 88f4390
+Author: nmphu1307 <iamray13072006@gmail.com>
+Date:   2026-11-14 23:23:31 +0700
+
+    Merge branch 'main' of https://github.com/pvkduy/SW_LibraryApp
+
+commit ea77a599c5812666240b6ed14b720e8750c36c83
+Author: nmphu1307 <iamray13072006@gmail.com>
+Date:   2026-11-14 23:23:28 +0700
+
+    Đưa source code vào PA3
+
+ docs/management/PA3/FR/README.md                   |  87 ++++++
+ docs/management/PA3/FR/source-code.zip             | Bin 0 -> 39778 bytes
+ .../PA3/FR/source-code/frontend/src/app/App.jsx    | 199 ++++++++++++
+ .../frontend/src/features/auth/AuthContext.jsx     | 167 ++++++++++
+ .../src/features/auth/ForgotPasswordPage.jsx       |  97 ++++++
+ .../frontend/src/features/auth/LoginPage.jsx       | 159 ++++++++++
+ .../frontend/src/features/auth/RegisterPage.jsx    | 148 +++++++++
+ .../src/features/auth/ResetPasswordPage.jsx        |  82 +++++
+ .../frontend/src/features/auth/VerifyOtpPage.jsx   | 188 ++++++++++++
+ .../frontend/src/features/auth/auth.css            | 336 +++++++++++++++++++++
+ .../src/features/auth/components/AuthIcons.jsx     |  87 ++++++
+ .../src/features/auth/components/AuthInput.jsx     |  52 ++++
+ .../src/features/auth/components/AuthLayout.jsx    |  24 ++
+ .../src/features/auth/components/AuthModals.jsx    |  92 ++++++
+ .../FR/source-code/frontend/src/lib/supabase.js    |  27 ++
+ .../PA3/FR/source-code/shared/src/domain/auth.ts   |  97 ++++++
+ .../PA3/FR/source-code/shared/src/index.ts         |  18 ++
+ .../speckit/001a-accounts-reader/plan.md           |  94 ++++++
+ .../speckit/001a-accounts-reader/spec.md           | 121 ++++++++
+ .../speckit/001a-accounts-reader/tasks.md          | 100 ++++++
+ .../PA3/FR/source-code/supabase/config.toml        |  72 +++++
+ .../supabase/functions/register-student/index.ts   | 119 ++++++++
+ .../source-code/supabase/migrations/0001_init.sql  | 335 ++++++++++++++++++++
+ .../supabase/migrations/0002_auth_triggers.sql     |  70 +++++
+ .../PA3/FR/source-code/supabase/seed.sql           | 191 ++++++++++++
+ 25 files changed, 2962 insertions(+)
+
+commit a85f1d8973732402df146847f93080a93173af14
+Author: nmphu1307 <iamray13072006@gmail.com>
+Date:   2026-11-14 01:31:57 +0700
+
+    FR - Video Record
+
+ README.md                                          |  18 ++++----
+ .../PA3/FR/Screen Recording 2026-11-14 010626.mp4  | Bin 0 -> 7358111 bytes
+ package.json                                       |   3 +-
+ src/frontend/src/app/App.jsx                       |  19 ++++++++-
+ src/frontend/src/features/auth/auth.css            |  31 ++++++++++++++
+ .../src/features/auth/components/AuthIcons.jsx     |  11 +++++
+ .../src/features/auth/components/AuthModals.jsx    |  46 ++++++++++++++++++++-
+ 7 files changed, 117 insertions(+), 11 deletions(-)
+
+commit 92b681d3f5e9ecae4d2baee37a88b9bddb4dca4f
+Author: nmphu1307 <iamray13072006@gmail.com>
+Date:   2026-11-14 00:18:21 +0700
+
+    update
+
+ package-lock.json                                  |   6 -
+ src/frontend/src/app/App.jsx                       | 183 ++++++++++---
+ src/frontend/src/features/auth/AuthContext.jsx     |  98 ++++++-
+ .../src/features/auth/ForgotPasswordPage.jsx       |  97 +++++++
+ src/frontend/src/features/auth/LoginPage.jsx       | 159 +++++++++++
+ src/frontend/src/features/auth/RegisterPage.jsx    | 148 ++++++++++
+ .../src/features/auth/ResetPasswordPage.jsx        |  82 ++++++
+ src/frontend/src/features/auth/VerifyOtpPage.jsx   | 188 +++++++++++++
+ src/frontend/src/features/auth/auth.css            | 305 +++++++++++++++++++++
+ .../src/features/auth/components/AuthIcons.jsx     |  76 +++++
+ .../src/features/auth/components/AuthInput.jsx     |  52 ++++
+ .../src/features/auth/components/AuthLayout.jsx    |  24 ++
+ .../src/features/auth/components/AuthModals.jsx    |  48 ++++
+ src/shared/src/domain/auth.ts                      |  97 +++++++
+ src/shared/src/index.ts                            |   1 +
+ src/speckit/specs/001a-accounts-reader/plan.md     |  94 +++++++
+ src/speckit/specs/001a-accounts-reader/tasks.md    | 100 +++++++
+ src/supabase/deno-globals.d.ts                     |  21 +-
+ src/supabase/functions/register-student/index.ts   | 119 ++++++++
+ src/supabase/migrations/0002_auth_triggers.sql     |  70 +++++
+ src/supabase/seed.sql                              | 150 +++++++++-
+ 21 files changed, 2043 insertions(+), 75 deletions(-)
+
+commit 4ce01c4fc79a89ce1f8373c1d0f6e1fa1bcc04f4
+Author: nmphu1307 <iamray13072006@gmail.com>
+Date:   2026-10-30 21:13:20 +0700
+
+    Github Speckit training envidence
+
+ docs/management/PA2/speckit-training/24125103.png | Bin 0 -> 344931 bytes
+ 1 file changed, 0 insertions(+), 0 deletions(-)
+
+commit db6344736c9e157477596654064241282174fe56
+Author: nmphu1307 <iamray13072006@gmail.com>
+Date:   2026-10-16 19:42:16 +0700
+
+    add Staff Screen - Koha app report
+
+ docs/management/PA1/App-Survey/Koha/Cataloging.png | Bin 0 -> 173518 bytes
+ docs/management/PA1/App-Survey/Koha/CheckIn.png    | Bin 0 -> 106233 bytes
+ docs/management/PA1/App-Survey/Koha/CheckOut.png   | Bin 0 -> 95005 bytes
+ docs/management/PA1/App-Survey/Koha/Home.png       | Bin 0 -> 297454 bytes
+ docs/management/PA1/App-Survey/Koha/Patron.png     | Bin 0 -> 108689 bytes
+ docs/management/PA1/App-Survey/Koha/Report.png     | Bin 0 -> 163315 bytes
+ .../PA1/App-Survey/Koha/Staff Screen - Koha.md     | 223 +++++++++++++++++++++
+ .../PA1/App-Survey/Koha/Staff Screen - Koha.pdf    | Bin 0 -> 1258799 bytes
+ 8 files changed, 223 insertions(+)

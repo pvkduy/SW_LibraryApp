@@ -1,0 +1,364 @@
+================================================================================
+ShelfHelp — Git Commit History: 24125105 — Lê Minh Thuận
+Course: CS300 - CSC13002 - Introduction to Software Engineering | Team: HCD (Group 7)
+Repository: https://github.com/pvkduy/SW_LibraryApp | Branch: main | HEAD: bde4260
+Git Email:   minhthuan524568@gmail.com
+Git Aliases: Minh Thuan
+Commits:     26 total (23 non-merge) | 2026-10-16 to 2026-12-12
+================================================================================
+
+commit cdf48db0cb5324a430964c159d3abdf630e60793
+Author: Minh Thuan <minhthuan524568@gmail.com>
+Date:   2026-12-12 13:53:49 +0700
+
+    ai-usage-report
+
+ docs/management/PA5/ai-usage-reports/24125105.md  | 172 ++++++++++++++++++++++
+ docs/management/PA5/ai-usage-reports/24125105.pdf | Bin 0 -> 492811 bytes
+ 2 files changed, 172 insertions(+)
+
+commit ef155d6d4f958c0ccfe24a171bb46d0912f500ad
+Author: Minh Thuan <minhthuan524568@gmail.com>
+Date:   2026-12-12 13:31:31 +0700
+
+    add reflective report
+
+ docs/analysis-and-design/render-pa5-pdfs.mjs       |   6 +
+ .../PA5/reflective-report/Reflective-Report.md     | 180 +++++++++++++++++++++
+ .../PA5/reflective-report/Reflective-Report.pdf    | Bin 0 -> 316420 bytes
+ 3 files changed, 186 insertions(+)
+
+commit f574136e44c1c56d7249106ad921d7fc6f9e00af
+Author: Minh Thuan <minhthuan524568@gmail.com>
+Date:   2026-12-06 17:28:45 +0700
+
+    fix bug III
+
+ .../PA5-UC-Completeness-Audit.md                   | 196 +++++++
+ src/frontend/src/app/App.jsx                       |   8 +-
+ .../src/features/admin/components/AdminLayout.jsx  |  34 +-
+ src/frontend/src/features/auth/AuthContext.jsx     |  19 +-
+ .../src/features/auth/ForgotPasswordPage.jsx       |  10 +-
+ src/frontend/src/features/auth/LoginPage.jsx       |  17 +-
+ .../src/features/auth/ResetPasswordPage.jsx        |   7 +-
+ src/frontend/src/features/auth/VerifyOtpPage.jsx   |  11 +-
+ .../features/reader/components/ReaderLayout.jsx    |  19 +-
+ .../src/features/reader/profile/ProfilePage.jsx    |  62 ++-
+ .../reader/reservations/ReservationsPage.jsx       |   2 +-
+ src/supabase/config.toml                           |   4 +
+ src/supabase/functions/register-student/index.ts   |  22 +
+ .../functions/resolve-login-identifier/index.ts    |  47 ++
+ src/supabase/migrations/0027_audit_bugfixes.sql    | 579 +++++++++++++++++++++
+ src/supabase/tests/audit_bugfixes_test.sql         | 143 +++++
+ 16 files changed, 1132 insertions(+), 48 deletions(-)
+
+commit 202bdde3e134f7c8420e8abc1c6635a07339826b
+Author: Minh Thuan <minhthuan524568@gmail.com>
+Date:   2026-12-06 17:13:06 +0700
+
+    fix bug II
+
+ src/frontend/src/features/admin/circulation/CirculationPage.jsx | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+commit 6fca4d02e65c9e5533237e14a531a1b4a097ef0a
+Author: Minh Thuan <minhthuan524568@gmail.com>
+Date:   2026-12-06 17:06:31 +0700
+
+    fix bug ( admin screen)
+
+ src/frontend/src/app/App.jsx                       |  24 ++-
+ .../admin/acquisitions/AcquisitionsPage.jsx        | 142 +++++++++++--
+ .../src/features/admin/books/BooksPage.jsx         |   3 +-
+ .../src/features/admin/books/HistoryTab.jsx        |   5 +-
+ .../src/features/admin/dashboard/DashboardPage.jsx |   9 +-
+ .../features/admin/ledger/FinancialLedgerPage.jsx  | 149 +++++++++++---
+ .../src/features/admin/people/PeoplePage.jsx       |  85 +++++++-
+ .../features/admin/profile/AdminProfilePage.jsx    | 194 +++++++++++++-----
+ .../src/features/admin/queues/QueuesPage.jsx       |  17 +-
+ .../src/features/admin/reports/ReportsPage.jsx     |  30 ++-
+ src/supabase/functions/cancel-batch/index.ts       |  50 +++++
+ src/supabase/functions/log-report-export/index.ts  |  39 ++++
+ src/supabase/functions/receive-batch-line/index.ts |  10 +-
+ src/supabase/migrations/0026_admin_complete.sql    | 225 +++++++++++++++++++--
+ src/supabase/tests/admin_complete_test.sql         |  46 ++++-
+ 15 files changed, 893 insertions(+), 135 deletions(-)
+
+commit 378947df92e48053bf82d3ffa98b04ec2311a97c
+Author: Minh Thuan <minhthuan524568@gmail.com>
+Date:   2026-12-06 16:46:41 +0700
+
+    add admin screen
+
+ src/frontend/src/app/App.jsx                       |   47 +-
+ .../admin/acquisitions/AcquisitionsPage.jsx        |  890 +++++++++++
+ .../features/admin/circulation/CirculationPage.jsx |    8 +-
+ .../src/features/admin/components/AdminLayout.jsx  |   33 +-
+ .../src/features/admin/dashboard/DashboardPage.jsx |  424 ++++++
+ .../features/admin/ledger/FinancialLedgerPage.jsx  |  933 ++++++++++--
+ .../src/features/admin/people/PeoplePage.jsx       |  786 ++++++++++
+ .../features/admin/profile/AdminProfilePage.jsx    |  423 ++++++
+ .../src/features/admin/reports/ReportsPage.jsx     |  550 +++++++
+ .../functions/add-suggestion-to-batch/index.ts     |   55 +
+ src/supabase/functions/counter-membership/index.ts |   51 +
+ .../functions/create-manual-receipt/index.ts       |   64 +
+ src/supabase/functions/log-student-view/index.ts   |   42 +
+ src/supabase/functions/mark-batch-ordered/index.ts |   46 +
+ src/supabase/functions/receive-batch-line/index.ts |   60 +
+ .../functions/reject-suggestion-group/index.ts     |   50 +
+ src/supabase/functions/restore-student/index.ts    |   58 +
+ src/supabase/functions/reverse-receipt/index.ts    |   59 +
+ src/supabase/functions/save-batch/index.ts         |   53 +
+ .../functions/set-student-inactive/index.ts        |   57 +
+ .../functions/update-batch-line-qty/index.ts       |   52 +
+ src/supabase/migrations/0026_admin_complete.sql    | 1556 ++++++++++++++++++++
+ src/supabase/seed.sql                              |  157 ++
+ src/supabase/tests/admin_complete_test.sql         |  338 +++++
+ 24 files changed, 6651 insertions(+), 141 deletions(-)
+
+commit ace93d9e567e125366225eb095d22c9855f34a51
+Merge: 6f651ae a63af3d
+Author: Minh Thuan <minhthuan524568@gmail.com>
+Date:   2026-12-04 09:35:21 +0700
+
+    Merge branch 'main' of https://github.com/pvkduy/SW_LibraryApp
+
+commit 6f651ae15613f29156f5384da1777a85e27dcad2
+Author: Minh Thuan <minhthuan524568@gmail.com>
+Date:   2026-12-04 09:35:17 +0700
+
+    complete UC21
+
+ src/frontend/src/app/App.jsx                       |  15 +-
+ .../src/features/admin/books/BooksPage.jsx         |   4 +-
+ .../features/admin/circulation/CirculationPage.jsx | 512 +++++++++++--
+ .../functions/correct-return-condition/index.ts    |  68 ++
+ src/supabase/functions/return-loan/index.ts        |  30 +-
+ .../migrations/0019_uc21_return_hardening.sql      | 490 ++++++++++++
+ .../migrations/0020_uc21_spec_completion.sql       | 818 +++++++++++++++++++++
+ src/supabase/seed.sql                              |  14 +-
+ src/supabase/tests/circulation_test.sql            | 311 +++++++-
+ 9 files changed, 2174 insertions(+), 88 deletions(-)
+
+commit 05bdd8042a65c282d547710b4436c364f0db23e9
+Merge: 5052fc2 88ab5c3
+Author: Minh Thuan <minhthuan524568@gmail.com>
+Date:   2026-11-28 23:22:55 +0700
+
+    Merge branch 'main' of https://github.com/pvkduy/SW_LibraryApp
+
+commit 5052fc2db0d978584dfa0cd395272ed5fefeffca
+Author: Minh Thuan <minhthuan524568@gmail.com>
+Date:   2026-11-28 23:22:51 +0700
+
+    up link
+
+ docs/management/PA4/demo_links.txt | 1 +
+ 1 file changed, 1 insertion(+)
+
+commit 62933c4bbc84765f5756b25633e6a3eb0e1005f9
+Author: Minh Thuan <minhthuan524568@gmail.com>
+Date:   2026-11-28 11:49:22 +0700
+
+    AI usage report
+
+ docs/management/PA4/ai-usage-reports/24125105.md | 115 +++++++++++++++++++++++
+ 1 file changed, 115 insertions(+)
+
+commit 8e1eced61df72e5786a3710fb8b97dda032be266
+Author: Minh Thuan <minhthuan524568@gmail.com>
+Date:   2026-11-27 22:47:45 +0700
+
+    fix bug
+
+ src/frontend/src/app/App.jsx                       |   58 +-
+ .../src/features/admin/books/BookEditorModal.jsx   |   24 +-
+ .../src/features/admin/books/BooksPage.jsx         |   20 +-
+ .../src/features/admin/books/CatalogTab.jsx        |   38 +-
+ .../src/features/admin/books/CopiesTab.jsx         |   29 +-
+ .../src/features/admin/books/WriteoffsTab.jsx      |   87 +-
+ .../features/admin/circulation/CirculationPage.jsx | 2151 +++++++++++++-------
+ .../src/features/admin/components/AdminLayout.jsx  |  184 +-
+ .../features/admin/ledger/FinancialLedgerPage.jsx  |  355 ++--
+ .../src/features/admin/queues/QueuesPage.jsx       | 1478 +++++++++++---
+ src/supabase/functions/cancel-reservation/index.ts |    3 +
+ src/supabase/functions/handover-items/index.ts     |   56 +-
+ src/supabase/functions/mark-loan-lost/index.ts     |   56 +
+ src/supabase/functions/return-loan/index.ts        |   59 +-
+ src/supabase/functions/send-reminders/index.ts     |   62 +
+ .../0013_admin_audit_fixes_and_uc_completion.sql   | 1755 ++++++++++++++++
+ src/supabase/tests/circulation_test.sql            |  111 +-
+ 17 files changed, 5262 insertions(+), 1264 deletions(-)
+
+commit aa6c8f6ba1f4af7fa7e9342190ad17ddca15f3a6
+Author: Minh Thuan <minhthuan524568@gmail.com>
+Date:   2026-11-22 15:00:14 +0700
+
+    fix ci part 3
+
+ src/supabase/migrations/0003_circulation_loans_queues.sql   | 2 +-
+ src/supabase/migrations/0004_reader_loans_fines_reviews.sql | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+commit 496e42eb704d6ae9d7c5b1d945798e4756a79194
+Author: Minh Thuan <minhthuan524568@gmail.com>
+Date:   2026-11-22 14:49:54 +0700
+
+    fix ci part 2
+
+ src/supabase/tests/circulation_test.sql | 61 ++++++++++++++-------------------
+ 1 file changed, 26 insertions(+), 35 deletions(-)
+
+commit 7a6ef06924a7ef947ba70115817ff705dd48bbc8
+Author: Minh Thuan <minhthuan524568@gmail.com>
+Date:   2026-11-22 14:16:29 +0700
+
+    fix ci
+
+ src/e2e/smoke.spec.ts                              | 19 ++++------
+ src/speckit/specs/SHELFHELP_FULLSPEC.md            |  5 +--
+ .../migrations/0004_reader_loans_fines_reviews.sql |  9 +++++
+ src/supabase/tests/circulation_test.sql            |  4 +--
+ src/supabase/tests/reader_loans_test.sql           | 42 ++++++----------------
+ src/supabase/tests/rls_test.sql                    | 12 +++++--
+ 6 files changed, 42 insertions(+), 49 deletions(-)
+
+commit b5370a513e45c056c8514be292d0ea09d30bb221
+Author: Minh Thuan <minhthuan524568@gmail.com>
+Date:   2026-11-20 13:37:56 +0700
+
+    backend circulation and queues
+
+ .../features/admin/circulation/CirculationPage.jsx |  77 +++++++---------
+ .../src/features/admin/queues/QueuesPage.jsx       |  25 +++--
+ src/supabase/functions/_shared/auth.ts             |  37 ++++++++
+ src/supabase/functions/cancel-reservation/index.ts | 102 +++++++++++++++++++++
+ src/supabase/functions/handover-items/index.ts     |  94 +++++++++++++++++++
+ .../functions/record-counter-payment/index.ts      |  82 +++++++++++++++++
+ src/supabase/functions/return-loan/index.ts        |  87 ++++++++++++++++++
+ src/supabase/tests/circulation_test.sql            |  86 +++++++++++++++++
+ 8 files changed, 533 insertions(+), 57 deletions(-)
+
+commit 2be779f6cccfcf4468a5c02f82745e2a622184d8
+Author: Minh Thuan <minhthuan524568@gmail.com>
+Date:   2026-11-20 10:57:45 +0700
+
+    circulation and queues
+
+ src/frontend/src/app/App.jsx                       |   44 +-
+ .../features/admin/circulation/CirculationPage.jsx | 1007 ++++++++++++++++++++
+ .../src/features/admin/components/AdminIcons.jsx   |  120 +++
+ .../src/features/admin/components/AdminLayout.jsx  |  125 +++
+ .../src/features/admin/components/admin.css        |  534 +++++++++++
+ .../src/features/admin/queues/QueuesPage.jsx       |  423 ++++++++
+ .../migrations/0003_circulation_loans_queues.sql   |  614 ++++++++++++
+ src/supabase/seed.sql                              |  182 ++++
+ 8 files changed, 3048 insertions(+), 1 deletion(-)
+
+commit 5e861f9fc98a893be80fdeb83ff57397ca3a787a
+Author: Minh Thuan <minhthuan524568@gmail.com>
+Date:   2026-11-14 10:48:05 +0700
+
+    create ai usage report
+
+ docs/management/PA3/ai-usage-reports/24125105.md | 99 ++++++++++++++++++++++++
+ 1 file changed, 99 insertions(+)
+
+commit e967e1e0bdbfbc3cb00809596df913daed2624a8
+Author: Minh Thuan <minhthuan524568@gmail.com>
+Date:   2026-11-09 10:04:49 +0700
+
+    review use_case_catalog
+
+ docs/analysis-and-design/Use-Case-Catalog.md | 4 ++--
+ docs/management/PA3/UseCase/UC21.md          | 2 +-
+ 2 files changed, 3 insertions(+), 3 deletions(-)
+
+commit 270e746375c50dcbc1a351c9b6f09b450ba1a8ce
+Author: Minh Thuan <minhthuan524568@gmail.com>
+Date:   2026-11-09 09:56:33 +0700
+
+    review use-case-specification
+
+ docs/analysis-and-design/Use-Case-Catalog.md | 4 ++--
+ docs/management/PA3/UseCase/UC04.md          | 8 ++++----
+ docs/management/PA3/UseCase/UC14.md          | 2 +-
+ docs/management/PA3/UseCase/UC18.md          | 2 +-
+ docs/management/PA3/UseCase/UC20.md          | 2 +-
+ docs/management/PA3/UseCase/UC21.md          | 1 +
+ docs/management/PA3/UseCase/UC22.md          | 2 +-
+ docs/management/PA3/UseCase/UC24.md          | 4 ++--
+ docs/management/PA3/UseCase/UC26.md          | 2 +-
+ docs/management/PA3/UseCase/UC31.md          | 2 +-
+ 10 files changed, 15 insertions(+), 14 deletions(-)
+
+commit 111b33f44c4911d231b39a38daeb9970701ff347
+Author: Minh Thuan <minhthuan524568@gmail.com>
+Date:   2026-11-08 20:21:57 +0700
+
+    add use_case_specification(1->4)
+
+ docs/management/PA3/UseCase/UC01.md | 173 +++++++++++++++++++++++++++++++++++
+ docs/management/PA3/UseCase/UC02.md | 177 ++++++++++++++++++++++++++++++++++++
+ docs/management/PA3/UseCase/UC03.md | 176 +++++++++++++++++++++++++++++++++++
+ docs/management/PA3/UseCase/UC04.md | 166 +++++++++++++++++++++++++++++++++
+ 4 files changed, 692 insertions(+)
+
+commit 87f7172e697b502c67140a0cfcbc2e4d620a606e
+Merge: b02b8cd 4ce01c4
+Author: Minh Thuan <minhthuan524568@gmail.com>
+Date:   2026-10-30 21:20:44 +0700
+
+    Merge branch 'main' of https://github.com/pvkduy/SW_LibraryApp
+
+commit b02b8cd74e975753a3d8573cc503db42d09cd281
+Author: Minh Thuan <minhthuan524568@gmail.com>
+Date:   2026-10-30 21:20:26 +0700
+
+    speckit training
+
+ docs/management/PA2/speckit-training/24125105.png | Bin 0 -> 414492 bytes
+ 1 file changed, 0 insertions(+), 0 deletions(-)
+
+commit 01d3a9a57df4b8430254dec5d4f131cb2b749cdf
+Author: Minh Thuan <minhthuan524568@gmail.com>
+Date:   2026-10-30 21:09:12 +0700
+
+    write ai usage report
+
+ docs/management/PA2/ai-usage-reports/24125105.md | 89 ++++++++++++++++++++++++
+ 1 file changed, 89 insertions(+)
+
+commit b241f35f05a89e5bc976cf800e670153e3455013
+Author: Minh Thuan <minhthuan524568@gmail.com>
+Date:   2026-10-28 14:44:06 +0700
+
+    add vision_document
+
+ docs/management/PA2/vision_document.md | 77 ++++++++++++++++++++++++++++++++++
+ 1 file changed, 77 insertions(+)
+
+commit 8980f7228242afb961c4460da5230881eea5985c
+Author: Minh Thuan <minhthuan524568@gmail.com>
+Date:   2026-10-16 17:45:27 +0700
+
+    add user's app-survey report
+
+ docs/management/PA1/App-Survey/Cern/Cern.md        | 127 +++++++++++++++++++++
+ docs/management/PA1/App-Survey/Cern/Cern.pdf       | Bin 0 -> 3649447 bytes
+ docs/management/PA1/App-Survey/Cern/image1.png     | Bin 0 -> 2603189 bytes
+ docs/management/PA1/App-Survey/Cern/image2.png     | Bin 0 -> 254585 bytes
+ docs/management/PA1/App-Survey/Cern/image3.png     | Bin 0 -> 663615 bytes
+ .../PA1/App-Survey/Comparision/Report.md           |  77 +++++++++++++
+ .../PA1/App-Survey/Comparision/Report.pdf          | Bin 0 -> 99585 bytes
+ .../App-Survey/VNU-HCM-Library/VNU-HCM-Library.md  | 107 +++++++++++++++++
+ .../App-Survey/VNU-HCM-Library/VNU-HCM-Library.pdf | Bin 0 -> 949544 bytes
+ .../PA1/App-Survey/VNU-HCM-Library/image1.jpg      | Bin 0 -> 138185 bytes
+ .../PA1/App-Survey/VNU-HCM-Library/image2.jpg      | Bin 0 -> 130814 bytes
+ .../PA1/App-Survey/VNU-HCM-Library/image3.jpg      | Bin 0 -> 156315 bytes
+ .../PA1/App-Survey/VNU-HCM-Library/image4.jpg      | Bin 0 -> 94430 bytes
+ .../PA1/App-Survey/VNU-HCM-Library/image5.jpg      | Bin 0 -> 94167 bytes
+ .../PA1/App-Survey/VNU-HCM-Library/image6.jpg      | Bin 0 -> 108409 bytes
+ .../PA1/App-Survey/VNU-HCM-Library/image7.jpg      | Bin 0 -> 58836 bytes
+ .../PA1/App-Survey/VNU-HCM-Library/image8.jpg      | Bin 0 -> 56201 bytes
+ 17 files changed, 311 insertions(+)

@@ -1,0 +1,2641 @@
+================================================================================
+ShelfHelp — Git Commit History: 24125060 — Nguyễn Anh Khôi
+Course: CS300 - CSC13002 - Introduction to Software Engineering | Team: HCD (Group 7)
+Repository: https://github.com/pvkduy/SW_LibraryApp | Branch: main | HEAD: bde4260
+Git Email:   anhkhoi25606@gmail.com
+Git Aliases: Nguyễn Anh Khôi, xxavierr31
+Commits:     102 total (94 non-merge) | 2026-10-16 to 2026-12-23
+================================================================================
+
+commit bde42608ef418661aed7349f789119096cca22f5
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-12-23 23:48:08 +0700
+
+    recover intial reflection
+
+ .../PA5/reflective-report/individual/24125105.md   | 151 +++++++++++++++++++++
+ 1 file changed, 151 insertions(+)
+
+commit 50347ffb06673149e87ff5891e3d8ac2310a6572
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-12-23 23:35:38 +0700
+
+    test documents
+
+ docs/management/PA5/testing/bug-report.xlsx           | Bin 0 -> 148647 bytes
+ docs/management/PA5/testing/test-cases-execution.xlsx | Bin 0 -> 159411 bytes
+ 2 files changed, 0 insertions(+), 0 deletions(-)
+
+commit a70cf928eaee9a989a863f158601445d995eec1b
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-12-23 22:17:48 +0700
+
+    new mermaid layout + docs consistency + ai report + reflection
+
+ docs/analysis-and-design/render-pa5-pdfs.mjs       |   2 +-
+ .../retired-mermaid/component-api-request.mmd      |  65 +++++++
+ .../component-api-scheduled-job.mmd                |  42 +++++
+ .../retired-mermaid/component-webapp-admin.mmd     |  68 ++++++++
+ .../retired-mermaid/component-webapp-reader.mmd    |  68 ++++++++
+ .../retired-mermaid/container-part1.mmd            |  48 ++++++
+ .../retired-mermaid/container-part2.mmd            |  26 +++
+ .../retired-mermaid/deployment.mmd                 |  67 ++++++++
+ .../retired-mermaid/system-context.mmd             |  32 ++++
+ docs/management/PA5/Changes.md                     |  12 +-
+ docs/management/PA5/ai-usage-reports/24125060.md   | 186 +++++++++++++++++++++
+ docs/management/PA5/ai-usage-reports/24125060.pdf  | Bin 0 -> 926052 bytes
+ .../PA5/architecture/component/Component.md        |  92 ++--------
+ .../PA5/architecture/component/Component.pdf       | Bin 2365099 -> 2571627 bytes
+ .../component/mermaid/component-api-request.mmd    |  19 +--
+ .../component/mermaid/component-api-request.png    | Bin 878246 -> 848172 bytes
+ .../mermaid/component-api-scheduled-job.mmd        |  10 +-
+ .../mermaid/component-api-scheduled-job.png        | Bin 563076 -> 550104 bytes
+ .../component/mermaid/component-webapp-admin.mmd   |  27 +--
+ .../component/mermaid/component-webapp-admin.png   | Bin 783080 -> 843744 bytes
+ .../component/mermaid/component-webapp-reader.mmd  |  23 +--
+ .../component/mermaid/component-webapp-reader.png  | Bin 771864 -> 815133 bytes
+ .../PA5/architecture/container/Container.md        |  58 +++----
+ .../PA5/architecture/container/Container.pdf       | Bin 1184869 -> 1234688 bytes
+ .../container/mermaid/container-part1.mmd          |  16 +-
+ .../container/mermaid/container-part1.png          | Bin 761294 -> 701727 bytes
+ .../container/mermaid/container-part2.mmd          |  16 +-
+ .../container/mermaid/container-part2.png          | Bin 354874 -> 380610 bytes
+ .../architecture/system-context/System-Context.md  |  19 +--
+ .../architecture/system-context/System-Context.pdf | Bin 830453 -> 846261 bytes
+ .../system-context/mermaid/system-context.mmd      |   7 -
+ .../system-context/mermaid/system-context.png      | Bin 439697 -> 423898 bytes
+ docs/management/PA5/deployment/Deployment.md       | 155 +++++++++--------
+ docs/management/PA5/deployment/Deployment.pdf      | Bin 1072181 -> 1035452 bytes
+ .../PA5/deployment/mermaid/deployment.mmd          | 118 +++++++------
+ .../PA5/deployment/mermaid/deployment.png          | Bin 868628 -> 757731 bytes
+ docs/management/PA5/project-plan/Project-Plan.md   |   6 +
+ docs/management/PA5/project-plan/Project-Plan.pdf  | Bin 569480 -> 722570 bytes
+ docs/management/PA5/project-plan/gantt.png         | Bin 0 -> 287295 bytes
+ docs/management/PA5/reflective-report/24125050.pdf | Bin 181649 -> 0 bytes
+ docs/management/PA5/reflective-report/24125103.pdf | Bin 248227 -> 0 bytes
+ .../PA5/reflective-report/Reflective-Report.md     | 134 ++++++++-------
+ .../PA5/reflective-report/Reflective-Report.pdf    | Bin 316420 -> 567205 bytes
+ .../reflective-report/{ => individual}/24125050.md |   0
+ .../PA5/reflective-report/individual/24125060.md   |  81 +++++++++
+ .../reflective-report/{ => individual}/24125103.md |   0
+ docs/management/PA5/testing/Test-Plan.md           |   4 +-
+ docs/management/PA5/testing/Test-Plan.pdf          | Bin 1251107 -> 1258806 bytes
+ docs/management/PA5/use-case/Use-Case-Diagrams.pdf | Bin 839609 -> 1023877 bytes
+ .../PA5/use-case/Use-Case-Specifications.pdf       | Bin 3142578 -> 3156658 bytes
+ .../PA5/use-case/use-case-specifications/UC12.md   |  25 +--
+ .../PA5/use-case/use-case-specifications/UC19.md   |   9 +-
+ .../PA5/vision-document/Vision-Document.pdf        | Bin 1295672 -> 1295672 bytes
+ 53 files changed, 989 insertions(+), 446 deletions(-)
+
+commit df1d8d2960591b6b9659e48eb1a070850d87c747
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-12-15 18:32:39 +0700
+
+    sync docs
+
+ docs/demoplan.md                                   |  48 +++++++++++----------
+ docs/management/PA5/Changes.md                     |  20 ++++++---
+ .../PA5/architecture/component/Component.md        |  19 ++++----
+ .../PA5/architecture/component/Component.pdf       | Bin 2351334 -> 2365099 bytes
+ .../PA5/architecture/container/Container.md        |   8 ++--
+ .../PA5/architecture/container/Container.pdf       | Bin 888451 -> 1184869 bytes
+ .../architecture/system-context/System-Context.md  |   6 +--
+ .../architecture/system-context/System-Context.pdf | Bin 541378 -> 830453 bytes
+ docs/management/PA5/deployment/Deployment.md       |   8 ++--
+ docs/management/PA5/deployment/Deployment.pdf      | Bin 759635 -> 1072181 bytes
+ docs/management/PA5/project-plan/Project-Plan.md   |   2 +-
+ docs/management/PA5/project-plan/Project-Plan.pdf  | Bin 232053 -> 569480 bytes
+ docs/management/PA5/testing/Test-Plan.md           |  11 ++---
+ docs/management/PA5/testing/Test-Plan.pdf          | Bin 1242464 -> 1251107 bytes
+ .../PA5/use-case/Use-Case-Specifications.pdf       | Bin 3100722 -> 3142578 bytes
+ .../PA5/use-case/use-case-specifications/UC17.md   |  16 ++++---
+ .../PA5/use-case/use-case-specifications/UC18.md   |  46 ++++++++++----------
+ .../PA5/use-case/use-case-specifications/UC19.md   |   7 +--
+ .../PA5/use-case/use-case-specifications/UC21.md   |   7 +--
+ .../PA5/use-case/use-case-specifications/UC25.md   |   7 +--
+ .../PA5/use-case/use-case-specifications/UC28.md   |  13 +++---
+ .../PA5/use-case/use-case-specifications/UC31.md   |  15 ++++---
+ 22 files changed, 125 insertions(+), 108 deletions(-)
+
+commit 1818911a18b5d6617ead8e304e1fb7f5968da556
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-12-15 18:17:12 +0700
+
+    restricted account restoration workflow + deep link noti + virtual shelf assigner + shelfhelpAI fix
+
+ src/frontend/src/App.css                           |   2 +-
+ src/frontend/src/app/App.jsx                       |  55 +-
+ src/frontend/src/components/ErrorBoundary.jsx      |   2 +-
+ .../admin/acquisitions/AcquisitionsPage.jsx        | 232 ++++++--
+ .../features/admin/acquisitions/acquisitions.css   |  14 +-
+ .../src/features/admin/books/BookEditorModal.jsx   |  17 +-
+ .../src/features/admin/books/CatalogTab.jsx        |  66 ++-
+ .../src/features/admin/books/CopiesTab.jsx         |  28 +-
+ .../src/features/admin/books/HistoryTab.jsx        |   9 +-
+ .../src/features/admin/books/ImportTab.jsx         |   9 +-
+ .../src/features/admin/books/WriteoffsTab.jsx      |  51 +-
+ src/frontend/src/features/admin/books/books.css    | 111 +++-
+ .../src/features/admin/books/booksComponents.jsx   |  41 +-
+ .../src/features/admin/books/evidence-thumb.css    |   2 +-
+ .../features/admin/circulation/CirculationPage.jsx | 323 +++++++----
+ .../src/features/admin/components/AdminLayout.jsx  | 164 ++++--
+ .../src/features/admin/components/admin.css        | 255 ++++++++-
+ .../src/features/admin/dashboard/DashboardPage.jsx |   8 +-
+ .../src/features/admin/dashboard/analytics.css     |   6 +-
+ .../features/admin/ledger/FinancialLedgerPage.jsx  | 137 +++--
+ .../admin/notifications/NotificationsPage.jsx      |  41 +-
+ .../src/features/admin/people/PeoplePage.jsx       | 316 +++++++---
+ .../features/admin/profile/AdminAvatarEditor.jsx   |   4 +-
+ .../features/admin/profile/AdminProfilePage.jsx    |  86 ++-
+ .../src/features/admin/queues/QueuesPage.jsx       |  28 +-
+ src/frontend/src/features/auth/auth.css            |  34 +-
+ .../src/features/auth/components/AuthModals.jsx    |   2 +-
+ .../features/reader/assistant/AssistantPage.jsx    |   8 +-
+ .../src/features/reader/assistant/assistant.css    |  38 +-
+ .../src/features/reader/catalog/BookDetailPage.jsx |  21 +-
+ .../src/features/reader/catalog/CataloguePage.jsx  |  17 +-
+ .../features/reader/catalog/CheckoutFlowPage.jsx   |  32 +-
+ .../src/features/reader/catalog/catalog.css        |  64 +--
+ .../features/reader/components/ReaderLayout.jsx    |  94 ++-
+ .../src/features/reader/components/reader.css      |  59 +-
+ .../features/reader/fines/FineCheckoutModal.jsx    |   8 +-
+ .../src/features/reader/fines/FineCheckoutPage.jsx |  29 +-
+ .../src/features/reader/fines/FinesPage.jsx        |  52 +-
+ .../src/features/reader/loans/LoansPage.jsx        |  11 +-
+ .../reader/notifications/NotificationsPage.jsx     |  42 +-
+ .../reader/notifications/notifications.css         |  17 +-
+ .../src/features/reader/profile/ProfilePage.jsx    |   4 +-
+ .../src/features/reader/profile/profile.css        |  46 +-
+ .../reader/reservations/ReservationsPage.jsx       |   4 +-
+ .../features/reader/reservations/reservations.css  |  15 +-
+ .../reader/suggestions/SuggestionsPage.jsx         |   8 +-
+ .../features/reader/suggestions/suggestions.css    |  34 +-
+ src/frontend/src/index.css                         |   6 +
+ src/frontend/src/lib/notificationLinks.js          | 246 ++++++++
+ src/shared/src/domain/assistant.ts                 |  30 +-
+ src/shared/src/settings-defaults/index.ts          |   3 +
+ src/supabase/functions/_shared/ai.ts               | 127 ++++-
+ src/supabase/functions/chat-send/index.ts          |  44 +-
+ src/supabase/functions/receive-batch-line/index.ts |   5 +-
+ ...5_restore_review_and_notification_deeplinks.sql | 327 +++++++++++
+ .../migrations/0036_virtual_shelf_assigner.sql     | 633 +++++++++++++++++++++
+ .../tests/restore_review_and_deeplinks_test.sql    | 185 ++++++
+ src/supabase/tests/virtual_shelf_assigner_test.sql | 179 ++++++
+ 58 files changed, 3678 insertions(+), 753 deletions(-)
+
+commit a161f3fae8381592991ec595e356091b6edc14f1
+Author: Nguyễn Anh Khôi <anhkhoi25606@gmail.com>
+Date:   2026-12-15 09:39:47 +0700
+
+    example env for shelfhelp AI
+
+ src/supabase/.env.example | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+commit 1e5be69b69bf7fb5e49af4a264072d36bd910c6c
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-12-15 04:02:43 +0700
+
+    premium consistency
+
+ .../reader/reservations/ReservationsPage.jsx       | 37 ++++++++++++----------
+ .../features/reader/reservations/reservations.css  | 28 ++++++++++++++--
+ 2 files changed, 46 insertions(+), 19 deletions(-)
+
+commit ca145fb2fed4cfbb35a049ae2b3400deec074e80
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-12-15 03:55:12 +0700
+
+    added viewCache for less loading flicker + refresh animation consistency for admin
+
+ .../admin/acquisitions/AcquisitionsPage.jsx        | 67 +++++++++++-------
+ .../src/features/admin/books/CatalogTab.jsx        | 31 ++++++---
+ .../src/features/admin/books/CopiesTab.jsx         | 36 +++++++---
+ .../src/features/admin/books/HistoryTab.jsx        | 44 ++++++++----
+ .../src/features/admin/books/WriteoffsTab.jsx      | 49 ++++++++-----
+ .../features/admin/circulation/CirculationPage.jsx |  9 ++-
+ .../admin/components/AdminTableControls.jsx        |  3 +-
+ .../src/features/admin/components/admin.css        | 15 ++++
+ .../src/features/admin/dashboard/DashboardPage.jsx | 38 ++++++----
+ .../features/admin/ledger/FinancialLedgerPage.jsx  | 29 +++++---
+ .../admin/notifications/NotificationsPage.jsx      | 37 +++++++---
+ .../src/features/admin/people/PeoplePage.jsx       | 42 ++++++------
+ .../features/admin/profile/AdminProfilePage.jsx    | 13 ++--
+ .../src/features/admin/queues/QueuesPage.jsx       | 12 ++--
+ .../src/features/admin/reports/ReportsPage.jsx     | 29 +++++---
+ src/frontend/src/features/auth/AuthContext.jsx     |  6 ++
+ .../features/reader/assistant/AssistantPage.jsx    | 12 ++--
+ .../src/features/reader/catalog/BookDetailPage.jsx | 52 +++++++++-----
+ .../src/features/reader/catalog/CataloguePage.jsx  | 80 +++++++++++++++++-----
+ .../src/features/reader/fines/FinesPage.jsx        | 23 ++++---
+ .../src/features/reader/loans/LoansPage.jsx        | 24 ++++---
+ .../reader/notifications/NotificationsPage.jsx     | 37 +++++++---
+ .../reader/payments/PaymentHistoryPage.jsx         | 14 ++--
+ .../src/features/reader/profile/ProfilePage.jsx    | 31 +++++----
+ .../reader/reservations/ReservationsPage.jsx       | 35 ++++++----
+ .../reader/suggestions/SuggestionsPage.jsx         | 15 ++--
+ src/frontend/src/lib/viewCache.js                  | 36 ++++++++++
+ 27 files changed, 568 insertions(+), 251 deletions(-)
+
+commit ca3ce85dd73779f81929116041f0b6709bbda83c
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-12-15 03:43:21 +0700
+
+    ensure book cover consistency + improve ShelfHelpAI robustness + conversation-aware turn history
+
+ docs/management/PA5/Changes.md                     |   3 +-
+ .../PA5/architecture/component/Component.md        |   6 +-
+ .../PA5/architecture/component/Component.pdf       | Bin 2350208 -> 2351334 bytes
+ .../PA5/use-case/Use-Case-Specifications.pdf       | Bin 2380823 -> 3100722 bytes
+ .../PA5/use-case/use-case-specifications/UC17.md   |  31 +-
+ src/frontend/src/app/App.jsx                       |  22 +-
+ .../admin/acquisitions/AcquisitionsPage.jsx        |  30 +-
+ .../src/features/admin/books/CatalogTab.jsx        |  10 +-
+ .../src/features/admin/books/CopiesTab.jsx         |  25 +-
+ .../src/features/admin/books/HistoryTab.jsx        |  32 +-
+ src/frontend/src/features/admin/books/books.css    |   9 +
+ .../src/features/admin/books/booksUtils.js         |   5 +-
+ .../features/admin/circulation/CirculationPage.jsx |  49 +-
+ .../features/admin/components/AdminBookCover.jsx   |  52 ++
+ .../src/features/admin/components/admin.css        |  68 ++-
+ .../src/features/admin/dashboard/DashboardPage.jsx |  25 +-
+ .../src/features/admin/queues/QueuesPage.jsx       |  56 +-
+ src/frontend/src/features/auth/AuthContext.jsx     | 139 +++--
+ .../features/reader/assistant/AssistantPage.jsx    |  55 +-
+ .../src/features/reader/assistant/assistant.css    |  23 +
+ .../src/features/reader/catalog/BookDetailPage.jsx |  18 +-
+ .../src/features/reader/catalog/CataloguePage.jsx  |  12 +-
+ .../features/reader/catalog/CheckoutFlowPage.jsx   |   7 +-
+ .../src/features/reader/catalog/catalog.css        |  24 +
+ .../features/reader/components/BookCoverImage.jsx  |  36 ++
+ .../src/features/reader/components/reader.css      | 106 +++-
+ .../src/features/reader/fines/FineCheckoutPage.jsx |  13 +-
+ .../src/features/reader/fines/FinesPage.jsx        |  18 +-
+ .../src/features/reader/loans/BookReviewPage.jsx   |  33 +-
+ .../src/features/reader/loans/LoansPage.jsx        |  46 +-
+ .../reader/reservations/ReservationsPage.jsx       |  34 +-
+ .../features/reader/reservations/reservations.css  |  33 +-
+ .../reader/suggestions/SuggestionsPage.jsx         |  26 +-
+ .../features/reader/suggestions/suggestions.css    |  30 ++
+ src/frontend/src/lib/bookCover.js                  |  14 +
+ src/shared/src/domain/assistant.ts                 | 428 +++++++++++++++
+ src/supabase/functions/_shared/ai.ts               | 329 +++++++++++-
+ src/supabase/functions/chat-send/index.ts          | 577 +++++++++++++++++----
+ 38 files changed, 2083 insertions(+), 341 deletions(-)
+
+commit 6946aecb304521e3e10321a1575f4d6e5d32da55
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-12-12 00:35:05 +0700
+
+    update docs
+
+ docs/analysis-and-design/render-pa5-pdfs.mjs       |  30 ++++-
+ docs/management/PA5/Changes.md                     |   2 +-
+ .../PA5/architecture/component/Component.pdf       | Bin 2014448 -> 2350208 bytes
+ docs/management/PA5/testing/Test-Plan.pdf          | Bin 798526 -> 1242464 bytes
+ .../PA5/vision-document/Vision-Document.md         | 142 +++++++++++++++++----
+ .../PA5/vision-document/Vision-Document.pdf        | Bin 204628 -> 1295672 bytes
+ .../mermaid/workflow-01-borrowing-return.mmd       |  20 +++
+ .../mermaid/workflow-01-borrowing-return.png       | Bin 0 -> 426324 bytes
+ .../mermaid/workflow-02-membership-reservation.mmd |  19 +++
+ .../mermaid/workflow-02-membership-reservation.png | Bin 0 -> 401893 bytes
+ .../workflow-03-ai-suggestion-acquisition.mmd      |  16 +++
+ .../workflow-03-ai-suggestion-acquisition.png      | Bin 0 -> 388172 bytes
+ .../workflow-04-penalties-receipts-restoration.mmd |  17 +++
+ .../workflow-04-penalties-receipts-restoration.png | Bin 0 -> 358600 bytes
+ 14 files changed, 215 insertions(+), 31 deletions(-)
+
+commit 68513847d88a08309f328d58a58e103af121648b
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-12-12 00:03:40 +0700
+
+    fix seed data + bugs in reader & admin
+
+ src/frontend/src/App.css                           |  11 +-
+ src/frontend/src/app/App.jsx                       |  16 +-
+ .../admin/acquisitions/AcquisitionsPage.jsx        |  38 +-
+ .../features/admin/acquisitions/acquisitions.css   |  37 +-
+ .../src/features/admin/books/CatalogTab.jsx        |   3 +-
+ .../src/features/admin/books/CopiesTab.jsx         |   3 +-
+ .../src/features/admin/books/EvidenceThumb.jsx     | 109 +++-
+ .../src/features/admin/books/HistoryTab.jsx        |   3 +-
+ .../src/features/admin/books/WriteoffsTab.jsx      | 119 +++--
+ src/frontend/src/features/admin/books/books.css    | 231 ++++++--
+ .../features/admin/circulation/CirculationPage.jsx |  35 +-
+ .../features/admin/components/AdminSkeletons.jsx   | 128 +++++
+ .../src/features/admin/components/admin.css        |  58 +-
+ .../src/features/admin/dashboard/DashboardPage.jsx |   3 +-
+ .../features/admin/ledger/FinancialLedgerPage.jsx  |  13 +-
+ .../admin/notifications/NotificationsPage.jsx      |  15 +-
+ .../src/features/admin/people/PeoplePage.jsx       |  36 +-
+ .../features/admin/profile/AdminProfilePage.jsx    |   7 +-
+ .../src/features/admin/queues/QueuesPage.jsx       |  66 ++-
+ .../src/features/admin/reports/ReportsPage.jsx     |   4 +-
+ src/frontend/src/features/auth/AuthContext.jsx     |   6 +-
+ src/frontend/src/features/auth/demoAccounts.js     |   2 +-
+ .../src/features/reader/catalog/CataloguePage.jsx  |  84 +--
+ .../src/features/reader/catalog/catalog.css        | 103 ++++
+ .../features/reader/components/ReaderLayout.jsx    | 263 ++++++---
+ .../src/features/reader/components/reader.css      |  13 +-
+ .../src/features/reader/loans/LoansPage.jsx        |  40 +-
+ .../reader/notifications/NotificationsPage.jsx     |  16 +-
+ .../reader/notifications/notifications.css         |   1 +
+ .../src/features/reader/profile/profile.css        |  36 +-
+ .../reader/reservations/ReservationsPage.jsx       |   2 +-
+ .../features/reader/reservations/reservations.css  |  12 +
+ .../reader/suggestions/SuggestionsPage.jsx         |  13 +-
+ src/frontend/src/index.css                         |   5 +-
+ src/scripts/seed-demo-media.mjs                    |   4 +-
+ src/supabase/migrations/0032_demo_seed_routine.sql | 585 +++++++++++++++------
+ .../0033_sync_queue_length_waiting_only.sql        |  65 +++
+ src/supabase/tests/demo_seed_invariants_test.sql   | 115 +++-
+ 38 files changed, 1772 insertions(+), 528 deletions(-)
+
+commit 244f54b6b36bfe23fffa02608edc5cceb8cd101a
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-12-11 18:38:54 +0700
+
+    draft demo data
+
+ package.json                                       |    3 +-
+ src/frontend/src/features/auth/LoginPage.jsx       |  140 +-
+ src/frontend/src/features/auth/auth.css            |  208 +++
+ src/frontend/src/features/auth/demoAccounts.js     |  156 ++
+ src/scripts/demo-media/demo-checkout-good-1.jpg    |  Bin 0 -> 1102565 bytes
+ src/scripts/demo-media/demo-checkout-good-2.jpeg   |  Bin 0 -> 3918135 bytes
+ .../demo-media/demo-writeoff-damaged-1.jpeg        |  Bin 0 -> 42981 bytes
+ src/scripts/demo-media/demo-writeoff-damaged-2.jpg |  Bin 0 -> 888731 bytes
+ src/scripts/seed-demo-media.mjs                    |  167 ++
+ src/supabase/config.toml                           |    2 +-
+ src/supabase/migrations/0032_demo_seed_routine.sql | 1685 ++++++++++++++++++++
+ src/supabase/seed_demo.sql                         |    9 +
+ src/supabase/tests/demo_seed_invariants_test.sql   |  148 ++
+ 13 files changed, 2484 insertions(+), 34 deletions(-)
+
+commit d8b066bb3fb42efb25cd5295c6b5c66e7a21dc79
+Author: Nguyễn Anh Khôi <anhkhoi25606@gmail.com>
+Date:   2026-12-11 16:38:42 +0700
+
+    multikey fallback for ShelfHelpAI
+
+ src/supabase/functions/_shared/ai.ts | 193 +++++++++++++++++++++++++----------
+ 1 file changed, 140 insertions(+), 53 deletions(-)
+
+commit 784f75c7488fb07129bf30707178b8a0824da236
+Author: Nguyễn Anh Khôi <anhkhoi25606@gmail.com>
+Date:   2026-12-11 16:29:14 +0700
+
+    render pa5 pdfs + fix formatting consistency
+
+ docs/analysis-and-design/render-pa5-pdfs.mjs       | 450 +++++++++++++++++++++
+ .../PA5/architecture/component/Component.pdf       | Bin 0 -> 2014448 bytes
+ .../PA5/architecture/container/Container.pdf       | Bin 0 -> 888451 bytes
+ .../architecture/system-context/System-Context.pdf | Bin 0 -> 541378 bytes
+ docs/management/PA5/deployment/Deployment.pdf      | Bin 0 -> 759635 bytes
+ docs/management/PA5/project-plan/Project-Plan.md   |   2 +-
+ docs/management/PA5/project-plan/Project-Plan.pdf  | Bin 0 -> 232053 bytes
+ docs/management/PA5/testing/Test-Plan.pdf          | Bin 0 -> 798526 bytes
+ docs/management/PA5/use-case/Use-Case-Diagrams.md  |   8 +-
+ docs/management/PA5/use-case/Use-Case-Diagrams.pdf | Bin 0 -> 839609 bytes
+ .../PA5/use-case/Use-Case-Specifications.pdf       | Bin 0 -> 2380823 bytes
+ .../PA5/use-case/use-case-specifications/UC01.md   |   7 +-
+ .../PA5/use-case/use-case-specifications/UC02.md   |   5 +-
+ .../PA5/use-case/use-case-specifications/UC03.md   |   5 +-
+ .../PA5/use-case/use-case-specifications/UC04.md   |   7 +-
+ .../PA5/use-case/use-case-specifications/UC05.md   |   9 +-
+ .../PA5/use-case/use-case-specifications/UC06.md   |   5 +-
+ .../PA5/use-case/use-case-specifications/UC07.md   |   5 +-
+ .../PA5/use-case/use-case-specifications/UC08.md   |   5 +-
+ .../PA5/use-case/use-case-specifications/UC09.md   |   5 +-
+ .../PA5/use-case/use-case-specifications/UC10.md   |   5 +-
+ .../PA5/use-case/use-case-specifications/UC11.md   |   5 +-
+ .../PA5/use-case/use-case-specifications/UC12.md   |   5 +-
+ .../PA5/use-case/use-case-specifications/UC13.md   |   5 +-
+ .../PA5/use-case/use-case-specifications/UC14.md   |   5 +-
+ .../PA5/use-case/use-case-specifications/UC15.md   |   5 +-
+ .../PA5/use-case/use-case-specifications/UC16.md   |   5 +-
+ .../PA5/use-case/use-case-specifications/UC17.md   |   5 +-
+ .../PA5/use-case/use-case-specifications/UC18.md   |   5 +-
+ .../PA5/use-case/use-case-specifications/UC19.md   |   5 +-
+ .../PA5/use-case/use-case-specifications/UC20.md   |   5 +-
+ .../PA5/use-case/use-case-specifications/UC21.md   |   5 +-
+ .../PA5/use-case/use-case-specifications/UC22.md   |   5 +-
+ .../PA5/use-case/use-case-specifications/UC23.md   |   5 +-
+ .../PA5/use-case/use-case-specifications/UC24.md   |  13 +-
+ .../PA5/use-case/use-case-specifications/UC25.md   |  12 +-
+ .../PA5/use-case/use-case-specifications/UC26.md   |   5 +-
+ .../PA5/use-case/use-case-specifications/UC27.md   |  10 +-
+ .../PA5/use-case/use-case-specifications/UC28.md   |   5 +-
+ .../PA5/use-case/use-case-specifications/UC29.md   |   5 +-
+ .../PA5/use-case/use-case-specifications/UC30.md   |   5 +-
+ .../PA5/use-case/use-case-specifications/UC31.md   |   5 +-
+ .../PA5/use-case/use-case-specifications/UC32.md   |   5 +-
+ .../PA5/vision-document/Vision-Document.md         |  11 +-
+ .../PA5/vision-document/Vision-Document.pdf        | Bin 0 -> 204628 bytes
+ 45 files changed, 539 insertions(+), 120 deletions(-)
+
+commit e3ef4370b7b18ed759fcee708c1debb9a48695b9
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-12-11 09:08:25 +0700
+
+    draft demo pplan
+
+ docs/demoplan.md | 244 +++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 244 insertions(+)
+
+commit 6aceac39f7db1e3d55f6f5a35d7b5b90bcfb885d
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-12-10 20:51:46 +0700
+
+    fix ShelfHelpAI
+
+ docs/analysis-and-design/test-cases-proposals.md   |  30 ++---
+ src/e2e/assistant.spec.ts                          | 132 ++++++++++++--------
+ .../features/reader/assistant/AssistantPage.jsx    | 136 +++++++++++++++++----
+ .../src/features/reader/assistant/assistant.css    |  81 +++++++++++-
+ src/supabase/functions/chat-send/index.ts          |  58 +++++++--
+ 5 files changed, 340 insertions(+), 97 deletions(-)
+
+commit c77515bcb56bd91e257fe514fcdc119c17845515
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-12-10 18:42:57 +0700
+
+    shelfhelpAI language inconsistency fix
+
+ src/supabase/functions/_shared/ai.ts      | 30 ++++++++++++++++++++++++------
+ src/supabase/functions/chat-send/index.ts |  9 ++++++++-
+ 2 files changed, 32 insertions(+), 7 deletions(-)
+
+commit f856443f84415761a52824046b663b65a1c9da8d
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-12-10 16:20:41 +0700
+
+    fix CI
+
+ src/e2e/books.spec.ts                                | 11 ++++++++---
+ src/frontend/src/features/admin/books/CatalogTab.jsx |  8 ++++++--
+ src/frontend/src/features/admin/books/CopiesTab.jsx  | 10 +++++++---
+ 3 files changed, 21 insertions(+), 8 deletions(-)
+
+commit 56f0897543732147f4de76eb0b02f060d820cd8c
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-12-10 03:35:05 +0700
+
+    CI + doc fix
+
+ .../PA5/architecture/component/Component.md        | 46 +++++++++++-----------
+ .../PA5/architecture/container/Container.md        | 34 ++++++++--------
+ .../architecture/system-context/System-Context.md  | 40 +++++++++----------
+ docs/management/PA5/deployment/Deployment.md       | 36 ++++++++---------
+ docs/management/PA5/project-plan/Project-Plan.md   | 12 +++---
+ docs/management/PA5/testing/Test-Plan.md           | 30 ++++++--------
+ .../PA5/use-case/use-case-specifications/UC02.md   |  2 +-
+ .../PA5/use-case/use-case-specifications/UC05.md   |  2 +-
+ .../PA5/use-case/use-case-specifications/UC13.md   |  2 +-
+ .../PA5/use-case/use-case-specifications/UC19.md   |  4 +-
+ .../PA5/use-case/use-case-specifications/UC31.md   |  2 +-
+ .../PA5/vision-document/Vision-Document.md         |  4 +-
+ src/e2e/assistant.spec.ts                          |  2 +-
+ src/e2e/books.spec.ts                              |  7 ++++
+ src/e2e/reader-book.spec.ts                        |  2 +-
+ 15 files changed, 112 insertions(+), 113 deletions(-)
+
+commit 062d910c587e63e8d1ffacae0e40af4094dc762a
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-12-10 03:20:40 +0700
+
+    ui cleanup + simple animations
+
+ src/frontend/src/app/App.jsx                       |  37 ++--
+ .../admin/acquisitions/AcquisitionsPage.jsx        |  50 +++--
+ .../features/admin/acquisitions/acquisitions.css   |  13 +-
+ .../src/features/admin/books/BookEditorModal.jsx   |   5 +-
+ .../src/features/admin/books/BooksPage.jsx         |   8 +-
+ src/frontend/src/features/admin/books/books.css    |  14 +-
+ .../features/admin/circulation/CirculationPage.jsx |  44 +++--
+ .../src/features/admin/components/admin.css        | 202 ++++++++++++++++++---
+ .../src/features/admin/dashboard/DashboardPage.jsx |  49 ++---
+ .../src/features/admin/dashboard/analytics.css     |  26 +--
+ .../features/admin/ledger/FinancialLedgerPage.jsx  |  33 ++--
+ .../admin/notifications/NotificationsPage.jsx      |   3 +-
+ .../src/features/admin/people/PeoplePage.jsx       |  29 ++-
+ .../features/admin/profile/AdminProfilePage.jsx    |   5 +-
+ .../src/features/admin/queues/QueuesPage.jsx       |  31 +++-
+ src/frontend/src/features/auth/LoginPage.jsx       |   4 +-
+ src/frontend/src/features/auth/auth.css            | 160 +++++++++++++++-
+ .../src/features/auth/components/AuthModals.jsx    | 129 ++++++++++---
+ .../src/features/reader/catalog/CataloguePage.jsx  |  33 +++-
+ .../features/reader/catalog/CheckoutFlowPage.jsx   | 124 ++++++-------
+ .../src/features/reader/catalog/catalog.css        |  99 +++++++++-
+ .../src/features/reader/components/reader.css      |  56 +++++-
+ .../src/features/reader/fines/FinesPage.jsx        |   5 +-
+ .../src/features/reader/loans/LoansPage.jsx        |   8 +-
+ .../reader/notifications/NotificationsPage.jsx     |   3 +-
+ .../reader/notifications/notifications.css         |  26 ++-
+ .../src/features/reader/profile/ProfilePage.jsx    |   3 +-
+ .../src/features/reader/profile/profile.css        |  26 ++-
+ .../reader/reservations/ReservationsPage.jsx       |  34 ++--
+ .../features/reader/reservations/reservations.css  |  45 +++++
+ .../reader/suggestions/SuggestionsPage.jsx         |  16 +-
+ .../features/reader/suggestions/suggestions.css    |  86 ++++++++-
+ src/frontend/src/lib/useSlidingIndicator.js        |  83 +++++++++
+ 33 files changed, 1150 insertions(+), 339 deletions(-)
+
+commit 659bcea997e1d7d00f2925498979cf3af57cfcd3
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-12-10 02:44:33 +0700
+
+    lazy loading UI fix + CI fix + admin table scroll
+
+ .github/workflows/ci.yml                           |  33 +-
+ src/e2e/assistant.spec.ts                          |   6 +-
+ src/e2e/books.spec.ts                              |  91 +++---
+ src/frontend/src/app/App.jsx                       | 338 ++++++++++++---------
+ .../features/admin/circulation/CirculationPage.jsx |  22 +-
+ .../src/features/admin/components/AdminLayout.jsx  |  84 +++++
+ .../src/features/admin/components/admin.css        |  94 +++++-
+ .../features/admin/ledger/FinancialLedgerPage.jsx  |  10 +-
+ .../src/features/admin/people/PeoplePage.jsx       |  12 +-
+ .../src/features/admin/queues/QueuesPage.jsx       |  24 +-
+ .../src/features/reader/components/reader.css      |  73 +++++
+ .../features/reader/reservations/reservations.css  |  57 +---
+ 12 files changed, 578 insertions(+), 266 deletions(-)
+
+commit d223a54ba99276b7c13fb6bd15826da83428f7df
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-12-10 02:23:10 +0700
+
+    docs clean up
+
+ ShelfHelpAI reference.png                          | Bin 113948 -> 0 bytes
+ docs/management/PA5/Changes.md                     | 124 ++++++---------------
+ .../PA5/architecture/component/Component.md        |  21 ++--
+ .../component/mermaid/component-api-request.png    | Bin 95999 -> 878246 bytes
+ .../mermaid/component-api-scheduled-job.png        | Bin 58986 -> 563076 bytes
+ .../component/mermaid/component-webapp-reader.png  | Bin 769516 -> 771864 bytes
+ .../PA5/architecture/container/Container.md        |  18 ++-
+ .../container/mermaid/container-part1.png          | Bin 765185 -> 761294 bytes
+ .../container/mermaid/container-part2.png          | Bin 357214 -> 354874 bytes
+ .../architecture/system-context/System-Context.md  |  31 +++---
+ .../system-context/mermaid/system-context.png      | Bin 441788 -> 439697 bytes
+ docs/management/PA5/deployment/Deployment.md       |  19 ++--
+ .../PA5/deployment/mermaid/deployment.png          | Bin 870156 -> 868628 bytes
+ docs/management/PA5/project-plan/Project-Plan.md   |  16 +--
+ docs/management/PA5/testing/Test-Plan.md           |  66 +++++------
+ .../PA5/use-case/use-case-specifications/UC01.md   |   2 +-
+ .../PA5/use-case/use-case-specifications/UC02.md   |  16 ++-
+ .../PA5/use-case/use-case-specifications/UC05.md   |   8 +-
+ .../PA5/use-case/use-case-specifications/UC06.md   |   6 +-
+ .../PA5/use-case/use-case-specifications/UC07.md   |   4 +-
+ .../PA5/use-case/use-case-specifications/UC08.md   |  10 +-
+ .../PA5/use-case/use-case-specifications/UC09.md   |  16 +--
+ .../PA5/use-case/use-case-specifications/UC10.md   |  34 +++---
+ .../PA5/use-case/use-case-specifications/UC11.md   |  19 ++--
+ .../PA5/use-case/use-case-specifications/UC12.md   |  12 +-
+ .../PA5/use-case/use-case-specifications/UC13.md   |  10 +-
+ .../PA5/use-case/use-case-specifications/UC14.md   |  14 +--
+ .../PA5/use-case/use-case-specifications/UC15.md   |  12 +-
+ .../PA5/use-case/use-case-specifications/UC16.md   |  16 +--
+ .../PA5/use-case/use-case-specifications/UC17.md   |  15 ++-
+ .../PA5/use-case/use-case-specifications/UC18.md   |  18 +--
+ .../PA5/use-case/use-case-specifications/UC19.md   |  14 +--
+ .../PA5/use-case/use-case-specifications/UC20.md   |  16 +--
+ .../PA5/use-case/use-case-specifications/UC21.md   |  20 ++--
+ .../PA5/use-case/use-case-specifications/UC22.md   |  20 ++--
+ .../PA5/use-case/use-case-specifications/UC23.md   |  14 +--
+ .../PA5/use-case/use-case-specifications/UC24.md   |   6 +-
+ .../PA5/use-case/use-case-specifications/UC25.md   |  14 +--
+ .../PA5/use-case/use-case-specifications/UC26.md   |   8 +-
+ .../PA5/use-case/use-case-specifications/UC27.md   |  10 +-
+ .../PA5/use-case/use-case-specifications/UC28.md   |   6 +-
+ .../PA5/use-case/use-case-specifications/UC29.md   |  18 +--
+ .../PA5/use-case/use-case-specifications/UC30.md   |  12 +-
+ .../PA5/use-case/use-case-specifications/UC31.md   |  34 +++---
+ .../PA5/use-case/use-case-specifications/UC32.md   |   4 +-
+ 45 files changed, 314 insertions(+), 389 deletions(-)
+
+commit 3a36fad86d751a7a73a8d0bac7ba92c8b9acef4d
+Merge: 33117d0 559fb80
+Author: Nguyễn Anh Khôi <anhkhoi25606@gmail.com>
+Date:   2026-12-09 16:42:21 +0700
+
+    Merge pull request #4 from pvkduy:khoi
+    
+    Khoi
+
+commit 559fb80a14ea11e70fe875d792628845b303d322
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-12-09 16:41:49 +0700
+
+    update PA5 progress
+
+ .../PA5-Unimplemented-Features.md                  | 80 +++++++++-------------
+ 1 file changed, 33 insertions(+), 47 deletions(-)
+
+commit 64e89428a016089b8f909ed006a8d6733632cb16
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-12-09 16:34:07 +0700
+
+    fix reader reservations
+
+ .../src/features/reader/catalog/CataloguePage.jsx  |  1 -
+ .../src/features/reader/profile/ProfilePage.jsx    |  7 +++---
+ .../src/features/reader/profile/profile.css        | 26 +++++++++-------------
+ .../reader/reservations/ReservationsPage.jsx       | 17 ++++++++++++--
+ 4 files changed, 28 insertions(+), 23 deletions(-)
+
+commit d1f39f2b2f419fa71364aa5c694594c2bea92c3d
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-12-09 16:23:10 +0700
+
+    draft reservations flow + seed data
+
+ .../src/features/reader/catalog/BookDetailPage.jsx | 348 ++++++++++-
+ .../src/features/reader/catalog/CataloguePage.jsx  |  20 +-
+ .../features/reader/components/ReaderLayout.jsx    |  21 +-
+ .../src/features/reader/profile/ProfilePage.jsx    |   4 +-
+ .../reader/reservations/ReservationsPage.jsx       | 685 ++++++++++++++++++---
+ .../features/reader/reservations/reservations.css  | 660 ++++++++++++++++++++
+ src/supabase/functions/reserve-book/index.ts       |  12 +
+ .../migrations/0030_reader_reservation_uc14.sql    | 255 ++++++++
+ src/supabase/seed.sql                              | 353 +++++++++++
+ 9 files changed, 2199 insertions(+), 159 deletions(-)
+
+commit c63fe001e7156b4b8669d245de4cf9ad49e1390a
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-12-09 16:21:31 +0700
+
+    fix admin profile + money + queues
+
+ src/frontend/src/app/App.jsx                       |  115 +-
+ .../admin/acquisitions/AcquisitionsPage.jsx        |   21 +-
+ .../src/features/admin/books/CopiesTab.jsx         |   12 +-
+ .../src/features/admin/books/HistoryTab.jsx        |   21 +-
+ .../features/admin/circulation/CirculationPage.jsx |   30 +-
+ .../src/features/admin/components/AdminLayout.jsx  |   31 +-
+ .../admin/components/AdminTableControls.jsx        |   97 ++
+ .../src/features/admin/components/admin.css        |  695 ++++++++
+ .../features/admin/ledger/FinancialLedgerPage.jsx  | 1469 ++++++++++-------
+ .../admin/notifications/NotificationsPage.jsx      |    2 +-
+ .../src/features/admin/people/PeoplePage.jsx       | 1735 ++++++++++++++------
+ .../features/admin/profile/AdminAvatarEditor.jsx   |  447 +++++
+ .../features/admin/profile/AdminProfilePage.jsx    |   11 +-
+ .../src/features/admin/queues/QueuesPage.jsx       |   18 +-
+ .../src/features/admin/reports/ReportsPage.jsx     |    4 +-
+ 15 files changed, 3584 insertions(+), 1124 deletions(-)
+
+commit 33117d06af8c020a618bbd7c9607306743c04ecb
+Merge: 28c2e1c 4847355
+Author: Nguyễn Anh Khôi <anhkhoi25606@gmail.com>
+Date:   2026-12-09 13:16:53 +0700
+
+    Merge pull request #3 from pvkduy/khoi
+    
+    Khoi
+
+commit 4847355c3cb919925c6357c72acbea2517b0634c
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-12-09 13:15:20 +0700
+
+    fix admin Acquisitions + Queues
+
+ .../admin/acquisitions/AcquisitionsPage.jsx        | 412 ++++++----
+ .../features/admin/acquisitions/acquisitions.css   | 135 +++-
+ .../src/features/admin/books/WriteoffsTab.jsx      |  12 -
+ .../src/features/admin/components/admin.css        | 150 ++++
+ .../src/features/admin/people/PeoplePage.jsx       |   2 +-
+ .../features/admin/profile/AdminProfilePage.jsx    |   2 +-
+ .../src/features/admin/queues/QueuesPage.jsx       | 884 ++++++++++-----------
+ .../features/reader/catalog/CheckoutFlowPage.jsx   |   2 +-
+ src/supabase/functions/cancel-reservation/index.ts |   2 +-
+ src/supabase/seed.sql                              |  12 +-
+ 10 files changed, 936 insertions(+), 677 deletions(-)
+
+commit 80f009033b72dc4ac97d52432ce5fc1d1e073815
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-12-09 12:36:34 +0700
+
+    fix admin dashboard + circulation + books + reports
+
+ .../admin/acquisitions/AcquisitionsPage.jsx        |  10 +-
+ .../src/features/admin/books/BookEditorModal.jsx   |  95 ++--
+ .../src/features/admin/books/CatalogTab.jsx        |  42 +-
+ .../src/features/admin/books/CopiesTab.jsx         |  81 ++-
+ .../src/features/admin/books/HistoryTab.jsx        |  38 +-
+ .../src/features/admin/books/WriteoffsTab.jsx      | 244 +++++----
+ src/frontend/src/features/admin/books/books.css    | 178 ++++---
+ .../features/admin/circulation/CirculationPage.jsx | 576 ++++++++++++---------
+ .../src/features/admin/components/admin.css        | 252 ++++++++-
+ .../src/features/admin/dashboard/DashboardPage.jsx | 113 ++--
+ .../src/features/admin/dashboard/analytics.css     |  45 +-
+ .../features/admin/ledger/FinancialLedgerPage.jsx  |  12 +-
+ .../admin/notifications/NotificationsPage.jsx      |  23 +-
+ .../src/features/admin/queues/QueuesPage.jsx       |  74 ++-
+ .../src/features/admin/reports/ReportsPage.jsx     |  45 +-
+ src/frontend/src/lib/currencyFormat.js             |  46 ++
+ 16 files changed, 1199 insertions(+), 675 deletions(-)
+
+commit 7a5f9aba494b81764466583014232682c6298dc4
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-12-09 11:26:22 +0700
+
+    general admin ui cleanup
+
+ .../admin/acquisitions/AcquisitionsPage.jsx        |  365 ++++---
+ .../features/admin/acquisitions/acquisitions.css   |   74 +-
+ .../src/features/admin/books/CatalogTab.jsx        |  132 +--
+ .../src/features/admin/books/CopiesTab.jsx         |  123 ++-
+ .../src/features/admin/books/HistoryTab.jsx        |  143 ++-
+ .../src/features/admin/books/ImportTab.jsx         |   16 +-
+ .../src/features/admin/books/WriteoffsTab.jsx      |  101 +-
+ src/frontend/src/features/admin/books/books.css    |  334 ++----
+ .../features/admin/circulation/CirculationPage.jsx |  396 ++++---
+ .../admin/circulation/DeskScannerModal.jsx         |  212 ++++
+ .../src/features/admin/components/AdminIcons.jsx   |   16 +
+ .../src/features/admin/components/AdminLayout.jsx  |   74 +-
+ .../admin/components/AdminTableControls.jsx        |  306 ++++++
+ .../src/features/admin/components/admin.css        | 1094 ++++++++++++++++----
+ .../src/features/admin/dashboard/DashboardPage.jsx |   19 +-
+ .../src/features/admin/dashboard/analytics.css     |   31 +-
+ .../features/admin/ledger/FinancialLedgerPage.jsx  |  252 +++--
+ .../src/features/admin/people/PeoplePage.jsx       |  160 ++-
+ .../features/admin/profile/AdminProfilePage.jsx    |    2 +-
+ .../src/features/admin/queues/QueuesPage.jsx       |  294 +++---
+ 20 files changed, 2719 insertions(+), 1425 deletions(-)
+
+commit 8d03663c45c18df641c9bfe5f69201481186cfb9
+Merge: add5936 404cb72
+Author: Nguyễn Anh Khôi <anhkhoi25606@gmail.com>
+Date:   2026-12-06 00:08:32 +0700
+
+    Merge pull request #2 from pvkduy/khoi
+    
+    Merge: payment history + animation
+
+commit 404cb722afca724b3d5654bffa6a730a02890d66
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-12-06 00:06:42 +0700
+
+    introduce simple animations
+
+ src/frontend/src/components/icons/info.svg         |   2 +
+ .../features/reader/assistant/AssistantPage.jsx    | 141 +++++++++++--
+ .../src/features/reader/assistant/assistant.css    | 176 ++++++++++++++--
+ .../src/features/reader/catalog/BookDetailPage.jsx |  84 ++++++--
+ .../src/features/reader/catalog/CatalogIcons.jsx   |   6 +-
+ .../src/features/reader/catalog/CataloguePage.jsx  |  21 +-
+ .../features/reader/catalog/CheckoutFlowPage.jsx   |  12 +-
+ .../src/features/reader/catalog/catalog.css        | 226 ++++++++++++++++++++-
+ .../features/reader/components/ReaderSkeletons.jsx | 178 ++++++++++++++++
+ .../src/features/reader/fines/FinesPage.jsx        |   7 +-
+ .../src/features/reader/loans/LoansPage.jsx        |  13 +-
+ .../reader/notifications/NotificationsPage.jsx     |   5 +-
+ .../reader/payments/PaymentHistoryPage.jsx         |   7 +-
+ .../features/reader/payments/ReceiptDetailView.jsx |   2 +-
+ .../src/features/reader/profile/ProfilePage.jsx    |   5 +-
+ 15 files changed, 804 insertions(+), 81 deletions(-)
+
+commit 199d568e7cd24caacfc3336c10dd8853edd62284
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-12-05 23:39:42 +0700
+
+    reader payment history screen + query policy change
+
+ docs/management/PA5/Changes.md                     |  20 +-
+ .../PA5/architecture/component/Component.md        |   7 +-
+ .../PA5/use-case/use-case-specifications/UC11.md   |  36 +--
+ src/frontend/src/app/App.jsx                       |  21 ++
+ src/frontend/src/components/icons/receipt.svg      |   2 +
+ .../src/features/reader/catalog/BookDetailPage.jsx | 287 +++++++++---------
+ .../src/features/reader/catalog/CatalogIcons.jsx   |  30 +-
+ .../features/reader/catalog/CheckoutFlowPage.jsx   |   4 +-
+ .../src/features/reader/catalog/catalog.css        |  84 +++++-
+ .../features/reader/components/ReaderLayout.jsx    |  15 +
+ .../src/features/reader/components/reader.css      |  60 +++-
+ .../src/features/reader/fines/FinesPage.jsx        |  96 +-----
+ .../src/features/reader/loans/LoansPage.jsx        |  26 +-
+ .../reader/payments/PaymentHistoryPage.jsx         | 271 +++++++++++++++++
+ .../features/reader/payments/ReceiptDetailView.jsx | 123 ++++++++
+ .../src/features/reader/payments/receiptExport.js  | 330 +++++++++++++++++++++
+ .../src/features/reader/profile/ProfilePage.jsx    |   4 +-
+ src/speckit/specs/005a-loans-reader/spec.md        |   2 +-
+ src/speckit/specs/SHELFHELP_FULLSPEC.md            |   4 +-
+ 19 files changed, 1122 insertions(+), 300 deletions(-)
+
+commit add5936b7885893d3b1c0d0158d16145d38816e3
+Merge: 47aedbb 01475a9
+Author: Nguyễn Anh Khôi <anhkhoi25606@gmail.com>
+Date:   2026-12-05 23:06:37 +0700
+
+    Merge pull request #1 from pvkduy:khoi
+    
+    merge post ui sweep
+
+commit 01475a955840bc3d71fa47177419a7917b44657e
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-12-05 23:05:49 +0700
+
+    reader ui polish
+
+ src/frontend/src/app/App.jsx                       |  52 ++-
+ src/frontend/src/components/icons/camera.svg       |   2 +
+ .../features/reader/assistant/AssistantPage.jsx    |  33 +-
+ .../src/features/reader/assistant/assistant.css    |  65 ++-
+ .../src/features/reader/catalog/BookDetailPage.jsx | 205 +++++---
+ .../src/features/reader/catalog/CatalogIcons.jsx   |  22 +
+ .../src/features/reader/catalog/CataloguePage.jsx  |   4 +-
+ .../features/reader/catalog/CheckoutFlowPage.jsx   |  86 ++--
+ .../src/features/reader/catalog/catalog.css        | 196 +++++++-
+ .../features/reader/components/ReaderLayout.jsx    |   6 +-
+ .../src/features/reader/components/reader.css      | 407 ++++++++++++++--
+ .../src/features/reader/fines/FineCheckoutPage.jsx | 343 ++++++++++++++
+ .../src/features/reader/fines/FinesPage.jsx        | 374 +++++++++------
+ .../src/features/reader/loans/LoansPage.jsx        | 175 ++++---
+ .../reader/notifications/notifications.css         |   4 +-
+ .../src/features/reader/profile/ProfilePage.jsx    | 515 +++++++++++++++------
+ .../src/features/reader/profile/profile.css        | 245 ++++++++--
+ .../reader/reservations/ReservationsPage.jsx       |   6 +-
+ src/scripts/backfill-embeddings.mjs                |   4 +-
+ src/scripts/export-embeddings.mjs                  |   4 +-
+ ...0019_ai_assistant.sql => 0025_ai_assistant.sql} |   2 +-
+ 21 files changed, 2140 insertions(+), 610 deletions(-)
+
+commit f6ec843eafb47e1a828dcc110686ae236f5e382a
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-12-05 21:09:12 +0700
+
+    ui cleanup
+
+ .../src/features/admin/books/CopiesTab.jsx         |   4 +-
+ .../src/features/admin/books/WriteoffsTab.jsx      |   8 +-
+ .../src/features/admin/books/booksUtils.js         |  24 +-
+ .../features/admin/circulation/CirculationPage.jsx |  47 +-
+ .../src/features/admin/components/AdminLayout.jsx  |   3 +-
+ .../features/admin/ledger/FinancialLedgerPage.jsx  |   5 +-
+ .../admin/notifications/NotificationsPage.jsx      |   3 +-
+ .../src/features/admin/queues/QueuesPage.jsx       |  33 +-
+ .../features/reader/assistant/AssistantPage.jsx    |   7 +-
+ .../features/reader/catalog/CheckoutFlowPage.jsx   |  28 +-
+ .../src/features/reader/catalog/ScanIsbnPage.jsx   |  37 +-
+ .../features/reader/components/ReaderLayout.jsx    |  14 +-
+ .../src/features/reader/components/reader.css      | 688 +++++++++++---------
+ .../src/features/reader/fines/FinesPage.jsx        |  21 +-
+ .../src/features/reader/loans/BookReviewPage.jsx   |   5 +-
+ .../src/features/reader/loans/LoansPage.jsx        |  13 +-
+ .../reader/notifications/notifications.css         | 113 ++--
+ .../src/features/reader/profile/ProfilePage.jsx    |  34 +-
+ .../src/features/reader/profile/profile.css        | 724 +++++++++++----------
+ .../reader/reservations/ReservationsPage.jsx       |   5 +-
+ src/frontend/src/lib/dateFormat.js                 |  27 +
+ 21 files changed, 986 insertions(+), 857 deletions(-)
+
+commit 47aedbbf32899cfff6d905a173b08665a79cd6e4
+Merge: bba59f3 73adea0
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-12-05 20:23:26 +0700
+
+    Merge branch 'khoi'
+
+commit 73adea07a3c51c057ccc8ba790543fc8cb50154c
+Author: Nguyễn Anh Khôi <anhkhoi25606@gmail.com>
+Date:   2026-12-05 15:18:57 +0700
+
+    fix ui catalogue + shelfhelpAI
+
+ src/frontend/src/App.css                           |   2 +-
+ src/frontend/src/app/App.jsx                       |  31 ++++-
+ .../src/components/fonts/PlusJakartaSans-Bold.ttf  | Bin 0 -> 94772 bytes
+ .../components/fonts/PlusJakartaSans-Italic.ttf    | Bin 0 -> 96916 bytes
+ .../components/fonts/PlusJakartaSans-Medium.ttf    | Bin 0 -> 94808 bytes
+ .../components/fonts/PlusJakartaSans-Regular.ttf   | Bin 0 -> 94756 bytes
+ .../components/fonts/PlusJakartaSans-SemiBold.ttf  | Bin 0 -> 94836 bytes
+ .../src/components/fonts/SpaceGrotesk-Bold.ttf     | Bin 0 -> 86516 bytes
+ .../src/components/fonts/SpaceGrotesk-Medium.ttf   | Bin 0 -> 86612 bytes
+ .../src/components/fonts/SpaceGrotesk-Regular.ttf  | Bin 0 -> 86588 bytes
+ .../src/components/fonts/SpaceGrotesk-SemiBold.ttf | Bin 0 -> 86572 bytes
+ src/frontend/src/components/icons/empty_heart.svg  |   3 +
+ src/frontend/src/components/icons/filled_heart.svg |   3 +
+ src/frontend/src/components/icons/history.png      | Bin 0 -> 3701 bytes
+ src/frontend/src/components/icons/sidebar.svg      |   2 +
+ src/frontend/src/components/icons/sparkles.svg     |   3 +
+ src/frontend/src/features/auth/auth.css            |   2 +-
+ .../features/reader/assistant/AssistantPage.jsx    | 140 ++++++++++++++++---
+ .../src/features/reader/assistant/assistant.css    | 154 +++++++++++++++++----
+ .../src/features/reader/catalog/CatalogIcons.jsx   |   8 +-
+ .../src/features/reader/catalog/CataloguePage.jsx  |   4 +-
+ .../features/reader/catalog/CheckoutFlowPage.jsx   |   4 +-
+ .../src/features/reader/catalog/catalog.css        |  59 ++++----
+ .../features/reader/components/ReaderLayout.jsx    |   5 +-
+ .../src/features/reader/components/reader.css      |   2 +-
+ src/frontend/src/index.css                         |  87 +++++++++++-
+ 26 files changed, 420 insertions(+), 89 deletions(-)
+
+commit 6a2a637d6016dedfb168969e2fe06b7d1f260ed1
+Author: Nguyễn Anh Khôi <anhkhoi25606@gmail.com>
+Date:   2026-12-03 10:42:51 +0700
+
+    added embedding export + language/category mapping + improve semantic search
+
+ package-lock.json                         |   6 -
+ package.json                              |   3 +-
+ src/scripts/backfill-embeddings.mjs       |  20 ++-
+ src/scripts/export-embeddings.mjs         | 132 +++++++++++++++++++
+ src/scripts/functions-serve.mjs           |  30 +++++
+ src/shared/src/domain/assistant.ts        | 142 ++++++++++++++++++++
+ src/supabase/config.toml                  |   4 +
+ src/supabase/functions/_shared/ai.ts      |  40 ++++--
+ src/supabase/functions/chat-send/index.ts |  54 +++++++-
+ src/supabase/seed_embeddings.sql          | 208 ++++++++++++++++++++++++++++++
+ 10 files changed, 616 insertions(+), 23 deletions(-)
+
+commit a63af3d4be0ee144ce9d6f4525e8e18b51342002
+Author: Nguyễn Anh Khôi <anhkhoi25606@gmail.com>
+Date:   2026-12-03 08:51:32 +0700
+
+    pa4 gitlog
+
+ docs/management/PA4/git-log.txt | Bin 338754 -> 389688 bytes
+ 1 file changed, 0 insertions(+), 0 deletions(-)
+
+commit 0e35b31239b38e5b41745e63200b0a4bfc11ade3
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-12-03 02:32:26 +0700
+
+    fix e2e error
+
+ src/e2e/assistant.spec.ts                                    | 2 +-
+ src/frontend/src/features/reader/assistant/AssistantPage.jsx | 3 +++
+ 2 files changed, 4 insertions(+), 1 deletion(-)
+
+commit 681e8f4957b497a4048586e5c24864bf13425e88
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-12-03 02:08:15 +0700
+
+    draft ShelfHelpAI assistant
+
+ ShelfHelpAI reference.png                          | Bin 0 -> 113948 bytes
+ docs/management/PA5/Changes.md                     |   9 +-
+ .../PA5/architecture/component/Component.md        |  10 +-
+ .../PA5/architecture/container/Container.md        |   8 +-
+ .../architecture/system-context/System-Context.md  |   8 +-
+ .../PA5/use-case/use-case-specifications/UC17.md   |  29 +-
+ package.json                                       |   3 +-
+ src/e2e/assistant.spec.ts                          | 286 +++++++
+ src/frontend/src/app/App.jsx                       | 105 ++-
+ .../features/reader/assistant/AssistantPage.jsx    | 937 +++++++++++++++++++++
+ .../src/features/reader/assistant/assistant.css    | 917 ++++++++++++++++++++
+ .../src/features/reader/catalog/CataloguePage.jsx  |  81 +-
+ src/scripts/backfill-embeddings.mjs                | 196 +++++
+ src/shared/src/domain/assistant.ts                 | 182 ++++
+ src/shared/src/index.ts                            |   1 +
+ src/speckit/specs/012-assistant/spec.md            |  14 +-
+ src/speckit/specs/SHELFHELP_FULLSPEC.md            |  10 +-
+ src/supabase/functions/_shared/ai.ts               | 409 +++++++++
+ src/supabase/functions/chat-send/index.ts          | 502 +++++++++++
+ src/supabase/functions/save-book/index.ts          |  93 +-
+ src/supabase/migrations/0019_ai_assistant.sql      | 288 +++++++
+ src/supabase/tests/assistant_test.sql              | 174 ++++
+ 22 files changed, 4145 insertions(+), 117 deletions(-)
+
+commit 0b24b4c6da2947780776ea3b3b5d2d9dceaa2e57
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-12-01 02:14:43 +0700
+
+    update PA5 to-dos
+
+ .../Architecture-Implementation-Reconciliation.md  |  2 +-
+ docs/analysis-and-design/PA5-Scope-Cuts.md         |  7 ++-
+ .../PA5-Unimplemented-Features.md                  | 14 ++---
+ docs/analysis-and-design/test-cases-proposals.md   |  6 +-
+ docs/management/PA5/Changes.md                     | 18 +++---
+ .../PA5/architecture/component/Component.md        | 14 ++---
+ .../component/mermaid/component-webapp-reader.mmd  |  2 +-
+ .../PA5/architecture/container/Container.md        |  8 +--
+ .../architecture/system-context/System-Context.md  | 10 ++--
+ docs/management/PA5/deployment/Deployment.md       |  2 +-
+ docs/management/PA5/testing/Test-Plan.md           |  2 +-
+ docs/management/PA5/use-case/Use-Case-Diagrams.md  | 18 +++---
+ .../PA5/use-case/use-case-specifications/UC01.md   |  2 +-
+ .../PA5/use-case/use-case-specifications/UC02.md   |  2 +-
+ .../PA5/use-case/use-case-specifications/UC06.md   | 10 ++--
+ .../PA5/use-case/use-case-specifications/UC07.md   |  4 +-
+ .../PA5/use-case/use-case-specifications/UC11.md   |  2 +-
+ .../PA5/use-case/use-case-specifications/UC17.md   | 50 ++++++++--------
+ src/speckit/specs/000-core/spec.md                 | 23 ++++----
+ src/speckit/specs/002-catalog-search/spec.md       | 21 ++++---
+ src/speckit/specs/003a-membership-reader/spec.md   | 10 ++--
+ src/speckit/specs/012-assistant/spec.md            | 12 ++--
+ src/speckit/specs/014-platform/spec.md             |  2 +-
+ src/speckit/specs/README.md                        |  3 +-
+ src/speckit/specs/SHELFHELP_FULLSPEC.md            | 69 +++++++++++-----------
+ 25 files changed, 151 insertions(+), 162 deletions(-)
+
+commit a83901d01fd1d20fcba1cfd1f625de53be42cb4c
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-12-01 00:20:20 +0700
+
+    draft test plan
+
+ docs/analysis-and-design/test-cases-proposals.md | 211 ++++++++
+ docs/management/PA5/testing/Test-Plan.md         | 632 +++++++++++++++++++++++
+ 2 files changed, 843 insertions(+)
+
+commit 177785cab58df9020a4213e7d650eb0cfb5e5c40
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-11-30 21:04:50 +0700
+
+    pa5 prep
+
+ .gitignore                                         |   2 +
+ .../Architecture-Implementation-Reconciliation.md  |  16 +-
+ docs/analysis-and-design/PA5-Scope-Cuts.md         |  92 +++
+ .../PA5-Unimplemented-Features.md                  |  86 +++
+ docs/analysis-and-design/render-pa4-pdfs.mjs       | 151 +++++
+ docs/management/PA5/Changes.md                     | 114 ++++
+ docs/management/PA5/app-survey/Cern/Cern.md        | 128 +++++
+ docs/management/PA5/app-survey/Cern/Cern.pdf       | Bin 0 -> 3649447 bytes
+ docs/management/PA5/app-survey/Cern/image1.png     | Bin 0 -> 2603189 bytes
+ docs/management/PA5/app-survey/Cern/image2.png     | Bin 0 -> 254585 bytes
+ docs/management/PA5/app-survey/Cern/image3.png     | Bin 0 -> 663615 bytes
+ .../management/PA5/app-survey/Comparison/Report.md |  81 +++
+ .../PA5/app-survey/Comparison/Report.pdf           | Bin 0 -> 99585 bytes
+ docs/management/PA5/app-survey/Koha/Cataloging.png | Bin 0 -> 173518 bytes
+ docs/management/PA5/app-survey/Koha/CheckIn.png    | Bin 0 -> 106233 bytes
+ docs/management/PA5/app-survey/Koha/CheckOut.png   | Bin 0 -> 95005 bytes
+ docs/management/PA5/app-survey/Koha/Home.png       | Bin 0 -> 297454 bytes
+ docs/management/PA5/app-survey/Koha/Patron.png     | Bin 0 -> 108689 bytes
+ docs/management/PA5/app-survey/Koha/Report.png     | Bin 0 -> 163315 bytes
+ .../PA5/app-survey/Koha/Staff Screen - Koha.md     | 225 ++++++++
+ .../PA5/app-survey/Koha/Staff Screen - Koha.pdf    | Bin 0 -> 1258799 bytes
+ .../app-survey/VNU-HCM-Library/VNU-HCM-Library.md  | 111 ++++
+ .../app-survey/VNU-HCM-Library/VNU-HCM-Library.pdf | Bin 0 -> 949544 bytes
+ .../PA5/app-survey/VNU-HCM-Library/image1.jpg      | Bin 0 -> 138185 bytes
+ .../PA5/app-survey/VNU-HCM-Library/image2.jpg      | Bin 0 -> 130814 bytes
+ .../PA5/app-survey/VNU-HCM-Library/image3.jpg      | Bin 0 -> 156315 bytes
+ .../PA5/app-survey/VNU-HCM-Library/image4.jpg      | Bin 0 -> 94430 bytes
+ .../PA5/app-survey/VNU-HCM-Library/image5.jpg      | Bin 0 -> 94167 bytes
+ .../PA5/app-survey/VNU-HCM-Library/image6.jpg      | Bin 0 -> 108409 bytes
+ .../PA5/app-survey/VNU-HCM-Library/image7.jpg      | Bin 0 -> 58836 bytes
+ .../PA5/app-survey/VNU-HCM-Library/image8.jpg      | Bin 0 -> 56201 bytes
+ .../PA5/architecture/component/Component.md        | 636 +++++++++++++++++++++
+ .../component/mermaid/component-api-request.mmd    |  67 +++
+ .../component/mermaid/component-api-request.png    | Bin 0 -> 876953 bytes
+ .../mermaid/component-api-scheduled-job.mmd        |  45 ++
+ .../mermaid/component-api-scheduled-job.png        | Bin 0 -> 587109 bytes
+ .../component/mermaid/component-webapp-admin.mmd   |  68 +++
+ .../component/mermaid/component-webapp-admin.png   | Bin 0 -> 783080 bytes
+ .../component/mermaid/component-webapp-reader.mmd  |  68 +++
+ .../component/mermaid/component-webapp-reader.png  | Bin 0 -> 769516 bytes
+ .../PA5/architecture/container/Container.md        | 464 +++++++++++++++
+ .../container/mermaid/container-part1.mmd          |  48 ++
+ .../container/mermaid/container-part1.png          | Bin 0 -> 765185 bytes
+ .../container/mermaid/container-part2.mmd          |  26 +
+ .../container/mermaid/container-part2.png          | Bin 0 -> 357214 bytes
+ .../architecture/system-context/System-Context.md  | 325 +++++++++++
+ .../system-context/mermaid/system-context.mmd      |  32 ++
+ .../system-context/mermaid/system-context.png      | Bin 0 -> 441788 bytes
+ docs/management/PA5/deployment/Deployment.md       | 357 ++++++++++++
+ .../PA5/deployment/mermaid/deployment.mmd          |  67 +++
+ .../PA5/deployment/mermaid/deployment.png          | Bin 0 -> 870156 bytes
+ docs/management/PA5/project-plan/Project-Plan.md   | 332 +++++++++++
+ .../PA5/project-proposal/Project-Proposal.md       |  96 ++++
+ .../PA5/project-proposal/Project-Proposal.pdf      | Bin 0 -> 117369 bytes
+ docs/management/PA5/team-contract/team-contract.md | 105 ++++
+ .../management/PA5/team-contract/team-contract.pdf | Bin 0 -> 82978 bytes
+ docs/management/PA5/use-case/Use-Case-Diagrams.md  | 345 +++++++++++
+ .../PA5/use-case/mermaid/01-account-membership.mmd |  40 ++
+ .../PA5/use-case/mermaid/01-account-membership.png | Bin 0 -> 215282 bytes
+ .../use-case/mermaid/02-discovery-selection.mmd    |  38 ++
+ .../use-case/mermaid/02-discovery-selection.png    | Bin 0 -> 171948 bytes
+ .../use-case/mermaid/03-checkout-payment-loans.mmd |  40 ++
+ .../use-case/mermaid/03-checkout-payment-loans.png | Bin 0 -> 176674 bytes
+ .../PA5/use-case/mermaid/04-desk-circulation.mmd   |  31 +
+ .../PA5/use-case/mermaid/04-desk-circulation.png   | Bin 0 -> 159503 bytes
+ .../PA5/use-case/mermaid/05-acquisitions-admin.mmd |  25 +
+ .../PA5/use-case/mermaid/05-acquisitions-admin.png | Bin 0 -> 95773 bytes
+ .../PA5/use-case/use-case-specifications/UC01.md   | 173 ++++++
+ .../PA5/use-case/use-case-specifications/UC02.md   | 249 ++++++++
+ .../PA5/use-case/use-case-specifications/UC03.md   | 176 ++++++
+ .../PA5/use-case/use-case-specifications/UC04.md   | 166 ++++++
+ .../PA5/use-case/use-case-specifications/UC05.md   | 188 ++++++
+ .../PA5/use-case/use-case-specifications/UC06.md   | 199 +++++++
+ .../PA5/use-case/use-case-specifications/UC07.md   | 169 ++++++
+ .../PA5/use-case/use-case-specifications/UC08.md   | 182 ++++++
+ .../PA5/use-case/use-case-specifications/UC09.md   | 201 +++++++
+ .../PA5/use-case/use-case-specifications/UC10.md   | 241 ++++++++
+ .../PA5/use-case/use-case-specifications/UC11.md   | 210 +++++++
+ .../PA5/use-case/use-case-specifications/UC12.md   | 209 +++++++
+ .../PA5/use-case/use-case-specifications/UC13.md   | 216 +++++++
+ .../PA5/use-case/use-case-specifications/UC14.md   | 222 +++++++
+ .../PA5/use-case/use-case-specifications/UC15.md   | 190 ++++++
+ .../PA5/use-case/use-case-specifications/UC16.md   | 217 +++++++
+ .../PA5/use-case/use-case-specifications/UC17.md   | 211 +++++++
+ .../PA5/use-case/use-case-specifications/UC18.md   | 222 +++++++
+ .../PA5/use-case/use-case-specifications/UC19.md   | 203 +++++++
+ .../PA5/use-case/use-case-specifications/UC20.md   | 205 +++++++
+ .../PA5/use-case/use-case-specifications/UC21.md   | 242 ++++++++
+ .../PA5/use-case/use-case-specifications/UC22.md   | 206 +++++++
+ .../PA5/use-case/use-case-specifications/UC23.md   | 217 +++++++
+ .../PA5/use-case/use-case-specifications/UC24.md   | 169 ++++++
+ .../PA5/use-case/use-case-specifications/UC25.md   | 152 +++++
+ .../PA5/use-case/use-case-specifications/UC26.md   | 202 +++++++
+ .../PA5/use-case/use-case-specifications/UC27.md   | 178 ++++++
+ .../PA5/use-case/use-case-specifications/UC28.md   | 187 ++++++
+ .../PA5/use-case/use-case-specifications/UC29.md   | 202 +++++++
+ .../PA5/use-case/use-case-specifications/UC30.md   | 199 +++++++
+ .../PA5/use-case/use-case-specifications/UC31.md   | 197 +++++++
+ .../PA5/use-case/use-case-specifications/UC32.md   | 230 ++++++++
+ .../PA5/vision-document/Vision-Document.md         | 398 +++++++++++++
+ src/speckit/.specify/memory/constitution.md        |  66 ++-
+ src/speckit/specs/000-core/spec.md                 |  30 +-
+ src/speckit/specs/001a-accounts-reader/plan.md     |   4 +-
+ src/speckit/specs/001a-accounts-reader/tasks.md    |   2 +-
+ src/speckit/specs/012-assistant/spec.md            |  13 +-
+ .../specs/013a-notifications-reader/spec.md        |   2 +-
+ src/speckit/specs/014-platform/spec.md             |  12 +-
+ src/speckit/specs/M0-PLAN.md                       |   4 +-
+ src/speckit/specs/SHELFHELP_FULLSPEC.md            | 120 ++--
+ 109 files changed, 11220 insertions(+), 122 deletions(-)
+
+commit cddd73bf1d8ebdd36615078becd70d6c3d4ac153
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-11-28 23:28:47 +0700
+
+    pdf rerender
+
+ .../PA4/architecture/component/Component.pdf       | Bin 2303849 -> 2305766 bytes
+ .../PA4/architecture/container/Container.pdf       | Bin 1178033 -> 1174935 bytes
+ .../architecture/system-context/System-Context.pdf | Bin 801679 -> 798625 bytes
+ docs/management/PA4/deployment/Deployment.pdf      | Bin 1054171 -> 1054020 bytes
+ 4 files changed, 0 insertions(+), 0 deletions(-)
+
+commit 984ee7d04f5dc1cf25aff8f3d06e41a3f46dc939
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-11-28 23:26:01 +0700
+
+    final consistency sweep
+
+ .../PA4/architecture/component/Component.md        |  47 +++++++-------
+ .../PA4/architecture/component/Component.pdf       | Bin 2290765 -> 2303849 bytes
+ .../PA4/architecture/container/Container.md        |  38 ++++++-----
+ .../PA4/architecture/container/Container.pdf       | Bin 1162320 -> 1178033 bytes
+ .../architecture/system-context/System-Context.md  |  72 ++++++++++-----------
+ .../architecture/system-context/System-Context.pdf | Bin 786099 -> 801679 bytes
+ docs/management/PA4/deployment/Deployment.md       |  33 +++++-----
+ docs/management/PA4/deployment/Deployment.pdf      | Bin 1044071 -> 1054171 bytes
+ 8 files changed, 94 insertions(+), 96 deletions(-)
+
+commit 88ab5c39380ac6ef55999f4e75f9e6c877a981fa
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-11-28 23:07:26 +0700
+
+    include src in submission
+
+ .../PA4/architecture/component/Component.pdf       |  Bin 2293763 -> 2290765 bytes
+ .../PA4/architecture/container/Container.pdf       |  Bin 1162724 -> 1162320 bytes
+ .../architecture/system-context/System-Context.pdf |  Bin 786026 -> 786099 bytes
+ docs/management/PA4/deployment/Deployment.pdf      |  Bin 1042862 -> 1044071 bytes
+ docs/management/PA4/src/e2e/books.spec.ts          |  769 +++++
+ docs/management/PA4/src/e2e/package.json           |   17 +
+ docs/management/PA4/src/e2e/playwright.config.ts   |   52 +
+ docs/management/PA4/src/e2e/reader-book.spec.ts    |   98 +
+ docs/management/PA4/src/e2e/smoke.spec.ts          |   47 +
+ docs/management/PA4/src/e2e/tsconfig.json          |   10 +
+ docs/management/PA4/src/frontend/.env.example      |   22 +
+ docs/management/PA4/src/frontend/.gitignore        |   24 +
+ docs/management/PA4/src/frontend/.oxlintrc.json    |    8 +
+ docs/management/PA4/src/frontend/index.html        |   13 +
+ docs/management/PA4/src/frontend/package.json      |   24 +
+ .../management/PA4/src/frontend/public/favicon.svg |    1 +
+ docs/management/PA4/src/frontend/src/App.css       |   48 +
+ docs/management/PA4/src/frontend/src/app/App.jsx   |  409 +++
+ docs/management/PA4/src/frontend/src/app/main.jsx  |   13 +
+ .../src/features/admin/books/AddCopiesModal.jsx    |  106 +
+ .../src/features/admin/books/BookEditorModal.jsx   |  456 +++
+ .../src/features/admin/books/BooksPage.jsx         |  167 ++
+ .../src/features/admin/books/CatalogTab.jsx        |  471 +++
+ .../src/features/admin/books/CopiesTab.jsx         |  544 ++++
+ .../src/features/admin/books/EvidenceThumb.jsx     |   43 +
+ .../src/features/admin/books/HistoryTab.jsx        |  401 +++
+ .../src/features/admin/books/ImportTab.jsx         |  320 ++
+ .../src/features/admin/books/WriteoffsTab.jsx      | 1308 ++++++++
+ .../frontend/src/features/admin/books/books.css    | 3136 ++++++++++++++++++++
+ .../src/features/admin/books/booksComponents.jsx   |   48 +
+ .../src/features/admin/books/booksIcons.jsx        |  275 ++
+ .../src/features/admin/books/booksUtils.js         |  585 ++++
+ .../features/admin/circulation/CirculationPage.jsx | 2242 ++++++++++++++
+ .../src/features/admin/components/AdminIcons.jsx   |  193 ++
+ .../src/features/admin/components/AdminLayout.jsx  |  262 ++
+ .../src/features/admin/components/admin.css        | 1671 +++++++++++
+ .../features/admin/ledger/FinancialLedgerPage.jsx  |  366 +++
+ .../src/features/admin/queues/QueuesPage.jsx       | 1358 +++++++++
+ .../src/frontend/src/features/auth/AuthContext.jsx |  148 +
+ .../src/features/auth/ForgotPasswordPage.jsx       |   97 +
+ .../src/frontend/src/features/auth/LoginPage.jsx   |  162 +
+ .../frontend/src/features/auth/RegisterPage.jsx    |  148 +
+ .../src/features/auth/ResetPasswordPage.jsx        |   82 +
+ .../frontend/src/features/auth/VerifyOtpPage.jsx   |  188 ++
+ .../PA4/src/frontend/src/features/auth/auth.css    |  336 +++
+ .../src/features/auth/components/AuthIcons.jsx     |   87 +
+ .../src/features/auth/components/AuthInput.jsx     |   52 +
+ .../src/features/auth/components/AuthLayout.jsx    |   24 +
+ .../src/features/auth/components/AuthModals.jsx    |   92 +
+ .../src/features/reader/catalog/BookDetailPage.jsx |  813 +++++
+ .../src/features/reader/catalog/CartProvider.jsx   |  259 ++
+ .../src/features/reader/catalog/CatalogIcons.jsx   |  203 ++
+ .../src/features/reader/catalog/CataloguePage.jsx  |  808 +++++
+ .../features/reader/catalog/CheckoutFlowPage.jsx   |  764 +++++
+ .../src/features/reader/catalog/ScanIsbnPage.jsx   |  381 +++
+ .../src/features/reader/catalog/cartHelpers.js     |  130 +
+ .../src/features/reader/catalog/catalog.css        | 1278 ++++++++
+ .../src/features/reader/catalog/useCart.js         |   11 +
+ .../features/reader/components/ReaderLayout.jsx    |  157 +
+ .../src/features/reader/components/reader.css      | 1209 ++++++++
+ .../features/reader/fines/FineCheckoutModal.jsx    |  123 +
+ .../src/features/reader/fines/FinesPage.jsx        |  359 +++
+ .../src/features/reader/loans/BookReviewPage.jsx   |  116 +
+ .../src/features/reader/loans/LoansPage.jsx        |  362 +++
+ .../reader/reservations/ReservationsPage.jsx       |  177 ++
+ docs/management/PA4/src/frontend/src/index.css     |    9 +
+ docs/management/PA4/src/frontend/src/lib/api.js    |   33 +
+ .../PA4/src/frontend/src/lib/supabase.js           |   27 +
+ docs/management/PA4/src/frontend/vite.config.js    |    7 +
+ docs/management/PA4/src/scripts/seed-books.mjs     |  934 ++++++
+ docs/management/PA4/src/scripts/spec-matrix.mjs    |  111 +
+ docs/management/PA4/src/shared/package.json        |   18 +
+ docs/management/PA4/src/shared/src/domain/auth.ts  |   97 +
+ .../PA4/src/shared/src/domain/catalog.ts           |  121 +
+ docs/management/PA4/src/shared/src/domain/clock.ts |   21 +
+ docs/management/PA4/src/shared/src/index.ts        |   19 +
+ .../PA4/src/shared/src/reason-codes/index.ts       |   56 +
+ .../PA4/src/shared/src/settings-defaults/index.ts  |  143 +
+ .../PA4/src/shared/src/settings-defaults/loader.ts |   44 +
+ docs/management/PA4/src/shared/src/types/index.ts  |   99 +
+ docs/management/PA4/src/shared/tsconfig.json       |    7 +
+ .../management/PA4/src/speckit/.specify/.gitignore |   14 +
+ .../PA4/src/speckit/.specify/init-options.json     |    9 +
+ .../PA4/src/speckit/.specify/integration.json      |   15 +
+ .../speckit/.specify/integrations/pi.manifest.json |   17 +
+ .../.specify/integrations/speckit.manifest.json    |   19 +
+ .../.specify/memory/.constitution-template.json    |    4 +
+ .../src/speckit/.specify/memory/constitution.md    |  262 ++
+ .../.specify/scripts/bash/check-prerequisites.sh   |  249 ++
+ .../src/speckit/.specify/scripts/bash/common.sh    |  942 ++++++
+ .../.specify/scripts/bash/create-new-feature.sh    |  504 ++++
+ .../.specify/scripts/bash/resolve-template.sh      |   57 +
+ .../speckit/.specify/scripts/bash/setup-plan.sh    |   89 +
+ .../speckit/.specify/scripts/bash/setup-tasks.sh   |   94 +
+ .../.specify/templates/checklist-template.md       |   45 +
+ .../.specify/templates/constitution-template.md    |   50 +
+ .../speckit/.specify/templates/plan-template.md    |  113 +
+ .../speckit/.specify/templates/spec-template.md    |  131 +
+ .../speckit/.specify/templates/tasks-template.md   |  252 ++
+ .../.specify/workflows/speckit/workflow.yml        |   74 +
+ .../.specify/workflows/workflow-registry.json      |   13 +
+ .../specs/000-core/checklists/core-quality.md      |  131 +
+ .../PA4/src/speckit/specs/000-core/spec.md         |  604 ++++
+ .../src/speckit/specs/001a-accounts-reader/plan.md |   94 +
+ .../src/speckit/specs/001a-accounts-reader/spec.md |  160 +
+ .../speckit/specs/001a-accounts-reader/tasks.md    |  100 +
+ .../src/speckit/specs/001b-accounts-admin/spec.md  |   78 +
+ .../src/speckit/specs/002-catalog-search/spec.md   |  128 +
+ .../speckit/specs/003a-membership-reader/spec.md   |  107 +
+ .../speckit/specs/003b-membership-admin/spec.md    |   71 +
+ .../src/speckit/specs/004-cart-checkout/spec.md    |  151 +
+ .../src/speckit/specs/005a-loans-reader/spec.md    |  126 +
+ .../PA4/src/speckit/specs/005b-loans-admin/spec.md |   80 +
+ .../speckit/specs/006a-reservations-reader/spec.md |  124 +
+ .../speckit/specs/006b-reservations-admin/spec.md  |   53 +
+ .../PA4/src/speckit/specs/007-circulation/spec.md  |   88 +
+ .../PA4/src/speckit/specs/008-inventory/spec.md    |  128 +
+ .../PA4/src/speckit/specs/009-receipts/spec.md     |  116 +
+ .../speckit/specs/010a-suggestions-reader/spec.md  |   69 +
+ .../speckit/specs/010b-suggestions-admin/spec.md   |   81 +
+ .../PA4/src/speckit/specs/011-analytics/spec.md    |  102 +
+ .../PA4/src/speckit/specs/012-assistant/spec.md    |  131 +
+ .../specs/013a-notifications-reader/spec.md        |   87 +
+ .../speckit/specs/013b-notifications-admin/spec.md |   55 +
+ .../PA4/src/speckit/specs/014-platform/spec.md     |  105 +
+ .../specs/Project Proposal - PA1_extended.md       |   95 +
+ docs/management/PA4/src/speckit/specs/README.md    |  105 +
+ docs/management/PA4/src/supabase/.gitignore        |    8 +
+ docs/management/PA4/src/supabase/config.toml       |   79 +
+ docs/management/PA4/src/supabase/deno-globals.d.ts |   76 +
+ .../PA4/src/supabase/functions/_shared/auth.ts     |   78 +
+ .../PA4/src/supabase/functions/_shared/http.ts     |   39 +
+ .../supabase/functions/_shared/inventory-rpc.ts    |   53 +
+ .../PA4/src/supabase/functions/add-copies/index.ts |   44 +
+ .../supabase/functions/cancel-reservation/index.ts |   95 +
+ .../functions/cancel-writeoff-slip/index.ts        |   38 +
+ .../supabase/functions/change-copy-status/index.ts |   47 +
+ .../src/supabase/functions/checkout-cart/index.ts  |   55 +
+ .../functions/complete-simulated-payment/index.ts  |   46 +
+ .../functions/complete-writeoff-slip/index.ts      |   35 +
+ .../src/supabase/functions/handover-items/index.ts |  132 +
+ .../PA4/src/supabase/functions/hello/index.ts      |   41 +
+ .../src/supabase/functions/import-books/index.ts   |   45 +
+ .../supabase/functions/inventory-history/index.ts  |   40 +
+ .../src/supabase/functions/lookup-isbn/index.ts    |  141 +
+ .../src/supabase/functions/mark-loan-lost/index.ts |   56 +
+ .../supabase/functions/pay-reader-charges/index.ts |   41 +
+ .../functions/record-counter-payment/index.ts      |   83 +
+ .../supabase/functions/register-student/index.ts   |  122 +
+ .../PA4/src/supabase/functions/renew-loan/index.ts |   39 +
+ .../src/supabase/functions/reserve-book/index.ts   |   45 +
+ .../src/supabase/functions/return-loan/index.ts    |  128 +
+ .../PA4/src/supabase/functions/save-book/index.ts  |   45 +
+ .../supabase/functions/save-writeoff-slip/index.ts |   48 +
+ .../src/supabase/functions/send-reminders/index.ts |   62 +
+ .../functions/set-books-collection/index.ts        |   41 +
+ .../supabase/functions/submit-book-review/index.ts |   39 +
+ .../supabase/functions/toggle-wishlist/index.ts    |   30 +
+ .../PA4/src/supabase/migrations/0001_init.sql      |  335 +++
+ .../src/supabase/migrations/0002_auth_triggers.sql |   70 +
+ .../migrations/0003_circulation_loans_queues.sql   |  614 ++++
+ .../migrations/0004_reader_loans_fines_reviews.sql |  256 ++
+ .../PA4/src/supabase/migrations/0005_inventory.sql | 1609 ++++++++++
+ .../0006_catalog_wishlist_cart_checkout.sql        |  908 ++++++
+ .../migrations/0007_handover_condition_media.sql   |   50 +
+ .../migrations/0008_return_condition_evidence.sql  |   39 +
+ .../migrations/0009_sync_reader_renewal_dates.sql  |   78 +
+ .../migrations/0010_reader_review_headline.sql     |   73 +
+ .../0011_inventory_transaction_to_status.sql       |  100 +
+ .../0012_server_authoritative_writes.sql           |  397 +++
+ .../0013_admin_audit_fixes_and_uc_completion.sql   | 1755 +++++++++++
+ .../migrations/0014_uc_alignment_fixes.sql         |  406 +++
+ .../0015_restrict_client_write_policies.sql        |   48 +
+ .../migrations/0016_receipt_payment_methods.sql    |   16 +
+ .../0017_reader_payment_and_renewal_rpcs.sql       |   37 +
+ .../supabase/migrations/0018_reader_review_rpc.sql |   24 +
+ docs/management/PA4/src/supabase/seed.sql          | 1957 ++++++++++++
+ .../PA4/src/supabase/tests/circulation_test.sql    |  192 ++
+ .../PA4/src/supabase/tests/reader_loans_test.sql   |   87 +
+ .../management/PA4/src/supabase/tests/rls_test.sql |  298 ++
+ docs/management/PA4/src/supabase/tsconfig.json     |   19 +
+ 181 files changed, 43180 insertions(+)
+
+commit ea260851e039c28edeb890a9013cd230c9d14e85
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-11-28 22:45:58 +0700
+
+    update use case
+
+ docs/management/PA4/use-case/UC02.md | 2 +-
+ docs/management/PA4/use-case/UC32.md | 3 +--
+ 2 files changed, 2 insertions(+), 3 deletions(-)
+
+commit 91d47663e5b203fa5d625b5a33a458fc89a4a94a
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-11-28 22:36:18 +0700
+
+    update documentation
+
+ docs/management/PA4/ai-usage-reports/24125060.md   | 183 ++++++++-----
+ .../PA4/architecture/component/Component.md        | 286 ++++++++++++---------
+ .../PA4/architecture/component/Component.pdf       | Bin 1983741 -> 2293763 bytes
+ .../component/mermaid/component-api-request.mmd    |  36 +--
+ .../mermaid/component-api-scheduled-job.mmd        |   2 +-
+ .../component/mermaid/component-webapp-admin.mmd   |  19 +-
+ .../component/mermaid/component-webapp-admin.png   | Bin 784084 -> 783080 bytes
+ .../component/mermaid/component-webapp-reader.mmd  |  18 +-
+ .../component/mermaid/component-webapp-reader.png  | Bin 326269 -> 769516 bytes
+ .../PA4/architecture/container/Container.md        | 191 ++++++++------
+ .../PA4/architecture/container/Container.pdf       | Bin 770740 -> 1162724 bytes
+ .../container/mermaid/container-part1.mmd          |  12 +-
+ .../container/mermaid/container-part1.png          | Bin 232911 -> 765185 bytes
+ .../container/mermaid/container-part2.mmd          |   8 +-
+ .../architecture/system-context/System-Context.md  | 149 ++++++-----
+ .../architecture/system-context/System-Context.pdf | Bin 588247 -> 786026 bytes
+ .../system-context/mermaid/system-context.mmd      |  14 +-
+ .../system-context/mermaid/system-context.png      | Bin 443698 -> 441788 bytes
+ docs/management/PA4/demo_link.txt                  |   3 -
+ docs/management/PA4/demo_links.txt                 |   3 +
+ docs/management/PA4/deployment/Deployment.md       |  76 ++++--
+ docs/management/PA4/deployment/Deployment.pdf      | Bin 819057 -> 1042862 bytes
+ docs/management/PA4/use-case/Changes.md            |   2 -
+ docs/management/PA4/use-case/Use-Case-Diagrams.md  |   2 -
+ docs/management/PA4/use-case/Vision-Document.md    |   2 -
+ src/speckit/specs/SHELFHELP_FULLSPEC.md            |   2 -
+ 26 files changed, 594 insertions(+), 414 deletions(-)
+
+commit 3d21c9c442c85db692f7bf4034ed1745a6d9c3a8
+Author: Nguyễn Anh Khôi <anhkhoi25606@gmail.com>
+Date:   2026-11-28 16:21:40 +0700
+
+    draft docs pdf
+
+ .../PA4/architecture/component/Component.pdf          | Bin 0 -> 1983741 bytes
+ .../PA4/architecture/container/Container.pdf          | Bin 0 -> 770740 bytes
+ .../architecture/system-context/System-Context.pdf    | Bin 0 -> 588247 bytes
+ docs/management/PA4/deployment/Deployment.pdf         | Bin 0 -> 819057 bytes
+ 4 files changed, 0 insertions(+), 0 deletions(-)
+
+commit 10744a15a3e43d7d286f963ceda2daa2ef25ec40
+Author: Nguyễn Anh Khôi <anhkhoi25606@gmail.com>
+Date:   2026-11-28 16:01:13 +0700
+
+    weekly meeting reports
+
+ docs/management/PA4/ai-usage-reports/24125060.md | 127 +++++++++++++++++++++
+ docs/management/PA4/meetings/scrum1.md           | 134 +++++++++++++++++++++++
+ docs/management/PA4/meetings/scrum1.pdf          | Bin 0 -> 90540 bytes
+ docs/management/PA4/meetings/scrum2.md           | 122 +++++++++++++++++++++
+ docs/management/PA4/meetings/scrum2.pdf          | Bin 0 -> 80160 bytes
+ docs/management/PA4/meetings/sprint-planning.md  |   2 +
+ docs/management/PA4/meetings/sprint-review.md    |  65 +++++++++++
+ docs/management/PA4/meetings/sprint-review.pdf   | Bin 0 -> 74098 bytes
+ 8 files changed, 450 insertions(+)
+
+commit e55400e40d8261e04d4e7954fe87006e2f924ab6
+Author: Nguyễn Anh Khôi <anhkhoi25606@gmail.com>
+Date:   2026-11-28 15:31:49 +0700
+
+    resolve documentation conflict
+
+ .../Architecture-Implementation-Reconciliation.md  | 111 ++++++++-------------
+ .../PA4/architecture/component/Component.md        |  25 +++--
+ .../PA4/architecture/container/Container.md        |  14 ++-
+ .../architecture/system-context/System-Context.md  |  23 +++--
+ docs/management/PA4/deployment/Deployment.md       |  11 +-
+ docs/management/PA4/use-case/Changes.md            |  20 +++-
+ .../Vision-Document.md                             |   0
+ docs/management/PA4/vision-document/Changes.md     |  31 ------
+ .../0015_restrict_client_write_policies.sql        |  48 +++++++++
+ 9 files changed, 155 insertions(+), 128 deletions(-)
+
+commit e941a97804f18a26ee1fbc9351bd3c20b1eb37ef
+Author: Nguyễn Anh Khôi <anhkhoi25606@gmail.com>
+Date:   2026-11-28 14:31:44 +0700
+
+    prepare submission
+
+ .../PA4/architecture/component/Component.md        |  24 +++++++
+ .../PA4/architecture/container/Container.md        |  20 ++++++
+ .../architecture/system-context/System-Context.md  |   8 +++
+ docs/management/PA4/deployment/Deployment.md       |  14 +++++
+ docs/management/PA4/git-log.txt                    | Bin 0 -> 338754 bytes
+ docs/management/PA4/jira.png                       | Bin 0 -> 149474 bytes
+ docs/management/PA4/meetings/sprint-planning.md    |  70 +++++++++++++++++++++
+ docs/management/PA4/meetings/sprint-planning.pdf   | Bin 0 -> 95065 bytes
+ 8 files changed, 136 insertions(+)
+
+commit 810ef8673aae25f54ddfdf52b0a89918ee31c4d4
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-11-27 15:30:58 +0700
+
+    update constitution + spec
+
+ docs/management/PA2/speckit-setup/constitution.md | 34 +++++++++++++++++++--
+ src/speckit/.specify/memory/constitution.md       | 36 +++++++++++++++++++++--
+ src/speckit/specs/SHELFHELP_FULLSPEC.md           |  4 +--
+ 3 files changed, 66 insertions(+), 8 deletions(-)
+
+commit 73524a1874ab2f17307c223d25b02ba8a7034d59
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-11-27 15:20:48 +0700
+
+    sync with docs
+
+ .../PA4/architecture/component/Component.md        |  30 +++++++++++----------
+ .../component/mermaid/component-api-request.mmd    |   2 +-
+ .../component/mermaid/component-api-request.png    | Bin 375204 -> 876953 bytes
+ .../component/mermaid/component-webapp-admin.mmd   |   8 +++---
+ .../component/mermaid/component-webapp-admin.png   | Bin 336463 -> 784084 bytes
+ .../PA4/architecture/container/Container.md        |   8 +++---
+ .../architecture/system-context/System-Context.md  |  14 +++++-----
+ docs/management/PA4/deployment/Deployment.md       |   7 ++---
+ 8 files changed, 37 insertions(+), 32 deletions(-)
+
+commit 56c82fdfa2eb57161e43b9e6884fa9d164ff1c3c
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-11-27 14:47:36 +0700
+
+    restrict mutation RPCs, added caller checks, protected wrappers
+
+ .../Architecture-Implementation-Reconciliation.md  |  60 ++--
+ .../PA4/architecture/component/Component.md        |   6 +-
+ .../PA4/architecture/container/Container.md        |   2 +-
+ .../architecture/system-context/System-Context.md  |   2 +-
+ docs/management/PA4/deployment/Deployment.md       |   2 +-
+ src/frontend/src/app/App.jsx                       |  28 +-
+ src/frontend/src/features/auth/AuthContext.jsx     |  23 +-
+ .../src/features/reader/catalog/BookDetailPage.jsx |   4 +-
+ .../src/features/reader/catalog/CartProvider.jsx   |  26 +-
+ .../features/reader/catalog/CheckoutFlowPage.jsx   |  72 ++--
+ .../features/reader/components/ReaderLayout.jsx    |  17 +
+ .../src/features/reader/fines/FinesPage.jsx        |  10 +-
+ .../src/features/reader/loans/LoansPage.jsx        |  23 +-
+ .../reader/reservations/ReservationsPage.jsx       |  10 +-
+ src/supabase/config.toml                           |   4 +-
+ src/supabase/functions/_shared/auth.ts             |  49 ++-
+ src/supabase/functions/cancel-reservation/index.ts |  50 ++-
+ src/supabase/functions/checkout-cart/index.ts      |  21 +-
+ .../functions/complete-simulated-payment/index.ts  |  21 +-
+ src/supabase/functions/handover-items/index.ts     |   3 +-
+ src/supabase/functions/pay-reader-charges/index.ts |  37 ++
+ .../functions/record-counter-payment/index.ts      |   3 +-
+ src/supabase/functions/register-student/index.ts   |  25 +-
+ src/supabase/functions/renew-loan/index.ts         |  39 ++
+ src/supabase/functions/reserve-book/index.ts       |  45 +++
+ src/supabase/functions/return-loan/index.ts        |   3 +-
+ src/supabase/functions/submit-book-review/index.ts |  39 ++
+ src/supabase/functions/toggle-wishlist/index.ts    |  30 ++
+ .../0012_server_authoritative_writes.sql           | 397 +++++++++++++++++++++
+ src/supabase/tests/circulation_test.sql            |  39 +-
+ 30 files changed, 846 insertions(+), 244 deletions(-)
+
+commit 33d32eecd7e5b4ce285558544ceadececf2b4511
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-11-27 14:28:41 +0700
+
+    standardize UI in English
+
+ src/frontend/src/app/App.jsx                       | 24 ++++----
+ .../features/admin/circulation/CirculationPage.jsx | 64 +++++++++++-----------
+ .../src/features/admin/components/AdminLayout.jsx  |  4 +-
+ .../features/admin/ledger/FinancialLedgerPage.jsx  | 34 ++++++------
+ .../src/features/admin/queues/QueuesPage.jsx       | 40 +++++++-------
+ src/frontend/src/features/auth/LoginPage.jsx       | 12 ++--
+ src/frontend/src/features/auth/VerifyOtpPage.jsx   |  4 +-
+ .../src/features/auth/components/AuthModals.jsx    |  8 +--
+ .../src/features/reader/catalog/CataloguePage.jsx  |  2 +-
+ .../features/reader/catalog/CheckoutFlowPage.jsx   |  2 +-
+ .../features/reader/fines/FineCheckoutModal.jsx    |  6 +-
+ .../src/features/reader/fines/FinesPage.jsx        |  8 +--
+ .../src/features/reader/loans/LoansPage.jsx        |  2 +-
+ .../reader/reservations/ReservationsPage.jsx       | 32 +++++------
+ 14 files changed, 121 insertions(+), 121 deletions(-)
+
+commit 971bd8ff4f4915048db7cc66b30ffbb939c4bbe2
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-11-27 14:21:43 +0700
+
+    reconcile implementation deviations
+
+ .../Architecture-Implementation-Reconciliation.md  | 116 ++++++
+ .../PA4/architecture/component/Component.md        |  60 ++--
+ .../component/mermaid/component-api-request.mmd    |   6 +-
+ .../component/mermaid/component-api-request.png    | Bin 849398 -> 375204 bytes
+ .../component/mermaid/component-webapp-admin.mmd   |  18 +-
+ .../component/mermaid/component-webapp-admin.png   | Bin 704730 -> 336463 bytes
+ .../component/mermaid/component-webapp-reader.mmd  |   2 +-
+ .../component/mermaid/component-webapp-reader.png  | Bin 776449 -> 326269 bytes
+ .../PA4/architecture/container/Container.md        |  34 +-
+ .../container/mermaid/container-part1.mmd          |   4 +-
+ .../container/mermaid/container-part1.png          | Bin 761224 -> 232911 bytes
+ .../architecture/system-context/System-Context.md  |  42 ++-
+ docs/management/PA4/deployment/Deployment.md       |  15 +-
+ docs/management/PA4/vision-document/Changes.md     |  31 ++
+ .../PA4/vision-document/Vision-Document.md         | 397 +++++++++++++++++++++
+ src/speckit/specs/000-core/spec.md                 |   2 +-
+ src/speckit/specs/001a-accounts-reader/plan.md     |  10 +-
+ src/speckit/specs/001a-accounts-reader/spec.md     |   2 +-
+ src/speckit/specs/001a-accounts-reader/tasks.md    |   8 +-
+ src/speckit/specs/014-platform/spec.md             |   2 +-
+ src/speckit/specs/M0-PLAN.md                       |   4 +-
+ src/speckit/specs/SHELFHELP_FULLSPEC.md            |  31 +-
+ src/supabase/config.toml                           |  12 +-
+ 23 files changed, 682 insertions(+), 114 deletions(-)
+
+commit d5107c25e9ebdaf38f8ff2f725146ecab54fe7d9
+Author: Nguyễn Anh Khôi <anhkhoi25606@gmail.com>
+Date:   2026-11-27 13:17:56 +0700
+
+    update authoritative specs
+
+ .../PA3/FR/{demo_link.txt.txt => demo_link.txt}    |   0
+ src/speckit/specs/000-core/spec.md                 |  50 ++++++++--
+ src/speckit/specs/001a-accounts-reader/spec.md     |  71 ++++++++++----
+ src/speckit/specs/001b-accounts-admin/spec.md      |  31 ++++++-
+ src/speckit/specs/README.md                        |  15 ++-
+ src/speckit/specs/SHELFHELP_FULLSPEC.md            | 102 +++++++++++++++------
+ 6 files changed, 209 insertions(+), 60 deletions(-)
+
+commit 8fe00fbe3908cf94250c35cfbb3f283d9a3b7857
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-11-27 11:44:55 +0700
+
+    update use cases
+
+ docs/management/PA4/use-case/Changes.md            |  50 +++
+ docs/management/PA4/use-case/UC02.md               | 246 +++++++++++++++
+ docs/management/PA4/use-case/UC32.md               | 229 ++++++++++++++
+ docs/management/PA4/use-case/Use-Case-Diagrams.md  | 344 +++++++++++++++++++++
+ .../PA4/use-case/mermaid/01-account-membership.mmd |  40 +++
+ .../PA4/use-case/mermaid/01-account-membership.png | Bin 0 -> 215282 bytes
+ 6 files changed, 909 insertions(+)
+
+commit 58c01f91924a9948f9334bcb9503da6d40fa47a2
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-11-25 02:10:17 +0700
+
+    update supabase db server location
+
+ docs/management/PA2/speckit-setup/constitution.md  |   2 +-
+ docs/management/PA4/deployment/Deployment.md       |  33 +++++++++++----------
+ .../PA4/deployment/mermaid/deployment.mmd          |   4 +--
+ .../PA4/deployment/mermaid/deployment.png          | Bin 869686 -> 870156 bytes
+ src/speckit/.specify/memory/constitution.md        |   2 +-
+ src/speckit/specs/SHELFHELP_FULLSPEC.md            |   2 +-
+ 6 files changed, 22 insertions(+), 21 deletions(-)
+
+commit 9f4d6105fd598529f141e6b2eb5183c9448f9644
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-11-25 02:04:57 +0700
+
+    fix architecture docs
+
+ .../PA4/architecture/component/Component.md        | 55 ++++++++++++----------
+ .../architecture/system-context/System-Context.md  | 11 ++++-
+ docs/management/PA4/deployment/Deployment.md       |  8 +---
+ 3 files changed, 43 insertions(+), 31 deletions(-)
+
+commit c81230a2b76015a7c05b61879c17f7148fec17e3
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-11-25 01:58:46 +0700
+
+    fix + refactor mermaid for components
+
+ .../retired-component-api.mmd}                     |   0
+ .../retired-component-web-app.mmd}                 |   0
+ .../PA4/architecture/component/Component.md        | 288 +++++++++++++++++----
+ .../component/mermaid/component-api-request.mmd    |  65 +++++
+ .../component/mermaid/component-api-request.png    | Bin 0 -> 849398 bytes
+ .../mermaid/component-api-scheduled-job.mmd        |  45 ++++
+ .../mermaid/component-api-scheduled-job.png        | Bin 0 -> 587109 bytes
+ .../component/mermaid/component-webapp-admin.mmd   |  62 +++++
+ .../component/mermaid/component-webapp-admin.png   | Bin 0 -> 704730 bytes
+ .../component/mermaid/component-webapp-reader.mmd  |  68 +++++
+ .../component/mermaid/component-webapp-reader.png  | Bin 0 -> 776449 bytes
+ .../PA4/architecture/container/Container.md        |  90 +++++++
+ .../container/mermaid/container-part1.mmd          |   1 +
+ .../container/mermaid/container-part1.png          | Bin 736080 -> 761224 bytes
+ .../container/mermaid/container-part2.mmd          |   1 +
+ .../container/mermaid/container-part2.png          | Bin 335628 -> 357214 bytes
+ .../architecture/system-context/System-Context.md  |  11 +-
+ .../system-context/mermaid/system-context.mmd      |   1 +
+ .../system-context/mermaid/system-context.png      | Bin 419889 -> 443698 bytes
+ docs/management/PA4/deployment/Deployment.md       | 117 +++++----
+ .../PA4/deployment/mermaid/deployment.mmd          |   1 +
+ .../PA4/deployment/mermaid/deployment.png          | Bin 841775 -> 869686 bytes
+ 22 files changed, 650 insertions(+), 100 deletions(-)
+
+commit 2947167958450d75571456a30ab9a27c25948963
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-11-24 23:16:32 +0700
+
+    fix mermaid for L1, L2, deployment
+
+ .../retired-container.mmd}                         |   2 +-
+ .../PA4/architecture/container/Container.md        |  71 +++++++---------
+ .../container/mermaid/container-part1.mmd          |  47 +++++++++++
+ .../container/mermaid/container-part1.png          | Bin 0 -> 736080 bytes
+ .../container/mermaid/container-part2.mmd          |  25 ++++++
+ .../container/mermaid/container-part2.png          | Bin 0 -> 335628 bytes
+ .../architecture/system-context/System-Context.md  |  25 ++++--
+ .../system-context/mermaid/system-context.mmd      |  25 ++++--
+ .../system-context/mermaid/system-context.png      | Bin 0 -> 419889 bytes
+ .../PA4/deployment/mermaid/deployment.mmd          |  90 ++++++++++-----------
+ .../PA4/deployment/mermaid/deployment.png          | Bin 0 -> 841775 bytes
+ 11 files changed, 182 insertions(+), 103 deletions(-)
+
+commit 8ab0fad7452fd10d4bea5c15e09ea73ad2a19161
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-11-24 20:12:49 +0700
+
+    polish docs
+
+ docs/management/PA4/deployment/Deployment.md | 27 ++++++++++++++-------------
+ 1 file changed, 14 insertions(+), 13 deletions(-)
+
+commit 13bd2432f3ced7c178e18df10575958cad34cbd0
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-11-24 20:12:30 +0700
+
+    polish docs
+
+ .../PA4/architecture/component/Component.md        | 32 +++++++++---------
+ .../PA4/architecture/container/Container.md        | 39 ++++++++--------------
+ .../architecture/system-context/System-Context.md  |  3 +-
+ 3 files changed, 30 insertions(+), 44 deletions(-)
+
+commit eb425f438c0c7628c4bd598d30d8e96330f24b91
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-11-24 19:58:49 +0700
+
+    draft system architecture documentation
+
+ README.md                                          |   2 +-
+ ...e-Catalog.md => Use-Case-Catalog (outdated).md} |   2 +-
+ .../PA4/architecture/component/Component.md        | 370 +++++++++++++++++++++
+ .../component/mermaid/component-api.mmd            |  51 +++
+ .../component/mermaid/component-web-app.mmd        |  57 ++++
+ .../PA4/architecture/container/Container.md        | 348 +++++++++++++++++++
+ .../architecture/container/mermaid/container.mmd   |  44 +++
+ .../architecture/system-context/System-Context.md  | 259 +++++++++++++++
+ .../system-context/mermaid/system-context.mmd      |  22 ++
+ docs/management/PA4/deployment/Deployment.md       | 299 +++++++++++++++++
+ .../PA4/deployment/mermaid/deployment.mmd          |  68 ++++
+ 11 files changed, 1520 insertions(+), 2 deletions(-)
+
+commit b130d5cda2b4639756c777d2da33cc59342c7d0b
+Author: Nguyễn Anh Khôi <anhkhoi25606@gmail.com>
+Date:   2026-11-15 00:14:35 +0700
+
+    gitlog + link demo
+
+ docs/management/PA3/FR/demo_link.txt.txt               |   1 +
+ docs/management/PA3/gitlog.txt                         | Bin 0 -> 149680 bytes
+ .../{ => Prototypes}/UC12/Reader/Active Loans.png      | Bin
+ 3 files changed, 1 insertion(+)
+
+commit 4087b7c189e06cbddea1bc6b527d70f37bf8ff1a
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-11-14 23:36:56 +0700
+
+    prototype organization
+
+ .../Acquisitions_ Batches.png                      | Bin
+ .../Acquisitions_ Suggestions.png                  | Bin
+ .../Acquisitions_BatchDetail.png                   | Bin
+ .../Books_ Copies.png                              | Bin
+ .../Books_ History.png                             | Bin
+ .../Books_ Write-offs (stage copy form).png        | Bin
+ .../Books_ Write-offs.png                          | Bin
+ .../Books_BulkImport.png                           | Bin
+ .../Books_Catalog.png                              | Bin
+ .../CirculationHandover.png                        | Bin
+ .../Circulation_ CounterPayments.png               | Bin
+ .../Circulation_ Return.png                        | Bin
+ .../Dashboard.png                                  | Bin
+ .../Money_FinancialLedger.png                      | Bin
+ .../Money_ManualReceipt.png                        | Bin
+ .../Notifications.png                              | Bin
+ .../OverdueReminders.png                           | Bin
+ ...eople_ Membership Refund & Termination Form.png | Bin
+ .../People_ Membership Register & Renewal Form.png | Bin
+ .../People_ Restore Restricted Form.png            | Bin
+ .../People_ Set Inactive Form.png                  | Bin
+ .../People_StudentDirectory.png                    | Bin
+ .../QueuesManagement.png                           | Bin
+ .../Reports & Analytics.png                        | Bin
+ .../Staff Change Profile Picture.png               | Bin
+ .../Staff Profile + Change Password.png            | Bin
+ .../Account under Debt Hold.png                    | Bin
+ .../Active Loans.png                               | Bin
+ .../Add book to cart - select copy.png             | Bin
+ .../Book Detail.png                                | Bin
+ .../Book Procurement Suggestion Form.png           | Bin
+ .../Book Procurement Suggestion History.png        | Bin
+ .../BookReview.png                                 | Bin
+ .../Borrowing cart.png                             | Bin
+ .../Catalogue.png                                  | Bin
+ .../FineCheckout.png}                              | Bin
+ .../FineCheckoutSuccess.png                        | Bin
+ .../Fines.png                                      | Bin
+ .../Forgot Password.png                            | Bin
+ .../ISBNScanSearch.png                             | Bin
+ .../Loan History.png                               | Bin
+ .../LoanCheckoutPaymentMethod.png}                 | Bin
+ .../MembershipCheckout.png}                        | Bin
+ .../MembershipHistory.png}                         | Bin
+ .../MembershipPerksPreview.png}                    | Bin
+ .../MembershipPreview (already member).png}        | Bin
+ .../MembershipSuccess.png                          | Bin
+ .../Notifications.png                              | Bin
+ .../Payment History.png                            | Bin
+ .../ProfileEdit.png}                               | Bin
+ .../ProfileNormal.png}                             | Bin
+ .../ProfilePremium.png}                            | Bin
+ .../Receipt Details.png                            | Bin
+ .../RecoveryPIN.png}                               | Bin
+ .../ReservationQueueDetail.png}                    | Bin
+ .../Reservations (premium only).png                | Bin
+ .../ReviewSuccess.png                              | Bin
+ .../SIgn In (with error).png                       | Bin
+ .../SIgn In.png                                    | Bin
+ .../SetNewPassword-1.png                           | Bin
+ .../SetNewPassword.png                             | Bin
+ .../ShelfHelpAI.png                                | Bin
+ .../Sign Up.png                                    | Bin
+ .../SuccessWithPickupQR.png                        | Bin
+ .../Universal Error.png                            | Bin
+ .../Universal Success.png                          | Bin
+ .../Wishlist.png                                   | Bin
+ .../use-case-specifications/Prototypes/README.md   |  30 ++++++++++++++++++++-
+ .../Prototypes/UC01/Reader/Sign Up.png             | Bin 0 -> 55549 bytes
+ .../Prototypes/UC01/Reader/Universal Error.png     | Bin 0 -> 25790 bytes
+ .../Prototypes/UC01/Reader/Universal Success.png   | Bin 0 -> 26471 bytes
+ .../UC02/Reader/SIgn In (with error).png           | Bin 0 -> 37398 bytes
+ .../Prototypes/UC02/Reader/SIgn In.png             | Bin 0 -> 34864 bytes
+ .../Prototypes/UC02/Reader/Universal Error.png     | Bin 0 -> 25790 bytes
+ .../Prototypes/UC03/Reader/Forgot Password.png     | Bin 0 -> 31517 bytes
+ .../Prototypes/UC03/Reader/RecoveryPIN.png         | Bin 0 -> 34552 bytes
+ .../Prototypes/UC03/Reader/SetNewPassword-1.png    | Bin 0 -> 38577 bytes
+ .../Prototypes/UC03/Reader/SetNewPassword.png      | Bin 0 -> 36848 bytes
+ .../Prototypes/UC03/Reader/Universal Error.png     | Bin 0 -> 25790 bytes
+ .../Prototypes/UC03/Reader/Universal Success.png   | Bin 0 -> 26471 bytes
+ .../UC04/Admin/Staff Change Profile Picture.png    | Bin 0 -> 432548 bytes
+ .../UC04/Admin/Staff Profile + Change Password.png | Bin 0 -> 108356 bytes
+ .../Prototypes/UC04/Reader/ProfileEdit.png         | Bin 0 -> 34017 bytes
+ .../Prototypes/UC04/Reader/ProfileNormal.png       | Bin 0 -> 87916 bytes
+ .../Prototypes/UC04/Reader/ProfilePremium.png      | Bin 0 -> 137031 bytes
+ .../Prototypes/UC05/Reader/MembershipCheckout.png  | Bin 0 -> 103085 bytes
+ .../Prototypes/UC05/Reader/MembershipHistory.png   | Bin 0 -> 21888 bytes
+ .../UC05/Reader/MembershipPerksPreview.png         | Bin 0 -> 53604 bytes
+ .../Reader/MembershipPreview (already member).png  | Bin 0 -> 43700 bytes
+ .../Prototypes/UC05/Reader/MembershipSuccess.png   | Bin 0 -> 35455 bytes
+ .../Prototypes/UC05/Reader/Universal Error.png     | Bin 0 -> 25790 bytes
+ .../Prototypes/UC05/Reader/Universal Success.png   | Bin 0 -> 26471 bytes
+ .../Prototypes/UC06/Reader/Book Detail.png         | Bin 0 -> 131393 bytes
+ .../Prototypes/UC06/Reader/Catalogue.png           | Bin 0 -> 75070 bytes
+ .../Prototypes/UC06/Reader/Universal Success.png   | Bin 0 -> 26471 bytes
+ .../Prototypes/UC07/Reader/ISBNScanSearch.png      | Bin 0 -> 290491 bytes
+ .../Prototypes/UC08/Reader/Wishlist.png            | Bin 0 -> 131105 bytes
+ .../UC09/Reader/Add book to cart - select copy.png | Bin 0 -> 58361 bytes
+ .../Prototypes/UC09/Reader/Borrowing cart.png      | Bin 0 -> 53858 bytes
+ .../Prototypes/UC10/Reader/FineCheckout.png        | Bin 0 -> 49685 bytes
+ .../Prototypes/UC10/Reader/FineCheckoutSuccess.png | Bin 0 -> 39700 bytes
+ .../UC10/Reader/LoanCheckoutPaymentMethod.png      | Bin 0 -> 45536 bytes
+ .../Prototypes/UC10/Reader/SuccessWithPickupQR.png | Bin 0 -> 55513 bytes
+ .../UC11/Reader/Account under Debt Hold.png        | Bin 0 -> 96898 bytes
+ .../Prototypes/UC11/Reader/Active Loans.png        | Bin 0 -> 86432 bytes
+ .../Prototypes/UC11/Reader/Fines.png               | Bin 0 -> 68975 bytes
+ .../Prototypes/UC11/Reader/Loan History.png        | Bin 0 -> 51387 bytes
+ .../Prototypes/UC11/Reader/Payment History.png     | Bin 0 -> 35618 bytes
+ .../Prototypes/UC11/Reader/Receipt Details.png     | Bin 0 -> 52417 bytes
+ .../UC13/Admin/Circulation_ CounterPayments.png    | Bin 0 -> 195377 bytes
+ .../Prototypes/UC13/Admin/Money_ManualReceipt.png  | Bin 0 -> 267081 bytes
+ .../Prototypes/UC13/Reader/FineCheckout.png        | Bin 0 -> 49685 bytes
+ .../Prototypes/UC13/Reader/FineCheckoutSuccess.png | Bin 0 -> 39700 bytes
+ .../UC14/Reader/ReservationQueueDetail.png         | Bin 0 -> 30814 bytes
+ .../UC14/Reader/Reservations (premium only).png    | Bin 0 -> 77128 bytes
+ .../Prototypes/UC15/Reader/BookReview.png          | Bin 0 -> 63359 bytes
+ .../Prototypes/UC15/Reader/ReviewSuccess.png       | Bin 0 -> 26782 bytes
+ .../Reader/Book Procurement Suggestion Form.png    | Bin 0 -> 64121 bytes
+ .../Reader/Book Procurement Suggestion History.png | Bin 0 -> 35300 bytes
+ .../Prototypes/UC17/Reader/ShelfHelpAI.png         | Bin 0 -> 122147 bytes
+ .../UC18/Reader/Account under Debt Hold.png        | Bin 0 -> 96898 bytes
+ .../Prototypes/UC19/Admin/Books_ Copies.png        | Bin 0 -> 217581 bytes
+ .../Prototypes/UC19/Admin/Books_ History.png       | Bin 0 -> 214287 bytes
+ .../Prototypes/UC19/Admin/Books_BulkImport.png     | Bin 0 -> 141211 bytes
+ .../Prototypes/UC19/Admin/Books_Catalog.png        | Bin 0 -> 227728 bytes
+ .../Prototypes/UC20/Admin/CirculationHandover.png  | Bin 0 -> 264110 bytes
+ .../Prototypes/UC21/Admin/Circulation_ Return.png  | Bin 0 -> 303519 bytes
+ .../Admin/Books_ Write-offs (stage copy form).png  | Bin 0 -> 755582 bytes
+ .../Prototypes/UC22/Admin/Books_ Write-offs.png    | Bin 0 -> 195137 bytes
+ .../UC23/Admin/Money_FinancialLedger.png           | Bin 0 -> 208253 bytes
+ .../Prototypes/UC23/Admin/Money_ManualReceipt.png  | Bin 0 -> 267081 bytes
+ .../UC24/Admin/Acquisitions_ Batches.png           | Bin 0 -> 213412 bytes
+ .../UC24/Admin/Acquisitions_ Suggestions.png       | Bin 0 -> 198415 bytes
+ .../UC25/Admin/Acquisitions_BatchDetail.png        | Bin 0 -> 160262 bytes
+ .../Prototypes/UC26/Admin/Books_ History.png       | Bin 0 -> 214287 bytes
+ .../Prototypes/UC27/Admin/Dashboard.png            | Bin 0 -> 163387 bytes
+ .../Prototypes/UC27/Admin/Reports & Analytics.png  | Bin 0 -> 106430 bytes
+ .../Prototypes/UC28/Admin/Notifications.png        | Bin 0 -> 100171 bytes
+ .../Prototypes/UC28/Reader/Notifications.png       | Bin 0 -> 78855 bytes
+ .../Prototypes/UC29/Admin/QueuesManagement.png     | Bin 0 -> 287114 bytes
+ .../Prototypes/UC30/Admin/OverdueReminders.png     | Bin 0 -> 342613 bytes
+ ...eople_ Membership Refund & Termination Form.png | Bin 0 -> 395395 bytes
+ .../People_ Membership Register & Renewal Form.png | Bin 0 -> 446212 bytes
+ .../UC31/Admin/People_ Restore Restricted Form.png | Bin 0 -> 361220 bytes
+ .../UC31/Admin/People_ Set Inactive Form.png       | Bin 0 -> 345892 bytes
+ .../UC31/Admin/People_StudentDirectory.png         | Bin 0 -> 217011 bytes
+ .../UC12/Reader/Active Loans.png                   | Bin 0 -> 86432 bytes
+ 147 files changed, 29 insertions(+), 1 deletion(-)
+
+commit fbbae7cadbcb5dbfb5c2e6e562e3120c92d17ff0
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-11-14 23:06:43 +0700
+
+    reorganize
+
+ docs/analysis-and-design/Admin UI Master Design.md | 307 -------------
+ .../ShelfHelp (admin) (1).zip                      | Bin 6467787 -> 0 bytes
+ ...le & Security \342\200\224 ShelfHelp Admin.png" | Bin 108356 -> 0 bytes
+ ...-02 Dashboard \342\200\224 ShelfHelp Admin.png" | Bin 164953 -> 0 bytes
+ ...s & Analytics \342\200\224 ShelfHelp Admin.png" | Bin 106430 -> 0 bytes
+ ...oks & Catalog \342\200\224 ShelfHelp Admin.png" | Bin 227728 -> 0 bytes
+ ...Books_ Import \342\200\224 ShelfHelp Admin.png" | Bin 141211 -> 0 bytes
+ ...Books_ Copies \342\200\224 ShelfHelp Admin.png" | Bin 217581 -> 0 bytes
+ ...ation Counter \342\200\224 ShelfHelp Admin.png" | Bin 264110 -> 0 bytes
+ ...unterPayments \342\200\224 ShelfHelp Admin.png" | Bin 195377 -> 0 bytes
+ ... & Assessment \342\200\224 ShelfHelp Admin.png" | Bin 303519 -> 0 bytes
+ ...s & Reminders \342\200\224 ShelfHelp Admin.png" | Bin 287114 -> 0 bytes
+ .../A-10 Overdue Reminders.png                     | Bin 342613 -> 0 bytes
+ ...on Side Panel \342\200\224 ShelfHelp Admin.png" | Bin 210285 -> 0 bytes
+ ...ions_ Batches \342\200\224 ShelfHelp Admin.png" | Bin 213412 -> 0 bytes
+ ...ooks_ History \342\200\224 ShelfHelp Admin.png" | Bin 214287 -> 0 bytes
+ ... Write-offs \342\200\224 ShelfHelp Admin-1.png" | Bin 755582 -> 0 bytes
+ ...s_ Write-offs \342\200\224 ShelfHelp Admin.png" | Bin 206304 -> 0 bytes
+ ...ancial Ledger \342\200\224 ShelfHelp Admin.png" | Bin 208253 -> 0 bytes
+ ...eipt Issuance \342\200\224 ShelfHelp Admin.png" | Bin 267081 -> 0 bytes
+ ...on Management \342\200\224 ShelfHelp Admin.png" | Bin 217011 -> 0 bytes
+ ...g (FR-MEM-07) \342\200\224 ShelfHelp Admin.png" | Bin 395395 -> 0 bytes
+ ...ialog (UC-05) \342\200\224 ShelfHelp Admin.png" | Bin 446212 -> 0 bytes
+ ...(\302\2474.9) \342\200\224 ShelfHelp Admin.png" | Bin 361220 -> 0 bytes
+ ...alog (POL-02) \342\200\224 ShelfHelp Admin.png" | Bin 345892 -> 0 bytes
+ .../ShelfHelp (admin) (1)/Batch Detail.png         | Bin 160262 -> 0 bytes
+ .../ShelfHelp (admin) (1)/Notifications.png        | Bin 100171 -> 0 bytes
+ .../UI Prototypes - Student/Auth.zip               | Bin 186826 -> 0 bytes
+ .../Auth/Forgot Password.png                       | Bin 31517 -> 0 bytes
+ .../UI Prototypes - Student/Auth/Password PIN.png  | Bin 33030 -> 0 bytes
+ .../UI Prototypes - Student/Auth/SIgn In.png       | Bin 34864 -> 0 bytes
+ .../Auth/SetNewPassword.png                        | Bin 35254 -> 0 bytes
+ .../UI Prototypes - Student/Auth/Sign Up.png       | Bin 51609 -> 0 bytes
+ .../UI Prototypes - Student/BookSuggestion.zip     | Bin 91899 -> 0 bytes
+ .../Book Procurement Suggestion Form.png           | Bin 64124 -> 0 bytes
+ .../Book Procurement Suggestion History.png        | Bin 27451 -> 0 bytes
+ .../CatalogueBookDetail.zip                        | Bin 405899 -> 0 bytes
+ .../Add book to cart - select copy.png             | Bin 58361 -> 0 bytes
+ .../CatalogueBookDetailCheckout/Book Detail.png    | Bin 131393 -> 0 bytes
+ .../CatalogueBookDetailCheckout/Borrowing cart.png | Bin 52248 -> 0 bytes
+ .../CatalogueBookDetailCheckout/Catalogue.png      | Bin 75070 -> 0 bytes
+ .../CatalogueBookDetailCheckout/Checkout.png       | Bin 45536 -> 0 bytes
+ .../CatalogueBookDetailCheckout/Success.png        | Bin 42607 -> 0 bytes
+ .../UI Prototypes - Student/MyLoansHistory.zip     | Bin 386415 -> 0 bytes
+ .../MyLoansHistory/Active Loans.png                | Bin 86176 -> 0 bytes
+ .../MyLoansHistory/BookReview.png                  | Bin 63359 -> 0 bytes
+ .../MyLoansHistory/Checkout.png                    | Bin 49685 -> 0 bytes
+ .../MyLoansHistory/Fines.png                       | Bin 68780 -> 0 bytes
+ .../MyLoansHistory/Loan History.png                | Bin 51187 -> 0 bytes
+ .../MyLoansHistory/Review Success.png              | Bin 26782 -> 0 bytes
+ .../MyLoansHistory/Success.png                     | Bin 39700 -> 0 bytes
+ .../UI Prototypes - Student/Notifications.png      | Bin 79197 -> 0 bytes
+ .../UI Prototypes - Student/ProfileMember.zip      | Bin 397336 -> 0 bytes
+ .../ProfileMember/Membership checkout.png          | Bin 103085 -> 0 bytes
+ .../ProfileMember/Membership preview.png           | Bin 51293 -> 0 bytes
+ .../ProfileMember/Normal Profile.png               | Bin 89178 -> 0 bytes
+ .../ProfileMember/Premium Profile.png              | Bin 119165 -> 0 bytes
+ .../ProfileMember/Profile Edit.png                 | Bin 34017 -> 0 bytes
+ .../UI Prototypes - Student/ShelfHelpAI.png        | Bin 122147 -> 0 bytes
+ .../UI Prototypes - Student/Universal Error.png    | Bin 25790 -> 0 bytes
+ .../UI Prototypes - Student/Universal Success.png  | Bin 26471 -> 0 bytes
+ .../WishlistReservations.zip                       | Bin 240030 -> 0 bytes
+ .../WishlistReservations/Reservation Queue.png     | Bin 30814 -> 0 bytes
+ .../Reservations (premium only).png                | Bin 77128 -> 0 bytes
+ .../WishlistReservations/Wishlist.png              | Bin 131710 -> 0 bytes
+ docs/analysis-and-design/scope_minimizing.md       |  21 -
+ .../shelfhelp-ui-master-design-system.md           | 475 ---------------------
+ 67 files changed, 803 deletions(-)
+
+commit 81db44098333bdebc76bedc27fad9a40e26f5270
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-11-14 23:05:14 +0700
+
+    ai report + prototypes
+
+ .gitignore                                         |   2 -
+ docs/analysis-and-design/Admin UI Master Design.md | 307 +++++++++++++
+ .../ShelfHelp (admin) (1).zip                      | Bin 0 -> 6467787 bytes
+ ...le & Security \342\200\224 ShelfHelp Admin.png" | Bin 0 -> 108356 bytes
+ ...-02 Dashboard \342\200\224 ShelfHelp Admin.png" | Bin 0 -> 164953 bytes
+ ...s & Analytics \342\200\224 ShelfHelp Admin.png" | Bin 0 -> 106430 bytes
+ ...oks & Catalog \342\200\224 ShelfHelp Admin.png" | Bin 0 -> 227728 bytes
+ ...Books_ Import \342\200\224 ShelfHelp Admin.png" | Bin 0 -> 141211 bytes
+ ...Books_ Copies \342\200\224 ShelfHelp Admin.png" | Bin 0 -> 217581 bytes
+ ...ation Counter \342\200\224 ShelfHelp Admin.png" | Bin 0 -> 264110 bytes
+ ...unterPayments \342\200\224 ShelfHelp Admin.png" | Bin 0 -> 195377 bytes
+ ... & Assessment \342\200\224 ShelfHelp Admin.png" | Bin 0 -> 303519 bytes
+ ...s & Reminders \342\200\224 ShelfHelp Admin.png" | Bin 0 -> 287114 bytes
+ .../A-10 Overdue Reminders.png                     | Bin 0 -> 342613 bytes
+ ...on Side Panel \342\200\224 ShelfHelp Admin.png" | Bin 0 -> 210285 bytes
+ ...ions_ Batches \342\200\224 ShelfHelp Admin.png" | Bin 0 -> 213412 bytes
+ ...ooks_ History \342\200\224 ShelfHelp Admin.png" | Bin 0 -> 214287 bytes
+ ... Write-offs \342\200\224 ShelfHelp Admin-1.png" | Bin 0 -> 755582 bytes
+ ...s_ Write-offs \342\200\224 ShelfHelp Admin.png" | Bin 0 -> 206304 bytes
+ ...ancial Ledger \342\200\224 ShelfHelp Admin.png" | Bin 0 -> 208253 bytes
+ ...eipt Issuance \342\200\224 ShelfHelp Admin.png" | Bin 0 -> 267081 bytes
+ ...on Management \342\200\224 ShelfHelp Admin.png" | Bin 0 -> 217011 bytes
+ ...g (FR-MEM-07) \342\200\224 ShelfHelp Admin.png" | Bin 0 -> 395395 bytes
+ ...ialog (UC-05) \342\200\224 ShelfHelp Admin.png" | Bin 0 -> 446212 bytes
+ ...(\302\2474.9) \342\200\224 ShelfHelp Admin.png" | Bin 0 -> 361220 bytes
+ ...alog (POL-02) \342\200\224 ShelfHelp Admin.png" | Bin 0 -> 345892 bytes
+ .../ShelfHelp (admin) (1)/Batch Detail.png         | Bin 0 -> 160262 bytes
+ .../ShelfHelp (admin) (1)/Notifications.png        | Bin 0 -> 100171 bytes
+ .../UI Prototypes - Student/Auth.zip               | Bin 0 -> 186826 bytes
+ .../Auth/Forgot Password.png                       | Bin 0 -> 31517 bytes
+ .../UI Prototypes - Student/Auth/Password PIN.png  | Bin 0 -> 33030 bytes
+ .../UI Prototypes - Student/Auth/SIgn In.png       | Bin 0 -> 34864 bytes
+ .../Auth/SetNewPassword.png                        | Bin 0 -> 35254 bytes
+ .../UI Prototypes - Student/Auth/Sign Up.png       | Bin 0 -> 51609 bytes
+ .../UI Prototypes - Student/BookSuggestion.zip     | Bin 0 -> 91899 bytes
+ .../Book Procurement Suggestion Form.png           | Bin 0 -> 64124 bytes
+ .../Book Procurement Suggestion History.png        | Bin 0 -> 27451 bytes
+ .../CatalogueBookDetail.zip                        | Bin 0 -> 405899 bytes
+ .../Add book to cart - select copy.png             | Bin 0 -> 58361 bytes
+ .../CatalogueBookDetailCheckout/Book Detail.png    | Bin 0 -> 131393 bytes
+ .../CatalogueBookDetailCheckout/Borrowing cart.png | Bin 0 -> 52248 bytes
+ .../CatalogueBookDetailCheckout/Catalogue.png      | Bin 0 -> 75070 bytes
+ .../CatalogueBookDetailCheckout/Checkout.png       | Bin 0 -> 45536 bytes
+ .../CatalogueBookDetailCheckout/Success.png        | Bin 0 -> 42607 bytes
+ .../UI Prototypes - Student/MyLoansHistory.zip     | Bin 0 -> 386415 bytes
+ .../MyLoansHistory/Active Loans.png                | Bin 0 -> 86176 bytes
+ .../MyLoansHistory/BookReview.png                  | Bin 0 -> 63359 bytes
+ .../MyLoansHistory/Checkout.png                    | Bin 0 -> 49685 bytes
+ .../MyLoansHistory/Fines.png                       | Bin 0 -> 68780 bytes
+ .../MyLoansHistory/Loan History.png                | Bin 0 -> 51187 bytes
+ .../MyLoansHistory/Review Success.png              | Bin 0 -> 26782 bytes
+ .../MyLoansHistory/Success.png                     | Bin 0 -> 39700 bytes
+ .../UI Prototypes - Student/Notifications.png      | Bin 0 -> 79197 bytes
+ .../UI Prototypes - Student/ProfileMember.zip      | Bin 0 -> 397336 bytes
+ .../ProfileMember/Membership checkout.png          | Bin 0 -> 103085 bytes
+ .../ProfileMember/Membership preview.png           | Bin 0 -> 51293 bytes
+ .../ProfileMember/Normal Profile.png               | Bin 0 -> 89178 bytes
+ .../ProfileMember/Premium Profile.png              | Bin 0 -> 119165 bytes
+ .../ProfileMember/Profile Edit.png                 | Bin 0 -> 34017 bytes
+ .../UI Prototypes - Student/ShelfHelpAI.png        | Bin 0 -> 122147 bytes
+ .../UI Prototypes - Student/Universal Error.png    | Bin 0 -> 25790 bytes
+ .../UI Prototypes - Student/Universal Success.png  | Bin 0 -> 26471 bytes
+ .../WishlistReservations.zip                       | Bin 0 -> 240030 bytes
+ .../WishlistReservations/Reservation Queue.png     | Bin 0 -> 30814 bytes
+ .../Reservations (premium only).png                | Bin 0 -> 77128 bytes
+ .../WishlistReservations/Wishlist.png              | Bin 0 -> 131710 bytes
+ docs/analysis-and-design/scope_minimizing.md       |  21 +
+ .../shelfhelp-ui-master-design-system.md           | 475 +++++++++++++++++++++
+ docs/management/PA3/ai-usage-reports/24125060.md   | 129 ++++++
+ .../AdminPrototypes/Acquisitions_ Batches.png      | Bin 0 -> 213412 bytes
+ .../AdminPrototypes/Acquisitions_ Suggestions.png  | Bin 0 -> 198415 bytes
+ .../AdminPrototypes/Acquisitions_BatchDetail.png   | Bin 0 -> 160262 bytes
+ .../Prototypes/AdminPrototypes/Books_ Copies.png   | Bin 0 -> 217581 bytes
+ .../Prototypes/AdminPrototypes/Books_ History.png  | Bin 0 -> 214287 bytes
+ .../Books_ Write-offs (stage copy form).png        | Bin 0 -> 755582 bytes
+ .../AdminPrototypes/Books_ Write-offs.png          | Bin 0 -> 195137 bytes
+ .../AdminPrototypes/Books_BulkImport.png           | Bin 0 -> 141211 bytes
+ .../Prototypes/AdminPrototypes/Books_Catalog.png   | Bin 0 -> 227728 bytes
+ .../AdminPrototypes/CirculationHandover.png        | Bin 0 -> 264110 bytes
+ .../Circulation_ CounterPayments.png               | Bin 0 -> 195377 bytes
+ .../AdminPrototypes/Circulation_ Return.png        | Bin 0 -> 303519 bytes
+ .../Prototypes/AdminPrototypes/Dashboard.png       | Bin 0 -> 163387 bytes
+ .../AdminPrototypes/Money_FinancialLedger.png      | Bin 0 -> 208253 bytes
+ .../AdminPrototypes/Money_ManualReceipt.png        | Bin 0 -> 267081 bytes
+ .../Prototypes/AdminPrototypes/Notifications.png   | Bin 0 -> 100171 bytes
+ .../AdminPrototypes/OverdueReminders.png           | Bin 0 -> 342613 bytes
+ ...eople_ Membership Refund & Termination Form.png | Bin 0 -> 395395 bytes
+ .../People_ Membership Register & Renewal Form.png | Bin 0 -> 446212 bytes
+ .../People_ Restore Restricted Form.png            | Bin 0 -> 361220 bytes
+ .../AdminPrototypes/People_ Set Inactive Form.png  | Bin 0 -> 345892 bytes
+ .../AdminPrototypes/People_StudentDirectory.png    | Bin 0 -> 217011 bytes
+ .../AdminPrototypes/QueuesManagement.png           | Bin 0 -> 287114 bytes
+ .../AdminPrototypes/Reports & Analytics.png        | Bin 0 -> 106430 bytes
+ .../Staff Change Profile Picture.png               | Bin 0 -> 432548 bytes
+ .../Staff Profile + Change Password.png            | Bin 0 -> 108356 bytes
+ .../use-case-specifications/Prototypes/README.md   |   5 +
+ .../ReaderPrototypes/Account under Debt Hold.png   | Bin 0 -> 96898 bytes
+ .../Prototypes/ReaderPrototypes/Active Loans.png   | Bin 0 -> 86432 bytes
+ .../Add book to cart - select copy.png             | Bin 0 -> 58361 bytes
+ .../Prototypes/ReaderPrototypes/Book Detail.png    | Bin 0 -> 131393 bytes
+ .../Book Procurement Suggestion Form.png           | Bin 0 -> 64121 bytes
+ .../Book Procurement Suggestion History.png        | Bin 0 -> 35300 bytes
+ .../Prototypes/ReaderPrototypes/BookReview.png     | Bin 0 -> 63359 bytes
+ .../Prototypes/ReaderPrototypes/Borrowing cart.png | Bin 0 -> 53858 bytes
+ .../Prototypes/ReaderPrototypes/Catalogue.png      | Bin 0 -> 75070 bytes
+ .../ReaderPrototypes/CheckoutPaymentMethod.png     | Bin 0 -> 45536 bytes
+ .../Prototypes/ReaderPrototypes/Fine Checkout.png  | Bin 0 -> 49685 bytes
+ .../ReaderPrototypes/FineCheckoutSuccess.png       | Bin 0 -> 39700 bytes
+ .../Prototypes/ReaderPrototypes/Fines.png          | Bin 0 -> 68975 bytes
+ .../ReaderPrototypes/Forgot Password.png           | Bin 0 -> 31517 bytes
+ .../Prototypes/ReaderPrototypes/ISBNScanSearch.png | Bin 0 -> 290491 bytes
+ .../Prototypes/ReaderPrototypes/Loan History.png   | Bin 0 -> 51387 bytes
+ .../ReaderPrototypes/Membership History.png        | Bin 0 -> 21888 bytes
+ .../ReaderPrototypes/Membership checkout.png       | Bin 0 -> 103085 bytes
+ .../Membership preview (already member(.png        | Bin 0 -> 43700 bytes
+ .../ReaderPrototypes/Membership preview.png        | Bin 0 -> 53604 bytes
+ .../ReaderPrototypes/MembershipSuccess.png         | Bin 0 -> 35455 bytes
+ .../Prototypes/ReaderPrototypes/Normal Profile.png | Bin 0 -> 87916 bytes
+ .../Prototypes/ReaderPrototypes/Notifications.png  | Bin 0 -> 78855 bytes
+ .../ReaderPrototypes/Payment History.png           | Bin 0 -> 35618 bytes
+ .../ReaderPrototypes/Premium Profile.png           | Bin 0 -> 137031 bytes
+ .../Prototypes/ReaderPrototypes/Profile Edit.png   | Bin 0 -> 34017 bytes
+ .../ReaderPrototypes/Receipt Details.png           | Bin 0 -> 52417 bytes
+ .../Prototypes/ReaderPrototypes/Recovery PIN.png   | Bin 0 -> 34552 bytes
+ .../ReaderPrototypes/Reservation Queue.png         | Bin 0 -> 30814 bytes
+ .../Reservations (premium only).png                | Bin 0 -> 77128 bytes
+ .../Prototypes/ReaderPrototypes/ReviewSuccess.png  | Bin 0 -> 26782 bytes
+ .../ReaderPrototypes/SIgn In (with error).png      | Bin 0 -> 37398 bytes
+ .../Prototypes/ReaderPrototypes/SIgn In.png        | Bin 0 -> 34864 bytes
+ .../ReaderPrototypes/SetNewPassword-1.png          | Bin 0 -> 38577 bytes
+ .../Prototypes/ReaderPrototypes/SetNewPassword.png | Bin 0 -> 36848 bytes
+ .../Prototypes/ReaderPrototypes/ShelfHelpAI.png    | Bin 0 -> 122147 bytes
+ .../Prototypes/ReaderPrototypes/Sign Up.png        | Bin 0 -> 55549 bytes
+ .../ReaderPrototypes/SuccessWithPickupQR.png       | Bin 0 -> 55513 bytes
+ .../ReaderPrototypes/Universal Error.png           | Bin 0 -> 25790 bytes
+ .../ReaderPrototypes/Universal Success.png         | Bin 0 -> 26471 bytes
+ .../Prototypes/ReaderPrototypes/Wishlist.png       | Bin 0 -> 131105 bytes
+ .../{UseCase => use-case-specifications}/UC01.md   |   0
+ .../{UseCase => use-case-specifications}/UC02.md   |   0
+ .../{UseCase => use-case-specifications}/UC03.md   |   0
+ .../{UseCase => use-case-specifications}/UC04.md   |   0
+ .../{UseCase => use-case-specifications}/UC05.md   |   0
+ .../{UseCase => use-case-specifications}/UC06.md   |   0
+ .../{UseCase => use-case-specifications}/UC07.md   |   0
+ .../{UseCase => use-case-specifications}/UC08.md   |   0
+ .../{UseCase => use-case-specifications}/UC09.md   |   0
+ .../{UseCase => use-case-specifications}/UC10.md   |   0
+ .../{UseCase => use-case-specifications}/UC11.md   |   0
+ .../{UseCase => use-case-specifications}/UC12.md   |   0
+ .../{UseCase => use-case-specifications}/UC13.md   |   0
+ .../{UseCase => use-case-specifications}/UC14.md   |   0
+ .../{UseCase => use-case-specifications}/UC15.md   |   0
+ .../{UseCase => use-case-specifications}/UC16.md   |   0
+ .../{UseCase => use-case-specifications}/UC17.md   |   0
+ .../{UseCase => use-case-specifications}/UC18.md   |   0
+ .../{UseCase => use-case-specifications}/UC19.md   |   0
+ .../{UseCase => use-case-specifications}/UC20.md   |   0
+ .../{UseCase => use-case-specifications}/UC21.md   |   0
+ .../{UseCase => use-case-specifications}/UC22.md   |   0
+ .../{UseCase => use-case-specifications}/UC23.md   |   0
+ .../{UseCase => use-case-specifications}/UC24.md   |   0
+ .../{UseCase => use-case-specifications}/UC25.md   |   0
+ .../{UseCase => use-case-specifications}/UC26.md   |   0
+ .../{UseCase => use-case-specifications}/UC27.md   |   0
+ .../{UseCase => use-case-specifications}/UC28.md   |   0
+ .../{UseCase => use-case-specifications}/UC29.md   |   0
+ .../{UseCase => use-case-specifications}/UC30.md   |   0
+ .../{UseCase => use-case-specifications}/UC31.md   |   0
+ 168 files changed, 937 insertions(+), 2 deletions(-)
+
+commit 486a2c78dd9a7b7f886cf62d90d390514f902449
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-11-14 22:01:59 +0700
+
+    minimize admin scope
+
+ .gitignore                                         |   2 +
+ docs/analysis-and-design/Use-Case-Catalog.md       |   4 +-
+ docs/management/PA3/UseCase/UC13.md                |  25 +--
+ docs/management/PA3/UseCase/UC18.md                |  67 +++----
+ docs/management/PA3/UseCase/UC19.md                |  28 ++-
+ docs/management/PA3/UseCase/UC22.md                |   3 +-
+ docs/management/PA3/UseCase/UC24.md                | 136 +++++--------
+ docs/management/PA3/UseCase/UC25.md                | 121 +++---------
+ docs/management/PA3/UseCase/UC27.md                |  60 +++---
+ docs/management/PA3/UseCase/UC28.md                |  15 +-
+ docs/management/PA3/UseCase/UC31.md                | 151 ++++++---------
+ docs/management/PA3/UseCase/UC32.md                | 211 ---------------------
+ .../PA3/use-case-diagrams/Use-Case-Diagrams.md     |  17 +-
+ .../mermaid/05-acquisitions-admin.mmd              |   2 -
+ src/speckit/specs/000-core/spec.md                 |  14 +-
+ src/speckit/specs/003b-membership-admin/spec.md    |  29 ++-
+ src/speckit/specs/005b-loans-admin/spec.md         |   4 +-
+ src/speckit/specs/007-circulation/spec.md          |  18 +-
+ src/speckit/specs/008-inventory/spec.md            |  19 +-
+ src/speckit/specs/010b-suggestions-admin/spec.md   |  55 +++---
+ src/speckit/specs/011-analytics/spec.md            |  45 ++---
+ src/speckit/specs/014-platform/spec.md             |  40 ++--
+ src/speckit/specs/README.md                        |  39 ++--
+ src/speckit/specs/SHELFHELP_FULLSPEC.md            | 117 +++++++-----
+ 24 files changed, 422 insertions(+), 800 deletions(-)
+
+commit 7859f482323b6762a1e63dceb5531ec7498b5fea
+Merge: 3543734 17502b7
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-11-14 19:06:40 +0700
+
+    Merge branches 'main' and 'main' of https://github.com/pvkduy/SW_LibraryApp
+
+commit 3543734fb08a4101740b576761b09498aae1c6f5
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-11-14 19:06:33 +0700
+
+    fix
+
+ docs/analysis-and-design/Use-Case-Catalog.md    |  2 +-
+ src/speckit/specs/003b-membership-admin/spec.md | 19 +++++++++++--------
+ 2 files changed, 12 insertions(+), 9 deletions(-)
+
+commit 53addcda5f50e7458dca3bf24ed8052cacf2ec5e
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-11-14 19:05:46 +0700
+
+    adjust uc 5 +32
+
+ docs/management/PA3/UseCase/UC05.md              |  6 +--
+ docs/management/PA3/UseCase/UC32.md              | 69 +++++++++++-------------
+ src/speckit/specs/000-core/spec.md               | 10 ++--
+ src/speckit/specs/003a-membership-reader/spec.md | 10 ++--
+ src/speckit/specs/SHELFHELP_FULLSPEC.md          | 24 ++++-----
+ 5 files changed, 56 insertions(+), 63 deletions(-)
+
+commit 17502b740f51c70d6ee7a50d85c2b753fde8afaa
+Merge: 595687e 5e861f9
+Author: Nguyễn Anh Khôi <anhkhoi25606@gmail.com>
+Date:   2026-11-14 17:15:21 +0700
+
+    Merge branch 'main' of https://github.com/pvkduy/SW_LibraryApp
+
+commit 595687e1d9d2e93711d4d40923d50fcdc94288a9
+Author: Nguyễn Anh Khôi <anhkhoi25606@gmail.com>
+Date:   2026-11-14 17:15:17 +0700
+
+    weekly meeting reports
+
+ docs/management/PA2/git-log.txt                  | Bin 28630 -> 54916 bytes
+ docs/management/PA3/jira.png                     | Bin 0 -> 128140 bytes
+ docs/management/PA3/meetings/scrum1.md           | 125 +++++++++++++++++++++++
+ docs/management/PA3/meetings/scrum1.pdf          | Bin 0 -> 85283 bytes
+ docs/management/PA3/meetings/scrum2.md           | 124 ++++++++++++++++++++++
+ docs/management/PA3/meetings/scrum2.pdf          | Bin 0 -> 82440 bytes
+ docs/management/PA3/meetings/sprint-planning.md  |  63 ++++++++++++
+ docs/management/PA3/meetings/sprint-planning.pdf | Bin 0 -> 90624 bytes
+ docs/management/PA3/meetings/sprint-review.md    |  57 +++++++++++
+ docs/management/PA3/meetings/sprint-review.pdf   | Bin 0 -> 63756 bytes
+ 10 files changed, 369 insertions(+)
+
+commit 0f213719318de30c5baef68c47b31163b1a7f934
+Merge: 87953ae c674ed6
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-11-03 23:12:00 +0700
+
+    Merge branch 'main' of https://github.com/pvkduy/SW_LibraryApp
+
+commit 87953ae134e64a1afc68df8ea777c6a881979371
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-11-03 23:11:03 +0700
+
+    use cases catalogue
+
+ docs/analysis-and-design/Use-Case-Catalog.md | 117 +++++++++++++++++++++++++++
+ 1 file changed, 117 insertions(+)
+
+commit f996e3cf6f692f476d0d1da26e5c940d43b16c01
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-10-31 20:04:55 +0700
+
+    git log
+
+ docs/management/PA2/git-log.txt | 615 ++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 615 insertions(+)
+
+commit 35a58cee89bd448dbadc84672adb0623ad4ee7ba
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-10-31 02:10:22 +0700
+
+    submission setup
+
+ docs/management/PA2/jira backlog.png               | Bin 0 -> 263129 bytes
+ docs/management/PA2/meetings/scrum1.md             | 136 ++++++++++++
+ docs/management/PA2/meetings/scrum1.pdf            | Bin 0 -> 82101 bytes
+ docs/management/PA2/meetings/scrum2.md             | 129 +++++++++++
+ docs/management/PA2/meetings/scrum2.pdf            | Bin 0 -> 80404 bytes
+ docs/management/PA2/meetings/sprint-planning.md    |  67 ++++++
+ docs/management/PA2/meetings/sprint-planning.pdf   | Bin 0 -> 83496 bytes
+ docs/management/PA2/meetings/sprint-review.md      |  65 ++++++
+ docs/management/PA2/meetings/sprint-review.pdf     | Bin 0 -> 67820 bytes
+ docs/management/PA2/speckit-setup/constitution.md  | 235 +++++++++++++++++++++
+ docs/management/PA2/speckit-setup/outputs.zip      | Bin 0 -> 79808 bytes
+ .../specs/Project Proposal - PA1_extended.md       |  95 +++++++++
+ 12 files changed, 727 insertions(+)
+
+commit 757967565e4a26c9fe4b4f4dbb657913c89d7b61
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-10-29 23:37:40 +0700
+
+    speckit training evidence
+
+ docs/management/PA2/speckit-training/24125060.png | Bin 0 -> 843806 bytes
+ 1 file changed, 0 insertions(+), 0 deletions(-)
+
+commit 2848efa28d1a534271288aae71e29780f4910545
+Author: Nguyễn Anh Khôi <anhkhoi25606@gmail.com>
+Date:   2026-10-29 21:40:35 +0700
+
+    ai usage report
+
+ docs/management/PA2/ai-usage-reports/24125060.md | 145 +++++++++++++++++++++++
+ 1 file changed, 145 insertions(+)
+
+commit 0fd4d5a1dacdcaffbeb8e7c2a3402f64438fe145
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-10-26 20:57:49 +0700
+
+    business policies update
+
+ src/speckit/specs/000-core/spec.md                 | 22 ++++++++++++----------
+ src/speckit/specs/006a-reservations-reader/spec.md | 20 +++++++++++---------
+ 2 files changed, 23 insertions(+), 19 deletions(-)
+
+commit c078caff950077fe9740702e4c91a3b5401f01d3
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-10-26 20:55:34 +0700
+
+    business policies update
+
+ src/speckit/specs/SHELFHELP_FULLSPEC.md | 30 ++++++++++++++++--------------
+ 1 file changed, 16 insertions(+), 14 deletions(-)
+
+commit 8ab020fd6b5a6896c7819ac7533c421123ed8c44
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-10-25 20:24:54 +0700
+
+    fix CI
+
+ .github/workflows/ci.yml     | 16 ++++++++++++++++
+ src/speckit/specs/M0-PLAN.md | 20 ++++++++++++++++++++
+ 2 files changed, 36 insertions(+)
+
+commit f507dda251728cb2b4b1463bd08bb764a0321274
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-10-25 20:21:41 +0700
+
+    fix readme instructions
+
+ README.md | 84 +++++++++++++++++----------------------------------------------
+ 1 file changed, 23 insertions(+), 61 deletions(-)
+
+commit 8834b653ebc65788c513af32a807c3b503ab7d6d
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-10-25 18:50:18 +0700
+
+    set up
+
+ .github/workflows/ci.yml     |   9 --
+ README.md                    |  29 ++++++
+ package-lock.json            | 225 +++++++++++++++++++++++++++++++++++++++++++
+ package.json                 |   3 +
+ src/speckit/specs/M0-PLAN.md |  13 ++-
+ 5 files changed, 267 insertions(+), 12 deletions(-)
+
+commit 242e1a13e66d494d823ac9f7dcd86b233a92907f
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-10-25 18:25:35 +0700
+
+    set up
+
+ .github/workflows/ci.yml                           | 206 +++++++++++++++
+ .gitignore                                         |   6 +
+ README.md                                          |   7 +-
+ docs/DECISIONS.md                                  | 135 ++++++++++
+ .../{meetings => team-contract}/team-contract.md   |   0
+ .../{meetings => team-contract}/team-contract.pdf  | Bin
+ package-lock.json                                  | 136 ++++++----
+ package.json                                       |  16 +-
+ src/e2e/package.json                               |  17 ++
+ src/e2e/playwright.config.ts                       |  52 ++++
+ src/e2e/smoke.spec.ts                              |  52 ++++
+ src/e2e/tsconfig.json                              |  10 +
+ src/frontend/src/app/App.jsx                       |  11 +-
+ src/speckit/specs/M0-PLAN.md                       | 281 +++++++++++---------
+ src/supabase/deno-globals.d.ts                     |  89 +++++++
+ src/supabase/functions/_shared/http.ts             |   9 +-
+ src/supabase/migrations/0001_init.sql              |  25 +-
+ src/supabase/tests/rls_test.sql                    | 290 +++++++++++++++++++++
+ src/supabase/tsconfig.json                         |  17 +-
+ 19 files changed, 1167 insertions(+), 192 deletions(-)
+
+commit bd572666d4b894f46b0fbb8053173fd0276bb76c
+Author: Nguyễn Anh Khôi <anhkhoi25606@gmail.com>
+Date:   2026-10-25 16:53:19 +0700
+
+    supabase setup
+
+ .gitignore                                     |   12 +-
+ README.md                                      |  372 +++-
+ docs/DECISIONS.md                              |   52 +
+ package-lock.json                              | 1463 +++++++++++++++
+ package.json                                   |   20 +
+ src/backend/.env.example                       |   15 -
+ src/backend/.gitignore                         |   13 -
+ src/backend/app/__init__.py                    |   28 -
+ src/backend/app/auth.py                        |   25 -
+ src/backend/app/config.py                      |   20 -
+ src/backend/app/firebase.py                    |   39 -
+ src/backend/app/routes/__init__.py             |    0
+ src/backend/app/routes/auth.py                 |   41 -
+ src/backend/app/routes/books.py                |   67 -
+ src/backend/app/routes/health.py               |    8 -
+ src/backend/requirements.txt                   |    5 -
+ src/backend/run.py                             |    7 -
+ src/firebase/firestore.rules                   |   29 -
+ src/frontend/.env.example                      |   32 +-
+ src/frontend/index.html                        |    2 +-
+ src/frontend/package-lock.json                 | 2344 ------------------------
+ src/frontend/package.json                      |    2 +-
+ src/frontend/src/App.jsx                       |   50 -
+ src/frontend/src/app/App.jsx                   |   64 +
+ src/frontend/src/{ => app}/main.jsx            |    4 +-
+ src/frontend/src/context/AuthContext.jsx       |   47 -
+ src/frontend/src/features/auth/AuthContext.jsx |   89 +
+ src/frontend/src/lib/api.js                    |   33 +
+ src/frontend/src/lib/supabase.js               |   27 +
+ src/frontend/src/services/api.js               |   28 -
+ src/frontend/src/services/firebase.js          |   25 -
+ src/scripts/spec-matrix.mjs                    |  111 ++
+ src/shared/package.json                        |   18 +
+ src/shared/src/domain/clock.ts                 |   21 +
+ src/shared/src/index.ts                        |   17 +
+ src/shared/src/reason-codes/index.ts           |   56 +
+ src/shared/src/settings-defaults/index.ts      |  143 ++
+ src/shared/src/settings-defaults/loader.ts     |   44 +
+ src/shared/src/types/index.ts                  |   99 +
+ src/shared/tsconfig.json                       |    7 +
+ src/speckit/specs/M0-PLAN.md                   |  194 ++
+ src/supabase/.gitignore                        |    8 +
+ src/supabase/config.toml                       |   72 +
+ src/supabase/functions/_shared/http.ts         |   34 +
+ src/supabase/functions/hello/index.ts          |   41 +
+ src/supabase/migrations/0001_init.sql          |  314 ++++
+ src/supabase/seed.sql                          |   53 +
+ src/supabase/tsconfig.json                     |    8 +
+ tsconfig.base.json                             |   22 +
+ 49 files changed, 3340 insertions(+), 2885 deletions(-)
+
+commit ebd6faeafabdc5fddc08afdba4d38223c14f0a6e
+Author: Nguyễn Anh Khôi <anhkhoi25606@gmail.com>
+Date:   2026-10-25 13:24:03 +0700
+
+    specs revision
+
+ docs/DECISIONS.md                                  |  45 ++++++
+ .../specs/000-core/checklists/core-quality.md      | 136 ++++++++---------
+ src/speckit/specs/000-core/spec.md                 |  26 +++-
+ src/speckit/specs/001a-accounts-reader/spec.md     |   2 +-
+ src/speckit/specs/005b-loans-admin/spec.md         |   1 +
+ src/speckit/specs/006a-reservations-reader/spec.md |   1 +
+ src/speckit/specs/008-inventory/spec.md            |   2 +-
+ src/speckit/specs/SHELFHELP_FULLSPEC.md            |  35 ++++-
+ .../specs/SPEC_REVISIONS_ver2_2026-10-25.md        | 167 +++++++++++++++++++++
+ 9 files changed, 335 insertions(+), 80 deletions(-)
+
+commit 5346d56cd4f4c8d66fc7af29be2b5dfabf9d1e0b
+Author: Nguyễn Anh Khôi <anhkhoi25606@gmail.com>
+Date:   2026-10-25 11:42:33 +0700
+
+    specs revision
+
+ .../specs/000-core/checklists/core-quality.md      | 131 +++++++++++++++++++++
+ src/speckit/specs/000-core/spec.md                 |  32 +++--
+ src/speckit/specs/005a-loans-reader/spec.md        |   4 +-
+ src/speckit/specs/005b-loans-admin/spec.md         |   5 +-
+ src/speckit/specs/006a-reservations-reader/spec.md |  11 +-
+ src/speckit/specs/SHELFHELP_FULLSPEC.md            |  53 +++++++--
+ src/speckit/specs/SPEC_REVISIONS_2026-10-25.md     | 127 ++++++++++++++++++++
+ 7 files changed, 337 insertions(+), 26 deletions(-)
+
+commit cec8cac04a890b6db39eaadf674363edd90b45ca
+Author: Nguyễn Anh Khôi <anhkhoi25606@gmail.com>
+Date:   2026-10-25 10:42:26 +0700
+
+    update contitution.md + tech stack
+
+ README.md                                   | 158 ++++++++++---------
+ docs/DECISIONS.md                           |  60 +++++++
+ src/speckit/.specify/memory/constitution.md | 232 ++++++++++++++++++++++++++++
+ 3 files changed, 370 insertions(+), 80 deletions(-)
+
+commit f5adbe7e1574130a5da84c7fe43382103e0e1a3f
+Author: Nguyễn Anh Khôi <anhkhoi25606@gmail.com>
+Date:   2026-10-25 10:41:15 +0700
+
+    SpecKit setup
+
+ .gitignore                                         |    2 +
+ src/speckit/.specify/.gitignore                    |   14 +
+ src/speckit/.specify/init-options.json             |    9 +
+ src/speckit/.specify/integration.json              |   15 +
+ src/speckit/.specify/integrations/pi.manifest.json |   17 +
+ .../.specify/integrations/speckit.manifest.json    |   19 +
+ .../.specify/memory/.constitution-template.json    |    4 +
+ .../.specify/scripts/bash/check-prerequisites.sh   |  249 ++++
+ src/speckit/.specify/scripts/bash/common.sh        |  942 +++++++++++++
+ .../.specify/scripts/bash/create-new-feature.sh    |  504 +++++++
+ .../.specify/scripts/bash/resolve-template.sh      |   57 +
+ src/speckit/.specify/scripts/bash/setup-plan.sh    |   89 ++
+ src/speckit/.specify/scripts/bash/setup-tasks.sh   |   94 ++
+ .../.specify/templates/checklist-template.md       |   45 +
+ .../.specify/templates/constitution-template.md    |   50 +
+ src/speckit/.specify/templates/plan-template.md    |  113 ++
+ src/speckit/.specify/templates/spec-template.md    |  131 ++
+ src/speckit/.specify/templates/tasks-template.md   |  252 ++++
+ .../.specify/workflows/speckit/workflow.yml        |   74 +
+ .../.specify/workflows/workflow-registry.json      |   13 +
+ src/speckit/specs/000-core/spec.md                 |  530 +++++++
+ src/speckit/specs/001a-accounts-reader/spec.md     |  121 ++
+ src/speckit/specs/001b-accounts-admin/spec.md      |   57 +
+ src/speckit/specs/002-catalog-search/spec.md       |  128 ++
+ src/speckit/specs/003a-membership-reader/spec.md   |  107 ++
+ src/speckit/specs/003b-membership-admin/spec.md    |   69 +
+ src/speckit/specs/004-cart-checkout/spec.md        |  151 ++
+ src/speckit/specs/005a-loans-reader/spec.md        |  126 ++
+ src/speckit/specs/005b-loans-admin/spec.md         |   78 ++
+ src/speckit/specs/006a-reservations-reader/spec.md |  118 ++
+ src/speckit/specs/006b-reservations-admin/spec.md  |   53 +
+ src/speckit/specs/007-circulation/spec.md          |   90 ++
+ src/speckit/specs/008-inventory/spec.md            |  131 ++
+ src/speckit/specs/009-receipts/spec.md             |  116 ++
+ src/speckit/specs/010a-suggestions-reader/spec.md  |   69 +
+ src/speckit/specs/010b-suggestions-admin/spec.md   |   82 ++
+ src/speckit/specs/011-analytics/spec.md            |  113 ++
+ src/speckit/specs/012-assistant/spec.md            |  131 ++
+ .../specs/013a-notifications-reader/spec.md        |   87 ++
+ src/speckit/specs/013b-notifications-admin/spec.md |   55 +
+ src/speckit/specs/014-platform/spec.md             |  121 ++
+ src/speckit/specs/README.md                        |   85 ++
+ src/speckit/specs/SHELFHELP_FULLSPEC.md            | 1458 ++++++++++++++++++++
+ 43 files changed, 6769 insertions(+)
+
+commit a2f9c677fc9b3d9de278bbff0b2b02fceecd97dd
+Author: Nguyễn Anh Khôi <anhkhoi25606@gmail.com>
+Date:   2026-10-17 10:13:32 +0700
+
+    pa1 git log
+
+ docs/management/PA1/git-log.txt | Bin 0 -> 3440 bytes
+ 1 file changed, 0 insertions(+), 0 deletions(-)
+
+commit c27c25908e1367a5f1732feff620adefa97b5f5e
+Author: Nguyễn Anh Khôi <anhkhoi25606@gmail.com>
+Date:   2026-10-17 10:10:11 +0700
+
+    pa1 ai coding accounts
+
+ .../PA1/evidence/AI coding accounts/24125050.png       | Bin 0 -> 266954 bytes
+ .../PA1/evidence/AI coding accounts/24125060.png       | Bin 0 -> 326626 bytes
+ .../PA1/evidence/AI coding accounts/24125098.png       | Bin 0 -> 114381 bytes
+ .../PA1/evidence/AI coding accounts/24125103.png       | Bin 0 -> 226421 bytes
+ .../PA1/evidence/AI coding accounts/24125105.png       | Bin 0 -> 628406 bytes
+ 5 files changed, 0 insertions(+), 0 deletions(-)
+
+commit cc4a4b72e426b931c228c2876e102ece52e70feb
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-10-16 20:36:07 +0700
+
+    pa1 sprint review
+
+ docs/management/PA1/meetings/scrum1.md           |   4 +-
+ docs/management/PA1/meetings/scrum2.md           |   6 ++-
+ docs/management/PA1/meetings/sprint-planning.md  |   2 -
+ docs/management/PA1/meetings/sprint-planning.pdf | Bin 0 -> 72451 bytes
+ docs/management/PA1/meetings/sprint-review.md    |  61 +++++++++++++++++++++++
+ docs/management/PA1/meetings/sprint-review.pdf   | Bin 0 -> 64635 bytes
+ 6 files changed, 68 insertions(+), 5 deletions(-)
+
+commit 859fea1b4da0aa9343489a214a31fd52fa39eee6
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-10-16 20:11:52 +0700
+
+    weekly reports + pa1 deliverables
+
+ docs/management/PA1/App-Survey/Cern/Cern.md        |  15 ++-
+ .../{Comparision => Comparison}/Report.md          |   4 +
+ .../{Comparision => Comparison}/Report.pdf         | Bin
+ .../PA1/App-Survey/Koha/Staff Screen - Koha.md     |   2 +
+ .../App-Survey/VNU-HCM-Library/VNU-HCM-Library.md  |  38 +++---
+ docs/management/PA1/evidence/git-repo.png          | Bin 0 -> 840855 bytes
+ docs/management/PA1/evidence/jira.png              | Bin 0 -> 219198 bytes
+ docs/management/PA1/meetings/scrum1.md             | 142 +++++++++++++++++++++
+ docs/management/PA1/meetings/scrum1.pdf            | Bin 0 -> 84612 bytes
+ docs/management/PA1/meetings/scrum2.md             | 118 +++++++++++++++++
+ docs/management/PA1/meetings/scrum2.pdf            | Bin 0 -> 80776 bytes
+ .../PA1/{ => meetings}/sprint-planning.md          |   8 +-
+ .../management/PA1/{ => meetings}/team-contract.md |   1 +
+ docs/management/PA1/meetings/team-contract.pdf     | Bin 0 -> 82978 bytes
+ .../PA1/project-proposal/Project-Proposal.md       |   4 +
+ 15 files changed, 305 insertions(+), 27 deletions(-)
+
+commit 659792c093b03ff8a4c7bd6b4f84261d194fe28f
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-10-16 08:43:42 +0700
+
+    sprint planning + team contract
+
+ docs/management/PA1/sprint-planning.md |  67 +++++++++++++++++++++
+ docs/management/PA1/team-contract.md   | 104 +++++++++++++++++++++++++++++++++
+ 2 files changed, 171 insertions(+)
+
+commit 2d038a5e977e60d74a1ac5da770dcdaabcc683eb
+Author: xxavierr31 <anhkhoi25606@gmail.com>
+Date:   2026-10-16 08:24:27 +0700
+
+    refactor project root into /src and /docs
+
+ README.md                                          | 31 +++++++++++-----------
+ {backend => src/backend}/.env.example              |  0
+ {backend => src/backend}/.gitignore                |  0
+ {backend => src/backend}/app/__init__.py           |  0
+ {backend => src/backend}/app/auth.py               |  0
+ {backend => src/backend}/app/config.py             |  0
+ {backend => src/backend}/app/firebase.py           |  0
+ {backend => src/backend}/app/routes/__init__.py    |  0
+ {backend => src/backend}/app/routes/auth.py        |  0
+ {backend => src/backend}/app/routes/books.py       |  0
+ {backend => src/backend}/app/routes/health.py      |  0
+ {backend => src/backend}/requirements.txt          |  0
+ {backend => src/backend}/run.py                    |  0
+ {firebase => src/firebase}/firestore.rules         |  0
+ {frontend => src/frontend}/.env.example            |  0
+ {frontend => src/frontend}/.gitignore              |  0
+ {frontend => src/frontend}/.oxlintrc.json          |  0
+ {frontend => src/frontend}/index.html              |  0
+ {frontend => src/frontend}/package-lock.json       |  0
+ {frontend => src/frontend}/package.json            |  0
+ {frontend => src/frontend}/public/favicon.svg      |  0
+ {frontend => src/frontend}/src/App.css             |  0
+ {frontend => src/frontend}/src/App.jsx             |  0
+ .../frontend}/src/context/AuthContext.jsx          |  0
+ {frontend => src/frontend}/src/index.css           |  0
+ {frontend => src/frontend}/src/main.jsx            |  0
+ {frontend => src/frontend}/src/services/api.js     |  0
+ .../frontend}/src/services/firebase.js             |  0
+ {frontend => src/frontend}/vite.config.js          |  0
+ 29 files changed, 16 insertions(+), 15 deletions(-)

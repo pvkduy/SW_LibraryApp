@@ -1,0 +1,484 @@
+================================================================================
+ShelfHelp — Git Commit History: 24125050 — Lê Văn Vĩ
+Course: CS300 - CSC13002 - Introduction to Software Engineering | Team: HCD (Group 7)
+Repository: https://github.com/pvkduy/SW_LibraryApp | Branch: main | HEAD: bde4260
+Git Email:   1782006vile@gmail.com
+Git Aliases: Le Van Vi
+Commits:     35 total (28 non-merge) | 2026-10-16 to 2026-12-22
+================================================================================
+
+commit 4109ba029dff51cd87db7987b62c8fa94c3bd2fc
+Author: Le Van Vi <1782006vile@gmail.com>
+Date:   2026-12-22 14:24:27 +0700
+
+    cover lookup
+
+ .../src/features/admin/books/BookEditorModal.jsx   | 201 ++++++++++++++++++++-
+ .../src/features/admin/books/CatalogTab.jsx        |  93 +++++++++-
+ src/supabase/functions/lookup-isbn/index.ts        |  29 ++-
+ 3 files changed, 315 insertions(+), 8 deletions(-)
+
+commit a180997cda033180529e1ad3dccfbe0550aa56c6
+Author: Le Van Vi <1782006vile@gmail.com>
+Date:   2026-12-16 11:24:56 +0700
+
+    normalize data
+
+ src/scripts/real-books-catalog.json | 1440 ++-----------------------------
+ src/scripts/seed-books.mjs          |   92 +-
+ src/supabase/seed.sql               | 1606 ++++++++++++-----------------------
+ src/supabase/seed_embeddings.sql    |   61 --
+ 4 files changed, 672 insertions(+), 2527 deletions(-)
+
+commit 74de1ffc9695e0e5b82c64cacd0a907ac8439a86
+Author: Le Van Vi <1782006vile@gmail.com>
+Date:   2026-12-13 23:14:02 +0700
+
+     AI usage + reflection
+
+ docs/management/PA5/ai-usage-reports/24125050.md   | 178 +++++++++++++++++++++
+ docs/management/PA5/ai-usage-reports/24125050.pdf  | Bin 0 -> 319251 bytes
+ docs/management/PA5/reflective-report/24125050.md  | 133 +++++++++++++++
+ docs/management/PA5/reflective-report/24125050.pdf | Bin 0 -> 181649 bytes
+ 4 files changed, 311 insertions(+)
+
+commit d599cd5f66bbbf82c1e4366556cee9efbb8f3dbb
+Author: Le Van Vi <1782006vile@gmail.com>
+Date:   2026-12-12 02:46:38 +0700
+
+     Ui fix + seed data fix
+
+ src/frontend/src/features/admin/books/books.css    |    9 +
+ .../src/features/admin/components/admin.css        |    9 +
+ src/scripts/real-books-catalog.json                | 1404 ++++++++++----------
+ src/scripts/seed-books.mjs                         |   21 +-
+ src/supabase/seed.sql                              |  892 ++++++-------
+ src/supabase/seed_embeddings.sql                   |  388 +++---
+ 6 files changed, 1369 insertions(+), 1354 deletions(-)
+
+commit c3759f73838e69e2a48a0d47fcee917ac3843710
+Author: Le Van Vi <1782006vile@gmail.com>
+Date:   2026-12-12 02:12:24 +0700
+
+     data fix (diacratics)
+
+ src/scripts/real-books-catalog.json | 105 ++++++++++++++++++------------------
+ src/supabase/seed.sql               |  60 ++++++++++-----------
+ src/supabase/seed_embeddings.sql    |  56 +++++++++----------
+ 3 files changed, 109 insertions(+), 112 deletions(-)
+
+commit 19ba5d9869fe8a92a458837aeb24c8803cd21811
+Author: Le Van Vi <1782006vile@gmail.com>
+Date:   2026-12-12 00:48:56 +0700
+
+     book data
+
+ docs/demoplan.md                    |   59 +-
+ src/scripts/fetch-real-books.mjs    |  448 ++++
+ src/scripts/real-books-catalog.json | 4476 +++++++++++++++++++++++++++++++++++
+ src/scripts/seed-books.mjs          |   68 +-
+ src/supabase/seed.sql               | 2437 ++++++++-----------
+ src/supabase/seed_embeddings.sql    |  382 +--
+ 6 files changed, 6137 insertions(+), 1733 deletions(-)
+
+commit 8f028a337f0c74e5348a70041e93d5f6c1bbf412
+Author: Le Van Vi <1782006vile@gmail.com>
+Date:   2026-12-10 20:22:50 +0700
+
+    Piror db than openLib when searching + UI fix
+
+ .../tc-uc19-05-import-sample.csv                   |  4 ++
+ .../src/features/admin/books/BookEditorModal.jsx   | 40 ++++++++++++-----
+ src/frontend/src/features/admin/books/books.css    | 22 ++++++++++
+ src/supabase/functions/lookup-isbn/index.ts        | 51 ++++++++++++++++++++--
+ 4 files changed, 104 insertions(+), 13 deletions(-)
+
+commit a9216d11d1a3294fc91d758b521709dcc773f435
+Author: Le Van Vi <1782006vile@gmail.com>
+Date:   2026-12-09 22:12:24 +0700
+
+    document sync
+
+ .github/workflows/ci.yml                           |    8 +-
+ .../LOCAL-BROWSER-DATA-TEST-PLAYBOOK.md            |  193 +++
+ .../PA5-Unimplemented-Features.md                  |   57 +-
+ .../PA5/architecture/component/Component.md        |   84 +-
+ .../component/mermaid/component-api-request.mmd    |    2 -
+ .../component/mermaid/component-api-request.png    |  Bin 876953 -> 95999 bytes
+ .../mermaid/component-api-scheduled-job.mmd        |    7 +-
+ .../mermaid/component-api-scheduled-job.png        |  Bin 587109 -> 58986 bytes
+ .../PA5/architecture/container/Container.md        |   33 +-
+ .../architecture/system-context/System-Context.md  |   33 +-
+ docs/management/PA5/deployment/Deployment.md       |   39 +-
+ docs/management/PA5/project-plan/Project-Plan.md   |   78 +-
+ docs/management/PA5/testing/Test-Plan.md           |   40 +-
+ src/frontend/src/app/App.jsx                       |  203 ++-
+ src/frontend/src/components/ErrorBoundary.jsx      |   57 +
+ src/frontend/src/components/OfflineBanner.jsx      |   50 +
+ .../features/reader/components/ReaderLayout.jsx    |  123 +-
+ .../src/features/reader/fines/FineCheckoutPage.jsx |    2 +
+ .../src/features/reader/fines/FinesPage.jsx        |   36 +-
+ .../src/features/reader/loans/BookReviewPage.jsx   |   11 +-
+ .../src/features/reader/loans/LoansPage.jsx        |  145 +-
+ src/frontend/src/index.css                         |   10 +
+ src/shared/src/domain/memberships.ts               |   35 +
+ src/shared/src/domain/reservations.ts              |   99 ++
+ src/shared/src/domain/suggestions.ts               |   42 +
+ src/shared/src/index.ts                            |    3 +
+ src/supabase/functions/job-email-outbox/index.ts   |  200 +++
+ src/supabase/functions/pay-reader-charges/index.ts |    9 +-
+ .../functions/record-counter-payment/index.ts      |   12 +-
+ src/supabase/functions/renew-loan/index.ts         |   77 +-
+ src/supabase/functions/sign-in/index.ts            |    3 +
+ .../0031_pa5_unimplemented_completion.sql          | 1546 ++++++++++++++++++++
+ src/supabase/tests/pa5_completion_test.sql         |  252 ++++
+ src/supabase/tests/reader_reservations_test.sql    |  171 +++
+ 34 files changed, 3354 insertions(+), 306 deletions(-)
+
+commit aadc3cd327cd67f8590c37b3f3614d7723f68697
+Author: Le Van Vi <1782006vile@gmail.com>
+Date:   2026-12-08 02:30:47 +0700
+
+    UI update and add suggestion + acquisition + analytic page
+
+ src/frontend/src/app/App.jsx                       |   54 +-
+ .../admin/acquisitions/AcquisitionsPage.jsx        | 1700 +++++++++++++-------
+ .../features/admin/acquisitions/acquisitions.css   |  808 ++++++++++
+ .../src/features/admin/books/WriteoffsTab.jsx      |    4 +-
+ src/frontend/src/features/admin/books/books.css    |   14 +-
+ .../src/features/admin/books/booksUtils.js         |    4 +-
+ .../src/features/admin/dashboard/DashboardPage.jsx |  624 ++++---
+ .../src/features/admin/dashboard/analytics.css     |  518 ++++++
+ .../src/features/admin/reports/ReportsPage.jsx     |  445 ++---
+ .../src/features/reader/catalog/ScanIsbnPage.jsx   |   16 +-
+ .../features/reader/components/ReaderLayout.jsx    |   16 +
+ .../reader/suggestions/SuggestionsPage.jsx         |  740 +++++++++
+ .../features/reader/suggestions/suggestions.css    |  706 ++++++++
+ src/supabase/functions/submit-suggestion/index.ts  |   74 +
+ .../functions/withdraw-suggestion/index.ts         |   45 +
+ .../migrations/0028_reader_suggestions_uc16.sql    |  414 +++++
+ src/supabase/tests/reader_suggestions_test.sql     |  279 ++++
+ 17 files changed, 5372 insertions(+), 1089 deletions(-)
+
+commit dbc20f0c65504f50adc5b65ea7c05ff3b7ba6cad
+Merge: 1fc7fbe c68e72b
+Author: Le Van Vi <1782006vile@gmail.com>
+Date:   2026-11-28 20:16:15 +0700
+
+    Merge branch 'main' of https://github.com/pvkduy/SW_LibraryApp
+
+commit 1fc7fbe5f9c2400338552d5557ac6420440267a0
+Author: Le Van Vi <1782006vile@gmail.com>
+Date:   2026-11-28 20:15:56 +0700
+
+    Create demo_link.txt
+
+ docs/management/PA4/demo_link.txt | 1 +
+ 1 file changed, 1 insertion(+)
+
+commit 9fb2724b9f4bdcafcf4c127ff4d7ff869e2a844a
+Author: Le Van Vi <1782006vile@gmail.com>
+Date:   2026-11-28 19:22:14 +0700
+
+     UI update
+
+ src/frontend/src/features/admin/books/ImportTab.jsx | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+commit 81ee258b5b2ce1b4713c87c0937221d7de191587
+Merge: 8b1af42 e941a97
+Author: Le Van Vi <1782006vile@gmail.com>
+Date:   2026-11-28 14:32:20 +0700
+
+    Merge branch 'main' of https://github.com/pvkduy/SW_LibraryApp
+
+commit 8b1af4292c0af2936e53d14312822349b129a661
+Author: Le Van Vi <1782006vile@gmail.com>
+Date:   2026-11-28 14:31:54 +0700
+
+    AI usage report for PA4
+
+ docs/management/PA4/ai-usage-reports/24125050.md | 66 ++++++++++++++++++++++++
+ 1 file changed, 66 insertions(+)
+
+commit f95fb2ffcf0ddc559118018e84b0db11d57fe763
+Author: Le Van Vi <1782006vile@gmail.com>
+Date:   2026-11-28 00:41:47 +0700
+
+     UI update
+
+ .../src/features/admin/books/CopiesTab.jsx         | 10 ++----
+ src/frontend/src/features/admin/books/books.css    | 39 ++++++++++++++++++++--
+ .../src/features/admin/components/admin.css        |  2 +-
+ 3 files changed, 41 insertions(+), 10 deletions(-)
+
+commit 38b5db464e0f63264e2113c2aaa339ecf9f2222e
+Merge: 50d7eb9 7cd610f
+Author: Le Van Vi <1782006vile@gmail.com>
+Date:   2026-11-27 22:59:34 +0700
+
+    Merge branch 'main' of https://github.com/pvkduy/SW_LibraryApp
+
+commit 50d7eb9fdee42c34abf7ec6cfc8303fcfcc69660
+Author: Le Van Vi <1782006vile@gmail.com>
+Date:   2026-11-27 22:59:06 +0700
+
+     UI update for import
+
+ src/e2e/books.spec.ts                                |  4 ++--
+ src/frontend/src/features/admin/books/BooksPage.jsx  |  5 -----
+ src/frontend/src/features/admin/books/CatalogTab.jsx | 17 +++++++++--------
+ src/frontend/src/features/admin/books/ImportTab.jsx  |  5 +++--
+ src/frontend/src/features/admin/books/books.css      | 15 +++++++++++++--
+ 5 files changed, 27 insertions(+), 19 deletions(-)
+
+commit 5f68d8b31ef7254d0bcc542bf29bfada04805d78
+Author: Le Van Vi <1782006vile@gmail.com>
+Date:   2026-11-27 21:44:20 +0700
+
+     UI update for book pages
+
+ .tmp-shots/WriteoffsTab.gen.jsx                    | 1279 ++++++++++++++
+ .tmp-shots/part-1.tmp                              |   79 +
+ .tmp-shots/part-1.txt                              |  230 +++
+ .tmp-shots/part-a.txt                              |  145 ++
+ .tmp-shots/part-b.txt                              |   85 +
+ .tmp-shots/part-c.txt                              |  133 ++
+ .tmp-shots/part-d.txt                              |  194 +++
+ .tmp-shots/part-e.txt                              |   83 +
+ .tmp-shots/part-f.txt                              |   83 +
+ .tmp-shots/part-g.txt                              |  133 ++
+ .tmp-shots/part-h.txt                              |  282 ++++
+ .tmp-shots/part-i.txt                              |   61 +
+ .tmp-shots/part-j.txt                              |  184 +++
+ .tmp-shots/probe.mjs                               |   18 +
+ .tmp-shots/probe10.mjs                             |   23 +
+ .tmp-shots/probe11.mjs                             |   29 +
+ .tmp-shots/probe12.mjs                             |   32 +
+ .tmp-shots/probe13.mjs                             |   25 +
+ .tmp-shots/probe14.mjs                             |   33 +
+ .tmp-shots/probe15.mjs                             |   24 +
+ .tmp-shots/probe2.mjs                              |   15 +
+ .tmp-shots/probe3.mjs                              |   20 +
+ .tmp-shots/probe4.mjs                              |   17 +
+ .tmp-shots/probe5.mjs                              |   18 +
+ .tmp-shots/probe6.mjs                              |   12 +
+ .tmp-shots/probe7.mjs                              |    6 +
+ .tmp-shots/probe8.mjs                              |   17 +
+ .tmp-shots/probe9.mjs                              |   23 +
+ .tmp-shots/shoot.mjs                               |   32 +
+ src/e2e/books.spec.ts                              |   15 +-
+ src/e2e/reader-book.spec.ts                        |   98 ++
+ .../src/features/admin/books/BooksPage.jsx         |   99 +-
+ .../src/features/admin/books/CatalogTab.jsx        |   36 +-
+ .../src/features/admin/books/CopiesTab.jsx         |   47 +-
+ .../src/features/admin/books/EvidenceThumb.jsx     |   43 +
+ .../src/features/admin/books/HistoryTab.jsx        |   21 +-
+ .../src/features/admin/books/ImportTab.jsx         |   30 +-
+ .../src/features/admin/books/WriteoffsTab.jsx      |  890 ++++++----
+ src/frontend/src/features/admin/books/books.css    | 1736 +++++++++++++++++++-
+ .../src/features/admin/books/booksComponents.jsx   |   48 +
+ .../src/features/admin/books/booksIcons.jsx        |  275 ++++
+ .../src/features/admin/books/booksUtils.js         |    8 +
+ 42 files changed, 6221 insertions(+), 440 deletions(-)
+
+commit 5c261d1318f6410060e9e0575fa8c90e64278329
+Author: Le Van Vi <1782006vile@gmail.com>
+Date:   2026-11-27 13:49:12 +0700
+
+     UI fix for book page
+
+ package-lock.json                                  |  78 +--
+ package.json                                       |   2 +-
+ src/e2e/books.spec.ts                              | 762 +++++++++++++++++++++
+ .../src/features/admin/books/BookEditorModal.jsx   |  10 +-
+ .../src/features/admin/books/CatalogTab.jsx        |  96 +--
+ .../src/features/admin/books/CopiesTab.jsx         | 155 +++--
+ .../src/features/admin/books/HistoryTab.jsx        |  16 +-
+ .../src/features/admin/books/ImportTab.jsx         |  43 +-
+ .../src/features/admin/books/WriteoffsTab.jsx      |   6 +-
+ src/frontend/src/features/admin/books/books.css    | 106 ++-
+ .../src/features/admin/books/booksUtils.js         |   9 +
+ .../0011_inventory_transaction_to_status.sql       | 100 +++
+ 12 files changed, 1164 insertions(+), 219 deletions(-)
+
+commit e357235a0ec5da3c446abc4998da5897602632b7
+Merge: a423b36 5de7edc
+Author: Le Van Vi <1782006vile@gmail.com>
+Date:   2026-11-26 21:06:25 +0700
+
+    Merge milu into main: prioritize milu inventory & reconcile catalog/circulation migrations
+
+commit 5de7edc3c6efddcfc972b58648e3cf17ef0fa6cc
+Author: Le Van Vi <1782006vile@gmail.com>
+Date:   2026-11-25 00:15:30 +0700
+
+    fix(shared): allow ts extensions for Edge Functions bundler
+
+ src/shared/src/domain/auth.ts | 2 +-
+ tsconfig.base.json            | 1 +
+ 2 files changed, 2 insertions(+), 1 deletion(-)
+
+commit 6ecb5d10000ea8fa7f412906e2ae925a0aa05743
+Merge: 0dc5ea6 2947167
+Author: Le Van Vi <1782006vile@gmail.com>
+Date:   2026-11-25 00:09:32 +0700
+
+    Merge branch 'main' into milu
+
+commit 0dc5ea6679b8fa089f2bbfe566b10da68020cbce
+Author: Le Van Vi <1782006vile@gmail.com>
+Date:   2026-11-25 00:08:15 +0700
+
+     draft for book
+
+ src/frontend/src/app/App.jsx                       |    4 +-
+ .../src/features/admin/books/AddCopiesModal.jsx    |  106 ++
+ .../src/features/admin/books/BookEditorModal.jsx   |  442 ++++++
+ .../src/features/admin/books/BooksPage.jsx         |  151 ++
+ .../src/features/admin/books/CatalogTab.jsx        |  474 ++++++
+ .../src/features/admin/books/CopiesTab.jsx         |  485 ++++++
+ .../src/features/admin/books/HistoryTab.jsx        |  396 +++++
+ .../src/features/admin/books/ImportTab.jsx         |  320 ++++
+ .../src/features/admin/books/WriteoffsTab.jsx      | 1039 +++++++++++++
+ src/frontend/src/features/admin/books/books.css    | 1318 ++++++++++++++++
+ .../src/features/admin/books/booksUtils.js         |  568 +++++++
+ src/supabase/config.toml                           |    9 +-
+ src/supabase/functions/_shared/inventory-rpc.ts    |   53 +
+ src/supabase/functions/add-copies/index.ts         |   44 +
+ .../functions/cancel-writeoff-slip/index.ts        |   38 +
+ src/supabase/functions/change-copy-status/index.ts |   47 +
+ .../functions/complete-writeoff-slip/index.ts      |   35 +
+ src/supabase/functions/import-books/index.ts       |   45 +
+ src/supabase/functions/inventory-history/index.ts  |   40 +
+ src/supabase/functions/lookup-isbn/index.ts        |  141 ++
+ src/supabase/functions/save-book/index.ts          |   45 +
+ src/supabase/functions/save-writeoff-slip/index.ts |   48 +
+ .../functions/set-books-collection/index.ts        |   41 +
+ src/supabase/migrations/0005_inventory.sql         | 1609 ++++++++++++++++++++
+ src/supabase/seed.sql                              |   11 +-
+ 25 files changed, 7500 insertions(+), 9 deletions(-)
+
+commit b8d39ccf09cbe28cf8841c68996c0da3dc260952
+Author: Le Van Vi <1782006vile@gmail.com>
+Date:   2026-11-14 23:55:33 +0700
+
+    update project plan
+
+ docs/management/PA3/project-plan/Project-Plan.md | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+commit 328c6c1b69263fabed7916a4a82d848d44646000
+Merge: 09bf461 4087b7c
+Author: Le Van Vi <1782006vile@gmail.com>
+Date:   2026-11-14 23:52:53 +0700
+
+    Merge branch 'main' of https://github.com/pvkduy/SW_LibraryApp
+
+commit 09bf461bfaed456010af54b88b26151fd2b4bb7f
+Author: Le Van Vi <1782006vile@gmail.com>
+Date:   2026-11-14 23:52:23 +0700
+
+     project plan revision
+
+ docs/management/PA3/Changes.md                   | 61 ------------------------
+ docs/management/PA3/project-plan/Changes.md      | 14 +++++-
+ docs/management/PA3/project-plan/Project-Plan.md | 18 +++----
+ 3 files changed, 21 insertions(+), 72 deletions(-)
+
+commit 4cc9d4a8ef612742c943dfae897b233c828d978c
+Merge: ceaee00 5e2726c
+Author: Le Van Vi <1782006vile@gmail.com>
+Date:   2026-11-14 23:27:43 +0700
+
+    Merge branch 'main' of https://github.com/pvkduy/SW_LibraryApp
+
+commit ceaee00410e93e5b48de11e62866c8f00b882eea
+Author: Le Van Vi <1782006vile@gmail.com>
+Date:   2026-11-14 23:27:40 +0700
+
+    uc32 removal
+
+ docs/management/PA3/ai-usage-reports/24125050.md   |   1 +
+ .../PA3/use-case-diagrams/Use-Case-Diagrams.md     |  36 +++++++++++++--------
+ .../mermaid/05-acquisitions-admin.mmd              |   1 +
+ .../mermaid/05-acquisitions-admin.png              | Bin 108753 -> 95773 bytes
+ 4 files changed, 25 insertions(+), 13 deletions(-)
+
+commit 27eb44cfe691bcbb24260500b84dc6b49353c595
+Author: Le Van Vi <1782006vile@gmail.com>
+Date:   2026-11-14 10:29:07 +0700
+
+    AI usage report for pa3
+
+ docs/management/PA3/ai-usage-reports/24125050.md | 70 ++++++++++++++++++++++++
+ 1 file changed, 70 insertions(+)
+
+commit d06e7e4d91a8741dae5fce262340e7b4634bcb9c
+Author: Le Van Vi <1782006vile@gmail.com>
+Date:   2026-11-14 02:59:35 +0700
+
+    Use case Diagram and revision for vision document
+
+ docs/analysis-and-design/Use-Case-Catalog.md       |   1 +
+ .../PA3/use-case-diagrams/Use-Case-Diagrams.md     | 318 +++++++++++++++++
+ .../mermaid/01-account-membership.mmd              |  36 ++
+ .../mermaid/01-account-membership.png              | Bin 0 -> 135802 bytes
+ .../mermaid/02-discovery-selection.mmd             |  38 ++
+ .../mermaid/02-discovery-selection.png             | Bin 0 -> 171948 bytes
+ .../mermaid/03-checkout-payment-loans.mmd          |  40 +++
+ .../mermaid/03-checkout-payment-loans.png          | Bin 0 -> 176674 bytes
+ .../mermaid/04-desk-circulation.mmd                |  31 ++
+ .../mermaid/04-desk-circulation.png                | Bin 0 -> 159503 bytes
+ .../mermaid/05-acquisitions-admin.mmd              |  26 ++
+ .../mermaid/05-acquisitions-admin.png              | Bin 0 -> 108753 bytes
+ docs/management/PA3/vision-document/Changes.md     |  35 ++
+ .../PA3/vision-document/Vision-Document.md         | 389 +++++++++++++++++++++
+ 14 files changed, 914 insertions(+)
+
+commit aeb92cc50b8e06f1ab9a9fa8d07a282e7dd4e0a9
+Author: Le Van Vi <1782006vile@gmail.com>
+Date:   2026-10-30 17:11:10 +0700
+
+    upload pdf version for vision document + AI usage report
+
+ docs/management/PA2/ai-usage-reports/24125050.md   |  67 +++++++++++++++++++++
+ .../PA2/vision-document/Vision-Document.pdf        | Bin 95455 -> 216786 bytes
+ 2 files changed, 67 insertions(+)
+
+commit 227188303c17ca0de101fbfd355ab8a035410404
+Author: Le Van Vi <1782006vile@gmail.com>
+Date:   2026-10-30 00:23:37 +0700
+
+    refine vision document
+
+ .../PA2/vision-document/Vision-Document.md         | 32 ++++++++++------------
+ 1 file changed, 15 insertions(+), 17 deletions(-)
+
+commit fc6970166161f6ea95ab885a6740dc8342a08f0d
+Author: Le Van Vi <1782006vile@gmail.com>
+Date:   2026-10-29 23:56:56 +0700
+
+    GIthub Speckit training evidence
+
+ docs/management/PA2/speckit-training/24125050.png | Bin 0 -> 128227 bytes
+ 1 file changed, 0 insertions(+), 0 deletions(-)
+
+commit f60a19974f5fd79511053aa2b7ef8f850b7d533f
+Author: Le Van Vi <1782006vile@gmail.com>
+Date:   2026-10-29 23:43:10 +0700
+
+    Update section 4,5,6 for vision document
+
+ .../PA2/vision-document/Vision-Document.md         | 315 ++++++++++++++++++++-
+ 1 file changed, 314 insertions(+), 1 deletion(-)
+
+commit bc595c6e8a34d4fc4d36a11ef625846699c10c8c
+Author: Le Van Vi <1782006vile@gmail.com>
+Date:   2026-10-16 19:21:18 +0700
+
+    Project proposal (both pdf and md)
+
+ .../PA1/project-proposal/Project-Proposal.md       |  92 +++++++++++++++++++++
+ .../PA1/project-proposal/Project-Proposal.pdf      | Bin 0 -> 117369 bytes
+ 2 files changed, 92 insertions(+)

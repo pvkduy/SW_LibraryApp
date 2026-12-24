@@ -1,0 +1,342 @@
+================================================================================
+ShelfHelp — Git Commit History: 24125098 — Phạm Võ Khang Duy
+Course: CS300 - CSC13002 - Introduction to Software Engineering | Team: HCD (Group 7)
+Repository: https://github.com/pvkduy/SW_LibraryApp | Branch: main | HEAD: bde4260
+Git Email:   phamvokhangduy@gmail.com
+Git Aliases: Duy Pham, khangduy2209
+Commits:     19 total (16 non-merge) | 2026-10-12 to 2026-12-15
+================================================================================
+
+commit a952d5c0e0f37cdccee6d5015307ceae0c41e728
+Author: khangduy2209 <phamvokhangduy@gmail.com>
+Date:   2026-12-15 09:29:12 +0700
+
+    Save uncommitted changes
+
+ package-lock.json | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+commit 845b2584c08c1d25087dae503be28af57d949f61
+Merge: ee4f081 3638070
+Author: khangduy2209 <phamvokhangduy@gmail.com>
+Date:   2026-12-12 19:56:45 +0700
+
+    Merge branch 'main' of https://github.com/pvkduy/SW_LibraryApp
+
+commit ee4f081bf08cbcfb603ead69ba7460e871eb0c06
+Author: khangduy2209 <phamvokhangduy@gmail.com>
+Date:   2026-12-12 19:55:24 +0700
+
+    Test case 06 and debug
+
+ docs/management/PA5/ai-usage-reports/24125098.md   | 223 +++++++++++++++++++++
+ docs/management/PA5/ai-usage-reports/24125098.pdf  | Bin 0 -> 257095 bytes
+ src/e2e/uc06-catalog.spec.ts                       | 119 +++++++++++
+ src/frontend/src/app/App.jsx                       |   1 +
+ .../src/features/reader/catalog/CataloguePage.jsx  |  11 +-
+ src/supabase/seed.sql                              |  24 +++
+ 6 files changed, 377 insertions(+), 1 deletion(-)
+
+commit bba59f39503f0aa685445fb955ec3f9785c8b5f8
+Author: khangduy2209 <phamvokhangduy@gmail.com>
+Date:   2026-12-05 10:36:21 +0700
+
+    Notification + Automated email/noti jobs
+
+ src/frontend/src/app/App.jsx                       |  43 +++-
+ .../src/features/admin/components/AdminLayout.jsx  |  44 +++-
+ .../src/features/admin/components/admin.css        | 282 ++++++++++++++++++++-
+ .../admin/notifications/NotificationsPage.jsx      | 194 ++++++++++++++
+ .../features/reader/components/ReaderLayout.jsx    | 149 ++++++++++-
+ .../src/features/reader/components/reader.css      | 134 ++++++++++
+ .../src/features/reader/fines/FinesPage.jsx        |   2 +-
+ .../src/features/reader/loans/LoansPage.jsx        |   2 +-
+ .../reader/notifications/NotificationsPage.jsx     | 142 +++++++++++
+ .../reader/notifications/notifications.css         | 198 +++++++++++++++
+ .../src/features/reader/profile/ProfilePage.jsx    |   6 +-
+ .../0021_membership_sessions_and_profile.sql       |  15 +-
+ .../migrations/0022_entitlement_consistency.sql    |  11 +
+ .../migrations/0023_notifications_center_uc28.sql  |  61 +++++
+ .../0024_profile_and_fine_event_notifications.sql  | 139 ++++++++++
+ src/supabase/seed.sql                              |  45 ++++
+ 16 files changed, 1447 insertions(+), 20 deletions(-)
+
+commit b953f2b4ea2f99fe7befb3581235ce8932a8b079
+Author: khangduy2209 <phamvokhangduy@gmail.com>
+Date:   2026-12-05 03:15:38 +0700
+
+    Profile + Membership + Change Pass + Check Sessions
+
+ README.md                                          |   14 +-
+ src/frontend/.env.example                          |    2 +-
+ src/frontend/src/app/App.jsx                       |  113 +-
+ src/frontend/src/features/auth/AuthContext.jsx     |    4 +-
+ src/frontend/src/features/auth/LoginPage.jsx       |   14 +-
+ .../src/features/reader/catalog/CartProvider.jsx   |   36 +-
+ .../features/reader/catalog/CheckoutFlowPage.jsx   |    9 +-
+ .../features/reader/components/ReaderLayout.jsx    |   87 +-
+ .../src/features/reader/components/reader.css      |   64 +-
+ .../src/features/reader/fines/FinesPage.jsx        |   29 +-
+ .../src/features/reader/loans/LoansPage.jsx        |   39 +-
+ .../features/reader/membership/useEntitlements.js  |   37 +
+ .../src/features/reader/profile/ProfilePage.jsx    |  726 +++++++++
+ .../src/features/reader/profile/profile.css        | 1600 ++++++++++++++++++++
+ src/supabase/config.toml                           |   10 +-
+ src/supabase/functions/_shared/auth.ts             |   24 +
+ src/supabase/functions/list-sessions/index.ts      |   35 +
+ .../functions/purchase-membership/index.ts         |   44 +
+ .../functions/revoke-other-sessions/index.ts       |   40 +
+ src/supabase/functions/revoke-session/index.ts     |   47 +
+ .../migrations/0014_uc_alignment_fixes.sql         |   45 +-
+ .../0021_membership_sessions_and_profile.sql       |  734 +++++++++
+ .../migrations/0022_entitlement_consistency.sql    |  154 ++
+ src/supabase/seed.sql                              |    6 +
+ 24 files changed, 3723 insertions(+), 190 deletions(-)
+
+commit b7fa0d6ced807bcf2cf5f257eefbfe1eb52c96d0
+Author: khangduy2209 <phamvokhangduy@gmail.com>
+Date:   2026-11-28 22:28:16 +0700
+
+    add link demo
+
+ docs/management/PA4/demo_link.txt | 1 +
+ 1 file changed, 1 insertion(+)
+
+commit 91e4bce3d421595c1c1f28dc2c12c8d540861aef
+Merge: 347abf7 9fb2724
+Author: khangduy2209 <phamvokhangduy@gmail.com>
+Date:   2026-11-28 19:30:58 +0700
+
+    Merge branch 'main' of https://github.com/pvkduy/SW_LibraryApp
+
+commit 347abf78a433f637743a748c7272188ef974d3f9
+Author: khangduy2209 <phamvokhangduy@gmail.com>
+Date:   2026-11-28 19:29:51 +0700
+
+    solve inconsistence
+
+ docs/management/PA4/ai-usage-reports/24125098.md   |   2 +-
+ .../PA4/architecture/component/Component.md        | 220 +++++++++------------
+ .../component/mermaid/component-api-request.mmd    |  36 ++--
+ .../mermaid/component-api-scheduled-job.mmd        |   4 +-
+ .../component/mermaid/component-webapp-admin.mmd   |  23 +--
+ .../component/mermaid/component-webapp-reader.mmd  |  22 +--
+ .../PA4/architecture/container/Container.md        | 114 +++++------
+ .../container/mermaid/container-part1.mmd          |  14 +-
+ .../container/mermaid/container-part2.mmd          |  10 +-
+ .../architecture/system-context/System-Context.md  |  82 ++++----
+ .../system-context/mermaid/system-context.mmd      |  16 +-
+ docs/management/PA4/use-case/Changes.md            |   2 +
+ docs/management/PA4/use-case/UC02.md               |   2 +
+ docs/management/PA4/use-case/UC32.md               |   2 +
+ docs/management/PA4/use-case/Use-Case-Diagrams.md  |   2 +
+ docs/management/PA4/use-case/Vision-Document.md    |   2 +
+ src/speckit/specs/README.md                        |   2 +
+ src/speckit/specs/SHELFHELP_FULLSPEC.md            |   2 +
+ 18 files changed, 266 insertions(+), 291 deletions(-)
+
+commit a0be5ae99e5526cec9f129111ef87a0fb1491bc2
+Author: khangduy2209 <phamvokhangduy@gmail.com>
+Date:   2026-11-28 19:09:04 +0700
+
+    ai usage report
+
+ docs/management/PA4/ai-usage-reports/24125098.md | 60 ++++++++++++++++++++++++
+ 1 file changed, 60 insertions(+)
+
+commit 9c6a1e59d1bdc8fd7166313a285f6b718aad9224
+Merge: 6521d42 3d21c9c
+Author: khangduy2209 <phamvokhangduy@gmail.com>
+Date:   2026-11-28 18:44:14 +0700
+
+    Merge branch 'main' of https://github.com/pvkduy/SW_LibraryApp
+
+commit 6521d42254ef6dcde5b59dcc70e2df657a01c9e9
+Author: khangduy2209 <phamvokhangduy@gmail.com>
+Date:   2026-11-28 18:42:35 +0700
+
+    Fixing bugs
+
+ package-lock.json                                  |  6 ++
+ src/frontend/src/features/auth/LoginPage.jsx       |  3 +
+ .../features/reader/fines/FineCheckoutModal.jsx    | 18 +++---
+ .../src/features/reader/fines/FinesPage.jsx        |  1 +
+ src/supabase/functions/pay-reader-charges/index.ts |  6 +-
+ .../migrations/0016_receipt_payment_methods.sql    | 16 +++++
+ .../0017_reader_payment_and_renewal_rpcs.sql       | 37 +++++++++++
+ src/supabase/migrations/0018_reader_review_rpc.sql | 24 ++++++++
+ src/supabase/seed.sql                              |  5 +-
+ src/supabase/tests/circulation_test.sql            |  9 ++-
+ src/supabase/tests/reader_loans_test.sql           | 71 +++++++++++++++++++++-
+ 11 files changed, 182 insertions(+), 14 deletions(-)
+
+commit a423b36d802b582a51abb40fed898430ed3c1fe2
+Author: khangduy2209 <phamvokhangduy@gmail.com>
+Date:   2026-11-26 17:50:59 +0700
+
+    Update circulation and reader loan features
+
+ src/frontend/src/app/App.jsx                       |   10 +-
+ .../src/features/admin/books/AdminBooksPage.jsx    |  134 +-
+ .../features/admin/books/StageWriteoffModal.jsx    |   44 +-
+ .../src/features/admin/books/adminBooks.css        |   36 +-
+ .../features/admin/circulation/CirculationPage.jsx | 1107 ++++++++++++----
+ .../src/features/admin/components/AdminIcons.jsx   |   81 +-
+ .../src/features/admin/components/AdminLayout.jsx  |   63 +-
+ .../src/features/admin/components/admin.css        | 1345 ++++++++++++++++++--
+ .../features/admin/ledger/FinancialLedgerPage.jsx  |  107 +-
+ .../src/features/admin/queues/QueuesPage.jsx       |   50 +-
+ .../src/features/reader/catalog/BookDetailPage.jsx |    7 +-
+ .../features/reader/components/ReaderLayout.jsx    |    6 +-
+ .../src/features/reader/components/reader.css      |  930 ++++++++++++++
+ .../features/reader/fines/FineCheckoutModal.jsx    |   33 +-
+ .../src/features/reader/fines/FinesPage.jsx        |  250 +++-
+ .../src/features/reader/loans/BookReviewModal.jsx  |  116 --
+ .../src/features/reader/loans/BookReviewPage.jsx   |  116 ++
+ .../src/features/reader/loans/LoansPage.jsx        |  408 +++---
+ src/supabase/config.toml                           |   14 +-
+ src/supabase/functions/handover-items/index.ts     |   15 +
+ src/supabase/functions/return-loan/index.ts        |   19 +-
+ .../migrations/0006_handover_condition_media.sql   |   50 +
+ .../migrations/0007_return_condition_evidence.sql  |   39 +
+ .../migrations/0008_sync_reader_renewal_dates.sql  |   78 ++
+ .../migrations/0009_reader_review_headline.sql     |   73 ++
+ src/supabase/seed.sql                              |    8 +-
+ 26 files changed, 4134 insertions(+), 1005 deletions(-)
+
+commit aa11bcbd208ac4e1725e64ab72f721b1535f3cf6
+Author: khangduy2209 <phamvokhangduy@gmail.com>
+Date:   2026-11-21 16:28:40 +0700
+
+    upgrade reader screen, loan management,reservation and notification in both modes
+
+ package-lock.json                                  |   6 +
+ src/frontend/src/app/App.jsx                       | 127 ++++-----
+ .../features/admin/ledger/FinancialLedgerPage.jsx  | 294 +++++++++++++++++++++
+ .../features/reader/components/ReaderLayout.jsx    |  77 ++++++
+ .../src/features/reader/components/reader.css      | 279 +++++++++++++++++++
+ .../features/reader/fines/FineCheckoutModal.jsx    | 114 ++++++++
+ .../src/features/reader/fines/FinesPage.jsx        | 240 +++++++++++++++++
+ .../src/features/reader/loans/BookReviewModal.jsx  | 116 ++++++++
+ .../src/features/reader/loans/LoansPage.jsx        | 291 ++++++++++++++++++++
+ .../reader/reservations/ReservationsPage.jsx       | 177 +++++++++++++
+ .../migrations/0004_reader_loans_fines_reviews.sql | 247 +++++++++++++++++
+ src/supabase/tests/reader_loans_test.sql           |  38 +++
+ 12 files changed, 1945 insertions(+), 61 deletions(-)
+
+commit 88f4390ebe526985edf15845add5b00d3009f48c
+Author: khangduy2209 <phamvokhangduy@gmail.com>
+Date:   2026-11-14 23:11:13 +0700
+
+    revise project plan
+
+ docs/management/PA3/Changes.md                   |  61 +++++
+ docs/management/PA3/ai-usage-reports/24125098.md |  71 +++++
+ docs/management/PA3/project-plan/Changes.md      |  75 +++++
+ docs/management/PA3/project-plan/Project-Plan.md | 332 +++++++++++++++++++++++
+ 4 files changed, 539 insertions(+)
+
+commit d24831dc89864a0e64bc4a7cfded7d0975fdc292
+Author: khangduy2209 <phamvokhangduy@gmail.com>
+Date:   2026-11-08 21:53:05 +0700
+
+    push draft for user case specification
+
+ docs/management/PA3/UseCase/UC05.md | 187 ++++++++++++++++++++++++++++
+ docs/management/PA3/UseCase/UC06.md | 199 +++++++++++++++++++++++++++++
+ docs/management/PA3/UseCase/UC07.md | 169 +++++++++++++++++++++++++
+ docs/management/PA3/UseCase/UC08.md | 182 +++++++++++++++++++++++++++
+ docs/management/PA3/UseCase/UC09.md | 201 ++++++++++++++++++++++++++++++
+ docs/management/PA3/UseCase/UC10.md | 240 +++++++++++++++++++++++++++++++++++
+ docs/management/PA3/UseCase/UC11.md | 209 +++++++++++++++++++++++++++++++
+ docs/management/PA3/UseCase/UC12.md | 209 +++++++++++++++++++++++++++++++
+ docs/management/PA3/UseCase/UC13.md | 221 +++++++++++++++++++++++++++++++++
+ docs/management/PA3/UseCase/UC14.md | 222 +++++++++++++++++++++++++++++++++
+ docs/management/PA3/UseCase/UC15.md | 190 ++++++++++++++++++++++++++++
+ docs/management/PA3/UseCase/UC16.md | 217 ++++++++++++++++++++++++++++++++
+ docs/management/PA3/UseCase/UC17.md | 211 +++++++++++++++++++++++++++++++
+ docs/management/PA3/UseCase/UC18.md | 231 ++++++++++++++++++++++++++++++++++
+ docs/management/PA3/UseCase/UC19.md | 206 ++++++++++++++++++++++++++++++
+ docs/management/PA3/UseCase/UC20.md | 205 ++++++++++++++++++++++++++++++
+ docs/management/PA3/UseCase/UC21.md | 241 ++++++++++++++++++++++++++++++++++++
+ docs/management/PA3/UseCase/UC22.md | 205 ++++++++++++++++++++++++++++++
+ docs/management/PA3/UseCase/UC23.md | 217 ++++++++++++++++++++++++++++++++
+ docs/management/PA3/UseCase/UC24.md | 203 ++++++++++++++++++++++++++++++
+ docs/management/PA3/UseCase/UC25.md | 213 +++++++++++++++++++++++++++++++
+ docs/management/PA3/UseCase/UC26.md | 202 ++++++++++++++++++++++++++++++
+ docs/management/PA3/UseCase/UC27.md | 192 ++++++++++++++++++++++++++++
+ docs/management/PA3/UseCase/UC28.md | 190 ++++++++++++++++++++++++++++
+ docs/management/PA3/UseCase/UC29.md | 202 ++++++++++++++++++++++++++++++
+ docs/management/PA3/UseCase/UC30.md | 199 +++++++++++++++++++++++++++++
+ docs/management/PA3/UseCase/UC31.md | 238 +++++++++++++++++++++++++++++++++++
+ docs/management/PA3/UseCase/UC32.md | 218 ++++++++++++++++++++++++++++++++
+ 28 files changed, 5819 insertions(+)
+
+commit c674ed68de690aee031c787034b23078bf2ad414
+Author: khangduy2209 <phamvokhangduy@gmail.com>
+Date:   2026-10-31 22:24:07 +0700
+
+    add ai-usage report and speckit training
+
+ docs/management/PA2/ai-usage-reports/24125098.md  |  81 ++++++++++++++++++++++
+ docs/management/PA2/speckit-training/24125098.png | Bin 0 -> 267613 bytes
+ 2 files changed, 81 insertions(+)
+
+commit fe26ebb3690aea417d836cdeb45b389fff700c72
+Author: khangduy2209 <phamvokhangduy@gmail.com>
+Date:   2026-10-29 14:12:57 +0700
+
+    add project plan
+
+ docs/management/PA2/project-plan/Project-Plan.md   | 378 +++++++++++++++++++++
+ docs/management/PA2/project-plan/Project-Plan.pdf  | Bin 0 -> 425819 bytes
+ .../Vision-Document.md}                            |   0
+ .../PA2/vision-document/Vision-Document.pdf        | Bin 0 -> 95455 bytes
+ 4 files changed, 378 insertions(+)
+
+commit 2ee7ff54b26947ba0a646a66fba14caa551769cd
+Author: khangduy2209 <phamvokhangduy@gmail.com>
+Date:   2026-10-12 16:05:04 +0700
+
+    project setup
+
+ .gitignore                           |   24 +
+ README.md                            |  132 +-
+ backend/.env.example                 |   15 +
+ backend/.gitignore                   |   13 +
+ backend/app/__init__.py              |   28 +
+ backend/app/auth.py                  |   25 +
+ backend/app/config.py                |   20 +
+ backend/app/firebase.py              |   39 +
+ backend/app/routes/__init__.py       |    0
+ backend/app/routes/auth.py           |   41 +
+ backend/app/routes/books.py          |   67 +
+ backend/app/routes/health.py         |    8 +
+ backend/requirements.txt             |    5 +
+ backend/run.py                       |    7 +
+ firebase/firestore.rules             |   29 +
+ frontend/.env.example                |   12 +
+ frontend/.gitignore                  |   24 +
+ frontend/.oxlintrc.json              |    8 +
+ frontend/index.html                  |   13 +
+ frontend/package-lock.json           | 2344 ++++++++++++++++++++++++++++++++++
+ frontend/package.json                |   24 +
+ frontend/public/favicon.svg          |    1 +
+ frontend/src/App.css                 |   48 +
+ frontend/src/App.jsx                 |   50 +
+ frontend/src/context/AuthContext.jsx |   47 +
+ frontend/src/index.css               |    9 +
+ frontend/src/main.jsx                |   13 +
+ frontend/src/services/api.js         |   28 +
+ frontend/src/services/firebase.js    |   25 +
+ frontend/vite.config.js              |    7 +
+ 30 files changed, 3105 insertions(+), 1 deletion(-)
+
+commit e9be04cdca825bd85d22cc1a505063b1b9e42936
+Author: Duy Pham <phamvokhangduy@gmail.com>
+Date:   2026-10-12 14:28:26 +0700
+
+    Initial commit
+
+ README.md | 1 +
+ 1 file changed, 1 insertion(+)

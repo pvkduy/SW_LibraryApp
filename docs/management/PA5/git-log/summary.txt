@@ -1,0 +1,17 @@
+================================================================================
+ShelfHelp: Smart Library Management System — Git Commit Summary (PA1–PA5)
+Course: CS300 - CSC13002 - Introduction to Software Engineering
+Team: HCD (Group 7) | Repository: https://github.com/pvkduy/SW_LibraryApp
+Branch: main | HEAD: bde4260 | Total Commits: 201
+Period: 2026-10-12 14:28:26 +0700  -->  2026-12-23 23:48:08 +0700
+================================================================================
+
+Student ID   Full Name               Commits  Non-Merge Date Range               File
+--------------------------------------------------------------------------------------------
+24125050     Lê Văn Vĩ                    35         28 2026-10-16 .. 2026-12-22 24125050.txt
+24125060     Nguyễn Anh Khôi             102         94 2026-10-16 .. 2026-12-23 24125060.txt
+24125098     Phạm Võ Khang Duy            19         16 2026-10-12 .. 2026-12-15 24125098.txt
+24125103     Nguyễn Minh Phú              19         15 2026-10-16 .. 2026-12-16 24125103.txt
+24125105     Lê Minh Thuận                26         23 2026-10-16 .. 2026-12-12 24125105.txt
+--------------------------------------------------------------------------------------------
+TOTAL                                    201        176
