@@ -58,6 +58,9 @@ export function BookDetailPage({
   const [book, setBook] = useState(() => initialDetail?.book ?? null)
   const [copies, setCopies] = useState(() => initialDetail?.copies ?? [])
   const [reviews, setReviews] = useState(() => initialDetail?.reviews ?? [])
+  const [reviewsTotalCount, setReviewsTotalCount] = useState(
+    () => initialDetail?.reviewsTotalCount ?? initialDetail?.reviews?.length ?? 0,
+  )
   const [myReservations, setMyReservations] = useState(() => initialDetail?.myReservations ?? [])
   const [loading, setLoading] = useState(() => !initialDetail)
   const [notFound, setNotFound] = useState(false)
@@ -115,7 +118,7 @@ export function BookDetailPage({
       }
       setBook(bookRow)
 
-      const [{ data: copyRows }, { data: reviewRows }, { data: myResRows }] = await Promise.all([
+      const [{ data: copyRows }, { data: reviewRows, count: reviewCountExact }, { data: myResRows }] = await Promise.all([
         supabase
           .from('copies')
           .select('id, barcode, status, shelf_location, condition, held_until')
@@ -124,10 +127,10 @@ export function BookDetailPage({
           .order('barcode', { ascending: true }),
         supabase
           .from('book_reviews')
-          .select('id, rating, headline, comment, created_at, profiles ( full_name )')
+          .select('id, rating, headline, comment, created_at, profiles ( full_name )', { count: 'exact' })
           .eq('book_id', bookId)
           .order('created_at', { ascending: false })
-          .limit(20),
+          .limit(100),
         profileId
           ? supabase
               .from('reservations')
@@ -155,13 +158,16 @@ export function BookDetailPage({
           : firstAvail?.id ?? null,
       )
       const nextReviews = reviewRows || []
+      const nextReviewsTotal = typeof reviewCountExact === 'number' ? reviewCountExact : nextReviews.length
       const nextMyRes = myResRows || []
       setReviews(nextReviews)
+      setReviewsTotalCount(nextReviewsTotal)
       setMyReservations(nextMyRes)
       setCachedView(detailCacheKey, {
         book: bookRow,
         copies: activeCopies,
         reviews: nextReviews,
+        reviewsTotalCount: nextReviewsTotal,
         myReservations: nextMyRes,
       })
     } catch {
@@ -429,6 +435,22 @@ export function BookDetailPage({
     }
   }
 
+  // Derive rating stats strictly from actual book_reviews rows so titles
+  // with zero reviews never display stale or placeholder rating totals.
+  const reviewCount = reviews.length === 0 ? 0 : Math.max(reviews.length, reviewsTotalCount)
+  const reviewAvg = useMemo(() => {
+    if (reviewCount === 0 || reviews.length === 0) return null
+    if (reviews.length >= reviewCount) {
+      const total = reviews.reduce((sum, r) => sum + Number(r.rating || 0), 0)
+      return total / reviews.length
+    }
+    const persistedAvg = Number(book?.rating_avg || 0)
+    if (persistedAvg > 0) return persistedAvg
+    const total = reviews.reduce((sum, r) => sum + Number(r.rating || 0), 0)
+    return total / reviews.length
+  }, [reviews, reviewCount, book?.rating_avg])
+  const hasReviews = reviewCount > 0 && reviewAvg !== null
+
   // Review distribution percentages (5..1)
   const ratingDistribution = useMemo(() => {
     if (reviews.length === 0) {
@@ -566,13 +588,18 @@ export function BookDetailPage({
                   {book.year ? `(${book.year})` : ''}
                 </p>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px' }}>
-                  <StarIcon size={15} />
-                  <strong>
-                    {Number(book.rating_count ?? reviews.length) > 0 && Number(book.rating_avg || 0) > 0
-                      ? Number(book.rating_avg).toFixed(1)
-                      : '—'}
-                  </strong>
-                  <span style={{ color: '#82786e' }}>({book.rating_count ?? reviews.length})</span>
+                  {hasReviews ? (
+                    <>
+                      <StarIcon size={15} filled />
+                      <strong>{reviewAvg.toFixed(1)}</strong>
+                      <span style={{ color: '#82786e' }}>({reviewCount})</span>
+                    </>
+                  ) : (
+                    <>
+                      <StarIcon size={15} filled={false} color="#b5aaa0" />
+                      <span style={{ color: '#82786e' }}>No ratings yet</span>
+                    </>
+                  )}
                   {book.collection === 'premium' && (
                     <span
                       style={{
@@ -812,7 +839,7 @@ export function BookDetailPage({
 
                   return (
                     <div key={copy.id} className="sh-copy-row">
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0, flex: 1 }}>
                         <span className="sh-copy-index">#{index + 1}</span>
                         <div style={{ minWidth: 0 }}>
                           <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#241e19' }}>
@@ -836,92 +863,142 @@ export function BookDetailPage({
             <section className="sh-card">
               <div className="sh-card-head">
                 <h4>Reader Reviews</h4>
+                <span style={{ fontSize: '12px', color: '#82786e' }}>
+                  {reviewCount === 1 ? '1 review' : `${reviewCount} reviews`}
+                </span>
               </div>
-              <div className="sh-review-summary">
-                <div className="sh-review-score">
-                  <strong>
-                    {Number(book.rating_count ?? reviews.length) > 0 && Number(book.rating_avg || 0) > 0
-                      ? Number(book.rating_avg).toFixed(1)
-                      : '—'}
-                  </strong>
-                  <div style={{ display: 'flex', justifyContent: 'center', gap: '2px', margin: '4px 0' }}>
+
+              {!hasReviews ? (
+                <div
+                  style={{
+                    textAlign: 'center',
+                    padding: '18px 12px',
+                    borderRadius: '12px',
+                    background: '#faf8f5',
+                    border: '1px dashed #e3d9cb',
+                  }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'center', gap: '3px', marginBottom: '6px' }}>
                     {[1, 2, 3, 4, 5].map((s) => (
-                      <StarIcon key={s} size={11} />
+                      <StarIcon key={s} size={14} filled={false} color="#cfc5b9" />
                     ))}
                   </div>
-                  <small style={{ fontSize: '11px', color: '#82786e' }}>
-                    {book.rating_count ?? reviews.length} reviews
-                  </small>
+                  <p style={{ margin: '0 0 4px', fontSize: '13.5px', fontWeight: 600, color: '#3b332c' }}>
+                    No reader reviews yet for this title.
+                  </p>
+                  <p style={{ margin: 0, fontSize: '12px', color: '#82786e' }}>
+                    Borrow and return this book to be the first to leave a rating and review.
+                  </p>
                 </div>
-
-                <div className="sh-review-bars">
-                  {ratingDistribution.map((row) => (
-                    <div key={row.star} className="sh-review-bar-row">
-                      <span style={{ width: '18px' }}>{row.star}★</span>
-                      <div className="sh-review-bar-track">
-                        <div className="sh-review-bar-fill" style={{ width: `${row.pct}%` }} />
-                      </div>
-                      <span style={{ width: '32px', textAlign: 'right' }}>{row.pct}%</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {reviews.length === 0 ? (
-                <p style={{ margin: 0, fontSize: '13px', color: '#7c736a', textAlign: 'center', padding: '10px 0' }}>
-                  No reader reviews yet for this title.
-                </p>
               ) : (
-                reviews.map((rev) => {
-                  const name = rev.profiles?.full_name || 'ShelfHelp Reader'
-                  return (
-                    <div
-                      key={rev.id}
-                      style={{
-                        background: '#faf8f5',
-                        border: '1px solid #ede6db',
-                        borderRadius: '12px',
-                        padding: '12px',
-                        marginBottom: '8px',
-                      }}
-                    >
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <span
-                            style={{
-                              width: '24px',
-                              height: '24px',
-                              borderRadius: '50%',
-                              background: '#6e472a',
-                              color: '#fff',
-                              fontSize: '11px',
-                              fontWeight: 700,
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                            }}
-                          >
-                            {name[0]}
-                          </span>
-                          <strong style={{ fontSize: '13px' }}>{name}</strong>
-                        </div>
-                        <span style={{ fontSize: '11.5px', color: '#d9822b' }}>
-                          {'★'.repeat(rev.rating)}
-                        </span>
+                <>
+                  <div className="sh-review-summary">
+                    <div className="sh-review-score">
+                      <strong>{reviewAvg.toFixed(1)}</strong>
+                      <div style={{ display: 'flex', justifyContent: 'center', gap: '2px', margin: '4px 0' }}>
+                        {[1, 2, 3, 4, 5].map((s) => {
+                          const filled = s <= Math.round(reviewAvg)
+                          return (
+                            <StarIcon
+                              key={s}
+                              size={12}
+                              filled={filled}
+                              color={filled ? '#d9822b' : '#cfc5b9'}
+                            />
+                          )
+                        })}
                       </div>
-                      {rev.headline && (
-                        <strong style={{ display: 'block', margin: '2px 0 4px', fontSize: '13px', color: '#241e19' }}>
-                          {rev.headline}
-                        </strong>
-                      )}
-                      {rev.comment && (
-                        <p style={{ margin: 0, fontSize: '12.5px', color: '#5b524a', lineHeight: 1.45 }}>
-                          &ldquo;{rev.comment}&rdquo;
-                        </p>
-                      )}
+                      <small style={{ fontSize: '11px', color: '#82786e' }}>
+                        {reviewCount === 1 ? '1 review' : `${reviewCount} reviews`}
+                      </small>
                     </div>
-                  )
-                })
+
+                    <div className="sh-review-bars">
+                      {ratingDistribution.map((row) => (
+                        <div key={row.star} className="sh-review-bar-row">
+                          <span style={{ width: '18px' }}>{row.star}★</span>
+                          <div className="sh-review-bar-track">
+                            <div className="sh-review-bar-fill" style={{ width: `${row.pct}%` }} />
+                          </div>
+                          <span style={{ width: '32px', textAlign: 'right' }}>{row.pct}%</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {reviews.map((rev) => {
+                    const name = rev.profiles?.full_name || 'ShelfHelp Reader'
+                    const revRating = Math.max(0, Math.min(5, Number(rev.rating || 0)))
+                    return (
+                      <div
+                        key={rev.id}
+                        style={{
+                          background: '#faf8f5',
+                          border: '1px solid #ede6db',
+                          borderRadius: '12px',
+                          padding: '12px',
+                          marginBottom: '8px',
+                        }}
+                      >
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
+                            <span
+                              style={{
+                                width: '24px',
+                                height: '24px',
+                                borderRadius: '50%',
+                                background: '#6e472a',
+                                color: '#fff',
+                                fontSize: '11px',
+                                fontWeight: 700,
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                flexShrink: 0,
+                              }}
+                            >
+                              {name[0]}
+                            </span>
+                            <div style={{ minWidth: 0 }}>
+                              <strong style={{ display: 'block', fontSize: '13px', lineHeight: 1.25 }}>{name}</strong>
+                              {rev.created_at && (
+                                <span style={{ fontSize: '11px', color: '#8c8277' }}>
+                                  {formatDate(rev.created_at)}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                          <div
+                            aria-label={`Rated ${revRating} out of 5 stars`}
+                            style={{ display: 'inline-flex', alignItems: 'center', gap: '2px', flexShrink: 0 }}
+                          >
+                            {[1, 2, 3, 4, 5].map((s) => {
+                              const filled = s <= revRating
+                              return (
+                                <StarIcon
+                                  key={s}
+                                  size={11}
+                                  filled={filled}
+                                  color={filled ? '#d9822b' : '#cfc5b9'}
+                                />
+                              )
+                            })}
+                          </div>
+                        </div>
+                        {rev.headline && (
+                          <strong style={{ display: 'block', margin: '4px 0 4px', fontSize: '13px', color: '#241e19' }}>
+                            {rev.headline}
+                          </strong>
+                        )}
+                        {rev.comment && (
+                          <p style={{ margin: 0, fontSize: '12.5px', color: '#5b524a', lineHeight: 1.45 }}>
+                            &ldquo;{rev.comment}&rdquo;
+                          </p>
+                        )}
+                      </div>
+                    )
+                  })}
+                </>
               )}
             </section>
 

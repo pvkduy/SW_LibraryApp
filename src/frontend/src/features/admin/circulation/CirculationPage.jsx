@@ -2807,6 +2807,8 @@ export function CirculationPage({ profile, onOpenBooksHistory, onOpenBooksCopies
               }}
               style={{
                 width: '100%',
+                maxWidth: '100%',
+                maxHeight: '240px',
                 padding: '8px',
                 borderRadius: '6px',
                 border: lostError && !lostReason.trim() ? '1px solid var(--error-red-border)' : '1px solid #dcd3c5',
@@ -2814,6 +2816,7 @@ export function CirculationPage({ profile, onOpenBooksHistory, onOpenBooksCopies
                 fontSize: '13px',
                 boxSizing: 'border-box',
                 fontFamily: 'inherit',
+                resize: 'vertical',
                 marginBottom: '14px',
               }}
             />
