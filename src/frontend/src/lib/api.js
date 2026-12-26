@@ -19,9 +19,18 @@ export async function invokeFunction(name, body = {}) {
     }
     const reason = payload?.error?.reason ?? 'INTERNAL'
     const message = payload?.error?.message ?? error.message ?? 'Request failed'
+    const status = error.context?.status ?? null
+    if (
+      status === 401 &&
+      reason === 'UNAUTHENTICATED' &&
+      name !== 'sign-in' &&
+      typeof window !== 'undefined'
+    ) {
+      window.dispatchEvent(new CustomEvent('shelfhelp:auth-check'))
+    }
     const err = new Error(message)
     err.reason = reason
-    err.status = error.context?.status ?? null
+    err.status = status
     err.details = payload?.error?.details ?? null
     throw err
   }

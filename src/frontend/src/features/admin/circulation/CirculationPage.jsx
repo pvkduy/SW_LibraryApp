@@ -109,9 +109,17 @@ export function CirculationPage({ profile, onOpenBooksHistory, onOpenBooksCopies
   const [selectedCharge, setSelectedCharge] = useState(null)
   const [checkedHandoverIds, setCheckedHandoverIds] = useState(() => new Set())
   const [loadError, setLoadError] = useState(null)
+  const canUseHandoverTab = Boolean(
+    selectedItem && ['ready_for_pickup', 'awaiting_payment'].includes(selectedItem.status),
+  )
+  const canUseReturnTab = !selectedItem || ['borrowed', 'overdue', 'lost', 'returned'].includes(selectedItem.status)
+  const effectiveDrawerMode =
+    drawerMode === 'handover' && selectedItem && !canUseHandoverTab && canUseReturnTab
+      ? 'return'
+      : drawerMode
   const mainTabsSlider = useSlidingIndicator(mainTab, String(charges.length))
   const drawerTabsSlider = useSlidingIndicator(
-    drawerMode,
+    effectiveDrawerMode,
     `${mainTab}:${Boolean(selectedItem || returnWorkstationOpen)}`,
   )
 
@@ -197,8 +205,10 @@ export function CirculationPage({ profile, onOpenBooksHistory, onOpenBooksCopies
 
       setCharges(safeCharges)
       setSelectedCharge((prev) => safeCharges.find((charge) => charge.id === prev?.id) || null)
+      return safeItems
     } catch (err) {
       setLoadError(err?.message || 'Failed to load circulation records.')
+      return []
     } finally {
       setLoading(false)
     }
@@ -332,10 +342,6 @@ export function CirculationPage({ profile, onOpenBooksHistory, onOpenBooksCopies
     (!handoverNeedsBarcodeVerify || handoverBarcodeVerified) &&
     handoverFeeValid,
   )
-  const canUseHandoverTab = Boolean(
-    selectedItem && ['ready_for_pickup', 'awaiting_payment'].includes(selectedItem.status),
-  )
-  const canUseReturnTab = !selectedItem || ['borrowed', 'overdue', 'lost', 'returned'].includes(selectedItem.status)
 
   // Return fine & damage calculations (UC-21 §2.2.1, §2.2.2, §3.2)
   const selectedItemCharges = charges.filter((charge) => charge.loan_items?.id === selectedItem?.id)
@@ -423,6 +429,17 @@ export function CirculationPage({ profile, onOpenBooksHistory, onOpenBooksCopies
     setCorrectConditionReason('')
     setCorrectConditionAttested(false)
     setCorrectConditionError('')
+  }
+
+  const switchDrawerToReturnIfBorrowed = (refreshedItems, targetId) => {
+    if (!targetId) return
+    const updatedItem = refreshedItems.find((item) => item.id === targetId)
+    if (updatedItem && ['borrowed', 'overdue', 'lost', 'returned'].includes(updatedItem.status)) {
+      resetReturnForm(updatedItem)
+      setDrawerMode('return')
+      setReturnWorkstationOpen(true)
+      setReturnBarcode(updatedItem.status === 'returned' ? '' : (updatedItem.copies?.barcode || ''))
+    }
   }
 
   const openQuickReturnWorkstation = () => {
@@ -695,7 +712,8 @@ export function CirculationPage({ profile, onOpenBooksHistory, onOpenBooksCopies
       clearHandoverMedia()
       setHandoverScanBarcode('')
       setHandoverNotes('')
-      await loadData()
+      const refreshedItems = await loadData()
+      switchDrawerToReturnIfBorrowed(refreshedItems, selectedItem.id)
     } catch (err) {
       // Always clean up uploaded evidence files if handover did not commit
       if (uploadedPaths.length) {
@@ -744,7 +762,8 @@ export function CirculationPage({ profile, onOpenBooksHistory, onOpenBooksCopies
           message: `Completed ${succeeded}/${ids.length} item(s). Errors: ${errors.join(' · ')}`,
         })
       }
-      await loadData()
+      const refreshedItems = await loadData()
+      switchDrawerToReturnIfBorrowed(refreshedItems, selectedItem?.id)
     } finally {
       setActionLoading(false)
     }
@@ -1372,7 +1391,7 @@ export function CirculationPage({ profile, onOpenBooksHistory, onOpenBooksCopies
                     <span className="admin-drawer-tab-thumb" ref={drawerTabsSlider.indicatorRef} aria-hidden="true" />
                     <button
                       type="button"
-                      className={`admin-drawer-tab-btn ${drawerMode === 'handover' ? 'active' : ''}`}
+                      className={`admin-drawer-tab-btn ${effectiveDrawerMode === 'handover' ? 'active' : ''}`}
                       disabled={!canUseHandoverTab}
                       title={!canUseHandoverTab ? 'Select a Ready for Pickup or Awaiting Payment request to hand over' : undefined}
                       onClick={() => setDrawerMode('handover')}
@@ -1381,7 +1400,7 @@ export function CirculationPage({ profile, onOpenBooksHistory, onOpenBooksCopies
                     </button>
                     <button
                       type="button"
-                      className={`admin-drawer-tab-btn ${drawerMode === 'return' ? 'active' : ''}`}
+                      className={`admin-drawer-tab-btn ${effectiveDrawerMode === 'return' ? 'active' : ''}`}
                       disabled={!canUseReturnTab}
                       title={!canUseReturnTab ? 'Return applies to borrowed, overdue, lost, or returned loans' : undefined}
                       onClick={() => {
@@ -1421,7 +1440,7 @@ export function CirculationPage({ profile, onOpenBooksHistory, onOpenBooksCopies
                 {/* ----------------------------------------------------------- */}
                 {/* DRAWER VIEW A: HANDOVER (UC-20)                             */}
                 {/* ----------------------------------------------------------- */}
-                {drawerMode === 'handover' && selectedItem && (
+                {effectiveDrawerMode === 'handover' && selectedItem && (
                   <>
                     <div className="admin-patron-heading">
                       <div className="admin-patron-heading-top">
@@ -1731,7 +1750,7 @@ export function CirculationPage({ profile, onOpenBooksHistory, onOpenBooksCopies
                 {/* ----------------------------------------------------------- */}
                 {/* DRAWER VIEW B: RETURN & LOST FLOW (UC-21 / FR-CIRC-05)      */}
                 {/* ----------------------------------------------------------- */}
-                {drawerMode === 'return' && isCompletedReturnItem && (
+                {effectiveDrawerMode === 'return' && isCompletedReturnItem && (
                   <>
                     <div className="admin-patron-heading">
                       <div className="admin-patron-heading-top">
@@ -1845,7 +1864,7 @@ export function CirculationPage({ profile, onOpenBooksHistory, onOpenBooksCopies
                   </>
                 )}
 
-                {drawerMode === 'return' && !isCompletedReturnItem && (
+                {effectiveDrawerMode === 'return' && !isCompletedReturnItem && (
                   <>
                     <div className="admin-patron-heading">
                       <div className="admin-patron-heading-top">

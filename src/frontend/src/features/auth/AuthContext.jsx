@@ -1,11 +1,35 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
-import { clearPersistedAuthFlag, setAuthPersistence, supabase } from '../../lib/supabase'
+import {
+  clearLocalTabSessionStorage,
+  clearPersistedAuthFlag,
+  extractJwtSessionId,
+  setAuthPersistence,
+  subscribeSessionRevocation,
+  supabase,
+} from '../../lib/supabase'
 import { api } from '../../lib/api'
 import { clearViewCache } from '../../lib/viewCache'
 
 const AuthContext = createContext(null)
 const PROFILE_SELECT =
   'id, role, status, full_name, email, student_id, faculty, phone, avatar_path, debt_outstanding, active_items, reservation_strikes, reservation_ban_until, updated_at'
+const SESSION_CHECK_INTERVAL_MS = 10_000
+
+function isRevokedOrInvalidSessionError(error) {
+  if (!error) return false
+  if (error.name === 'AuthSessionMissingError') return true
+  const code = String(error.code || '')
+  if (
+    code === 'session_not_found' ||
+    code === 'session_expired' ||
+    code === 'bad_jwt' ||
+    code === 'user_not_found' ||
+    code === 'user_banned'
+  ) {
+    return true
+  }
+  return error.status === 401 || error.status === 403
+}
 
 async function fetchProfileById(uid) {
   try {
@@ -36,6 +60,8 @@ export function AuthProvider({ children }) {
   const authReqIdRef = useRef(0)
   const currentUidRef = useRef(null)
   const inFlightRef = useRef(null)
+  const signingOutRef = useRef(false)
+  const checkingServerSessionRef = useRef(false)
 
   // Commit session and profile atomically so role-based routing never flashes Reader mode for admins
   const applySession = useCallback(async (nextSession, { forceProfileFetch = false } = {}) => {
@@ -89,6 +115,38 @@ export function AuthProvider({ children }) {
     return entry.promise
   }, [])
 
+  const evictRevokedLocalSession = useCallback(() => {
+    clearLocalTabSessionStorage()
+    clearPersistedAuthFlag()
+    setIsPasswordRecovery(false)
+    applySession(null)
+  }, [applySession])
+
+  const verifyServerSessionAlive = useCallback(async () => {
+    if (signingOutRef.current || checkingServerSessionRef.current) return
+    if (!currentUidRef.current) return
+    checkingServerSessionRef.current = true
+    try {
+      const { data } = await supabase.auth.getSession()
+      const localSession = data?.session ?? null
+      if (!localSession?.access_token) {
+        if (mountedRef.current && currentUidRef.current) {
+          evictRevokedLocalSession()
+        }
+        return
+      }
+      const { error } = await supabase.auth.getUser(localSession.access_token)
+      if (!mountedRef.current) return
+      if (isRevokedOrInvalidSessionError(error)) {
+        evictRevokedLocalSession()
+      }
+    } catch {
+      // Ignore transient network errors so offline blips do not sign users out
+    } finally {
+      checkingServerSessionRef.current = false
+    }
+  }, [evictRevokedLocalSession])
+
   // Listen for session and auth changes
   useEffect(() => {
     mountedRef.current = true
@@ -110,14 +168,50 @@ export function AuthProvider({ children }) {
         return
       }
       if (event === 'SIGNED_OUT' || !nextSession?.user) {
-        clearPersistedAuthFlag()
-        setIsPasswordRecovery(false)
-        applySession(null)
+        if (signingOutRef.current) {
+          clearPersistedAuthFlag()
+          setIsPasswordRecovery(false)
+          applySession(null)
+          return
+        }
+        // A SIGNED_OUT event can arrive via BroadcastChannel from another tab holding
+        // a different session. Verify this tab's own stored session before signing out.
+        setTimeout(async () => {
+          if (!active) return
+          try {
+            const { data } = await supabase.auth.getSession()
+            const ownSession = data?.session ?? null
+            if (!ownSession?.access_token) {
+              clearPersistedAuthFlag()
+              setIsPasswordRecovery(false)
+              applySession(null)
+              return
+            }
+            const { error } = await supabase.auth.getUser(ownSession.access_token)
+            if (!active) return
+            if (isRevokedOrInvalidSessionError(error)) {
+              evictRevokedLocalSession()
+            } else {
+              applySession(ownSession)
+            }
+          } catch {
+            if (active) applySession(null)
+          }
+        }, 0)
         return
       }
-      // Defer async Supabase query off the synchronous onAuthStateChange callback to avoid auth-lock deadlocks
-      setTimeout(() => {
-        if (active) applySession(nextSession)
+      // Defer async Supabase query off the synchronous onAuthStateChange callback to avoid auth-lock deadlocks.
+      // Always read this tab's own stored session so cross-tab SIGNED_IN broadcasts from a different
+      // tab/session do not overwrite this tab's active session identity.
+      setTimeout(async () => {
+        if (!active) return
+        try {
+          const { data } = await supabase.auth.getSession()
+          if (!active) return
+          applySession(data?.session ?? nextSession)
+        } catch {
+          if (active) applySession(nextSession)
+        }
       }, 0)
     })
 
@@ -127,7 +221,60 @@ export function AuthProvider({ children }) {
       inFlightRef.current = null
       subscription.unsubscribe()
     }
-  }, [applySession])
+  }, [applySession, evictRevokedLocalSession])
+
+  // Watch for remote session revocation (both instant same-browser BroadcastChannel and cross-device server checks)
+  useEffect(() => {
+    if (!session?.access_token || isPasswordRecovery) return undefined
+
+    const unsubscribeRevocation = subscribeSessionRevocation(async (msg) => {
+      if (!msg || signingOutRef.current) return
+      const { data } = await supabase.auth.getSession()
+      const activeToken = data?.session?.access_token || session?.access_token
+      const mySessionId = extractJwtSessionId(activeToken)
+      if (!mySessionId) return
+
+      if (msg.type === 'revoke-one' && msg.sessionId === mySessionId) {
+        evictRevokedLocalSession()
+      } else if (
+        msg.type === 'revoke-others' &&
+        msg.exceptSessionId &&
+        msg.exceptSessionId !== mySessionId
+      ) {
+        evictRevokedLocalSession()
+      }
+    })
+
+    const onWindowFocus = () => {
+      verifyServerSessionAlive()
+    }
+    const onVisibilityChange = () => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
+        verifyServerSessionAlive()
+      }
+    }
+    const onAuthCheck = () => {
+      verifyServerSessionAlive()
+    }
+
+    window.addEventListener('focus', onWindowFocus)
+    document.addEventListener('visibilitychange', onVisibilityChange)
+    window.addEventListener('shelfhelp:auth-check', onAuthCheck)
+
+    const timer = window.setInterval(() => {
+      if (typeof document === 'undefined' || document.visibilityState === 'visible') {
+        verifyServerSessionAlive()
+      }
+    }, SESSION_CHECK_INTERVAL_MS)
+
+    return () => {
+      unsubscribeRevocation()
+      window.removeEventListener('focus', onWindowFocus)
+      document.removeEventListener('visibilitychange', onVisibilityChange)
+      window.removeEventListener('shelfhelp:auth-check', onAuthCheck)
+      window.clearInterval(timer)
+    }
+  }, [session?.access_token, isPasswordRecovery, evictRevokedLocalSession, verifyServerSessionAlive])
 
   const refreshProfile = async () => {
     const uid = session?.user?.id || currentUidRef.current
@@ -202,18 +349,25 @@ export function AuthProvider({ children }) {
 
   const clearPasswordRecovery = () => setIsPasswordRecovery(false)
 
-  // Sign out (FR-AUTH-03, UC-02 §2.2.1)
+  // Sign out ONLY this device's session (`scope: 'local'`) so other signed-in devices stay active
+  // unless explicitly revoked from Active Sessions (FR-AUTH-03, UC-02 §2.2.1, UC-32).
   const logout = async () => {
+    signingOutRef.current = true
     authReqIdRef.current += 1
     inFlightRef.current = null
     currentUidRef.current = null
     clearViewCache()
-    await supabase.auth.signOut()
-    clearPersistedAuthFlag()
-    setIsPasswordRecovery(false)
-    setSession(null)
-    setProfile(null)
-    setLoading(false)
+    try {
+      await supabase.auth.signOut({ scope: 'local' })
+    } finally {
+      clearLocalTabSessionStorage()
+      clearPersistedAuthFlag()
+      setIsPasswordRecovery(false)
+      setSession(null)
+      setProfile(null)
+      setLoading(false)
+      signingOutRef.current = false
+    }
   }
 
   return (

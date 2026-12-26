@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { isValidPassword } from '@shelfhelp/shared'
 import { api } from '../../../lib/api'
-import { supabase } from '../../../lib/supabase'
+import { broadcastSessionRevocation, extractJwtSessionId, supabase } from '../../../lib/supabase'
 import { clearViewCache, getCachedView, setCachedView } from '../../../lib/viewCache'
 import { formatDate as formatNumericDate, formatDateTime } from '../../../lib/dateFormat'
 import { BackArrowIcon, ReceiptIcon, ShelfBookLogo } from '../catalog/CatalogIcons'
@@ -404,6 +404,11 @@ function ChangePassword({ user, onBack, onSuccess }) {
       const { error: updateError } = await supabase.auth.updateUser({ password: form.next })
       if (updateError) throw updateError
       await api.invoke('revoke-other-sessions')
+      const { data: sessionData } = await supabase.auth.getSession()
+      const currentSid = extractJwtSessionId(sessionData?.session?.access_token)
+      if (currentSid) {
+        broadcastSessionRevocation({ type: 'revoke-others', exceptSessionId: currentSid })
+      }
       onSuccess()
     } catch (err) {
       setError(err.message || 'Password could not be updated.')
@@ -709,6 +714,7 @@ function Sessions({ userId, onBack, onSignOutCurrent }) {
   const [sessions, setSessions] = useState(() => cachedSessions || [])
   const [loading, setLoading] = useState(() => cachedSessions === undefined)
   const [error, setError] = useState('')
+  const [revokeError, setRevokeError] = useState('')
   const [notice, setNotice] = useState('')
   const [pending, setPending] = useState(null)
 
@@ -730,14 +736,28 @@ function Sessions({ userId, onBack, onSignOutCurrent }) {
 
   const revoke = async () => {
     const all = pending === 'all'
+    const targetSessionId = all ? null : pending?.id
     setBusyConfirm(true)
+    setRevokeError('')
+    setNotice('')
     try {
-      await api.invoke(all ? 'revoke-other-sessions' : 'revoke-session', all ? {} : { session_id: pending.id })
+      await api.invoke(all ? 'revoke-other-sessions' : 'revoke-session', all ? {} : { session_id: targetSessionId })
+      if (all) {
+        const currentRow = sessions.find((s) => s.is_current)
+        const { data: sessionData } = await supabase.auth.getSession()
+        const currentSid = currentRow?.id || extractJwtSessionId(sessionData?.session?.access_token)
+        if (currentSid) {
+          broadcastSessionRevocation({ type: 'revoke-others', exceptSessionId: currentSid })
+        }
+      } else if (targetSessionId) {
+        broadcastSessionRevocation({ type: 'revoke-one', sessionId: targetSessionId })
+      }
       setNotice(all ? 'All other devices have been signed out.' : 'That device has been signed out.')
       setPending(null)
-      await load()
+      await load({ silent: true })
     } catch (err) {
-      setError(err.message || 'We could not sign out that device. Please try again.')
+      setPending(null)
+      setRevokeError(err.message || 'We could not sign out that device. Please try again.')
     } finally {
       setBusyConfirm(false)
     }
@@ -751,6 +771,7 @@ function Sessions({ userId, onBack, onSignOutCurrent }) {
         <div><span>Account security</span><h1>Active Sessions</h1></div>
       </div>
       {notice && <div className="profile-message success" role="status">{notice}</div>}
+      {revokeError && <div className="profile-message error" role="alert">{revokeError}</div>}
       {error && (
         <section className="profile-card profile-session-error" role="alert">
           <p>{error}</p>
@@ -788,11 +809,11 @@ function Sessions({ userId, onBack, onSignOutCurrent }) {
         <div className="profile-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="session-confirm-title" onKeyDown={(e) => e.key === 'Escape' && setPending(null)}>
           <div className="profile-modal-card">
             <div className="profile-modal-icon"><Icon name="logout" size={24} /></div>
-            <h2 id="session-confirm-title">{pending === 'all' ? 'Sign out other sessions?' : 'Sign out this device?'}</h2>
+            <h2 id="session-confirm-title">{pending === 'all' ? 'Sign out other sessions?' : 'Sign out selected device?'}</h2>
             <p>
               {pending === 'all'
                 ? `This will sign out ${sessions.filter((s) => !s.is_current).length} other signed-in session(s). This device stays active.`
-                : `${pending.device || 'This device'} will need to sign in again.`}
+                : `${pending.device || 'That device'} will need to sign in again. Your current session on this device stays active.`}
             </p>
             <div>
               <button type="button" className="profile-secondary-button" onClick={() => setPending(null)} disabled={busyConfirm}>Cancel</button>
