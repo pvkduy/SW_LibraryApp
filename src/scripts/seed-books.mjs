@@ -616,9 +616,12 @@ function generateCatalog() {
       const isDraft = globalIndex % 24 === 23 || globalIndex === 190
       const status = isDraft ? 'draft' : 'active'
 
-      // Keep popularity strictly <= 86.5 so Figma showcase titles (88..98.5) stay in Popular This Week
-      const ratingAvg = Number((3.75 + rng() * 1.15).toFixed(2))
-      const ratingCount = isDraft ? 0 : 6 + Math.floor(rng() * 165)
+      // Preserve PRNG stream position so copy/barcode/status fixtures remain byte-identical,
+      // while leaving denormalized ratings unset until backed by real public.book_reviews rows.
+      rng()
+      if (!isDraft) rng()
+      const ratingAvg = null
+      const ratingCount = 0
       const borrowCount = isDraft ? 0 : 3 + Math.floor(rng() * 78)
       const popularityScore = isDraft
         ? 0
@@ -862,7 +865,8 @@ function renderSqlBlock({ books, copies }) {
 
   const bookRows = books.map((b, idx) => {
     const comma = idx === books.length - 1 ? '' : ','
-    return `  (${sqlStr(b.title)}, ${sqlTextArray(b.authors)}, ${sqlStr(b.isbn10)}, ${sqlStr(b.isbn13)}, ${sqlStr(b.publisher)}, ${b.year}, ${b.pages}, ${sqlStr(b.language)}, ${sqlStr(b.category)}, ${sqlStr(b.field)}, ${sqlStr(b.description)}, ${sqlStr(b.toc)}, ${sqlTextArray(b.keywords)}, ${sqlStr(b.collection)}, ${b.replacement_price}, ${sqlStr(b.shelf_location)}, ${sqlStr(b.cover_path)}, ${sqlStr(b.status)}, ${b.rating_avg.toFixed(2)}, ${b.rating_count}, ${b.popularity_score.toFixed(1)}, ${b.borrow_count}, now() - interval '${b.days_ago} days')${comma}`
+    const ratingAvgSql = b.rating_avg === null ? 'null' : b.rating_avg.toFixed(2)
+    return `  (${sqlStr(b.title)}, ${sqlTextArray(b.authors)}, ${sqlStr(b.isbn10)}, ${sqlStr(b.isbn13)}, ${sqlStr(b.publisher)}, ${b.year}, ${b.pages}, ${sqlStr(b.language)}, ${sqlStr(b.category)}, ${sqlStr(b.field)}, ${sqlStr(b.description)}, ${sqlStr(b.toc)}, ${sqlTextArray(b.keywords)}, ${sqlStr(b.collection)}, ${b.replacement_price}, ${sqlStr(b.shelf_location)}, ${sqlStr(b.cover_path)}, ${sqlStr(b.status)}, ${ratingAvgSql}, ${b.rating_count}, ${b.popularity_score.toFixed(1)}, ${b.borrow_count}, now() - interval '${b.days_ago} days')${comma}`
   })
   lines.push(...bookRows)
   lines.push('on conflict (isbn13) where isbn13 is not null do nothing;')

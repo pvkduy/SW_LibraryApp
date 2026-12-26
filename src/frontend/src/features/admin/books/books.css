@@ -737,6 +737,14 @@
   outline: none;
 }
 
+.books-field textarea {
+  width: 100%;
+  max-width: 100%;
+  max-height: 240px;
+  box-sizing: border-box;
+  resize: vertical;
+}
+
 .books-field input:focus,
 .books-field select:focus,
 .books-field textarea:focus {
