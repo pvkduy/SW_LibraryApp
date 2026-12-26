@@ -388,21 +388,22 @@ export function code128bSvg(value, { height = 44, moduleWidth = 1 } = {}) {
   values.push(checksum % 103, 106)
 
   const bits = values.map((value) => CODE128_BARS[value] ?? '').join('')
-  const width = bits.length * moduleWidth
+  const quiet = 10
+  const width = (bits.length + quiet * 2) * moduleWidth
   const rects = []
   let index = 0
   while (index < bits.length) {
     if (bits[index] === '1') {
       let run = 1
       while (bits[index + run] === '1') run += 1
-      rects.push(`<rect x="${index * moduleWidth}" y="0" width="${run * moduleWidth}" height="${height}" fill="#111" />`)
+      rects.push(`<rect x="${(quiet + index) * moduleWidth}" y="0" width="${run * moduleWidth}" height="${height}" fill="#111" />`)
       index += run
     } else {
       index += 1
     }
   }
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" role="img" aria-label="Barcode ${text}">${rects.join('')}</svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" role="img" aria-label="Barcode ${text}"><rect width="${width}" height="${height}" fill="#fff" />${rects.join('')}</svg>`
 }
 
 export function printBarcodeLabels(copies) {

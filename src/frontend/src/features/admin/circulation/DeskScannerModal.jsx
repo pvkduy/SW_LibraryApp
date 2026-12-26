@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { createBarcodeDecoder, decodeBarcodeFromImage, formatCameraError, requestCameraStream } from '../../../lib/barcodeScanner'
 import { IconBarcode } from '../components/AdminIcons'
 
 function normalizeScannedCode(raw) {
@@ -10,62 +11,32 @@ function normalizeScannedCode(raw) {
   return trimmed
 }
 
-async function requestCameraStream() {
-  try {
-    return await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: { ideal: 'environment' } },
-      audio: false,
-    })
-  } catch (err) {
-    if (
-      err?.name === 'NotAllowedError' ||
-      err?.name === 'PermissionDeniedError' ||
-      err?.name === 'SecurityError'
-    ) {
-      throw err
-    }
-    return await navigator.mediaDevices.getUserMedia({
-      video: true,
-      audio: false,
-    })
-  }
-}
-
-function formatCameraError(err) {
-  const name = err?.name || ''
-  if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
-    return 'Camera permission was denied. Allow camera access in your browser address bar, then click Retry Camera.'
-  }
-  if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
-    return 'No camera device was detected. Enter the code manually below.'
-  }
-  if (name === 'NotReadableError' || name === 'TrackStartError') {
-    return 'Camera is in use by another app or tab. Close it, then click Retry Camera.'
-  }
-  return 'Camera unavailable or permission denied. Enter the code manually below.'
-}
-
 /**
- * Simple desktop webcam barcode / pickup QR scanner modal for the Circulation desk.
- * Mirrors the reader ScanIsbnPage pattern: native BarcodeDetector + manual fallback.
+ * Desktop/mobile webcam barcode & pickup QR scanner modal for the Circulation desk.
+ * Uses native BarcodeDetector when available and falls back to ZXing JS decoder for Windows/Firefox/Safari.
  */
 export function DeskScannerModal({ onClose, onDetected }) {
   const videoRef = useRef(null)
   const streamRef = useRef(null)
   const intervalRef = useRef(null)
   const handleSuccessRef = useRef(null)
+  const scanningFrameRef = useRef(false)
 
   const [cameraState, setCameraState] = useState('initializing') // initializing | active | paused | unavailable
   const [cameraError, setCameraError] = useState('')
+  const [imageError, setImageError] = useState('')
+  const [decodingImage, setDecodingImage] = useState(false)
   const [cameraRestartKey, setCameraRestartKey] = useState(0)
   const [manualCode, setManualCode] = useState('')
   const [detectorSupported, setDetectorSupported] = useState(true)
+  const fileInputRef = useRef(null)
 
   const stopCamera = useCallback(() => {
     if (intervalRef.current) {
       window.clearInterval(intervalRef.current)
       intervalRef.current = null
     }
+    scanningFrameRef.current = false
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((track) => track.stop())
       streamRef.current = null
@@ -154,43 +125,32 @@ export function DeskScannerModal({ onClose, onDetected }) {
         setCameraError('')
         setCameraState('active')
 
-        if ('BarcodeDetector' in window) {
-          let detector = null
-          try {
-            detector = new window.BarcodeDetector({
-              formats: ['qr_code', 'code_128', 'code_39', 'ean_13', 'ean_8'],
-            })
-          } catch {
+        try {
+          const decoder = await createBarcodeDecoder('desk')
+          if (!active) return
+          setDetectorSupported(true)
+          intervalRef.current = window.setInterval(async () => {
+            if (scanningFrameRef.current) return
+            const el = videoRef.current
+            if (!el || el.readyState < 2) return
+            scanningFrameRef.current = true
             try {
-              detector = new window.BarcodeDetector()
-            } catch {
-              detector = null
-            }
-          }
-
-          if (detector) {
-            if (active) setDetectorSupported(true)
-            intervalRef.current = window.setInterval(async () => {
-              const el = videoRef.current
-              if (!el || el.readyState < 2) return
-              try {
-                const codes = await detector.detect(el)
-                if (codes.length > 0 && codes[0].rawValue) {
-                  handleSuccessRef.current?.(codes[0].rawValue)
-                }
-              } catch {
-                // ignore transient frame decode errors
+              const rawValue = await decoder.detect(el)
+              if (rawValue && active) {
+                handleSuccessRef.current?.(rawValue)
               }
-            }, 400)
-          } else if (active) {
-            setDetectorSupported(false)
-          }
-        } else if (active) {
-          setDetectorSupported(false)
+            } catch {
+              // ignore transient frame decode errors
+            } finally {
+              scanningFrameRef.current = false
+            }
+          }, 250)
+        } catch {
+          if (active) setDetectorSupported(false)
         }
       } catch (err) {
         if (active) {
-          setCameraError(formatCameraError(err))
+          setCameraError(formatCameraError(err, 'Enter the code manually below.'))
           setCameraState('unavailable')
         }
       }
@@ -226,6 +186,26 @@ export function DeskScannerModal({ onClose, onDetected }) {
     e.preventDefault()
     if (!manualCode.trim()) return
     handleSuccess(manualCode)
+  }
+
+  const handleImageFile = async (e) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    setImageError('')
+    setDecodingImage(true)
+    try {
+      const code = await decodeBarcodeFromImage(file, 'desk')
+      if (code) {
+        handleSuccess(code)
+      } else {
+        setImageError('No barcode or QR code detected in that image. Try a clearer crop or enter manually.')
+      }
+    } catch {
+      setImageError('Could not read barcode from that image.')
+    } finally {
+      setDecodingImage(false)
+    }
   }
 
   return (
@@ -317,7 +297,29 @@ export function DeskScannerModal({ onClose, onDetected }) {
           </p>
         )}
 
+        {imageError && (
+          <p className="admin-scanner-note" style={{ color: '#b91c1c' }}>
+            {imageError}
+          </p>
+        )}
+
         <form className="admin-scanner-manual" onSubmit={handleManualSubmit}>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            onChange={handleImageFile}
+            style={{ display: 'none' }}
+          />
+          <button
+            type="button"
+            className="admin-btn-outline"
+            disabled={decodingImage}
+            onClick={() => fileInputRef.current?.click()}
+            title="Decode a barcode or pickup QR from a saved image"
+          >
+            {decodingImage ? 'Reading…' : 'Scan Image'}
+          </button>
           <input
             type="text"
             placeholder="Or enter barcode / pickup code manually…"

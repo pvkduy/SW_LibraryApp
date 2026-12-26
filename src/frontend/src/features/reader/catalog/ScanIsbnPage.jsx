@@ -1,49 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { createBarcodeDecoder, decodeBarcodeFromImage, formatCameraError, requestCameraStream } from '../../../lib/barcodeScanner'
 import { supabase } from '../../../lib/supabase'
 import { isValidIsbn, normalizeIsbn } from './cartHelpers'
 import { BackArrowIcon, BarcodeIcon } from './CatalogIcons'
 import './catalog.css'
 
-async function requestCameraStream() {
-  try {
-    return await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: { ideal: 'environment' } },
-      audio: false,
-    })
-  } catch (err) {
-    if (
-      err?.name === 'NotAllowedError' ||
-      err?.name === 'PermissionDeniedError' ||
-      err?.name === 'SecurityError'
-    ) {
-      throw err
-    }
-    return await navigator.mediaDevices.getUserMedia({
-      video: true,
-      audio: false,
-    })
-  }
-}
-
-function formatCameraError(err) {
-  const name = err?.name || ''
-  if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
-    return 'Camera permission was denied. Allow camera access in your browser address bar, then retry.'
-  }
-  if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
-    return 'No camera device was detected. Use manual ISBN entry below.'
-  }
-  if (name === 'NotReadableError' || name === 'TrackStartError') {
-    return 'Camera is in use by another app or tab. Close it, then retry.'
-  }
-  return 'Camera unavailable or permission denied. Use manual ISBN entry below.'
-}
-
 /**
  * Figma Screen 1: Scan ISBN (R-07, UC-07, FR-SRCH-07).
  * - Requests camera permission on entry and cleanly stops MediaStream tracks on close,
  *   Escape key, tab backgrounding, or ISBN detection.
- * - Uses native BarcodeDetector when available; always provides manual ISBN entry fallback (NFR-08).
+ * - Uses native BarcodeDetector when available and falls back to ZXing JS decoder so
+ *   Windows/Firefox/Safari browsers scan barcodes automatically too; always provides manual fallback (NFR-08).
  * - Validates EAN-13 (978/979) checksum; flashes red reticle on invalid scan; opens book detail
  *   if found, or shows "Book Not in Catalog" with "Scan Another Book" reset.
  */
@@ -52,10 +19,14 @@ export function ScanIsbnPage({ onBack, onBookFound, onSuggestIsbn }) {
   const streamRef = useRef(null)
   const intervalRef = useRef(null)
   const lookupIsbnRef = useRef(null)
+  const scanningFrameRef = useRef(false)
+  const lastInvalidAtRef = useRef(0)
+  const fileInputRef = useRef(null)
 
   const [cameraState, setCameraState] = useState('initializing') // initializing | active | paused | unavailable
   const [cameraError, setCameraError] = useState('')
   const [detectorSupported, setDetectorSupported] = useState(true)
+  const [decodingImage, setDecodingImage] = useState(false)
   const [cameraRestartKey, setCameraRestartKey] = useState(0)
   const [invalidFlash, setInvalidFlash] = useState(false)
   const [detectedText, setDetectedText] = useState('')
@@ -69,6 +40,7 @@ export function ScanIsbnPage({ onBack, onBookFound, onSuggestIsbn }) {
       window.clearInterval(intervalRef.current)
       intervalRef.current = null
     }
+    scanningFrameRef.current = false
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((t) => t.stop())
       streamRef.current = null
@@ -194,49 +166,44 @@ export function ScanIsbnPage({ onBack, onBookFound, onSuggestIsbn }) {
         setCameraError('')
         setCameraState('active')
 
-        // Use native browser BarcodeDetector when supported (Chrome/Edge/Android)
-        if ('BarcodeDetector' in window) {
-          let detector = null
-          try {
-            detector = new window.BarcodeDetector({ formats: ['ean_13', 'ean_8'] })
-          } catch {
+        // Initialize native BarcodeDetector or cross-browser ZXing fallback
+        try {
+          const decoder = await createBarcodeDecoder('isbn')
+          if (!active) return
+          setDetectorSupported(true)
+          intervalRef.current = window.setInterval(async () => {
+            if (scanningFrameRef.current) return
+            const el = videoRef.current
+            if (!el || el.readyState < 2) return
+            scanningFrameRef.current = true
             try {
-              detector = new window.BarcodeDetector()
-            } catch {
-              detector = null
-            }
-          }
-
-          if (detector) {
-            if (active) setDetectorSupported(true)
-            intervalRef.current = window.setInterval(async () => {
-              const el = videoRef.current
-              if (!el || el.readyState < 2) return
-              try {
-                const codes = await detector.detect(el)
-                if (codes.length > 0 && codes[0].rawValue) {
-                  const candidate = normalizeIsbn(codes[0].rawValue)
-                  if (isValidIsbn(candidate)) {
-                    lookupIsbnRef.current?.(candidate)
-                  } else {
+              const rawValue = await decoder.detect(el)
+              if (rawValue && active) {
+                const candidate = normalizeIsbn(rawValue)
+                if (isValidIsbn(candidate)) {
+                  lookupIsbnRef.current?.(candidate)
+                } else {
+                  const now = Date.now()
+                  if (now - lastInvalidAtRef.current > 1500) {
+                    lastInvalidAtRef.current = now
                     setInvalidFlash(true)
                     setStatusError('Unrecognized or invalid ISBN barcode. Please align clearly or enter manually.')
                     window.setTimeout(() => setInvalidFlash(false), 1200)
                   }
                 }
-              } catch {
-                // ignore frame errors
               }
-            }, 500)
-          } else if (active) {
-            setDetectorSupported(false)
-          }
-        } else if (active) {
-          setDetectorSupported(false)
+            } catch {
+              // ignore frame errors
+            } finally {
+              scanningFrameRef.current = false
+            }
+          }, 250)
+        } catch {
+          if (active) setDetectorSupported(false)
         }
       } catch (err) {
         if (active) {
-          setCameraError(formatCameraError(err))
+          setCameraError(formatCameraError(err, 'Use manual ISBN entry below.'))
           setCameraState('unavailable')
         }
       }
@@ -282,6 +249,28 @@ export function ScanIsbnPage({ onBack, onBookFound, onSuggestIsbn }) {
   const handleManualSubmit = (e) => {
     e.preventDefault()
     lookupIsbn(manualIsbn)
+  }
+
+  const handleImageFile = async (e) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    setStatusError(null)
+    setNotFoundIsbn(null)
+    setDecodingImage(true)
+    try {
+      const raw = await decodeBarcodeFromImage(file, 'isbn')
+      if (raw) {
+        setManualIsbn(raw)
+        lookupIsbn(raw)
+      } else {
+        setStatusError('No ISBN barcode detected in that image. Make sure it is an ISBN-13 / ISBN-10 barcode.')
+      }
+    } catch {
+      setStatusError('Could not read barcode from that image.')
+    } finally {
+      setDecodingImage(false)
+    }
   }
 
   return (
@@ -422,6 +411,13 @@ export function ScanIsbnPage({ onBack, onBookFound, onSuggestIsbn }) {
           </label>
           <div style={{ display: 'flex', gap: '8px' }}>
             <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleImageFile}
+              style={{ display: 'none' }}
+            />
+            <input
               id="manual-isbn-input"
               type="text"
               placeholder="e.g. 978-0-465-05065-9"
@@ -438,6 +434,25 @@ export function ScanIsbnPage({ onBack, onBookFound, onSuggestIsbn }) {
                 fontSize: '14px',
               }}
             />
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={decodingImage || searching}
+              style={{
+                height: '42px',
+                padding: '0 12px',
+                borderRadius: '10px',
+                border: '1px solid #634937',
+                background: '#3d2d22',
+                color: '#f5eae0',
+                fontSize: '12.5px',
+                fontWeight: 600,
+                cursor: 'pointer',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {decodingImage ? 'Reading...' : 'Scan Image'}
+            </button>
             <button
               type="submit"
               className="sh-btn-primary"

@@ -1,4 +1,5 @@
 /* Pure SVG icons matching Figma 002 (Catalog/Detail/Scan) & 004 (Cart/Checkout) */
+import { BarcodeFormat, EncodeHintType, QRCodeWriter } from '@zxing/library'
 
 export function ShelfBookLogo({ size = 22, color = 'currentColor' }) {
   return (
@@ -179,12 +180,33 @@ export function LoansNavIcon({ size = 19, color = 'currentColor' }) {
   )
 }
 
-/** Deterministic 21x21 QR matrix generated from a receipt/pickup code */
+/** Real ISO QR matrix generated from a receipt/pickup code (falls back to deterministic grid if unavailable) */
 export function getPickupQrMatrix(value = 'RSH-884021') {
+  const text = String(value || 'RSH-884021')
+  try {
+    const writer = new QRCodeWriter()
+    const hints = new Map()
+    hints.set(EncodeHintType.MARGIN, 0)
+    const bitMatrix = writer.encode(text, BarcodeFormat.QR_CODE, 0, 0, hints)
+    const width = bitMatrix.getWidth()
+    const height = bitMatrix.getHeight()
+    const matrix = []
+    for (let r = 0; r < height; r++) {
+      const row = []
+      for (let c = 0; c < width; c++) {
+        row.push(Boolean(bitMatrix.get(c, r)))
+      }
+      matrix.push(row)
+    }
+    if (matrix.length > 0) return matrix
+  } catch {
+    // Fall back to deterministic placeholder grid below
+  }
+
   const gridSize = 21
   let seed = 0
-  for (let i = 0; i < value.length; i++) {
-    seed = (seed * 31 + value.charCodeAt(i)) >>> 0
+  for (let i = 0; i < text.length; i++) {
+    seed = (seed * 31 + text.charCodeAt(i)) >>> 0
   }
 
   const isFinder = (r, c) =>
@@ -218,7 +240,7 @@ export function getPickupQrMatrix(value = 'RSH-884021') {
   return matrix
 }
 
-/** Deterministic crisp SVG QR matrix generated from pickup code (for SuccessWithPickupQR) */
+/** Crisp scannable SVG QR matrix generated from pickup code (for SuccessWithPickupQR) */
 export function PickupQrSvg({ value = 'RSH-884021', size = 164 }) {
   const matrix = getPickupQrMatrix(value)
   const gridSize = matrix.length
@@ -233,8 +255,8 @@ export function PickupQrSvg({ value = 'RSH-884021', size = 164 }) {
   }
 
   return (
-    <svg width={size} height={size} viewBox={`-1 -1 ${gridSize + 2} ${gridSize + 2}`} role="img" aria-label={`Pickup QR ${value}`}>
-      <rect x={-1} y={-1} width={gridSize + 2} height={gridSize + 2} fill="#ffffff" />
+    <svg width={size} height={size} viewBox={`-2 -2 ${gridSize + 4} ${gridSize + 4}`} role="img" aria-label={`Pickup QR ${value}`}>
+      <rect x={-2} y={-2} width={gridSize + 4} height={gridSize + 4} fill="#ffffff" />
       {cells}
     </svg>
   )
