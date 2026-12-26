@@ -168,11 +168,15 @@ export function CirculationPage({ profile, onOpenBooksHistory, onOpenBooksCopies
     if (opts && opts.showSkeleton) setLoading(true)
     setLoadError(null)
     try {
-      const [{ data: items, error: itemsErr }, { data: chgData, error: chgErr }] = await Promise.all([
+      const [
+        { data: items, error: itemsErr },
+        { data: readyResRows, error: resErr },
+        { data: chgData, error: chgErr },
+      ] = await Promise.all([
         supabase
           .from('loan_items')
           .select(`
-            id, request_id, status, is_premium, fee, duration_days, pickup_deadline, handover_at, due_at, due_date, returned_at, lost_at,
+            id, request_id, source, status, is_premium, fee, duration_days, pickup_deadline, handover_at, due_at, due_date, returned_at, lost_at,
             condition_out, condition_out_media, condition_in, condition_in_notes, condition_in_media, notes, created_at,
             loan_requests ( id, pickup_code, status ),
             books ( id, title, authors, replacement_price, shelf_location, isbn13, cover_path ),
@@ -180,6 +184,16 @@ export function CirculationPage({ profile, onOpenBooksHistory, onOpenBooksCopies
             profiles:uid ( id, full_name, student_id, email, debt_outstanding, active_items, status )
           `)
           .order('created_at', { ascending: false }),
+        supabase
+          .from('reservations')
+          .select(`
+            id, uid, book_id, copy_id, status, pickup_code, hold_until, created_at, updated_at,
+            books ( id, title, authors, collection, replacement_price, shelf_location, isbn13, cover_path ),
+            copies ( id, barcode, status, shelf_location, condition ),
+            profiles:uid ( id, full_name, student_id, email, debt_outstanding, active_items, status )
+          `)
+          .eq('status', 'ready_for_pickup')
+          .order('hold_until', { ascending: true }),
         supabase
           .from('charges')
           .select(`
@@ -191,9 +205,51 @@ export function CirculationPage({ profile, onOpenBooksHistory, onOpenBooksCopies
       ])
 
       if (itemsErr) throw itemsErr
+      if (resErr) throw resErr
       if (chgErr) throw chgErr
 
-      const safeItems = items || []
+      const loanItemRows = items || []
+      const readyLoanCopyIds = new Set(
+        loanItemRows
+          .filter((li) => ['ready_for_pickup', 'awaiting_payment'].includes(li.status) && li.copies?.id)
+          .map((li) => li.copies.id),
+      )
+
+      // Include promoted reservations (status = 'ready_for_pickup') in the Circulation handover queue
+      const reservationReadyItems = (readyResRows || [])
+        .filter((res) => !res.copy_id || !readyLoanCopyIds.has(res.copy_id))
+        .map((res) => ({
+          id: res.id,
+          reservation_id: res.id,
+          _recordType: 'reservation',
+          source: 'reservation',
+          request_id: null,
+          status: 'ready_for_pickup',
+          is_premium: res.books?.collection === 'premium',
+          fee: 0,
+          duration_days: 14,
+          pickup_deadline: res.hold_until,
+          handover_at: null,
+          due_at: null,
+          due_date: null,
+          returned_at: null,
+          lost_at: null,
+          condition_out: null,
+          condition_out_media: [],
+          condition_in: null,
+          condition_in_notes: null,
+          condition_in_media: [],
+          notes: null,
+          created_at: res.updated_at || res.created_at,
+          loan_requests: res.pickup_code
+            ? { id: null, pickup_code: res.pickup_code, status: 'pending' }
+            : null,
+          books: res.books || null,
+          copies: res.copies || null,
+          profiles: res.profiles || null,
+        }))
+
+      const safeItems = [...reservationReadyItems, ...loanItemRows]
       const safeCharges = chgData || []
       setCachedView('admin:circulation', { loanItems: safeItems, charges: safeCharges })
       setLoanItems(safeItems)
@@ -219,7 +275,27 @@ export function CirculationPage({ profile, onOpenBooksHistory, onOpenBooksCopies
     ;(async () => {
       if (active) await loadData()
     })()
-    return () => { active = false }
+    const channel = supabase
+      .channel('admin-circulation-live')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'loan_items' },
+        () => {
+          if (active) loadData()
+        },
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'reservations' },
+        () => {
+          if (active) loadData()
+        },
+      )
+      .subscribe()
+    return () => {
+      active = false
+      supabase.removeChannel(channel)
+    }
   }, [loadData])
 
   // KPI Calculations
@@ -435,6 +511,7 @@ export function CirculationPage({ profile, onOpenBooksHistory, onOpenBooksCopies
     if (!targetId) return
     const updatedItem = refreshedItems.find((item) => item.id === targetId)
     if (updatedItem && ['borrowed', 'overdue', 'lost', 'returned'].includes(updatedItem.status)) {
+      setSelectedItem(updatedItem)
       resetReturnForm(updatedItem)
       setDrawerMode('return')
       setReturnWorkstationOpen(true)
@@ -513,10 +590,14 @@ export function CirculationPage({ profile, onOpenBooksHistory, onOpenBooksCopies
     const matchedHandover = loanItems.find(
       (item) =>
         ['ready_for_pickup', 'awaiting_payment'].includes(item.status) &&
-        item.copies?.barcode?.toLowerCase() === needle,
+        (
+          item.copies?.barcode?.toLowerCase() === needle ||
+          item.loan_requests?.pickup_code?.toLowerCase() === needle
+        ),
     )
     if (matchedHandover) {
-      selectLoanItem(matchedHandover, matchedHandover.copies.barcode)
+      const matchedByBarcode = matchedHandover.copies?.barcode?.toLowerCase() === needle
+      selectLoanItem(matchedHandover, matchedByBarcode ? matchedHandover.copies.barcode : '')
       return
     }
     const matchedReturn = loanItems.find(
@@ -689,14 +770,17 @@ export function CirculationPage({ profile, onOpenBooksHistory, onOpenBooksCopies
         uploadedPaths.push(path)
       }
 
+      const isReservationPickup = selectedItem._recordType === 'reservation'
       const res = await api.invoke('handover-items', {
-        loan_item_id: selectedItem.id,
+        ...(isReservationPickup
+          ? { reservation_id: selectedItem.reservation_id || selectedItem.id }
+          : { loan_item_id: selectedItem.id }),
         condition_out: handoverCondition,
         notes: handoverNotes.trim() || null,
         condition_out_media: uploadedPaths,
         expected_barcode: handoverScanBarcode.trim() || null,
-        collect_counter_fee: isAwaitingCounterFee,
-        amount_collected: isAwaitingCounterFee ? Number(handoverFeeCollected || 0) : 0,
+        collect_counter_fee: !isReservationPickup && isAwaitingCounterFee,
+        amount_collected: !isReservationPickup && isAwaitingCounterFee ? Number(handoverFeeCollected || 0) : 0,
       })
 
       const dueText = res.data?.due_at
@@ -713,7 +797,7 @@ export function CirculationPage({ profile, onOpenBooksHistory, onOpenBooksCopies
       setHandoverScanBarcode('')
       setHandoverNotes('')
       const refreshedItems = await loadData()
-      switchDrawerToReturnIfBorrowed(refreshedItems, selectedItem.id)
+      switchDrawerToReturnIfBorrowed(refreshedItems, res.data?.loan_item_id || selectedItem.id)
     } catch (err) {
       // Always clean up uploaded evidence files if handover did not commit
       if (uploadedPaths.length) {
@@ -734,17 +818,25 @@ export function CirculationPage({ profile, onOpenBooksHistory, onOpenBooksCopies
 
     let succeeded = 0
     const errors = []
+    let nextSelectedTargetId = selectedItem?.id || null
 
     try {
       for (const id of ids) {
+        const target = loanItems.find((item) => item.id === id)
+        const isReservationPickup = target?._recordType === 'reservation'
         try {
-          await api.invoke('handover-items', {
-            loan_item_id: id,
+          const res = await api.invoke('handover-items', {
+            ...(isReservationPickup
+              ? { reservation_id: target.reservation_id || id }
+              : { loan_item_id: id }),
             condition_out: 'good',
             notes: 'Batch handover confirmed at circulation desk.',
             condition_out_media: [],
           })
           succeeded += 1
+          if (id === selectedItem?.id && res.data?.loan_item_id) {
+            nextSelectedTargetId = res.data.loan_item_id
+          }
         } catch (err) {
           errors.push(err.message)
         }
@@ -763,7 +855,7 @@ export function CirculationPage({ profile, onOpenBooksHistory, onOpenBooksCopies
         })
       }
       const refreshedItems = await loadData()
-      switchDrawerToReturnIfBorrowed(refreshedItems, selectedItem?.id)
+      switchDrawerToReturnIfBorrowed(refreshedItems, nextSelectedTargetId)
     } finally {
       setActionLoading(false)
     }
@@ -1293,9 +1385,27 @@ export function CirculationPage({ profile, onOpenBooksHistory, onOpenBooksCopies
                               <div style={{ fontSize: '12px', color: '#9d9388', whiteSpace: 'nowrap' }}>
                                 {item.copies?.shelf_location || item.books?.shelf_location || 'Main shelf'}
                               </div>
-                              {item.is_premium && (
-                                <div style={{ marginTop: '4px' }}>
-                                  <span className="admin-badge-premium">Premium</span>
+                              {(item.is_premium || item.source === 'reservation') && (
+                                <div style={{ marginTop: '4px', display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
+                                  {item.is_premium && (
+                                    <span className="admin-badge-premium">Premium</span>
+                                  )}
+                                  {item.source === 'reservation' && (
+                                    <span
+                                      style={{
+                                        display: 'inline-flex',
+                                        alignItems: 'center',
+                                        padding: '1px 6px',
+                                        borderRadius: '999px',
+                                        fontSize: '10.5px',
+                                        fontWeight: 700,
+                                        background: '#ede9fe',
+                                        color: '#5b21b6',
+                                      }}
+                                    >
+                                      From Queue
+                                    </span>
+                                  )}
                                 </div>
                               )}
                             </div>

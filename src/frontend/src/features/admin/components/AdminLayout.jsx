@@ -475,7 +475,7 @@ export function AdminLayout({ activePage = 'circulation', onNavigate, user, prof
                               width: '100%',
                               textAlign: 'left',
                               font: 'inherit',
-                              padding: '8px 10px',
+                              padding: '10px 12px',
                               borderRadius: '6px',
                               border: '1px solid #ede6db',
                               background: item.read_at ? '#ffffff' : '#faf6f0',
@@ -491,8 +491,18 @@ export function AdminLayout({ activePage = 'circulation', onNavigate, user, prof
                                 />
                               )}
                             </div>
-                            <div style={{ fontSize: '12px', color: '#72685e', marginTop: '3px' }}>{item.body}</div>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', marginTop: '5px' }}>
+                            <div style={{ fontSize: '12px', color: '#72685e', marginTop: '4px', lineHeight: 1.45 }}>{item.body}</div>
+                            <div
+                              style={{
+                                display: 'flex',
+                                justifyContent: 'space-between',
+                                alignItems: 'center',
+                                gap: '12px',
+                                marginTop: '10px',
+                                paddingTop: '7px',
+                                borderTop: '1px solid #efe7dc',
+                              }}
+                            >
                               <span style={{ fontSize: '11.5px', color: '#9d9388' }}>
                                 {formatDateTime(item.created_at)}
                               </span>

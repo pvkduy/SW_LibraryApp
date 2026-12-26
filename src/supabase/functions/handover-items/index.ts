@@ -28,6 +28,7 @@ Deno.serve(async (req: Request) => {
   }
 
   const loanItemId = body.loan_item_id || body.loanItemId
+  const reservationId = body.reservation_id || body.reservationId
   const conditionOut = body.condition_out || body.conditionOut || 'good'
   const notes = body.notes || null
   const conditionOutMedia = body.condition_out_media ?? []
@@ -37,15 +38,16 @@ Deno.serve(async (req: Request) => {
   const collectCounterFee = Boolean(body.collect_counter_fee ?? body.collectCounterFee ?? false)
   const amountCollected = Number(body.amount_collected ?? body.amountCollected ?? 0)
 
-  if (!loanItemId) {
-    return fail('VALIDATION_FAILED', 'Missing required parameter: loan_item_id')
+  if (!loanItemId && !reservationId) {
+    return fail('VALIDATION_FAILED', 'Missing required parameter: loan_item_id or reservation_id')
   }
 
   if (!['good', 'fair', 'poor', 'damaged'].includes(conditionOut)) {
     return fail('VALIDATION_FAILED', 'Outgoing condition must be good, fair, poor, or damaged')
   }
 
-  const mediaPrefix = `handover/${loanItemId}/`
+  const targetId = loanItemId || reservationId
+  const mediaPrefix = `handover/${targetId}/`
   if (
     !Array.isArray(conditionOutMedia) ||
     conditionOutMedia.length > 3 ||
@@ -56,6 +58,65 @@ Deno.serve(async (req: Request) => {
     )
   ) {
     return fail('VALIDATION_FAILED', 'Handover media must contain up to three valid evidence paths')
+  }
+
+  // Promoted Reservation Handover branch (queue ready_for_pickup -> borrowed loan_item)
+  if (!loanItemId && reservationId) {
+    const { data: resRow, error: resFetchErr } = await supabaseAdmin
+      .from('reservations')
+      .select(`
+        id, status, hold_until, copy_id,
+        profiles:uid ( id, status, debt_outstanding ),
+        copies ( id, barcode, status )
+      `)
+      .eq('id', reservationId)
+      .single()
+
+    if (resFetchErr || !resRow) {
+      return fail('NOT_FOUND', 'Reservation record not found')
+    }
+
+    if (resRow.status !== 'ready_for_pickup') {
+      return fail('STATUS_CHANGED', `Reservation is not ready for pickup (current: ${resRow.status})`, {
+        currentStatus: resRow.status,
+      })
+    }
+
+    const resProfile = (resRow as any).profiles
+    if (resProfile?.status !== 'active') {
+      return fail('ACCOUNT_NOT_ACTIVE', `Student account is not active (${resProfile?.status || 'unknown'})`)
+    }
+
+    if (resProfile?.debt_outstanding > 0) {
+      return fail('DEBT_HOLD', `Student has outstanding debt of ${resProfile.debt_outstanding} VND. Please settle charges first.`)
+    }
+
+    if (resRow.hold_until && new Date(resRow.hold_until).getTime() < Date.now()) {
+      return fail('DEADLINE_PASSED', 'Pickup deadline passed. Reservation hold has expired.')
+    }
+
+    const { data: rpcRes, error: rpcErr } = await supabaseAdmin.rpc('rpc_confirm_reservation_handover_for_admin', {
+      p_admin_id: auth.user.id,
+      p_reservation_id: reservationId,
+      p_condition_out: conditionOut,
+      p_notes: notes,
+      p_condition_out_media: conditionOutMedia,
+      p_expected_barcode: expectedBarcode,
+    })
+
+    if (rpcErr || (rpcRes && !rpcRes.success)) {
+      const rawReason = rpcRes?.reason
+      const reason: ReasonCode = typeof rawReason === 'string' && rawReason in HttpStatus
+        ? (rawReason as ReasonCode)
+        : 'INTERNAL'
+      return fail(reason, rpcErr?.message || rpcRes?.error || 'Reservation handover execution failed')
+    }
+
+    return json({
+      success: true,
+      data: rpcRes,
+      message: 'Handover completed successfully. Loan is now active.',
+    })
   }
 
   // 1. Fetch item and standing for fast pre-checks
