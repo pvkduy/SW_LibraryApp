@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { isValidPassword } from '@shelfhelp/shared'
 import { api } from '../../../lib/api'
-import { supabase } from '../../../lib/supabase'
+import { broadcastSessionRevocation, extractJwtSessionId, supabase } from '../../../lib/supabase'
 import { getCachedView, setCachedView } from '../../../lib/viewCache'
 import { formatDateTime } from '../../../lib/dateFormat'
 import { useSlidingIndicator } from '../../../lib/useSlidingIndicator'
@@ -169,11 +169,13 @@ export function AdminProfilePage({ user, profile, initialTab = 'profile', onProf
     setSessionMsg(null)
     try {
       await api.invoke('revoke-session', { session_id: sessionId })
+      broadcastSessionRevocation({ type: 'revoke-one', sessionId })
       setConfirmDialog(null)
       setShowSecurityTip(true)
       setSessionMsg({ type: 'success', text: 'That device has been signed out.' })
       await loadSessions()
     } catch (err) {
+      setConfirmDialog(null)
       setSessionMsg({ type: 'error', text: err?.message || 'We could not sign out that device. Please try again.' })
     } finally {
       setRevokingId(null)
@@ -185,11 +187,18 @@ export function AdminProfilePage({ user, profile, initialTab = 'profile', onProf
     setSessionMsg(null)
     try {
       await api.invoke('revoke-other-sessions', {})
+      const currentRow = sessions.find((s) => s.is_current)
+      const { data: sessionData } = await supabase.auth.getSession()
+      const currentSid = currentRow?.id || extractJwtSessionId(sessionData?.session?.access_token)
+      if (currentSid) {
+        broadcastSessionRevocation({ type: 'revoke-others', exceptSessionId: currentSid })
+      }
       setConfirmDialog(null)
       setShowSecurityTip(true)
       setSessionMsg({ type: 'success', text: 'All other devices have been signed out.' })
       await loadSessions()
     } catch (err) {
+      setConfirmDialog(null)
       setSessionMsg({ type: 'error', text: err?.message || 'Failed to sign out other sessions. Please try again.' })
     } finally {
       setRevokingId(null)
@@ -460,8 +469,8 @@ export function AdminProfilePage({ user, profile, initialTab = 'profile', onProf
             <div role="list" aria-label="Active sessions" style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               {sessions.map((s) => {
                 const deviceName = s.user_agent || 'Unknown device'
-                const locationLabel = s.ip || 'Unknown location'
-                const lastActive = s.updated_at || s.refreshed_at || s.created_at
+                const locationLabel = s.approximate_ip || s.ip || 'Unknown location'
+                const lastActive = s.last_active_at || s.updated_at || s.refreshed_at || s.created_at
                 return (
                   <div
                     role="listitem"
@@ -488,7 +497,7 @@ export function AdminProfilePage({ user, profile, initialTab = 'profile', onProf
                     <div>
                       {s.is_current ? (
                         <button type="button" className="admin-btn-outline" onClick={onLogout}>
-                          Sign Out
+                          Sign Out This Device
                         </button>
                       ) : (
                         <button

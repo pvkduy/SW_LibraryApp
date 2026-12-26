@@ -93,7 +93,7 @@ export function verifiedJwtSessionId(req: Request): string | null {
     const padded = payloadPart.padEnd(Math.ceil(payloadPart.length / 4) * 4, '=')
     const payload = JSON.parse(atob(padded)) as { session_id?: unknown }
     return typeof payload.session_id === 'string' &&
-        /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(payload.session_id)
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(payload.session_id)
       ? payload.session_id
       : null
   } catch {
