@@ -4,6 +4,41 @@ import { isValidIsbn, normalizeIsbn } from './cartHelpers'
 import { BackArrowIcon, BarcodeIcon } from './CatalogIcons'
 import './catalog.css'
 
+async function requestCameraStream() {
+  try {
+    return await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: 'environment' } },
+      audio: false,
+    })
+  } catch (err) {
+    if (
+      err?.name === 'NotAllowedError' ||
+      err?.name === 'PermissionDeniedError' ||
+      err?.name === 'SecurityError'
+    ) {
+      throw err
+    }
+    return await navigator.mediaDevices.getUserMedia({
+      video: true,
+      audio: false,
+    })
+  }
+}
+
+function formatCameraError(err) {
+  const name = err?.name || ''
+  if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
+    return 'Camera permission was denied. Allow camera access in your browser address bar, then retry.'
+  }
+  if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+    return 'No camera device was detected. Use manual ISBN entry below.'
+  }
+  if (name === 'NotReadableError' || name === 'TrackStartError') {
+    return 'Camera is in use by another app or tab. Close it, then retry.'
+  }
+  return 'Camera unavailable or permission denied. Use manual ISBN entry below.'
+}
+
 /**
  * Figma Screen 1: Scan ISBN (R-07, UC-07, FR-SRCH-07).
  * - Requests camera permission on entry and cleanly stops MediaStream tracks on close,
@@ -16,8 +51,11 @@ export function ScanIsbnPage({ onBack, onBookFound, onSuggestIsbn }) {
   const videoRef = useRef(null)
   const streamRef = useRef(null)
   const intervalRef = useRef(null)
+  const lookupIsbnRef = useRef(null)
 
   const [cameraState, setCameraState] = useState('initializing') // initializing | active | paused | unavailable
+  const [cameraError, setCameraError] = useState('')
+  const [detectorSupported, setDetectorSupported] = useState(true)
   const [cameraRestartKey, setCameraRestartKey] = useState(0)
   const [invalidFlash, setInvalidFlash] = useState(false)
   const [detectedText, setDetectedText] = useState('')
@@ -34,6 +72,9 @@ export function ScanIsbnPage({ onBack, onBookFound, onSuggestIsbn }) {
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((t) => t.stop())
       streamRef.current = null
+    }
+    if (videoRef.current) {
+      videoRef.current.srcObject = null
     }
   }, [])
 
@@ -84,6 +125,10 @@ export function ScanIsbnPage({ onBack, onBookFound, onSuggestIsbn }) {
     [onBookFound, stopCamera],
   )
 
+  useEffect(() => {
+    lookupIsbnRef.current = lookupIsbn
+  }, [lookupIsbn])
+
   // Dismiss on Escape key & release camera when tab goes to background (UC-07 §2.2.4, §3.1)
   useEffect(() => {
     const onKeyDown = (e) => {
@@ -95,6 +140,7 @@ export function ScanIsbnPage({ onBack, onBookFound, onSuggestIsbn }) {
     const onVisibility = () => {
       if (document.hidden) {
         stopCamera()
+        setCameraError('Camera paused while tab was in the background.')
         setCameraState('paused')
       }
     }
@@ -110,50 +156,89 @@ export function ScanIsbnPage({ onBack, onBookFound, onSuggestIsbn }) {
     let active = true
 
     async function startCamera() {
-      if (!navigator?.mediaDevices?.getUserMedia || !window.isSecureContext) {
-        if (active) setCameraState('unavailable')
+      if (!window.isSecureContext) {
+        if (active) {
+          setCameraError('Camera requires localhost or HTTPS. Use manual ISBN entry below.')
+          setCameraState('unavailable')
+        }
+        return
+      }
+      if (!navigator?.mediaDevices?.getUserMedia) {
+        if (active) {
+          setCameraError('This browser does not support camera access. Use manual ISBN entry below.')
+          setCameraState('unavailable')
+        }
         return
       }
 
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: 'environment' } },
-          audio: false,
-        })
+        const stream = await requestCameraStream()
         if (!active) {
           stream.getTracks().forEach((t) => t.stop())
           return
         }
         streamRef.current = stream
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream
+        const videoEl = videoRef.current
+        if (videoEl) {
+          videoEl.srcObject = stream
+          try {
+            await videoEl.play()
+          } catch {
+            // autoPlay + muted will start playback once metadata loads
+          }
         }
+        if (!active) {
+          stopCamera()
+          return
+        }
+        setCameraError('')
         setCameraState('active')
 
         // Use native browser BarcodeDetector when supported (Chrome/Edge/Android)
         if ('BarcodeDetector' in window) {
-          const detector = new window.BarcodeDetector({ formats: ['ean_13', 'ean_8'] })
-          intervalRef.current = window.setInterval(async () => {
-            if (!videoRef.current || videoRef.current.readyState < 2) return
+          let detector = null
+          try {
+            detector = new window.BarcodeDetector({ formats: ['ean_13', 'ean_8'] })
+          } catch {
             try {
-              const codes = await detector.detect(videoRef.current)
-              if (codes.length > 0 && codes[0].rawValue) {
-                const candidate = normalizeIsbn(codes[0].rawValue)
-                if (isValidIsbn(candidate)) {
-                  lookupIsbn(candidate)
-                } else {
-                  setInvalidFlash(true)
-                  setStatusError('Unrecognized or invalid ISBN barcode. Please align clearly or enter manually.')
-                  window.setTimeout(() => setInvalidFlash(false), 1200)
-                }
-              }
+              detector = new window.BarcodeDetector()
             } catch {
-              // ignore frame errors
+              detector = null
             }
-          }, 500)
+          }
+
+          if (detector) {
+            if (active) setDetectorSupported(true)
+            intervalRef.current = window.setInterval(async () => {
+              const el = videoRef.current
+              if (!el || el.readyState < 2) return
+              try {
+                const codes = await detector.detect(el)
+                if (codes.length > 0 && codes[0].rawValue) {
+                  const candidate = normalizeIsbn(codes[0].rawValue)
+                  if (isValidIsbn(candidate)) {
+                    lookupIsbnRef.current?.(candidate)
+                  } else {
+                    setInvalidFlash(true)
+                    setStatusError('Unrecognized or invalid ISBN barcode. Please align clearly or enter manually.')
+                    window.setTimeout(() => setInvalidFlash(false), 1200)
+                  }
+                }
+              } catch {
+                // ignore frame errors
+              }
+            }, 500)
+          } else if (active) {
+            setDetectorSupported(false)
+          }
+        } else if (active) {
+          setDetectorSupported(false)
         }
-      } catch {
-        if (active) setCameraState('unavailable')
+      } catch (err) {
+        if (active) {
+          setCameraError(formatCameraError(err))
+          setCameraState('unavailable')
+        }
       }
     }
 
@@ -163,13 +248,33 @@ export function ScanIsbnPage({ onBack, onBookFound, onSuggestIsbn }) {
       active = false
       stopCamera()
     }
-  }, [cameraRestartKey, lookupIsbn, stopCamera])
+  }, [cameraRestartKey, stopCamera])
+
+  useEffect(() => {
+    const videoEl = videoRef.current
+    const stream = streamRef.current
+    if (cameraState === 'active' && videoEl && stream) {
+      if (videoEl.srcObject !== stream) {
+        videoEl.srcObject = stream
+      }
+      if (videoEl.paused) {
+        videoEl.play().catch(() => {})
+      }
+    }
+  }, [cameraState])
+
+  const handleRetryCamera = () => {
+    setCameraError('')
+    setCameraState('initializing')
+    setCameraRestartKey((k) => k + 1)
+  }
 
   const handleScanAnother = () => {
     setNotFoundIsbn(null)
     setStatusError(null)
     setDetectedText('')
     setManualIsbn('')
+    setCameraError('')
     setCameraState('initializing')
     setCameraRestartKey((k) => k + 1)
   }
@@ -204,16 +309,46 @@ export function ScanIsbnPage({ onBack, onBookFound, onSuggestIsbn }) {
       {/* Camera Viewfinder Stage */}
       <div style={{ padding: '20px 16px 32px', maxWidth: '500px', width: '100%', margin: '0 auto', boxSizing: 'border-box' }}>
         <div className="sh-scanner-stage">
-          {cameraState === 'active' ? (
-            <video ref={videoRef} autoPlay playsInline muted className="sh-scanner-video" />
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', padding: '24px', color: '#cfc4b9', zIndex: 1 }}>
+          <video
+            ref={videoRef}
+            autoPlay
+            playsInline
+            muted
+            className="sh-scanner-video"
+            style={{
+              position: 'absolute',
+              inset: 0,
+              opacity: cameraState === 'active' ? 1 : 0,
+              pointerEvents: 'none',
+            }}
+          />
+          {cameraState !== 'active' && (
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', padding: '24px', color: '#cfc4b9', zIndex: 2 }}>
               <BarcodeIcon size={44} color="#a99d91" />
-              <p style={{ fontSize: '13px', marginTop: '10px', maxWidth: '240px' }}>
+              <p style={{ fontSize: '13px', marginTop: '10px', maxWidth: '260px', lineHeight: 1.45 }}>
                 {cameraState === 'initializing'
                   ? 'Requesting camera permission...'
-                  : 'Camera unavailable or permission denied. Use manual ISBN entry below.'}
+                  : cameraError || 'Camera unavailable or permission denied. Use manual ISBN entry below.'}
               </p>
+              {(cameraState === 'unavailable' || cameraState === 'paused') && !searching && (
+                <button
+                  type="button"
+                  onClick={handleRetryCamera}
+                  style={{
+                    marginTop: '12px',
+                    padding: '7px 14px',
+                    borderRadius: '8px',
+                    border: '1px solid rgba(255,255,255,0.28)',
+                    background: 'rgba(255,255,255,0.12)',
+                    color: '#f5ece4',
+                    fontSize: '12.5px',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                  }}
+                >
+                  {cameraState === 'paused' ? 'Resume Camera' : 'Retry Camera'}
+                </button>
+              )}
             </div>
           )}
 
@@ -226,7 +361,7 @@ export function ScanIsbnPage({ onBack, onBookFound, onSuggestIsbn }) {
             <span className="sh-reticle-corner tr" />
             <span className="sh-reticle-corner bl" />
             <span className="sh-reticle-corner br" />
-            <div className="sh-laser-line" />
+            {cameraState === 'active' && <div className="sh-laser-line" />}
           </div>
 
           <div
@@ -256,8 +391,14 @@ export function ScanIsbnPage({ onBack, onBookFound, onSuggestIsbn }) {
               </div>
             )}
             <p style={{ margin: 0, fontSize: '12.5px', color: '#f3ece4', textShadow: '0 1px 4px rgba(0,0,0,0.8)' }}>
-              Align barcode within the square to scan.
-              <br />A scan will automatically happen.
+              {cameraState === 'active' && !detectorSupported
+                ? 'Camera active. Auto-decode is unavailable in this browser — enter ISBN manually below.'
+                : (
+                  <>
+                    Align barcode within the square to scan.
+                    <br />A scan will automatically happen.
+                  </>
+                )}
             </p>
           </div>
         </div>

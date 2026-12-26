@@ -10,6 +10,41 @@ function normalizeScannedCode(raw) {
   return trimmed
 }
 
+async function requestCameraStream() {
+  try {
+    return await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: 'environment' } },
+      audio: false,
+    })
+  } catch (err) {
+    if (
+      err?.name === 'NotAllowedError' ||
+      err?.name === 'PermissionDeniedError' ||
+      err?.name === 'SecurityError'
+    ) {
+      throw err
+    }
+    return await navigator.mediaDevices.getUserMedia({
+      video: true,
+      audio: false,
+    })
+  }
+}
+
+function formatCameraError(err) {
+  const name = err?.name || ''
+  if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
+    return 'Camera permission was denied. Allow camera access in your browser address bar, then click Retry Camera.'
+  }
+  if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+    return 'No camera device was detected. Enter the code manually below.'
+  }
+  if (name === 'NotReadableError' || name === 'TrackStartError') {
+    return 'Camera is in use by another app or tab. Close it, then click Retry Camera.'
+  }
+  return 'Camera unavailable or permission denied. Enter the code manually below.'
+}
+
 /**
  * Simple desktop webcam barcode / pickup QR scanner modal for the Circulation desk.
  * Mirrors the reader ScanIsbnPage pattern: native BarcodeDetector + manual fallback.
@@ -18,8 +53,11 @@ export function DeskScannerModal({ onClose, onDetected }) {
   const videoRef = useRef(null)
   const streamRef = useRef(null)
   const intervalRef = useRef(null)
+  const handleSuccessRef = useRef(null)
 
-  const [cameraState, setCameraState] = useState('initializing') // initializing | active | unavailable
+  const [cameraState, setCameraState] = useState('initializing') // initializing | active | paused | unavailable
+  const [cameraError, setCameraError] = useState('')
+  const [cameraRestartKey, setCameraRestartKey] = useState(0)
   const [manualCode, setManualCode] = useState('')
   const [detectorSupported, setDetectorSupported] = useState(true)
 
@@ -31,6 +69,9 @@ export function DeskScannerModal({ onClose, onDetected }) {
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((track) => track.stop())
       streamRef.current = null
+    }
+    if (videoRef.current) {
+      videoRef.current.srcObject = null
     }
   }, [])
 
@@ -46,6 +87,10 @@ export function DeskScannerModal({ onClose, onDetected }) {
   )
 
   useEffect(() => {
+    handleSuccessRef.current = handleSuccess
+  }, [handleSuccess])
+
+  useEffect(() => {
     const onKeyDown = (e) => {
       if (e.key === 'Escape') {
         stopCamera()
@@ -55,7 +100,8 @@ export function DeskScannerModal({ onClose, onDetected }) {
     const onVisibility = () => {
       if (document.hidden) {
         stopCamera()
-        setCameraState('unavailable')
+        setCameraError('Camera paused while tab was in the background.')
+        setCameraState('paused')
       }
     }
     window.addEventListener('keydown', onKeyDown)
@@ -70,52 +116,83 @@ export function DeskScannerModal({ onClose, onDetected }) {
     let active = true
 
     async function startCamera() {
-      if (!navigator?.mediaDevices?.getUserMedia || !window.isSecureContext) {
-        if (active) setCameraState('unavailable')
+      if (!window.isSecureContext) {
+        if (active) {
+          setCameraError('Camera requires localhost or HTTPS. Enter the code manually below.')
+          setCameraState('unavailable')
+        }
+        return
+      }
+      if (!navigator?.mediaDevices?.getUserMedia) {
+        if (active) {
+          setCameraError('This browser does not support camera access. Enter the code manually below.')
+          setCameraState('unavailable')
+        }
         return
       }
 
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: 'environment' } },
-          audio: false,
-        })
+        const stream = await requestCameraStream()
         if (!active) {
           stream.getTracks().forEach((track) => track.stop())
           return
         }
         streamRef.current = stream
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream
+        const videoEl = videoRef.current
+        if (videoEl) {
+          videoEl.srcObject = stream
+          try {
+            await videoEl.play()
+          } catch {
+            // autoPlay + muted will start playback once metadata loads
+          }
         }
+        if (!active) {
+          stopCamera()
+          return
+        }
+        setCameraError('')
         setCameraState('active')
 
         if ('BarcodeDetector' in window) {
-          let detector
+          let detector = null
           try {
             detector = new window.BarcodeDetector({
               formats: ['qr_code', 'code_128', 'code_39', 'ean_13', 'ean_8'],
             })
           } catch {
-            detector = new window.BarcodeDetector()
+            try {
+              detector = new window.BarcodeDetector()
+            } catch {
+              detector = null
+            }
           }
 
-          intervalRef.current = window.setInterval(async () => {
-            if (!videoRef.current || videoRef.current.readyState < 2) return
-            try {
-              const codes = await detector.detect(videoRef.current)
-              if (codes.length > 0 && codes[0].rawValue) {
-                handleSuccess(codes[0].rawValue)
+          if (detector) {
+            if (active) setDetectorSupported(true)
+            intervalRef.current = window.setInterval(async () => {
+              const el = videoRef.current
+              if (!el || el.readyState < 2) return
+              try {
+                const codes = await detector.detect(el)
+                if (codes.length > 0 && codes[0].rawValue) {
+                  handleSuccessRef.current?.(codes[0].rawValue)
+                }
+              } catch {
+                // ignore transient frame decode errors
               }
-            } catch {
-              // ignore transient frame decode errors
-            }
-          }, 400)
+            }, 400)
+          } else if (active) {
+            setDetectorSupported(false)
+          }
         } else if (active) {
           setDetectorSupported(false)
         }
-      } catch {
-        if (active) setCameraState('unavailable')
+      } catch (err) {
+        if (active) {
+          setCameraError(formatCameraError(err))
+          setCameraState('unavailable')
+        }
       }
     }
 
@@ -124,7 +201,26 @@ export function DeskScannerModal({ onClose, onDetected }) {
       active = false
       stopCamera()
     }
-  }, [handleSuccess, stopCamera])
+  }, [cameraRestartKey, stopCamera])
+
+  useEffect(() => {
+    const videoEl = videoRef.current
+    const stream = streamRef.current
+    if (cameraState === 'active' && videoEl && stream) {
+      if (videoEl.srcObject !== stream) {
+        videoEl.srcObject = stream
+      }
+      if (videoEl.paused) {
+        videoEl.play().catch(() => {})
+      }
+    }
+  }, [cameraState])
+
+  const handleRetryCamera = () => {
+    setCameraError('')
+    setCameraState('initializing')
+    setCameraRestartKey((k) => k + 1)
+  }
 
   const handleManualSubmit = (e) => {
     e.preventDefault()
@@ -166,16 +262,43 @@ export function DeskScannerModal({ onClose, onDetected }) {
         </div>
 
         <div className="admin-scanner-stage">
-          {cameraState === 'active' ? (
-            <video ref={videoRef} autoPlay playsInline muted className="admin-scanner-video" />
-          ) : (
+          <video
+            ref={videoRef}
+            autoPlay
+            playsInline
+            muted
+            className="admin-scanner-video"
+            style={{
+              position: 'absolute',
+              inset: 0,
+              opacity: cameraState === 'active' ? 1 : 0,
+              pointerEvents: 'none',
+            }}
+          />
+          {cameraState !== 'active' && (
             <div className="admin-scanner-fallback">
               <IconBarcode size={42} color="#a99d91" />
               <p>
                 {cameraState === 'initializing'
                   ? 'Requesting camera permission…'
-                  : 'Camera unavailable or permission denied. Enter the code manually below.'}
+                  : cameraError || 'Camera unavailable or permission denied. Enter the code manually below.'}
               </p>
+              {(cameraState === 'unavailable' || cameraState === 'paused') && (
+                <button
+                  type="button"
+                  className="admin-btn-outline"
+                  onClick={handleRetryCamera}
+                  style={{
+                    marginTop: '12px',
+                    background: 'rgba(255,255,255,0.1)',
+                    color: '#f5ece4',
+                    borderColor: 'rgba(255,255,255,0.28)',
+                    cursor: 'pointer',
+                  }}
+                >
+                  {cameraState === 'paused' ? 'Resume Camera' : 'Retry Camera'}
+                </button>
+              )}
             </div>
           )}
 
